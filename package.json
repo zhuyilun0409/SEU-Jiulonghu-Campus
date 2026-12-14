@@ -1,4 +1,5 @@
 {
+  "name": "seu-jiulonghu-campus",
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",

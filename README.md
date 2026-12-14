@@ -1,8 +1,8 @@
-# 九龙湖漫游 · SEU OpenWorld
+# 九龙湖漫游 · SEU-Jiulonghu-Campus
 
 以东南大学九龙湖校区为原型的非官方单机校园沙盒。从李文正图书馆出发，沿中央大道骑车，去九曲桥看湖，或坐上七站环线接驳车。
 
-**[下载单文件 Demo](https://github.com/zhuyilun0409/SEU-OpenWorld/raw/refs/heads/main/output/九龙湖漫游.html)** · [Demo 文件页](output/九龙湖漫游.html) · [署名与来源](references/credits.txt)
+**[下载单文件 Demo](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/raw/refs/heads/main/output/九龙湖漫游.html)** · [Demo 文件页](output/九龙湖漫游.html) · [署名与来源](references/credits.txt)
 
 下载后用支持 WebGL 2 的新版 Chrome 或 Edge 打开 HTML。场景、音效和运行库都在文件里，首次启动也无需联网，不用安装 Node.js 或启动服务器。GitHub 的代码预览页本身不会运行游戏。
 
