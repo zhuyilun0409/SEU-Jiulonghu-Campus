@@ -1,0 +1,13 @@
+import {build} from 'esbuild';
+import {readFileSync,writeFileSync,statSync,mkdirSync} from 'node:fs';
+mkdirSync('output',{recursive:true});
+mkdirSync('.tmp',{recursive:true});
+const read=file=>readFileSync(file,'utf8');
+const opts={entryPoints:['src/game.js'],bundle:true,minify:true,loader:{'.gz':'binary','.geojson':'json'},write:false,format:'iife',target:'es2022',legalComments:'inline'};
+const result=await build(opts);
+const credits=['references/credits.txt','Three.js\n'+read('node_modules/three/LICENSE'),'Lucide\n'+read('node_modules/lucide/LICENSE'),'Rapier 3D (Dimforge)\n'+read('references/Apache-2.0.txt')];
+credits[0]=read(credits[0]);
+const html=read('src/game.html').replace('<!--credits-->',()=>credits.join('\n\n').replaceAll('&','&amp;').replaceAll('<','&lt;')).replace('/*style*/',()=>read('src/style.css')).replace('/*script*/',()=>result.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script'));
+const dest='output/九龙湖漫游.html';
+writeFileSync(dest,html);
+console.log('Offline:',dest,statSync(dest).size);

@@ -1,0 +1,4 @@
+output/*.html binary linguist-generated=true
+assets/*.gz binary
+assets/*.json linguist-generated=true
+docs/*.jpg binary

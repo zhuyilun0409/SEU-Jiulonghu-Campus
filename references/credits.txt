@@ -1,0 +1,19 @@
+九龙湖漫游 · 单机校园沙盒
+个人非官方项目，不代表学校。展示效果与真实校园存在差异，勿用于实地导航。
+
+三维场景改编自《东南大学九龙湖校区数字重建》v1.0.0
+Created by dongbaiwei · GPT-6.3 Astra × Blender
+https://github.com/dongbaiwei/SEU-Jiulonghu
+原作可授权的原创内容：CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+本版将原作转为实时分组网格，精简远景与构件，重新处理树木、材质、灯光与水面，并加入可交互角色、控制、碰撞及游戏玩法。校名、校徽、标识及其他第三方权利另计。
+
+地图 © OpenStreetMap contributors, modified by dongbaiwei
+https://www.openstreetmap.org/copyright
+数据采用 ODbL 1.0：https://opendatacommons.org/licenses/odbl/1-0/
+https://github.com/dongbaiwei/SEU-Jiulonghu/blob/main/docs/map-data.geojson
+源数据副本：references/map-data.geojson。以图书馆为本地坐标原点投影，仅在内存中绘制地图和采样路线。
+
+渲染：Three.js r180
+物理：Rapier 3D 0.19.0 (https://github.com/dimforge/rapier.js)
+图标：Lucide 0.548.0

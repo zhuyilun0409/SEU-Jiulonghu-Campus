@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>九龙湖漫游 · 东南大学</title><style>/*style*/</style></head><body>
+<canvas id="game" aria-label="九龙湖校区"></canvas>
+<div id="hud">
+<header>
+  <div id="place"><i data-lucide="map-pin"></i><div><span>东南大学 · 九龙湖校区</span><b id="area">李文正图书馆</b></div></div>
+  <div class="tools"><div id="time"><i id="sun" data-lucide="sun"></i><span id="clock">15:30</span></div><button id="pause" title="暂停" aria-label="暂停"><i data-lucide="pause"></i></button></div>
+</header>
+<div id="notice" hidden></div>
+<div id="raceTime" hidden></div>
+<div id="ride" hidden><span id="rideLabel"></span><button id="alight" title="下车" aria-label="下车"><i data-lucide="log-out"></i></button></div>
+<button id="board" hidden><i data-lucide="bus"></i>上车</button>
+<button id="radar" aria-label="校园地图" title="校园地图"><canvas width="360" height="360" id="mini"></canvas><b>N</b></button>
+<div id="target" hidden><i data-lucide="flag"></i><span id="distance"></span></div>
+<div id="controls">
+  <div id="speed" hidden><b id="kmh">0</b> km/h</div>
+  <button id="shoot" title="拍照" aria-label="拍照"><i data-lucide="camera"></i></button>
+  <button id="bike" title="骑车" aria-label="骑车"><i data-lucide="bike"></i></button>
+  <button id="jump" title="跳跃" aria-label="跳跃"><i data-lucide="arrow-up"></i></button>
+</div>
+<div id="stick"><em></em></div>
+</div>
+<dialog id="panel"><div class="top"><div><small>东南大学</small><h2>九龙湖漫游</h2></div><button class="close" title="继续" aria-label="继续"><i data-lucide="x"></i></button></div>
+<div class="row"><label for="hour">校园时间</label><output id="hourval"></output></div><input id="hour" type="range" min="0" max="23.99" step=".01">
+<div class="row"><label for="cycle">昼夜流转</label><input id="cycle" type="checkbox"></div>
+<div class="row"><label for="weather">天气</label><select id="weather"><option value="0">晴朗</option><option value="1">薄雾</option><option value="2">阵雨</option></select></div>
+<div class="row"><label for="quality">画质</label><select id="quality"><option value="0">轻量</option><option value="1">均衡</option><option value="2">精细</option></select></div>
+<div class="row"><label for="stats">帧率</label><input id="stats" type="checkbox"></div>
+<div class="row"><label for="sound">环境与动作音效</label><input id="sound" type="checkbox"></div>
+<button class="action" id="mapOpen"><i data-lucide="map"></i>校园地图</button>
+<button class="action" id="bus"><i data-lucide="bus"></i><span id="departure">乘坐校园接驳车</span></button>
+<button class="action" id="trial"><i data-lucide="bike"></i><span id="trialName"></span><small id="best"></small></button>
+<button class="action" id="warp"><i data-lucide="rotate-ccw"></i>返回图书馆</button>
+<button class="action" id="save"><i data-lucide="save"></i>保存进度</button>
+<button class="action primary close"><i data-lucide="play"></i>继续漫游</button>
+<button id="legal">作品署名与许可</button>
+</dialog>
+<dialog id="about"><div class="top"><h2>作品署名与许可</h2><button class="close" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></div><pre id="credits"><!--credits--></pre></dialog>
+<dialog id="atlas">
+<div class="top"><h2>校园地图</h2><small id="album"></small><button class="close" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></div>
+<canvas id="large" width="2160" height="1740"></canvas>
+<div id="places"></div>
+<div class="row"><span id="selection"></span><button id="unmark" title="清除标记" aria-label="清除标记"><i data-lucide="map-pin-off"></i></button><button class="primary" id="travel">快速前往</button></div>
+</dialog>
+<div id="boot">九龙湖漫游</div><output id="fps" hidden></output>
+<script>/*script*/</script></body></html>
