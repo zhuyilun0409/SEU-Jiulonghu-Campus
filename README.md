@@ -1,4 +1,4 @@
-# 九龙湖来信 · Letters from Jiulonghu
+# 九龙湖来信 v1.0 · Letters from Jiulonghu
 
 [![九龙湖来信 · 东南大学九龙湖校区 · 点击下载 45 秒横屏实机预告](docs/jiulonghu.jpg)](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)
 
@@ -74,9 +74,7 @@ npm test
 
 校园场景参考的航拍图片由东南大学信息科学与工程学院的张智豪和东南大学吴健雄学院的许斌玮提供。
 
-## 来源与许可
-
-校园场景改编自 dongbaiwei 的[《东南大学九龙湖校区数字重建》](https://github.com/dongbaiwei/SEU-Jiulonghu)，地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。感谢提供场景、摄影、字体、录音和开源工具的作者。
+## 许可
 
 项目原创程序采用 [MIT 许可](LICENSE)。场景、地图、第三方贴图、音频、字体等各有许可，详见 [NOTICE.md](NOTICE.md) 和游戏内的素材说明。游戏不代表东南大学，人物和对话为虚构，课表及场地请以学校实际安排为准。
 
