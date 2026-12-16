@@ -1,46 +1,79 @@
-# 九龙湖漫游 · SEU-Jiulonghu-Campus
+# 九龙湖来信 · Letters from Jiulonghu
 
-以东南大学九龙湖校区为原型的非官方单机校园沙盒。从李文正图书馆出发，沿中央大道骑车，去九曲桥看湖，或坐上七站环线接驳车。
+[![九龙湖来信 · 东南大学九龙湖校区 · 点击下载 45 秒横屏实机预告](docs/jiulonghu.jpg)](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)
 
-**[下载单文件 Demo](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/raw/refs/heads/main/output/九龙湖漫游.html)** · [Demo 文件页](output/九龙湖漫游.html) · [署名与来源](references/credits.txt)
+**[下载标准版](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html)　·　[高清版](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip)　·　[横屏实机预告](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)　·　[全部版本](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases)**
 
-下载后用支持 WebGL 2 的新版 Chrome 或 Edge 打开 HTML。场景、音效和运行库都在文件里，首次启动也无需联网，不用安装 Node.js 或启动服务器。GitHub 的代码预览页本身不会运行游戏。
+一款以**东南大学九龙湖校区**为背景的单机开放世界游戏。骑车过九曲桥，进教一上课，在健雄书院听讲座、约导师午谈。赶时间就直接选个落点瞬移，也可以飞到图书馆上空看校园全景。
 
-![图书馆前的第三人称视角](docs/library.jpg)
+个人非官方项目。校园建筑、室内布局和活动流程都做过游戏化改编。
 
-## 玩法
+## 怎么玩
 
-地图可标记目的地、快速前往 14 个地点。在地标附近拍照即可点亮留影记录。暂停菜单里可以参加中央大道骑行计时赛、乘坐接驳车、调整时间、天气和画质。
-
-| 操作 | 按键 |
+| 版本 | 下载后怎么打开 |
 | --- | --- |
-| 移动、转向 | WASD 或方向键 |
-| 跑步 / 跳跃 | Shift / 空格 |
-| 骑车、下车 / 制动 / 车铃 | B 或 F / 空格 / H |
-| 在接驳车旁上车、下车 | E |
-| 转动视角、调节距离 | 鼠标拖动、滚轮 |
-| 地图 / 拍照 / 暂停 | M / P / Esc |
+| [标准版 · 约 59 MB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html) | 保存 HTML 文件，用支持 WebGL 2 的桌面浏览器打开。建议第一次玩选这个版本。 |
+| [高清版 · 约 1.16 GB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip) | 先完整解压，再打开文件夹里的 HTML。请把 `packs` 留在 HTML 旁边。材质细节更多，对内存和图形性能要求也更高。 |
 
-网页版在浏览器本地保存进度，移动文件或清除浏览器数据可能导致进度不可见。场景以室外为主，建筑和道路经过简化，接驳路线为游戏设计，不能用于现实导航。
+两个版本玩法相同，均可离线运行，无需账号或服务器。请使用同一浏览器、同一文件路径继续游玩。浏览器的本地存储策略、无痕模式和清理网站数据都可能影响存档。标准版与高清版分开记录进度。
 
-![中央大道接驳车](docs/shuttle.jpg)
+**想逛校园**，按 **M** 看地图，按 **X** 选择地标、教学楼或地图上的落点。部分室内地点需要先在游戏里解锁。
+
+**想上课或参加书院活动**，按 **J** 打开校园日志。“旅程”显示下一步，“课表”可以选课，“书院”可以预约活动。到达指定位置后按 **E** 互动。课程和活动随学期开放。
+
+## 校园实机画面
+
+| 健雄书院 | 报告厅 · 大学十问 | 教一 · 算法设计与分析 |
+| :---: | :---: | :---: |
+| ![健雄书院门口](docs/academy.jpg) | ![人文讲座](docs/lecture.jpg) | ![课堂](docs/class.jpg) |
+| **九曲桥** | **湖畔秋色** | **飞行视角** |
+| ![九曲桥全景](docs/bridge.jpg) | ![金黄的树与倒影](docs/autumn.jpg) | ![校园上空的角色](docs/sky.jpg) |
+
+- **健雄书院**有自习、开会和喝咖啡的互动，还能参加 2 场人文讲座、6 门特色课程和 4 场导师交流。
+- **大学四年**包含军训、英语分级考试、学期和假期。大一至大三每学期选取一个代表周，共 57 门课、76 场课堂互动。大四没有固定课表。
+- **自由探索**可以切换两位角色，骑车、玩滑板、坐接驳车、飞行、拍照，调整时段、季节和天气。
+
+宣传片使用高清版实机画面，录制时隐藏了游戏界面，部分镜头使用了单独设置的摄影机。画面表现随设备和画质设置变化。
+
+## 操作速查
+
+| 按键 | 动作 | 按键 | 动作 |
+| --- | --- | --- | --- |
+| WASD / Shift | 移动 / 加速 | 鼠标拖动 / 滚轮 | 转动视角 / 调整距离 |
+| E | 与附近的人或物品互动、上下车 | J | 校园日志、课表、书院 |
+| M / X | 地图 / 瞬移 | B / K | 骑车 / 滑板 |
+| G | 开始或结束飞行 | 空格 / Q | 飞行上升 / 下降 |
+| C | 切换主角 | P | 拍照 |
+| I | 校园题字运镜 | Esc | 菜单或返回 |
 
 ## 从源码构建
 
-使用 Node.js 22 和 npm。仓库包含转换完成的校园资产，不需要重新运行 Blender。
+使用 Node.js 22.12 或更新版本。首次安装依赖需要网络。运行游戏无需启动本地服务。
 
 ```sh
 npm ci
 npm run build
+npm test
 ```
 
-输出为 `output/九龙湖漫游.html`。Apple Silicon Mac 可在安装 Xcode 命令行工具后运行 `npm run build:mac`，在本地构建 macOS 14+ 应用。该版本仅使用本地临时签名，未做 Apple 公证。原生应用把进度和相片保存在应用同级目录。
+- `npm run build` 生成 `output/九龙湖来信.html`。标准版所需运行资源已纳入仓库。
+- `npm run build:hd` 生成 `output/九龙湖来信高清版/九龙湖来信.html`。从同一版本的高清包中解压 `packs`，放在这个 HTML 旁。可选高清贴图分块单独随 Release 分发。
+- macOS 14 及以上、已安装 Xcode 命令行工具时，可用 `npm run build:mac` 或 `npm run build:mac:hd` 在本地生成应用。高清应用需要和 HTML、`packs` 保持同级。本地构建使用临时签名，应用把存档放在旁边的“九龙湖来信存档”目录。
+- `npm test` 检查课表、学期、活动和存档数据。先构建标准版，再用 `npm run test:game`、`npm run test:story` 做实机回归。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
 
-在装有 Chrome 的 Mac 上，运行 `npm test` 和 `npm run test:mobile` 可离线检查移动、地图、读档、计时赛与接驳车。测试使用临时浏览器环境。
+| 想改的内容 | 从这里读起 |
+| --- | --- |
+| 游戏循环、输入和碰撞 | [src/play.js](src/play.js) · [src/world.js](src/world.js) |
+| 课表、课堂和学期 | [src/semester-data.js](src/semester-data.js) · [src/year-courses.js](src/year-courses.js) · [src/year-plan.js](src/year-plan.js) |
+| 健雄书院 | [室内场景](src/academy-interior.js) · [活动脚本](src/year-activities.js) |
+| 地图与瞬移 | [src/map.js](src/map.js) · [src/blink.js](src/blink.js) · [落地特效](src/blink-arrival.js) |
+| 高清版 | [hd/src/game.js](hd/src/game.js) · [材质加载](hd/src/hd-stream.js) |
+| 离线打包 | [tools/build.mjs](tools/build.mjs) |
 
-## 资料与许可
+## 来源与许可
 
-- 三维场景改编自 dongbaiwei 的[《东南大学九龙湖校区数字重建》v1.0.0](https://github.com/dongbaiwei/SEU-Jiulonghu/releases/tag/v1.0.0)。作者有权授权的原创内容采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本项目转换、精简了场景网格，调整树木、光照和材质，并加入角色、物理、交通与交互。
-- 地图 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，由 dongbaiwei 整理，采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。[下载衍生地图数据](references/map-data.geojson)。
-- 建筑可视化参考 [KitaHare / 四牌楼建筑志](https://github.com/KitaHare/seu-sipailou-3d)。运行时使用 Three.js、Rapier 与 Lucide，许可文本随 Demo 提供，见暂停菜单的“作品署名与许可”。
-- 本作品与学校没有官方关联。校名、校徽、商标等第三方权利未获另行授权。公开仓库不改变各部分原有许可。
+校园场景改编自 dongbaiwei 的[《东南大学九龙湖校区数字重建》](https://github.com/dongbaiwei/SEU-Jiulonghu)，地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。感谢提供场景、摄影、字体、录音和开源工具的作者。
+
+项目原创程序采用 [MIT 许可](LICENSE)。场景、地图、第三方贴图、音频、字体等各有许可，详见 [NOTICE.md](NOTICE.md) 和游戏内的素材说明。游戏不代表东南大学，人物和对话为虚构，课表及场地请以学校实际安排为准。
+
+**English** · An unofficial, offline, single-player campus game set at Southeast University's Jiulonghu campus in Nanjing. Download the [standalone HTML](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html) and open it in a desktop browser with WebGL 2. The interface and dialogue are in Chinese.

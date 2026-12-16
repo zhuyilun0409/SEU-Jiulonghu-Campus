@@ -1,0 +1,22 @@
+/* An envelope over the lake, shared by the two offline editions. */
+#boot{
+  isolation:isolate;overflow:hidden;text-align:center;
+  background:radial-gradient(ellipse at 51% 67%,#88bdb4 0,#327678 33%,#123e4a 76%,#0a2834);
+  color:#fff9e6;letter-spacing:.025em;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font:500 clamp(17px,3vw,26px)/1.5 "Songti SC",serif;white-space:pre-line;padding:24px
+}
+#boot:before,#boot:after{content:"";position:absolute;pointer-events:none;z-index:-1;inset:65% 0 0}
+#boot:before{background:linear-gradient(#f7c47e66,#094759 13%,#082c39)}
+#boot:after{opacity:.46;background:repeating-radial-gradient(ellipse at 50% -15%,transparent 0 18px,#f8f1c629 19px,transparent 21px);transform:scaleX(6)}
+#boot .dispatch{transform:translateY(-12%);width:min(88vw,680px);margin:auto}
+#boot h1{font:400 clamp(42px,11vw,90px)/1.15 var(--brush);margin:.18em 0 .12em .1em;letter-spacing:.1em;text-shadow:0 4px 22px #14435360}
+#boot .emblem{display:block;margin:auto;width:3em;height:2.4em;stroke:currentColor;fill:none}
+#boot .foreign{font:italic clamp(16px,3vw,25px) Georgia,serif;letter-spacing:.065em}
+#boot .mail{position:absolute;inset:auto 0 max(6%,16px);display:grid;justify-items:center;gap:.75em;font:400 clamp(12px,1.7vw,16px) system-ui,sans-serif;letter-spacing:.12em}
+#boot .mail small{font-size:.75em;letter-spacing:.14em;color:#e4f3e1ba}
+#boot .mail i{height:1px;width:11rem;background:#ffffff2e;position:relative;overflow:hidden;margin-bottom:.35em}
+#boot .mail i:after{content:"";position:absolute;inset:0 50% 0 0;background:linear-gradient(90deg,transparent,#ffe4ac,transparent);animation:posting 1.8s infinite ease-in-out}
+@keyframes posting{from{transform:translateX(-100%)}to{transform:translateX(200%)}}
+@media(prefers-reduced-motion: reduce){#boot .mail i:after{animation:none;left:15%;right:15%}}
+@media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot .emblem{height:12vh}}
+#journal #entry .fromLake{font:500 16px/1.8 "Songti SC",Songti,serif;white-space:pre-line;margin:0 0 14px;color:inherit}

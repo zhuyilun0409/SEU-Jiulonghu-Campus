@@ -1,68 +1,50 @@
+import {topics,classmates} from './people/topics.js';
+import {colleges} from './taoyuan-plan.js';
 import * as T from 'three';
-import {makeActor} from './actor.js';
+import {lightPeople} from './night.js';
+import {population} from './people/population.js';
 import {rng} from './world.js';
-import {roads} from './map.js';
+import {places,$} from './map.js';
 
-export function students(scene,ground){
-  const rand=rng(1919),routes=[];
-  function lane(a,b,count){
-    const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
-    if(len<14)return;
-    for(let j=0;j<count;j++){
-      const side=rand()>.5?1:-1;
-      routes.push({a,len,x:dx/len,z:dz/len,speed:1.05+.68*rand(),phase:(j+.2+.6*rand())/count*len+(side>0?0:len),lane:side*rand()*.85,day:rand()});
+export function students(scene,ground,footpaths){
+  return population(scene,ground,footpaths,rng(1919),lightPeople);
+}
+
+export function conversation(state,notify){
+  let partner=null;
+  const dialog=$('chat');
+  dialog.addEventListener('close',()=>{partner=null});
+  function open(actor){
+    if(!actor?.root.visible||!actor.lane)return;
+    partner=actor;
+    const topic=topics[actor.lane.activity];
+    const [name,story,...ids]=topic?
+      [topic[0],topic[1],...topic[2].map(n=>places.findIndex(p=>p[0].includes(n))).filter(i=>i>=0)]:
+      actor.lane.taoyuan?
+      ['陶同学','从桃七走到中庭，面向桃八，左边是秉文的圆窗，右边白色雨棚下是健雄书院正门。',...colleges.map(n=>places.findIndex(p=>p[0]===n))]:
+      classmates[Math.floor(Math.abs(actor.lane.phase))%classmates.length];
+    const greeting=state.hour<6||state.hour>=18?'晚上好':state.hour<11?'早上好':'你好';
+    $('classmate').textContent=name;
+    $('line').textContent=greeting+'！'+story;
+    $('directions').replaceChildren();
+    for(const id of ids){
+      const pin=places[id],button=document.createElement('button');
+      button.className='action';button.textContent='问路 · '+pin[0];
+      button.onclick=()=>{
+        const dx=pin[1]-state.pos[0],dz=pin[2]-state.pos[1];
+        const dir=['北','东北','东','东南','南','西南','西','西北'][(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8];
+        const dist=Math.round(Math.hypot(dx,dz));
+        $('line').textContent=dist<20?'我们就在附近。':pin[0]+'在'+dir+'边，直线约 '+dist+' 米。我给你标在地图上吧？';
+        const mark=document.createElement('button');
+        mark.className='action primary';mark.textContent='标记目的地';
+        mark.onclick=()=>{state.pin=pin;dialog.close();notify('已标记 · '+pin[0])};
+        $('directions').replaceChildren(mark);
+      };
+      $('directions').append(button);
     }
+    dialog.showModal();
   }
-  for(const road of roads)for(let i=1;i<road.length;i++){
-    const p=road[i-1],q=road[i];
-    lane(p,q,Math.ceil(Math.hypot(p[0]-q[0],p[1]-q[1])/34));
-  }
-  // Walking routes in the library forecourt, central lawn, and by the pavilion.
-  for(const a of [-7.4,8.1]){
-    lane([a+4,83],[a+6.5,127],3);
-    lane([a-17,-298],[a-11,-164],4);
-  }
-  lane([-26,95],[33,91],4);lane([-18,87],[38,83],3);
-  const shirts=[0x486994,0x167d69,0xb9842a,0x713a58,0x596774,0xb18e70,0x306974,0x90402d];
-  const pool=Array.from({length:18},(_,i)=>{
-    const actor=makeActor(scene,shirts[i%shirts.length],false);
-    actor.root.scale.setScalar(.88+rand()*.13);
-    actor.root.visible=false;
-    return actor;
-  });
-  let nextScan=0;
-  function where(r,t){
-    const q=(t*r.speed+r.phase)%(2*r.len),u=Math.min(q,2*r.len-q);
-    r.px=r.a[0]+r.x*u-r.z*r.lane;
-    r.pz=r.a[1]+r.z*u+r.x*r.lane;
-    r.yaw=Math.atan2(-r.x,-r.z)+(q>r.len?Math.PI:0);
-  }
-  return (foot,time,hour,dt)=>{
-    if(time>=nextScan){
-      const busy=hour<6||hour>22?.11:hour<8||Math.abs(hour-12)<1||Math.abs(hour-17)<1?1:.78;
-      const near=[];
-      for(const r of routes){
-        where(r,time);
-        r.d=Math.hypot(foot.x-r.px,foot.z-r.pz);
-        if(r.d<78&&r.day<busy)near.push(r);
-      }
-      const chosen=near.sort((a,b)=>a.d-b.d).slice(0,pool.length);
-      for(const actor of pool)if(!chosen.includes(actor.lane))actor.lane=null;
-      for(const r of chosen)if(!pool.some(a=>a.lane===r))pool.find(a=>!a.lane).lane=r;
-      nextScan=time+.36;
-    }
-    for(const actor of pool){
-      const r=actor.lane;
-      actor.root.visible=!!r;
-      if(!r)continue;
-      where(r,time);
-      const height=ground(r.px,r.pz,2.2);
-      if(height==null||height>1.65){actor.root.visible=false;continue}
-      actor.root.position.set(r.px,height+.015,r.pz);
-      actor.root.rotation.y=r.yaw;
-      actor.animate(dt,r.speed,false,false);
-    }
-  };
+  return {open,get partner(){return partner}};
 }
 
 export function contactShadow(scene){

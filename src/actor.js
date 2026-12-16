@@ -1,7 +1,10 @@
+import {registerPlayer} from './character-preload.js';
+import {playerCycle} from './player-cycle.js';
+import {lightPeople} from "./night.js";
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {V as v3} from './student-geometry.js';
-import {student} from './student.js';
+import {student} from './songfeng.js';
 
 const mats=new Map(),shapeCache=new Map();
 function shape(parent,geo,key,color,x,y,z){
@@ -28,32 +31,14 @@ function rod(p,c,a,b,r){
   return m;
 }
 const ink=0x1b2331,ivory=0xfff4db,tan=0xf3b68c,leather=0x362a2f,pack=0x214053;
-function bike(parent,col){
-  const p=group(parent),wheels=[];
-  for(const d of [-1,1]){
-    const w=group(p,0,.346,d*.55);
-    wheels.push(w);
-    for(const [radius,tube,c] of [[.319,.026,ink],[.291,.01,ivory]]){
-      shape(w,()=>new T.TorusGeometry(radius,tube,7,40),'tire'+radius,c,0,0,0).rotation.y=Math.PI/2;
-    }
-    for(let i=0;i<8;i++)rod(w,0x999da2,[0,0,0],[0,.29*Math.cos(i*.7854),.29*Math.sin(i*.7854)],.004);
-    rod(p,col,[0,.345,d*.55],[0,.32,.02],.02);
-    rod(p,col,[0,.345,d*.55],[0,.845,d===1?.12:-.46],.021);
-  }
-  rod(p,col,[0,.32,.02],[0,.87,.13],.03);
-  rod(p,col,[0,.32,.02],[0,.8,-.46],.033);
-  rod(p,col,[0,.74,.1],[0,.8,-.46],.027);
-  rod(p,ink,[0,.81,-.46],[0,1.05,-.42],.023);
-  rod(p,ink,[-.29,1.05,-.42],[.29,1.05,-.42],.022);
-  box(p,leather,0,.89,.1,.2,.065,.27,.032);
-  box(p,0xff4527,0,.76,.21,.105,.06,.03);
-  return {p,wheels};
-}
-
 export function makeActor(scene,shirt=0xdb4b31,player=true) {
-  if(player)return student(scene,bike);
+  if(player){
+    const avatar=student(scene,playerCycle);
+    registerPlayer(scene,avatar.root);
+    avatar.ready=avatar.ready.then(()=>lightPeople(avatar.root,scene));
+    return avatar;
+  }
   const root=group(scene),hips=group(root),body=group(hips),legs=[],arms=[];
-  const cycle=player?bike(root,0xffb822):null;
   box(body,shirt,0,.29,0,.436,.61,.299,.097);
   box(body,ink,0,.045,0,.415,.1,.285,.03);
   ball(body,shirt,0,.57,.07,.25,.118,.2);
@@ -104,11 +89,9 @@ export function makeActor(scene,shirt=0xdb4b31,player=true) {
       arm.rotation.x=riding?1.03:-.55*moving*j-.08-.36*moving-b*.74;
       fore.rotation.x=riding?.39:.21+moving*.71+b;
     }
-    if(cycle){
-      cycle.p.visible=riding;
-      if(riding)for(const wheel of cycle.wheels)wheel.rotation.x-=speed*dt/.35;
-    }
+
   }
+  lightPeople(root,scene);
   animate(0,0,false,false);
   return {root,animate};
 }

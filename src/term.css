@@ -1,0 +1,30 @@
+#quest{position:absolute;top:99px;left:var(--pad);min-height:57px;height:auto;max-width:300px;border:0;border-left:3px solid #efbe6e;border-radius:0 6px 6px 0;text-align:left;display:flex;align-items:center;gap:11px;padding:9px 13px;background:#102f31de;box-shadow:0 3px 20px #0d2b3333;color:#fff}
+#quest:hover{background:#124744f5}#quest svg{width:19px;color:#ffd389;flex:none}#quest small{font-size:12px;line-height:1.5;color:#f9cf8a;display:block;font-weight:550}#quest strong{font-size:15px;line-height:1.52;display:block}#quest distance{font-size:12px;white-space:nowrap;color:#ddd}
+#journal,#episode{color:#1a393a;padding:0;border:1px solid #ffffff70;border-radius:8px;background:#f5f4ee;overflow-y:auto;max-height:90dvh;width:min(478px,92vw);box-shadow:0 14px 76px #0823256b;touch-action:pan-y}
+#journal::backdrop,#episode::backdrop{background:#091e2357;backdrop-filter:blur(2px)}
+#journal .top,#episode .top{padding:20px 22px;background:#12413d;color:white;margin:0;gap:8px}#journal small,#episode small{font-size:12px;font-weight:600;color:#ffdb99;letter-spacing:0}#journal h2,#episode h2{margin:4px 0 0;font-size:24px;line-height:1.35;letter-spacing:0;font-family:'Songti SC','STSong',serif}
+#journal .close,#episode .close{background:#ffffff17;border-color:#ffffff66;color:#fff;height:36px;min-width:36px;width:36px;flex:none}
+#entry,#message{padding:18px 22px 20px}#entry h3{margin:0 0 6px;font-size:18px;color:#1d514c}#entry p,#message p{font-size:15px;line-height:1.8;color:#354848;margin:6px 0 15px;white-space:pre-line}
+#journal nav{display:flex;margin:0 22px;gap:20px;border-bottom:1px solid #284c451f}#journal nav button{background:none;color:#6c7772;border:0;border-radius:0;padding:0 2px;font-size:14px;height:47px}#journal nav [aria-pressed=true]{color:#096253;box-shadow:inset 0 -3px #1e8170;font-weight:bold}
+#journal .choices,#episode .choices{display:flex;flex-wrap:wrap;gap:9px}#journal .choices button,#episode .choices button,#entry .course{background:#e2e9e2;color:#1c5955;border-radius:5px;min-height:42px;height:auto;line-height:1.45;padding:10px 14px;font-size:14px;border:0;font-weight:600}
+#journal .choices button:first-child,#episode .choices button:first-child{background:#116259;color:#fff}
+#journal .choices button:hover,#episode .choices button:hover,#entry .course:hover{filter:brightness(.92)}
+#entry .course{display:flex;width:100%;border-radius:0;background:none;justify-content:space-between;text-align:left;padding:14px 0;align-items:center;gap:8px;border-bottom:1px solid #21494721}#entry .course span{display:block;font-size:13px;font-weight:500;color:#5a6a65;line-height:1.7}#entry .course b{font-size:16px}#entry .course em{color:#9d571e;font-weight:600;font-size:12px;font-style:normal}
+#entry .rubric{font-size:13px;color:#865021;font-weight:600;margin-top:15px;border-top:1px solid #a67f443b;padding-top:13px;line-height:1.65}
+#episode{margin:auto auto max(6vh,25px);width:min(588px,92vw)}#episode .top{padding:15px 22px}#episode h2{font-size:20px}#message p{font-size:16px}#message{padding-top:12px}
+#termMenu{background:#25635b}#mentorChat #checkin{border-color:#f1c16c;background:#174d46;color:#ffe6ad;margin:0 0 8px;min-height:39px;height:auto;padding:8px 5px}
+#fps{top:170px}
+#playerChoice{display:flex;background:#071f21;border-radius:6px;padding:3px;gap:2px}
+#playerChoice button{height:32px;width:65px;border:0;border-radius:4px;background:none;font-size:14px}
+#playerChoice button[aria-pressed=true]{background:#f7d898;color:#173b38;font-weight:650}
+#swapPlayer{height:42px;min-width:42px;width:42px;background:#0c292be0;color:#f5d297}
+#swapPlayer:hover{background:#1b5150}
+@media(max-width:700px){#swapPlayer{min-width:36px;width:36px;height:36px}#place{max-width:calc(100vw - 204px)}#place span,#area{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:376px){#time svg,#place>svg{display:none!important}#time{padding:0 7px}#place{max-width:calc(100vw - 178px)}}
+#episode[data-office=true]::backdrop{background:transparent;backdrop-filter:none}
+body:has(#episode[open][data-office=true]) #hud,body:has(#mentorChat[open]) #hud{display:none}
+@media(max-width:760px){#fps{top:193px}}
+#hud:has(#deskBar.engaged) #quest,#hud:has(#ride:not([hidden])) #quest{display:none}
+#deskBar.lesson #deskInfo{width:min(380px,35vw)}#deskBar.lesson #deskLine{white-space:normal;font-size:15px;line-height:1.5}
+@media(pointer:coarse),(max-width:760px){#quest{left:auto;right:var(--pad);top:85px;max-width:calc(100% - 150px);gap:6px;padding:7px 9px;min-height:45px}#quest svg{width:15px}#quest strong{font-size:13px}#quest small{font-size:11px}#quest distance{display:none}#hud:has(#target:not([hidden])) #quest{top:139px}#deskBar.lesson #deskInfo{width:100%;min-width:0}#hud:has(.lesson.engaged) #controls{visibility:hidden}#hud:has(.lesson.engaged) #stick{opacity:.3}}
+@media(max-height:520px){#quest{top:68px;max-width:244px}#quest small{display:none}#episode{margin:auto}#deskBar.lesson #deskLine{font-size:13px}}

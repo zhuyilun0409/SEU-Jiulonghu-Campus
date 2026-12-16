@@ -1,0 +1,115 @@
+#journal{width:min(558px,94vw);border-radius:13px;background:#fbf8ef;border-color:#ede7d4;overscroll-behavior:contain;overflow:hidden}
+#journal[open]{display:flex;flex-direction:column}
+#journal .top,#journal nav{flex:none}
+#journal .top,#episode .top{background:linear-gradient(110deg,#143d39,#1a5753);padding:15px 23px}
+#journal .top small{letter-spacing:1px;color:#eed19c}
+#journal h2{font-size:22px}
+#journal nav{justify-content:space-between;gap:0;margin:0 22px}
+#journal nav button{min-width:0;flex:1;height:45px;font-size:15px;letter-spacing:1px}
+#entry{overflow:auto;overscroll-behavior:contain;min-height:0;touch-action:pan-y;padding-top:16px}
+#entry h3{font-size:18px;line-height:1.55;font-weight:700}
+#entry p,#message p{overflow-wrap:anywhere;white-space:pre-line}
+#entry .folio{overflow:hidden;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;background:linear-gradient(104deg,#f2e9d5 12%,#f7f2e6 60%,#d1e7df);border:1px solid #cdbf9d7a;border-radius:5px;padding:16px 19px;min-height:122px;margin:0 0 18px}
+#entry .folio svg{position:absolute;width:53%;right:-2%;bottom:0;height:auto;z-index:-1}
+#entry .folio small{font-size:12px;color:#8c5325;letter-spacing:.1em}
+#entry .folio strong{color:#133c39;font:700 25px/1.42 'Songti SC',STSong,serif;max-width:66%;text-shadow:1px 1px #fff3d4}
+#entry .folio span{font:550 12px/1.45 system-ui;color:#526d63;font-variant-numeric:tabular-nums}
+#entry .threads{display:flex;align-items:center;justify-content:space-between;margin:3px 0 18px;color:#6a7e76;position:relative;font-size:12px}
+#entry .threads:before{content:"";background:#cdd9cd;height:1px;width:97%;position:absolute}
+#entry .threads span{padding:5px 7px;background:#fbf8ef;position:relative;border:1px solid #bac8ba99;border-radius:3px;white-space:nowrap}
+#entry .threads .now{color:#f7efcf;background:#20544f;border-color:transparent}
+#entry .threads .past{color:#196053;border-color:#e2e7d9;background:#e8ecdf}
+#entry .aside,#message .aside{line-height:1.65;color:#597068;font-size:13px;margin:9px 0 11px;overflow-wrap:anywhere}
+#entry .weekday{font-size:13px;color:#905627;font-weight:650;letter-spacing:1px;background:#e7d9be66;margin:18px 0 0;padding:5px 9px}
+#entry .weekStrip,#message .tenfold{display:flex;gap:4px;margin:10px 0 15px}
+#entry .weekStrip button,#message .tenfold button,#message .listening button{height:auto;min-height:36px;min-width:0;padding:4px 1px;background:#e6e9df;border:1px solid transparent;border-radius:4px;font-size:13px;font-weight:600;flex:1;color:#386059}
+#entry .weekStrip [aria-pressed=true],#message .tenfold [aria-pressed=true]{background:#1f5c52;color:#fff8e0}
+#message .tenfold .penciled{box-shadow:inset 0 -3px #da934a}
+#entry .course{padding:13px 6px;border-radius:4px}
+#entry .course div{min-width:0;overflow-wrap:anywhere}
+#entry .course span{font-size:13px;margin-top:4px;color:#526b64}
+#entry .course em{white-space:nowrap;flex:none}
+#entry>.course+.choices,#entry>.rubric+.choices{margin-top:15px}
+#entry .course:hover,#entry .weekStrip button:hover,#message .tenfold button:hover{filter:brightness(.94);background:#dde8df;color:#134e44}
+#episode[data-view]:not([data-view=""]){margin:auto auto max(4vh,18px);width:min(672px,94vw);max-height:58dvh;background:#fbf8f1f7;border-radius:12px;border:1px solid #fff9ed}
+#episode[data-view]:not([data-view=""])::backdrop{backdrop-filter:none;background:linear-gradient(0deg,#06181872,transparent 80%)}
+body:has(#episode[open][data-view]:not([data-view=""])) #hud{display:none!important}
+#episode[data-view]:not([data-view=""]) .top{padding:12px 21px}
+#episode[data-view]:not([data-view=""]) h2{font-size:21px}
+#episode #message p{line-height:1.67}
+#message .backToPaper{background:none;color:#195e53;height:auto;padding:8px 4px;margin-top:12px;border:none;font-size:14px}
+#message .inscription{display:block;min-width:0;width:100%;font-size:16px;padding:10px 12px;background:#fffef9;color:#253e3d;margin:8px 0 15px;outline-offset:2px;border:1px solid #a2bdb6;border-radius:4px;user-select:text;touch-action:manipulation}
+#message .listening{margin:0 0 12px;display:flex;align-items:flex-start;gap:13px}
+#message .listening button{flex:0 0 auto;padding:5px 10px;max-width:42%;font-size:13px}
+#message .listening details{font-size:13px;line-height:2.4;color:#27675b}
+#message .listening details p{font-size:14px}
+#message summary{cursor:pointer}
+#message .beats{display:flex;gap:6px;margin-bottom:6px}
+#message .beats span{background:#ebe6d9;border-radius:5px;flex:1;text-align:center;padding:10px 3px;font-weight:600}
+#message .beats .hit{background:#197267;color:white}
+#message .beats+small{color:#365e57;display:block;margin-bottom:12px}
+#message .beats~.choices button{flex:1}
+#quest{max-width:294px}
+#quest strong{max-width:206px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quest div{min-width:0}
+#quest distance:empty{display:none}
+#quest small{white-space:nowrap}
+#journal button:focus-visible,#episode button:focus-visible{outline:2px solid #da9d51;outline-offset:2px}
+@media(max-width:530px){
+  #journal .top,#episode .top,#entry,#message{padding:13px 15px}
+  #journal nav{margin:0 14px}
+  #journal nav button{font-size:14px;height:43px}
+  #entry .folio{min-height:102px;padding:13px}
+  #entry .folio strong{font-size:21px}
+  #entry .folio svg{width:48%;right:-4%}
+  #entry .threads{font-size:11px}
+  #entry .threads span{padding:4px}
+  #journal .choices button,#episode .choices button{font-size:14px;padding:8px 10px}
+  #entry .course b{font-size:15px}
+  #entry .course span{font-size:12px}
+  #episode[data-view]:not([data-view=""]) .top{padding:12px 15px}
+  #episode[data-view]:not([data-view=""]) h2{font-size:19px}
+  #episode #message p{font-size:15px}
+  #entry .weekStrip button,#message .tenfold button{font-size:12px;white-space:nowrap}
+  #quest{max-width:calc(100% - 150px)}#quest strong{max-width:100%}
+}
+@media(max-height:560px) and (min-aspect-ratio:1.45){
+  #episode[data-view]:not([data-view=""]){max-height:91dvh;width:51vw;margin:auto 3vw auto auto}
+  #journal .top{padding-top:7px;padding-bottom:7px}
+  #journal .top small{display:none}
+  #journal nav button{height:36px}
+}
+#pairTalk{position:absolute;transition:background .14s;z-index:3;transform:translate(-50%,-100%);height:32px;min-width:0;background:#352230eb;border:1px solid #ffc6b8;color:#ffefdf;box-shadow:0 3px 13px #091f3240;font-size:13px;font-weight:600;padding:4px 12px;border-radius:22px;white-space:nowrap}
+#pairTalk::before{content:"";height:8px;width:8px;background:#ef9e93;display:inline-block;transform:rotate(45deg);margin-right:6px}
+#pairTalk:hover{background:#783d50}
+#entry .feeling{position:relative;height:6px;border-radius:6px;background:#eddad2;overflow:hidden;margin:-19px 0 16px}
+#entry .feeling span{display:block;height:100%;background:linear-gradient(90deg,#c7705b,#ac435e)}
+#entry .memory{border-left:2px solid #d4ad80;margin:9px 0 15px 5px;padding:0 11px;font-size:14px;line-height:1.7}
+#entry .memory small{color:#94613b;font-size:12px}
+#entry .course:disabled{opacity:.62}
+#entry .filmstrip{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:16px 0 20px}
+#entry .print,#entry .keepsake{background:#fffef9;box-shadow:0 2px 8px #53371918;border:1px solid #bcb5885e;border-radius:3px;display:block;color:#345854;text-align:left;padding:7px;height:auto;min-width:0}
+#entry .print:hover{box-shadow:0 4px 14px #22160922}
+#entry .print img,#entry .keepsake img,#entry .missing div{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:1px}
+#entry .print span{font-size:13px;font-weight:650;line-height:1.5;display:block;padding:9px 2px 4px}
+#entry .missing div{background:repeating-linear-gradient(128deg,#f1ecdc,#f1ecdc 8px,#f0ead7 8px,#f0ead7 9px);display:grid;place-items:center;color:#6b746b;font-size:13px}
+#entry .keepsake{padding:10px;margin:8px 0 14px;transform:rotate(-.55deg)}
+#entry .keepsake figcaption{font:600 20px/1.6 'Kaiti SC',STKaiti,serif;text-align:center;margin:11px auto 5px}
+@media(max-width:480px){#entry .print span{font-size:12px}#entry .filmstrip{gap:7px}#entry .print{padding:4px}#entry .keepsake figcaption{font-size:18px}}
+#journal .takeRole,#episode .takeRole{margin-left:auto;min-width:0;flex:none;font-size:12px;line-height:1.3;border-color:#fff5;background:#fff1;border-radius:20px;height:32px;color:#fbe8ba;padding:0 12px;white-space:nowrap}
+#episode .top>div:first-child,#journal .top>div:first-child{min-width:0}
+#episode .top>div:first-child small{word-break:normal}
+#episode .takeRole:hover,#journal .takeRole:hover{background:#ffffff28}
+@media(max-width:450px){#journal .takeRole,#episode .takeRole{height:32px;padding:0 8px;font-size:11px}#episode .top .close,#journal .top .close{min-width:30px;width:30px;height:30px}#episode .top small,#journal .top small{font-size:11px}}
+/* Two seats at the front of the hall, with an unobstructed stage. */
+#episode[data-view="lectern"]:not([data-view=""]){
+  width:max-content;max-width:97vw;padding:7px;margin:auto auto max(3dvh,12px);
+  background:#112d2ee8;border-radius:28px;border:1px solid #ead9b080;box-shadow:0 6px 26px #1f1f1230
+}
+#episode[data-view="lectern"]:not([data-view=""])::backdrop{background:none}
+#episode[data-view="lectern"]:not([data-view=""]) .top,#episode[data-view="lectern"] #message p{display:none}
+#episode[data-view="lectern"] #message{padding:0;margin:0}
+#episode[data-view="lectern"] #message .choices{gap:6px;margin:0;justify-content:center}
+#episode[data-view="lectern"] #message .choices button{border-radius:23px;padding:5px 16px;border:0;min-height:37px;font-size:14px}
+#episode[data-view="lectern"] #message .choices button:first-child{background:#ffffff19;color:#ffedcc}
+#episode[data-view="lectern"] #message .choices button:last-child{background:#f3e3c6;color:#203d36}

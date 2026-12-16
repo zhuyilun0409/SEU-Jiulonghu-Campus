@@ -1,4 +1,4 @@
-九龙湖漫游 · 单机校园沙盒
+九龙湖来信 · 单机校园沙盒
 个人非官方项目，不代表学校。展示效果与真实校园存在差异，勿用于实地导航。
 
 三维场景改编自《东南大学九龙湖校区数字重建》v1.0.0
@@ -14,6 +14,75 @@ https://www.openstreetmap.org/copyright
 https://github.com/dongbaiwei/SEU-Jiulonghu/blob/main/docs/map-data.geojson
 源数据副本：references/map-data.geojson。以图书馆为本地坐标原点投影，仅在内存中绘制地图和采样路线。
 
+九龙湖实拍材质 · 摄影：来斤小仓鼠吧 / Wikimedia Commons
+下列照片及本版从照片裁切、透视校正、去光照、调色、平铺和推导法线所得的贴图按 CC BY-SA 4.0 提供：https://creativecommons.org/licenses/by-sa/4.0/
+2019-09-20 图书馆角楼及广场 https://commons.wikimedia.org/wiki/File:Lie_Mo_Tie_Library_in_Southeast_University_Jiulonghu_Campus.jpg
+2020-09-27 图书馆草坪 https://commons.wikimedia.org/wiki/File:Mochtar_riady_library_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 教学楼连廊 https://commons.wikimedia.org/wiki/File:Ambulatory_in_teaching_buildings_of_southeast_university_jiulonghu_campus.jpg
+2020-09-27 桃园新食堂 https://commons.wikimedia.org/wiki/File:New_canteen_of_peach_yard_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 桃园宿舍 https://commons.wikimedia.org/wiki/File:Dormitories_of_peach_yard_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 机械学院楼 https://commons.wikimedia.org/wiki/File:School_of_machanical_engineering_in_southeast_university_jiulonghu_campus.jpg
+教学楼一庭院、食堂挑梁、图书馆角楼、机械楼花箱等细节按照片与原模型艺术化改编，非精确测绘。摄影者未参与制作或背书。
+
+建筑材质 · Poly Haven，CC0：https://polyhaven.com/license
+Granite Tile 04 · Amal Kumar · https://polyhaven.com/a/granite_tile_04
+Concrete Wall 004 · Charlotte Baglioni、Dario Barresi · https://polyhaven.com/a/concrete_wall_004
+Beige Wall 001 · Dimitrios Savva、Rico Cilliers · https://polyhaven.com/a/beige_wall_001
+Grey Roof Tiles · Rob Tuytel · https://polyhaven.com/a/grey_roof_tiles
+Rectangular Facade Tiles 02 · Charlotte Baglioni · https://polyhaven.com/a/rectangular_facade_tiles_02
+Wood Table 001 · Dimitrios Savva、Rico Cilliers · https://polyhaven.com/a/wood_table_001
+Asphalt 02 · Rob Tuytel · https://polyhaven.com/a/asphalt_02
+游戏中重新调色、合并法线与粗糙度通道。这些是通用材质，并非校园建筑实拍贴图。
+
+云层素材 · Greg Zaal、Jarod Guest · Poly Haven，CC0
+https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
+仅取天空半球的云层明暗，非九龙湖实拍天空。图书馆南广场绿化根据历史照片估算，未逐株测绘。
+
 渲染：Three.js r180
 物理：Rapier 3D 0.19.0 (https://github.com/dimforge/rapier.js)
 图标：Lucide 0.548.0
+
+角色与校园生活
+本作虚构教师与两位主角的脸部网格、五官、表情和发型均由本项目制作。主角的皮肤、虹膜和发色使用了项目原创角色设定稿的局部色彩。
+松风使用 pixiv VRoid Studio 的 HairSample_Male 基础骨骼与服装网格，单独调整肩颈、卫衣版型和印花。部分同学沿用样例面部。早期版本还使用了 HairSample_Female。两个样例的模型元数据均标记为 CC0。
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use
+https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Male.vrm
+https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Female.vrm
+学校与人物均为游戏化表现。角色、课表、班号和房间号经过虚构处理。游戏未收录真人照片或录音。
+
+九龙湖来信 · JH01 班
+每学期选取一个虚构教学周，课程互动、模拟试题、人物关系、书院任务、口述内容及十问便笺均为原创。故事把 2024 年秋季的新生讲座放在本届学生的大一上。导师和同学为虚构角色。松风与南枝共用基础骨骼和服装资源，各有独立的造型、表情与动作状态。
+
+东南大学 2023—2024 学年校历、新生军训与学院英语分班考试安排
+https://seugs.seu.edu.cn/_upload/article/files/33/7f/684f5710431d99dec0ee3d22a577/a0916e6f-4493-4e0f-bf9a-523d68a67253.pdf
+https://news.seu.edu.cn/5495/list39.psp
+https://wjx.seu.edu.cn/2023/0828/c21077a461479/page.htm
+
+健雄书院 · 2024 年 10 月 19 日人文讲座《大学十问》与江南园林讲座
+https://wjx.seu.edu.cn/gjxm/list7.htm
+https://wjx.seu.edu.cn/jxsy2/list17.psp
+
+游戏采用虚构主讲人和原创问题，不代表真实讲座内容。
+
+吴健雄学院特色课程、写作与交流及书院导师交流时间
+https://wjx.seu.edu.cn/2020/0525/c65590a330581/page.htm
+https://wjx.seu.edu.cn/2020/0304/c21084a319360/page.htm
+https://wjx.seu.edu.cn/gjxm/list2.htm
+https://wjx.seu.edu.cn/dsjl/list12.psp
+
+九龙湖 · 建筑题字
+本版的建筑文字按 Ma Shan Zheng 开放字体重新排印，门牌、校名和建筑只用于游戏内的地点识别。字体许可见本页末尾。
+
+沿途选站与互动导览受到 TomLee0616《湖光之上》的启发。路线、地点镜头与游戏内的引导程序为本版独立设计。
+https://tomlee0616.github.io/seu-jiulonghu/
+
+声景 · 环境录音
+以下素材用于模拟校园氛围，录音地点均不在本校。处理包含选段、均衡、循环交叉淡化、单声道压缩和游戏内距离混音。环境人声叠加多段错时录音，不包含游戏台词。脚步、车铃、下课铃、风、雨、喷泉及部分鸟叫由本项目合成。
+stephan · Restaurant ambience · PDSounds 274 · 公有领域
+https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg
+ezwa · Birds singing in garden · PDSounds 128 · 公有领域
+https://commons.wikimedia.org/wiki/File:Birds_singing_in_garden.ogg
+Vitalie Ciubotaru · Singing cicada audio · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Singing_cicada_audio.ogg
+对该蝉鸣录音的剪辑与循环版本亦采用 CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/

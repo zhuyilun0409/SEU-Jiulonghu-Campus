@@ -1,3 +1,4 @@
+import {collegeAt} from './taoyuan-plan.js';
 import * as T from 'three';
 import {places,$} from './map.js';
 
@@ -51,7 +52,12 @@ export function explore(scene,state,notify,store,ground){
       }
     },
     stamp(foot){
-      const place=places.find(([,x,z])=>Math.hypot(x-foot.x,z-foot.z)<48);
+      const campusRoom=foot.y<3&&collegeAt(foot.x,foot.z);
+      let place=campusRoom&&places.find(p=>p[0]===campusRoom),best=place?0:48;
+      for(const pin of places){
+        const d=Math.hypot(pin[1]-foot.x,pin[2]-foot.z);
+        if(d<best){place=pin;best=d}
+      }
       if(!place)return;
       if(!state.album.includes(place[0])){
         state.album.push(place[0]);store();

@@ -1,0 +1,126 @@
+#blink{width:50px;height:50px;color:#fae9ae;background:radial-gradient(ellipse at 50% 0%,#266c70,#133c43 85%);border-color:#ffe7a9b0;position:relative;box-shadow:0 0 0 3px #c7f9f31c}
+#blink svg{width:27px;height:27px}
+#blink span{position:absolute;bottom:-4px;right:-5px;font-size:10px;color:#ffefb2;background:#193e3c;line-height:15px;width:16px;border-radius:4px;border:1px solid #e8dfac77}
+#blink:hover{filter:brightness(1.22)}
+#blinkInMap{border-radius:5px;height:35px;min-width:68px;font-size:14px;color:#ffe6a4;border-color:#ffdf914a;padding:0 10px;gap:5px;background:#31676077}
+#blinkInMap svg{width:18px}
+#blinkWindow{width:min(1160px,96vw);padding:18px 20px 20px;border:1px solid #bdcfa977;background:linear-gradient(117deg,#183f40,#0c282b 72%);border-radius:15px;max-height:96dvh;box-shadow:0 12px 84px #061925b0;color:#fffaf0;overflow:auto;overscroll-behavior:contain}
+#blinkWindow::backdrop{background:#06191d98}
+#blinkWindow .top{gap:12px;margin-bottom:14px}
+#blinkWindow .top small{color:#d9cb9d;font-weight:550;margin-right:auto;letter-spacing:1.2px}
+#blinkTitle{display:flex;align-items:center;gap:12px;font:400 30px/1.23 var(--brush),serif;color:#fae9bd;margin:0}
+#blinkTitle svg{width:30px;height:30px}
+#blinkWindow .close{height:37px;width:37px;min-width:37px;background:#ffffff10}
+.foldMap{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:19px;height:min(631px,calc(95dvh - 96px));min-height:290px}
+.chartArea{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;border-radius:9px;overflow:hidden;background:#203f3a;box-shadow:inset 0 0 0 1px #fff3be39}
+#blinkChart{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none;min-width:0;min-height:0}
+#blinkChart.grabbing{cursor:grabbing}
+.magnify{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:5px}
+.magnify button{width:36px;min-width:36px;height:35px;border-color:#fff5ce9d;background:#103634ed;box-shadow:0 1px 5px #11362e25;border-radius:6px;font-size:20px;color:#fff9d7}
+.magnify button:last-child{font-size:12px}
+.magnify button:hover{background:#26716a}
+.hintStrip,.hintStrip span,.finder,.blinkDecide,.blinkDecide>div,.blinkWhere{display:flex;align-items:center}
+.hintStrip{font-size:12px;justify-content:space-between;line-height:35px;padding:0 14px;color:#d9e5d6;white-space:nowrap}
+.hintStrip i{margin:0 4px 0 10px;height:9px;width:9px;border-radius:50%;display:inline-block;border:1px solid #fff;background:#225d9d}
+.hintStrip i:nth-child(2){background:#a03458}
+.hintStrip i:nth-child(3){background:#d37d3a}
+.foldPanel{display:flex;min-height:0;min-width:0;flex-direction:column;gap:12px}
+.finder{padding:0 10px;gap:8px;background:#ffffff10;color:#aecdc4;border-radius:6px;border:1px solid #bddec533;flex:none}
+.finder:focus-within{border-color:#fde1a0}
+.finder svg{width:17px}
+#blinkQuery{color:ivory;font:inherit;font-size:14px;background:none;outline:none;border:0;width:100%;min-width:0;height:39px;cursor:text;user-select:text}
+#blinkQuery::placeholder{color:#b1c9c3}
+#blinkTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#blinkTabs button,.blinkDecide button{font-size:14px;min-width:0;height:35px;padding:0 7px;border-radius:6px;border:0;color:#d7e5df;background:#bdecd10f;white-space:nowrap}
+#blinkTabs button[aria-pressed=true],.blinkDecide button[aria-pressed=true]{background:#235e58;color:#ffe4a8;font-weight:650;box-shadow:inset 0 0 0 1px #8fb99b80}
+#blinkPlaces{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;touch-action:pan-y;scrollbar-color:#48726b #162f2e;scrollbar-width:thin}
+#blinkPlaces p{font-size:14px;line-height:1.75;color:#c3d9cc}
+#blinkPlaces .blinkItem{padding:0 10px;gap:7px;background:none;justify-content:space-between;border:0;border-radius:4px;width:100%;height:39px;min-height:33px;border-bottom:1px solid #ffffff15;font-size:14px;text-align:left}
+.blinkItem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blinkItem small{font-size:12px;color:#b6d4cb;white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+#blinkPlaces button:hover,#blinkTabs button:hover,.blinkDecide button:hover{background:#265651}
+#blinkPlaces button[aria-pressed=true]{background:#27675f;color:#ffefcb}
+#blinkPlaces button[data-key=peer]{color:#ffccd6}
+#blinkPlaces button[data-key=back]{color:#ffe1a0}
+#blinkCard{padding:11px 12px 12px;border-radius:9px;border:1px solid #ebb35a62;background:linear-gradient(126deg,#fcf6df,#eee5cf);color:#173d3a}
+.blinkWhere,.blinkDecide{justify-content:space-between;gap:7px}
+.blinkWhere>div{min-width:0}
+#blinkName,#blinkHint{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#blinkName{font:700 18px/1.5 "Songti SC",STSong,serif}
+#blinkHint{color:#566d64;font-size:12px;line-height:1.8}
+#blinkHint.issue{color:#963b30}
+#blinkFav{height:36px;min-width:36px;width:36px;border:1px solid #a4763245;border-radius:50%;color:#935525;background:none;font-size:22px}
+#blinkFav[aria-pressed=true]{color:#bf7218}
+.blinkDecide{margin-top:10px}
+.blinkDecide>div{gap:3px;flex:1;border-radius:6px;background:#0c3a3514;padding:3px}
+.blinkDecide button{background:none;color:#38524b;flex:1}
+#blinkGo{height:41px;background:#ab4f28;color:#fff6db;letter-spacing:2px;gap:7px;flex:.92;font-size:16px;font-weight:650}
+#blinkGo:not(:disabled):hover{filter:brightness(1.08)}
+#blinkWindow button:disabled{cursor:default;opacity:.44}
+@media(max-width:780px),(max-height:570px){
+ #blink{width:43px;height:43px;min-width:43px}
+ #blinkWindow{padding:12px;width:96vw;border-radius:10px}
+ #blinkWindow .top{gap:8px;margin-bottom:8px}
+ #blinkWindow .top small{font-size:11px}
+ #blinkTitle{font-size:23px;gap:7px}
+ #blinkTitle svg{width:23px}
+ #blinkWindow .close{width:32px;height:32px;min-width:32px}
+ .foldMap{gap:9px;grid-template-columns:minmax(0,1fr) min(46vw,311px);height:calc(95dvh - 69px)}
+ .foldPanel{gap:7px}
+ .magnify{top:7px;right:7px;gap:4px}
+ .magnify button{height:31px;min-width:32px;width:32px}
+ .hintStrip{font-size:11px;line-height:26px;padding:0 7px}
+ .hintStrip i{margin-left:5px}
+ #blinkQuery{font-size:16px;height:36px}
+ #blinkPlaces .blinkItem{height:35px}
+ #blinkTabs button{height:31px;font-size:13px}
+ #blinkCard{padding:7px 9px 9px}
+ #blinkName{font-size:16px}
+ .blinkDecide{margin-top:4px}
+ .blinkDecide button{height:31px}
+ #blinkGo{height:37px}
+ #blinkInMap svg{display:none}
+ #blinkInMap{min-width:42px;padding:0 6px;height:32px}
+ #atlas .top{gap:6px}
+}
+@media(max-width:805px) and (orientation:portrait){
+ .foldMap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,39%) minmax(0,1fr);height:min(959px,calc(95dvh - 73px))}
+ #blinkWindow{padding:10px 11px}
+ .foldPanel{gap:6px}
+ #blinkTabs{gap:4px}
+}
+@media(max-width:372px){
+ .hintStrip span:last-child{display:none}
+ #blinkWindow .top small{letter-spacing:0}
+ #atlas #album{font-size:9px;margin-right:auto}
+}
+@media(max-height:670px){
+ .foldPanel{gap:5px}
+ #blinkTabs button{height:27px;font-size:12px}
+ #blinkTabs{gap:3px}
+ #blinkQuery{height:31px}
+ #blinkCard{padding:5px 8px 7px}
+ .blinkDecide{margin-top:4px}
+ #blinkName{font-size:15px;line-height:1.3}
+ #blinkHint{line-height:1.55}
+ .blinkDecide button{height:28px}
+ #blinkGo{height:34px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #blinkWindow{padding:6px 9px}
+ #blinkWindow .top{margin:0 0 4px}
+ .foldMap{height:calc(95dvh - 53px);min-height:230px}
+ .hintStrip{display:none}
+ .chartArea{grid-template-rows:minmax(0,1fr)}
+}
+@media(pointer:coarse),(max-width:700px){
+ #blink span{display:none}
+}
+@media(max-width:465px) and (pointer:coarse){
+ #controls:not(.onBus) #blink{position:absolute;right:53px;bottom:58px}
+ #controls:not(.onBus) #shoot{position:absolute;right:0;bottom:58px}
+ #controls.flying #height,#controls:not(.onBus) #speed{bottom:110px;right:0}
+}
+@media(max-width:350px) and (pointer:coarse){
+ #controls:not(.onBus) #blink{right:50px}
+}

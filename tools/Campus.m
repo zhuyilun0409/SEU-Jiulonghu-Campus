@@ -47,10 +47,11 @@
 - (void)applicationDidFinishLaunching:(NSNotification *)note {
     self.testing=[NSProcessInfo.processInfo.arguments containsObject:@"--smoke"];
     NSURL *base=NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
-    self.store=[base URLByAppendingPathComponent:self.testing ? @"test-session" : @"存档与照片" isDirectory:YES];
+    self.store=[base URLByAppendingPathComponent:self.testing ? @"test-session" : @"九龙湖来信存档" isDirectory:YES];
     [NSFileManager.defaultManager createDirectoryAtURL:self.store withIntermediateDirectories:YES attributes:nil error:NULL];
     self.game=[NSBundle.mainBundle URLForResource:@"campus" withExtension:@"html"];
     WKWebViewConfiguration *cfg=[WKWebViewConfiguration new];
+    if(self.testing) cfg.preferences.inactiveSchedulingPolicy=WKInactiveSchedulingPolicyNone;
     cfg.websiteDataStore=[WKWebsiteDataStore nonPersistentDataStore];
     [cfg.userContentController addScriptMessageHandler:self name:@"campus"];
     NSData *data=[NSData dataWithContentsOfURL:self.saveURL];
@@ -66,7 +67,7 @@
     self.view=[[WKWebView alloc] initWithFrame:frame configuration:cfg];
     self.view.navigationDelegate=self;
     self.window=[[NSWindow alloc] initWithContentRect:frame styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskResizable|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
-    self.window.title=@"九龙湖漫游";
+    self.window.title=@"九龙湖来信";
     self.window.contentMinSize=NSMakeSize(740,480);
     self.window.releasedWhenClosed=NO;
     self.window.contentView=self.view;
@@ -75,7 +76,7 @@
     [self.window makeFirstResponder:self.view];
     if (self.testing) {
         [self.window orderBack:nil];
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 24*NSEC_PER_SEC),dispatch_get_main_queue(),^{ NSLog(@"Timeout loading game"); exit(3); });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 90*NSEC_PER_SEC),dispatch_get_main_queue(),^{ NSLog(@"Timeout loading game"); exit(3); });
     } else {
         [self.window makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
@@ -83,17 +84,21 @@
     [self.view loadFileURL:self.game allowingReadAccessToURL:self.game];
 }
 
-- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
-    if (!self.testing) return;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5*NSEC_PER_SEC),dispatch_get_main_queue(),^{
-        NSString *probe=@"(()=>{if(!window.qa)return {error:window.bootError||document.querySelector('#boot')?.textContent};document.getElementById('shoot').click();document.getElementById('save').click();return {pos:qa.state.pos,drawn:qa.renderer.info.render.triangles,restored:!!window.offlineSave}})()";
+- (void)probeGame {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC/2),dispatch_get_main_queue(),^{
+        NSString *probe=@"(()=>{if(!window.qa){let failure=window.bootError||document.querySelector('#boot')?.textContent;return window.bootError||failure?.includes('加载失败')?{error:failure}:{loading:true}}document.getElementById('shoot').click();document.getElementById('save').click();return {pos:qa.state.pos,drawn:qa.renderer.info.render.triangles,restored:!!window.offlineSave}})()";
         [self.view evaluateJavaScript:probe completionHandler:^(id r,NSError *error){
+            if (!error && [r[@"loading"] boolValue]) { [self probeGame]; return; }
             NSLog(@"Smoke: %@ %@",r,error);
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_SEC),dispatch_get_main_queue(),^{
                 exit(error || ![r[@"drawn"] integerValue] || ![NSFileManager.defaultManager fileExistsAtPath:self.saveURL.path] ? 2 : 0);
             });
         }];
     });
+}
+
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+    if (self.testing) [self probeGame];
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app {return YES;}
@@ -113,11 +118,11 @@ int main(int argc,const char *argv[]){
         Campus *delegate=[Campus new];
         app.delegate=delegate;
         NSMenu *menu=[NSMenu new], *file=[NSMenu new];
-        NSMenuItem *item=[menu addItemWithTitle:@"九龙湖漫游" action:NULL keyEquivalent:@""];
+        NSMenuItem *item=[menu addItemWithTitle:@"九龙湖来信" action:NULL keyEquivalent:@""];
         item.submenu=file;
         [file addItemWithTitle:@"全屏" action:@selector(toggleFullScreen:) keyEquivalent:@"f"];
         [file addItemWithTitle:@"关闭" action:@selector(performClose:) keyEquivalent:@"w"];
-        [file addItemWithTitle:@"退出九龙湖漫游" action:@selector(terminate:) keyEquivalent:@"q"];
+        [file addItemWithTitle:@"退出九龙湖来信" action:@selector(terminate:) keyEquivalent:@"q"];
         app.mainMenu=menu;
         [app run];
     }

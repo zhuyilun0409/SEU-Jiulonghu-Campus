@@ -1,11 +1,23 @@
 {
   "name": "seu-jiulonghu-campus",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "description": "九龙湖来信 · Letters from Jiulonghu",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "build": "node tools/build.mjs",
+    "build:hd": "node tools/build.mjs --hd",
     "build:mac": "node tools/mac.mjs",
-    "test": "node tests/play.mjs",
-    "test:mobile": "node tests/play.mjs mobile"
+    "build:mac:hd": "node hd/tools/mac.mjs",
+    "test": "node tests/year-data.mjs",
+    "test:game": "node tests/term.mjs && node tests/blink.mjs && node tests/duet.mjs",
+    "test:story": "node tests/year-journey.mjs",
+    "test:mobile": "node tests/term.mjs --mobile --direct",
+    "test:pixels": "node tests/blink-pixels.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.0",

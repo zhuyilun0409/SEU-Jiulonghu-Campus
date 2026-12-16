@@ -1,0 +1,47 @@
+.map-tabs button{min-width:0;white-space:nowrap}
+#cycleTrip,#cycleStops{display:flex;flex:1;flex-direction:column;min-height:0}
+#cycleTrip{gap:10px}
+.cycleHead{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px}
+.cycleHead span{font:400 28px/1.25 var(--brush)}
+.cycleHead small,#cycleCounter{color:var(--brass);font-variant-numeric:tabular-nums;font-size:12px}
+#cycleStops{overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#cycleStops button{background:transparent;border:0;border-radius:6px;flex:1;min-height:48px;justify-content:flex-start;text-align:left;padding:5px 11px 6px 0;gap:12px;position:relative}
+#cycleStops button:hover{background:#fff1}
+#cycleStops button[aria-pressed=true]{background:#ffffff16;color:var(--accent)}
+#cycleStops b{font:600 12px/28px "Helvetica Neue",system-ui;font-variant-numeric:tabular-nums;width:30px;text-align:center;margin-left:8px;border-radius:50%;border:1px solid #accbbc;color:#fff3d0}
+#cycleStops button:not(:last-child):after{content:"";position:absolute;left:23px;top:calc(50% + 16px);height:calc(100% - 32px);width:1px;background:#9abdb690}
+#cycleStops button[aria-pressed=true] b{border-color:var(--accent);background:var(--accent);color:#122d30}
+#cycleStops span{font-size:16px;font-weight:550;line-height:1.36}
+#cycleStops small{display:block;font:400 12px/1.4 Georgia,serif;color:#c0d6ce}
+#cycleStops em{margin-left:auto;font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:#d7e6db}
+#cycleTrip p{font-size:13px;line-height:1.65;margin:0;color:#d0e0d6}
+#cycleStart{flex-shrink:0;min-height:40px}
+#cycleGuide{display:flex;align-items:center;gap:8px;position:absolute;left:50%;transform:translateX(-50%);top:var(--pad);min-width:294px;padding:9px 10px 12px 17px;background:#0a292ce3;border-radius:9px;overflow:hidden;box-shadow:0 3px 21px #05192524}
+#cycleLabel{flex:1;white-space:nowrap}
+#cycleCounter{display:block;letter-spacing:.055em;font:500 11px/1.5 "Helvetica Neue","PingFang SC",sans-serif}
+#cycleNext{font-weight:550;line-height:1.6}
+#cycleAuto,#cycleEnd{height:34px;min-width:34px;background:transparent;border:0;font-size:13px}
+#cycleAuto{border:1px solid #f3d69a94;border-radius:18px;padding:0 13px;color:#fce4ae}
+#cycleAuto:hover,#cycleEnd:hover{background:#fff2}
+#cycleEnd svg{width:17px}
+.cycleTrack{position:absolute;bottom:0;left:0;right:0;height:3px;background:#aec6b836}
+#cycleBar{height:100%;background:#f5cc79;transform:scaleX(0);transform-origin:left}
+#hud:has(#cycleGuide:not([hidden])) :is(#quest,#target){display:none}
+body:has(#cycleGuide:not([hidden])) #fps{top:102px}
+@media(max-height:614px),(max-width:800px){
+ #cycleTrip{gap:5px}#cycleTrip p{font-size:12px;line-height:1.38}
+ #cycleStops button{min-height:42px;gap:9px}#cycleStops span{font-size:14px}
+ .cycleHead{margin:0}.cycleHead span{font-size:22px}#cycleStart{height:38px;min-height:34px}
+}
+@media(max-width:640px),(max-height:450px){
+ .map-tabs button{font-size:13px;gap:4px}#cycleTrip p{display:none}
+ #cycleStops small{font-size:11px}
+}
+@media(max-width:370px){.map-tabs svg,#cycleStops small{display:none}}
+@media(max-width:960px){
+ #cycleGuide{min-width:238px;left:auto;right:var(--pad);transform:none;top:83px;padding:6px 6px 9px 11px;gap:4px}
+ #cycleNext{font-size:12px}#cycleCounter{font-size:10px}#cycleAuto{padding:0 9px;font-size:12px}
+ body:has(#cycleGuide:not([hidden])) #fps{top:145px}
+}
+@media(max-width:380px){#cycleGuide{min-width:0;right:6px}#cycleNext{font-size:11px}#cycleEnd{min-width:25px}}
+@media(max-height:450px){#cycleGuide{top:66px}body:has(#cycleGuide:not([hidden])) #fps{top:123px}}

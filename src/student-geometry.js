@@ -65,6 +65,17 @@ const cache=new Map();
 const levels=new T.DataTexture(new Uint8Array([76,88,103,150,187,201,208,216]),8,1,T.RedFormat);
 levels.magFilter=T.NearestFilter;levels.minFilter=T.NearestFilter;levels.needsUpdate=true;
 const paint=new T.MeshToonMaterial({vertexColors:true,gradientMap:levels,side:T.DoubleSide});
+// A cool shadow plane and narrow reflected edge keep dark cloth legible at game-camera distance.
+paint.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+    float plane=dot(normal,normalize(vec3(-.48,.65,.59)));
+    float lightBand=smoothstep(.03,.10,plane);
+    float rim=smoothstep(.62,.94,1.-abs(dot(normal,normalize(vViewPosition))));
+    vec3 under=vec3(.59,.68,.83);
+    outgoingLight*=mix(under,vec3(1.06,1.04,1.),lightBand);
+    outgoingLight+=vec3(.029,.048,.065)*rim*(.56+.44*lightBand);
+    #include <opaque_fragment>`);
+};
 const stroke=new T.MeshBasicMaterial({color:0x171c2c,side:T.BackSide});
 stroke.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed = position + normal * 0.00122;')};
 
@@ -77,9 +88,11 @@ export function part(parent,id,build,outline=false){
       g.translate(x,y,z);
       if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
       g.deleteAttribute('uv');
-      const c=new T.Color(color),colors=new Float32Array(g.attributes.position.count*3);
-      for(let i=0;i<colors.length;i+=3)c.toArray(colors,i);
-      g.setAttribute('color',new T.BufferAttribute(colors,3));
+      if(color!==null){
+        const c=new T.Color(color),colors=new Float32Array(g.attributes.position.count*3);
+        for(let i=0;i<colors.length;i+=3)c.toArray(colors,i);
+        g.setAttribute('color',new T.BufferAttribute(colors,3));
+      }
       layers.push(g);
     }
     const ball=(c,x,y,z,w,h,d,rotation)=>append(new T.SphereGeometry(1,14,10).scale(w,h,d),c,x,y,z,rotation);

@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
 import {strict as assert} from 'node:assert';
 import {resolve} from 'node:path';
-const url=pathToFileURL(resolve('output/九龙湖漫游.html')).href+'#qa';
+const url=pathToFileURL(resolve('output/九龙湖来信.html')).href+'#qa';
 const browser=await chromium.launch({channel:'chrome',headless:true,chromiumSandbox:true,args:['--enable-gpu','--use-angle=metal'],artifactsDir:resolve('.tmp')});
 try{
  const mobile=process.argv.includes('mobile');

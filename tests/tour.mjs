@@ -10,7 +10,7 @@ try{
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-  await page.goto(pathToFileURL(resolve('output/九龙湖漫游.html')).href+'#qa');
+  await page.goto(pathToFileURL(resolve('output/九龙湖来信.html')).href+'#qa');
   await page.waitForFunction(()=>window.qa);
   if(detail){
     await page.evaluate(()=>{const el=document.querySelector('#quality');el.value='2';el.dispatchEvent(new Event('change'))});

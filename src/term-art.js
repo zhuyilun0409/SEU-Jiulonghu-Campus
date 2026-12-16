@@ -1,0 +1,226 @@
+import * as T from 'three';
+import R from '@dimforge/rapier3d-compat';
+import {kit,pi,V} from './academy-kit.js';
+import {studyPartner} from './songfeng.js';
+import {deskPose} from './indoor-pose.js';
+import {destinations,plans} from './term-plan.js';
+import {campus,axis} from './taoyuan-plan.js';
+
+export const wall=0xf2f0e9,metal=0x59636a,ink=0x26373d,oak=0xc59466,trim=0xd3d5d1,mint=0x27766d;
+export const half=pi/2;
+export function print(parent,x,y,z,w,h,a,paint,res=768){
+  const c=document.createElement('canvas');c.width=res;c.height=Math.round(res*h/w);
+  const ctx=c.getContext('2d');ctx.scale(c.width/1000,c.height/(1000*h/w));
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const face=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,toneMapped:false}));
+  face.position.set(x,y,z);face.rotation.y=a;parent.add(face);
+  const draw=fn=>{ctx.save();fn(ctx,1000*h/w);ctx.restore();tex.needsUpdate=true};
+  draw(paint);return {face,draw};
+}
+export function text(c,s,x,y,size,color='#fff',font='system-ui',max=950){
+  c.fillStyle=color;c.font=`600 ${size}px ${font}`;c.fillText(s,x,y,max);
+}
+export function plant(k,x,z,h,y=0){
+  const {cylinder,part,pipe,rand}=k,d=h*.32;
+  cylinder(0xe3d8c2,x,y+d*.46,z,d,d*.92);cylinder(0x574331,x,y+d*.93,z,d*.92,.013);
+  cylinder(0xb3a695,x,y+.04*d,z,d*1.06,d*.08,'metal');
+  for(let j=0;j<21;j++){
+    const a=j*2.4,b=rand()*.89+.3,r=h*Math.sin(b)*.3;
+    const tip=[x+Math.sin(a)*r,y+h*(.36+.48*Math.cos(b)),z+Math.cos(a)*r];
+    pipe(0x507139,[x,y+d*.89,z],tip,.0042*h,'paint');
+    part('leaf','paint',[0x3d7551,0x518449,0x729452][j%3],...tip,.124*h,.405*h,.039*h,new T.Quaternion().setFromEuler(new T.Euler(b,a,.09,'YXZ')));
+  }
+  if(y===0)k.solid(x,d/2,z,d,d,d);
+}
+export function books(k,x,y,z,count,side=false){
+  const colors=[0x264b68,0xa95342,0xe2e1c9,0x547b77,0xe2b969,0xd5d5cc,0x5d5973];
+  for(let i=0;i<count;i++){
+    const h=.176+k.rand()*.121,n=i*.044;
+    k.box(colors[Math.floor(k.rand()*7)],x+(side?0:n),y+h*.5,z+(side?n:0),side?.179:.041,h,side?.041:.179);
+    k.box(0xf3efe5,x+(side?-.091:n),y+h*.68,z+(side?n:.091),side?.005:.034,.019,side?.034:.005);
+  }
+}
+export function furnitureSeat(k,x,z,yaw,type,colour,occupied=false){
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  function piece(kind,col,u,y,v,w,h,d,mat='paint'){
+    k.part(kind,mat,col,x+u*c+v*s,y,z-u*s+v*c,w,h,d,yaw);
+  }
+  for(const t of [-1,1]){
+    piece('box',metal,t*.215,.234,0,.031,.43,.034,'metal');
+    piece('box',metal,t*.215,.033,0,.042,.039,.493,'metal');
+    piece('box',metal,t*.196,.607,.194,.027,.352,.041,'metal');
+    for(const v of [-.187,.187])piece('stem',ink,t*.215,.026,v,.07,.052,.07);
+  }
+  piece('soft',colour,0,.45,0,.49,.087,.45);
+  piece('soft',colour,0,.795,.226,.504,.394,.065);
+  piece('soft',0x404d51,0,.918,.226,.173,.032,.073);
+  k.solid(x,.478,z,.469,.956,.465,yaw);
+  if(!occupied)k.sit(x,z,yaw,yaw,type);
+  k.pool(x,z,.57,.47);
+}
+
+// The window view is geometry, so parallax and sunlight survive camera movement.
+export function studio(world,seats,id){
+  let seed=plans[id].x;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const spec=plans[id],k=kit(world,seats,random,spec.x),{box,part,pipe,scene,group}=k;
+  scene.name=spec.title;const height=id==='suite'?6:0;
+  const fill=new T.HemisphereLight(0xfffefd,0xd4d6d6,1.8),sun=new T.DirectionalLight(0xffeac7,2.2);
+  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  const width=id==='suite'?7:18;
+  Object.assign(sun.shadow.camera,{left:-width,right:width,top:width,bottom:-width,near:.3,far:67});
+  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.014;sun.shadow.bias=-.00032;
+  sun.target.position.set(spec.x,0,0);scene.add(fill,sun,sun.target);
+  const night=new T.Color(0x173052),daySky=new T.Color(0xaacff0);
+  scene.background=new T.Color();scene.fog=new T.FogExp2(0xd7e4e8,.011);
+  box(0x839953,0,-height-.17,0,128,.25,115,'outside');
+  for(const s of [-1,1]){
+    const z=s*27;
+    box(0xdcc9ad,0,9.2-height,z,95,18.4,6,'outside');
+    for(let j=0;j<6;j++){
+      const y=1.7+j*3.04-height;
+      box(0x405965,0,y,z-s*3.01,94,1.71,.11,'outside');
+      box(0xe2e0d6,0,y-1,z-s*3.34,95,.2,.9,'outside');
+      for(let q=-17;q<=17;q++){
+        box(0xd8d3c6,q*2.7,y,z-s*3.09,.26,1.84,.18,'outside');
+        box(0x82999d,q*2.7+1.35,y,z-s*3.08,.07,1.8,.16,'outside');
+      }
+    }
+    for(let i=-6;i<=6;i++){
+      const x=i*4.82+random(),v=(13.5+random()*4)*s,H=4.2+random()*2.3-height*.44;
+      pipe(0x6c5741,[x,-height,v],[x,H,v],.18,'outside');
+      for(let j=0;j<38;j++){
+        const a=2.4*j,r=2.7*random();
+        part('leaf','outside',[0x367159,0x759248,0x597938,0x93a64e][j%4],x+Math.sin(a)*r,H+2.3*random()-r*.34,v+Math.cos(a)*r,2.17,1.68+random(),2.22,a,false);
+      }
+    }
+  }
+  const anim=[];let elapsed=0;
+  function person(x,z,yaw,shirt,hair,stand=false){
+    const model=studyPartner(group,{standing:stand,shirt,hair}),pose=deskPose(model.root);
+    model.root.position.set(x,0,z);model.root.rotation.y=yaw;
+    const phase=6*random();
+    anim.push(t=>{
+      const a=t+phase;model.animate(a);
+      if(!stand){
+        pose.posture(1,-.13,-.16+.11*Math.sin(a*.96),.12*Math.cos(a*.72));
+        pose.right(V(.16,.847,-.359),.29);pose.left(V(-.217,.819,-.38),.1);
+      }else{
+        pose.posture(1,-.05,.026*Math.sin(a),.28*Math.sin(a*.72),.07+.06*Math.cos(a*14));
+        pose.right(V(.294,1.28+.15*Math.sin(a*2),-.301),.32);
+      }
+    });
+    if(stand)k.solid(x,.84,z,.44,1.68,.44);
+    return model;
+  }
+  function finish(){
+    k.finish();
+    return {scene,group,update(dt,state,day){
+      elapsed+=dt;k.day.value=day;
+      scene.background.copy(night).lerp(daySky,day);scene.fog.color.copy(scene.background);
+      sun.position.set(spec.x+Math.cos((state.hour-6)*pi/12)*10,9+4*day,-21);
+      sun.intensity=(.11+day*2.04)*(state.weather?.33:1);
+      fill.intensity=1.32+.66*day;fill.color.set(day<.28?0xffe7cd:0xfffef9);
+      for(const fn of anim)fn(elapsed,state,day);
+    }};
+  }
+  return Object.assign(k,{finishRoom:finish,anim,person});
+}
+
+export function outdoorSigns(scene,world,ground){
+  const items=[];
+  function display(x,z,yaw,build){
+    const g=new T.Group();g.position.set(x,ground(x,z,2.1)??.16,z);g.rotation.y=yaw;scene.add(g);
+    const box=(col,u,y,v,w,h,d)=>{
+      const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:col}));
+      m.position.set(u,y,v);m.castShadow=true;g.add(m);return m;
+    };
+    build(g,box);items.push(g);g.visible=false;return g;
+  }
+  let volunteer;
+  const tent=display(...campus(2.05,59.86),axis,(g,b)=>{
+    for(const u of [-1.75,1.75])for(const z of [-1.15,1.15])b(0xe9e9e4,u,1.25,z,.042,2.5,.042);
+    const top=new T.Mesh(new T.CylinderGeometry(.32,1,1,4).rotateY(pi/4),new T.MeshStandardMaterial({color:0xa52632}));
+    top.scale.set(2.87,.63,2);top.position.y=2.85;g.add(top);
+    b(0x982535,0,2.426,0,4.06,.34,2.84);
+    print(g,0,2.427,1.427,4,.33,0,c=>{c.fillStyle='#972232';c.fillRect(0,0,1000,90);text(c,'吴健雄学院     /     迎新引导处',159,60,54,'#fff5df')});
+    b(0x17645d,0,.407,.56,2.71,.805,.763);b(wall,0,.82,.56,2.76,.042,.81);
+    print(g,0,.445,.95,2.69,.648,0,c=>{
+      c.fillStyle='#10615b';c.fillRect(0,0,1000,260);text(c,'2023   /   WELCOME',44,65,43,'#efd3a0');text(c,'健雄书院    ↑    直行',42,188,95);
+    });
+    for(let i=0;i<3;i++)b([wall,0x983637,0xfff6d3][i],-.64,.85+i*.036,.62,.42,.032,.28);
+    b(0xb03633,.73,1,.48,.34,.31,.074);
+    print(g,.73,1,.52,.338,.29,0,(c,h)=>{c.fillStyle='#aa2a39';c.fillRect(0,0,1000,h);text(c,'志愿者',56,552,288)},256);
+    volunteer=studyPartner(g,{standing:true,shirt:0xff6454,hair:0xf4cc90});
+    volunteer.root.position.set(.12,0,-.16);volunteer.root.rotation.y=pi;
+  });
+  const desk=tent.localToWorld(V(0,.415,.56));
+  world.createCollider(R.ColliderDesc.cuboid(1.355,.415,.383).setTranslation(desk.x,desk.y,desk.z).setRotation(tent.quaternion));
+  for(const [p,a,label,sub,col] of [[destinations.dorm,axis,'桃园八舍   C','TAOYUAN    /    C    ·    3F    310','#205d5d'],[destinations.teaching,.0627,'教  一','J1      /      TEACHING   BUILDING    01','#7c3436']]){
+    const dorm=p===destinations.dorm;
+    const [x,z]=dorm?campus(16,-39.14):[345.3,71.78];
+    const door=display(x,z,a,(g,b)=>{
+      const marker=new T.Mesh(new T.RingGeometry(.92,.968,56),new T.MeshBasicMaterial({color:0xffda7f,side:T.DoubleSide}));
+      marker.rotation.x=-half;marker.position.set(0,.055,2.38);g.add(marker);
+      if(!dorm)return;
+      b(0xd9d5c4,0,3.22,0,4.95,.24,1.82);b(0x303f43,0,2.843,.53,4.18,.656,.166);
+      print(g,0,2.845,.62,4.14,.619,0,(c,h)=>{
+        c.fillStyle=col;c.fillRect(0,0,1000,h);c.textAlign='center';text(c,label,500,87,79,'#fff1d6');text(c,sub,500,130,27,'#f2d09d');
+      });
+      for(const s of [-1,1]){
+        b(0xa39784,1.91*s,1.37,.28,.34,2.76,.69);
+        b(0x354c53,.85*s,1.26,.195,1.69,2.52,.15);
+        b(0x729098,.85*s,1.39,.283,1.56,2.08,.026);
+        b(0x314145,.85*s,.92,.321,1.68,.1,.045);b(0xe4cc99,.168*s,1.25,.38,.042,.64,.05);
+      }
+    });
+    if(dorm)world.createCollider(R.ColliderDesc.cuboid(2.04,1.48,.53).setTranslation(x,1.48,z).setRotation(door.quaternion));
+  }
+  return (p,t,inside)=>{
+    for(const g of items)g.visible=!inside&&g.position.distanceToSquared(p)<92**2;
+    if(tent.visible)volunteer.animate(t);
+  };
+}
+
+export function reception(scene,world){
+  const parent=new T.Group();scene.add(parent);parent.name='健雄书院 · JH01 报到席';
+  parent.position.set(2400-13.934,0,-1.645);
+  function block(x,y,z,w,h,d,color){
+    const part=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color}));
+    part.position.set(x,y,z);part.castShadow=true;parent.add(part);return part;
+  }
+  block(0,.38,0,2.453,.76,.501,0x174a48);block(0,.785,0,2.51,.059,.566,0xd3ad7b);
+  world.createCollider(R.ColliderDesc.cuboid(1.24,.398,.266).setTranslation(parent.position.x,.398,parent.position.z));
+  const front=print(parent,0,.399,.255,2.448,.667,0,()=>{});
+  const screen=print(parent,.814,1.794,-.802,3.88,1.828,0,()=>{},1280);
+  const side=print(parent,-2.359,.695,-.177,.596,.727,-half,()=>{},512);
+  const sign=print(parent,.843,.947,.106,.574,.22,0,()=>{},512);
+  block(.843,.926,.061,.582,.229,.079,0x1d4d51);
+  for(let i=0;i<3;i++)block(-.676,.829+.027*i,.012,.324,.027,.237,[0x7d332f,0xf6edde,0xe3c79d][i]);
+  for(let i=0;i<5;i++)block(-.047,.819+i*.004,.063,.345,.004,.223,0xfaf6e9).rotation.y=.137*i;
+  block(.238,.831,.086,.023,.022,.195,0x173450).rotation.y=.51;
+  block(.423,.825,-.023,.093,.016,.119,0xb5362b);
+  block(.423,.877,-.023,.058,.094,.064,0x9f322f);
+  let registered;
+  return done=>{
+    if(registered===done)return;registered=done;
+    front.draw((c,h)=>{
+      c.fillStyle='#0d5650';c.fillRect(0,0,1000,h);text(c,'东南大学   /   吴健雄学院',47,74,41,'#ebce93');
+      text(c,done?'健雄书院    ·    课程咨询':'新生报到    /    JH01 班',45,201,79,'#fff7e5');
+    });
+    side.draw((c,h)=>{
+      c.fillStyle='#893438';c.fillRect(0,0,1000,h);c.textAlign='center';
+      text(c,done?'健雄书院':'新生报到',500,392,187,'#fff1da');text(c,done?'课程咨询':'JH01',500,727,188,'#ffd9a2');
+    });
+    screen.draw((c,h)=>{
+      c.fillStyle='#f6efdf';c.fillRect(0,0,1000,h);c.fillStyle='#80302f';c.fillRect(0,0,1000,82);
+      text(c,'东南大学      /      健雄书院',41,56,36,'#fff7dc');
+      for(let j=0;j<8;j++){
+        c.beginPath();c.arc(818,493,87+j*33,0,2*pi);c.lineWidth=4;c.strokeStyle='#d5b9866b';c.stroke();
+      }
+      text(c,done?'积 健 为 雄':'欢迎新同学',48,262,105,'#18534d','"Kaiti SC",serif');
+      text(c,done?'吴健雄学院   ·   学业交流':'2023 级     /     JH01 班新生报到',54,374,44,'#864532');
+    });
+    sign.draw((c,h)=>{c.fillStyle='#923c3c';c.fillRect(0,0,1000,h);text(c,done?'学业咨询':'JH01 班',92,273,192,'#fff9db')});
+  };
+}

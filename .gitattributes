@@ -1,4 +1,11 @@
-output/*.html binary linguist-generated=true
 assets/*.gz binary
+hd/lib/*.gz binary
 assets/*.json linguist-generated=true
+hd/src/hd-scans.json linguist-generated=true
 docs/*.jpg binary
+docs/*.webp binary
+docs/*.gif binary
+*.geojson linguist-generated=true
+
+# Preserve upstream font license verbatim.
+references/MaShanZheng-OFL.txt -whitespace

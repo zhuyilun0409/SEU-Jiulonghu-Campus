@@ -1,10 +1,29 @@
+import {rideSheet} from './ride-ui.js';
+import {autumnPlaces,drawAutumn} from './autumn-plan.js';
+import {bridgePin,bridgeWalk} from './lake-bridge.js';
+import {peachPlaces,peachMatch,drawCourt,districtAt} from './taoyuan-plan.js';
+import {drawLab,lab,labFootprints} from './engineering.js';
+import {drawAxis} from './axis-garden.js';
 import geo from '../references/map-data.geojson';
+import {gatePlaces} from './gates.js';
+import {routes} from './routes.js';
+import {courtLocations} from './academics.js';
+import {destinations,termMatch} from './term-plan.js';
 export const $=s=>document.getElementById(s);
 export const places=[
  ['李文正图书馆',6,119,.059],['至善亭',-18,-278,.07],['纪忠楼',-353,134,0],['九龙湖体育馆',710,192,0],
- ['南门',34,678,Math.PI],['焦廷标馆',630,-25,0],['梅园',571,408,-1.51],['桃园',511,-158,-Math.PI/2],['橘园',-574,565,.03],
- ['人文社科科研楼',-329,-185,-.65],['教学区',402,85,.06],['橘园田径场',-380,698,Math.PI],['东门',972,68,-Math.PI/2],
- ['九曲桥',-182,-54,Math.PI-.4]
+ ['南门',43.7,770,.063],['焦廷标馆',630,-25,0],['梅园',571,408,-1.51],['桃园',511,-158,-Math.PI/2],['橘园',-574,565,.03],
+ ['人文社科科研楼',-329,-185,-.65],['教学区',402,85,.06],['橘园田径场',-380,698,Math.PI],gatePlaces[0],
+ bridgePin,...gatePlaces.slice(1),
+ ['中央大草坪',14,220,.063],['游泳馆',777,-14,0],['大学生活动中心',650,-140,Math.PI],
+ destinations.teaching,['教学楼8',449,-135,Math.PI],['行政办公楼',-80,601,Math.PI],
+ ['计算机楼',-15,435,Math.PI/2],['电子电工实验楼',66,462,-Math.PI/2],['田家炳楼',328,514,0],
+ ['梅园食堂',664.1,445.2,.042],['橘园食堂',-558.5,566.5,.063],['桃园食堂',598.1,-129.5,-.63],
+ ['桃园北食堂',577.5,-206.7,-.12],['兰园',514,-547,-Math.PI/2],['东门快递服务中心',558,222,-Math.PI/2],
+ ['九龙湖宾馆',-697,-462,0],['图书馆北',-50,-121,Math.PI],...courtLocations,
+ ['桃园1A',765.5,-113,.063],['梅园1A',640,659,.064],['橘园1A',-536.12,731.1,.075],
+ ['社科楼湖畔阅读区',-326.5,-269.8,.063],['焦廷标馆剧场',666.9,-32.3,.056],
+ ['体育馆南广场',713.35,172,.064],['软件楼',-68.9,492.48,.07],...peachPlaces,destinations.welcome,destinations.dorm,...autumnPlaces
 ];
 export function project([x,y]){return [(x-118.814083615)*94500,(31.88984205-y)*110900]}
 export const roads=geo.features.filter(f=>f.properties.kind==='road').map(f=>f.geometry.coordinates.map(project));
@@ -12,6 +31,7 @@ const pathTest=document.createElement('canvas').getContext('2d');
 const solids=new Path2D(),boundary=new Path2D();
 for(const {geometry,properties} of geo.features){
   if(!['campus','building','construction'].includes(properties.kind))continue;
+  if(properties.name===lab)continue;
   const path=properties.kind==='campus'?boundary:solids;
   for(const polygon of geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates){
     const ring=polygon[0].map(project);
@@ -21,8 +41,20 @@ for(const {geometry,properties} of geo.features){
     path.closePath();
   }
 }
+for(const polygon of labFootprints){
+  solids.moveTo(...polygon[0]);
+  for(const p of polygon.slice(1))solids.lineTo(...p);
+  solids.closePath();
+}
+export const southPlaza={x:42.75,z:755,width:122,depth:62};
+export function onCampus(x,z){
+  const u=x-southPlaza.x,v=z-southPlaza.z;
+  return pathTest.isPointInPath(boundary,x,z)||
+    (Math.abs(u*Math.cos(.063)-v*Math.sin(.063))<southPlaza.width/2&&
+     Math.abs(u*Math.sin(.063)+v*Math.cos(.063))<southPlaza.depth/2);
+}
 export function outdoors(x,z){
-  return pathTest.isPointInPath(boundary,x,z)&&!pathTest.isPointInPath(solids,x,z);
+  return onCampus(x,z)&&!pathTest.isPointInPath(solids,x,z);
 }
 const X=940,Y=780;
 function paint(){
@@ -39,7 +71,7 @@ function paint(){
  }
  for(const [kind,color] of Object.entries({campus:'#acc8a0',water:'#73b6c2',road:'#fff9df',running_track:'#c47e65',pitch:'#649c7f',construction:'#d7caab',building:'#e6e3cd'})){
    for(const {geometry:g,properties:p} of geo.features){
-     if(p.kind!==kind)continue;
+     if(p.kind!==kind||p.name===lab)continue;
      c.beginPath();
      if(g.type==='LineString'){
        path(g.coordinates);c.strokeStyle=color;c.lineWidth=9;c.lineCap='round';c.lineJoin='round';c.stroke();
@@ -50,12 +82,88 @@ function paint(){
      }
    }
  }
+ c.save();c.translate(southPlaza.x,southPlaza.z);c.rotate(-.063);
+ c.fillStyle='#e6e3cd';c.fillRect(-southPlaza.width/2,-16,southPlaza.width,47);
+ c.fillStyle='#79796e';c.fillRect(-8,-20,16,3);
+ for(const d of [-1,1])c.fillRect(23*d-3,-22,6,6);
+ c.restore();
+ drawLab(c);
+ drawAxis(c);
+ drawCourt(c);
+ drawAutumn(c,bridgeWalk);
  return map;
 }
 
-export function setupMap(state,teleport,notify){
- const map=paint();
+export function setupMap(state,teleport,notify,bus,takeTrip,social){
+ const map=paint(),cycling=rideSheet(map,draw,notify);
  const mini=$('mini').getContext('2d'),big=$('large').getContext('2d');
+ let tab='landmarks',line=1,from=0,to=1,visible=[],hits=[];
+ const distance=(x,z)=>Math.hypot(x-state.pos[0],z-state.pos[1]);
+ const isGate=name=>name.endsWith('门');
+ function labels(points){
+   const boxes=[];
+   hits=[];
+   big.font='bold 38px system-ui';big.textAlign='center';big.lineWidth=10;big.lineJoin='round';
+   for(const [name,x,z,index] of points){
+     const u=X+x,v=Y+z,half=big.measureText(name).width*.5+12;
+     const tx=Math.max(half,Math.min(2160-half,u));
+     const row=[-38,61,-88,112].find(d=>{
+       const y=v+d;
+       return y>40&&y<1725&&!boxes.some(([a,b,w])=>Math.abs(tx-a)<half+w&&Math.abs(y-b)<53)
+         &&!points.some(([,px,pz])=>Math.abs(tx-X-px)<half+12&&Math.abs(y-13-Y-pz)<35);
+     });
+     hits.push({u,v,index,tx,y:v+row-14,half});
+     if(row===undefined)continue;
+     boxes.push([tx,v+row,half]);
+     big.strokeStyle='#fafff6';big.fillStyle=isGate(name)?'#984015':'#153331';
+     big.strokeText(name,tx,v+row);big.fillText(name,tx,v+row);
+   }
+ }
+ function drawLine(){
+   const route=routes[line];
+   const path=bus.fleet[line].track.getPoints(route.path.length*6);
+   big.beginPath();for(const p of path)big.lineTo(X+p.x,Y+p.z);
+   big.strokeStyle='#fff';big.lineWidth=22;big.stroke();big.strokeStyle=route.color;big.lineWidth=13;big.stroke();
+   labels(route.stops.map(({label,x,z},i)=>[label,x,z,i]));
+   route.stops.forEach(({x,z},i)=>{
+     big.beginPath();big.arc(x+X,z+Y,i===to||i===from?23:14,0,2*Math.PI);
+     big.fillStyle=i===from?'#086554':i===to?'#f8552c':'white';big.fill();big.strokeStyle=i===to||i===from?'white':route.color;big.lineWidth=7;big.stroke();
+     const button=$('stopList').children[i];button.disabled=i===from;
+     button.classList.toggle('active',i===to);button.dataset.note=i===from?'上车':i===to?'下车':'';
+   });
+   $('tripTitle').textContent='乘车到 '+route.stops[to].label;
+ }
+ function station(index){
+   if(index===from)return;
+   to=index;draw();$('stopList').children[to].scrollIntoView({block:'nearest'});
+ }
+ function timetable(){
+   const stops=routes[line].stops;
+   $('lineChoice').value=String(line);
+   from=stops.reduce((best,s,i)=>distance(s.x,s.z)<distance(stops[best].x,stops[best].z)?i:best,0);
+   to=from===stops.length-1?0:stops.length-1;
+   $('startStop').replaceChildren();$('stopList').replaceChildren();
+   stops.forEach(({label},i)=>{
+     $('startStop').add(new Option(label,i));
+     const b=document.createElement('button');b.textContent=label;b.onclick=()=>station(i);$('stopList').append(b);
+   });
+   $('startStop').value=String(from);
+ }
+ routes.forEach((r,i)=>$('lineChoice').add(new Option(r.number+'  '+r.name+' · '+r.stops.length+' 站',i)));
+ $('lineChoice').onchange=e=>{line=Number(e.target.value);timetable();draw()};
+ $('startStop').onchange=e=>{from=Number(e.target.value);if(to===from)to=(from+1)%routes[line].stops.length;draw()};
+ $('takeLine').onclick=()=>{if(takeTrip({line,from,to}))$('atlas').close()};
+ function mode(id){
+   tab=id;
+   for(const key of ['landmarks','gateTab','transit','cycleTab'])$(key).setAttribute('aria-pressed',key===tab);
+   $('trip').hidden=tab!=='transit';$('discover').hidden=tab==='transit'||tab==='cycleTab';$('cycleTrip').hidden=tab!=='cycleTab';
+   $('poiQuery').value='';$('places').scrollTop=0;
+   if(tab==='transit')timetable();
+   draw();
+ }
+ for(const id of ['landmarks','gateTab','transit','cycleTab'])$(id).onclick=()=>mode(id);
+ $('poiQuery').oninput=()=>{draw();$('places').scrollTop=0};
+ $('poiQuery').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&visible.length)choose(visible[0])};
  function avatar(c,x,z,yaw,size){
    c.save();c.translate(x,z);c.rotate(-yaw);c.scale(size,size);c.beginPath();c.moveTo(0,-1);c.lineTo(.72,.8);c.lineTo(0,.52);c.lineTo(-.72,.8);c.closePath();
    c.strokeStyle='#fff';c.lineWidth=.19;c.stroke();c.fillStyle='#154d52';c.fill();c.restore();
@@ -63,18 +171,41 @@ export function setupMap(state,teleport,notify){
  function mark(c,x,y,r){
    c.fillStyle='#e95731';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.lineWidth=4;c.strokeStyle='#fff';c.stroke();
  }
+ function partnerDot(c,x,z,r,who=''){
+   c.save();c.beginPath();c.arc(x,z,r,0,Math.PI*2);
+   c.fillStyle='#a13559';c.fill();c.strokeStyle='#fff0d7';c.lineWidth=r*.26;c.stroke();
+   if(who){c.font='bold 35px system-ui';c.textAlign='center';c.lineWidth=11;c.lineJoin='round';c.strokeText(who,x,z-33);c.fillText(who,x,z-33)}
+   c.restore()
+ }
  function draw(){
    $('album').textContent='校园留影  '+state.album.length+' / '+places.length;
    const [x,z]=state.pos;
+   if(tab==='cycleTab'){cycling.paint(big);return}
    big.drawImage(map,0,0,2160,1740);
-   big.font='bold 35px system-ui';big.textAlign='center';big.lineWidth=9;big.lineJoin='round';
-   for(const [name,u,v] of places){
-     big.strokeStyle='#fbf9ed';big.fillStyle='#153331';
-     big.strokeText(name,X+u,Y+v-32);big.fillText(name,X+u,Y+v-32);
+   if(tab==='transit'){drawLine();return}
+   visible=[];
+   const query=$('poiQuery').value.trim();
+   places.forEach((place,i)=>{
+     const [name,u,v]=place,button=$('places').children[i];
+     button.hidden=tab==='gateTab'&&!isGate(name)||(!termMatch(name,query)&&!peachMatch(name,query));
+     button.dataset.note=Math.round(distance(u,v))+' m';
+     if(!button.hidden)visible.push(place);
+   });
+   const companion=social?.marker();
+   if(companion){
+     fellow.textContent=companion[0];
+     fellow.hidden=tab!=='landmarks'||!['主角 同学 同行 好友',companion[0]].some(s=>s.includes(query));
+     fellow.dataset.note=Math.round(distance(companion[1],companion[2]))+' m';
+     if(!fellow.hidden)visible.push(companion);
+   }
+   $('noPlaces').hidden=visible.length>0;
+   labels(visible.map((place,i)=>[...place.slice(0,3),i]));
+   for(const [name,u,v] of visible){
      if(state.album.includes(name))mark(big,X+u,Y+v,15);
-     else big.fillRect(X+u-6,Y+v-6,12,12);
+     else {big.fillStyle=isGate(name)?'#a3421b':'#184743';big.fillRect(X+u-10,Y+v-10,20,20)}
    }
    avatar(big,X+x,Y+z,state.yaw,28);
+   if(companion&&!fellow.hidden)partnerDot(big,X+companion[1],Y+companion[2],19);
    if(state.pin)mark(big,X+state.pin[1],Y+state.pin[2],15);
    $('selection').textContent=state.pin?.[0]||'当前位置';
    $('travel').disabled=$('unmark').disabled=!state.pin;
@@ -88,9 +219,18 @@ export function setupMap(state,teleport,notify){
  for(const place of places){
    const b=document.createElement('button');b.textContent=place[0];b.onclick=()=>choose(place);$('places').append(b);
  }
+ const fellow=document.createElement('button');fellow.id='partnerPlace';
+ if(social){fellow.onclick=()=>choose(social.marker());$('places').append(fellow)}
  $('large').onclick=e=>{
-   const r=e.target.getBoundingClientRect(),u=(e.clientX-r.left)/r.width*2160-X,v=(e.clientY-r.top)/r.height*1740-Y;
-   choose(places.find(([,x,z])=>Math.hypot(x-u,z-v-17)<65)||['自定义标记',u,v,0]);
+   const r=e.target.getBoundingClientRect(),scale=Math.min(r.width/2160,r.height/1740);
+   const x=(e.clientX-r.left-r.width/2)/scale+1080,y=(e.clientY-r.top-r.height/2)/scale+870;
+   if(x<0||y<0||x>2160||y>1740)return;
+   if(tab==='cycleTab'){cycling.pick(x,y);return}
+   const hit=hits.find(h=>Math.abs(h.tx-x)<h.half&&Math.abs(h.y-y)<27)||
+     hits.filter(h=>Math.hypot(h.u-x,h.v-y)<58).sort((a,b)=>Math.hypot(a.u-x,a.v-y)-Math.hypot(b.u-x,b.v-y))[0];
+   if(tab==='transit'){if(hit)station(hit.index);return}
+   choose(hit?visible[hit.index]:['自定义标记',x-X,y-Y,0]);
+   if(hit)$('places').querySelector('.active')?.scrollIntoView({block:'nearest'});
  };
  $('unmark').onclick=()=>choose(null);
  $('travel').onclick=()=>{
@@ -99,14 +239,26 @@ export function setupMap(state,teleport,notify){
    if(teleport(pin)){choose(null);$('atlas').close();notify(pin[0])}
    else $('selection').textContent='此处无法落脚';
  };
- const open=()=>{draw();$('atlas').showModal()};
+ const open=()=>{mode('landmarks');$('atlas').showModal()};
  $('radar').onclick=open;
  $('mapOpen').onclick=()=>{$('panel').close();open()};
  return {
+   bindRide:cycling.bind,sheet:map,onCampus,match:(name,q)=>termMatch(name,q)||peachMatch(name,q),
    open,update(){
      const [x,z]=state.pos;
      mini.fillStyle='#ced6bf';mini.fillRect(0,0,360,360);
      mini.drawImage(map,(X+x-112)*2,(Y+z-112)*2,448,448,0,0,360,360);
+     cycling.mini(mini,x,z);
+     for(const {line,bus:vehicle} of bus.fleet){
+       const u=180+(vehicle.position.x-x)*360/224,v=180+(vehicle.position.z-z)*360/224;
+       if(Math.hypot(u-180,v-180)>165)continue;
+       mini.beginPath();mini.arc(u,v,13,0,Math.PI*2);mini.fillStyle=line.color;mini.fill();
+       mini.strokeStyle='white';mini.lineWidth=3;mini.stroke();
+     }
+     if(social){
+       const [,u,v]=social.marker(),dx=(u-x)*360/224,dz=(v-z)*360/224;
+       if(Math.hypot(dx,dz)<170)partnerDot(mini,180+dx,180+dz,10);
+     }
      avatar(mini,180,180,state.yaw,24);
      let best=Infinity,name='九龙湖校区';
      for(const [n,u,v] of places){
@@ -119,6 +271,7 @@ export function setupMap(state,teleport,notify){
        const d=Math.hypot(x-a,z-b);
        if(d<best-18 && d<78){best=d;name=poi.properties.name.split(' ·')[0]}
      }
+     name=districtAt(x,z)||name;
      if($('area').textContent!==name)$('area').textContent=name;
      if(state.pin){
        const [label,u,v]=state.pin,d=Math.hypot(u-x,v-z),f=Math.min(1.6,154/Math.max(1,d));
