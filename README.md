@@ -70,6 +70,10 @@ npm test
 | 高清版 | [hd/src/game.js](hd/src/game.js) · [材质加载](hd/src/hd-stream.js) |
 | 离线打包 | [tools/build.mjs](tools/build.mjs) |
 
+## 航拍图片致谢
+
+校园场景参考的航拍图片由东南大学信息科学与工程学院的张智豪和东南大学吴健雄学院的许斌玮提供。
+
 ## 来源与许可
 
 校园场景改编自 dongbaiwei 的[《东南大学九龙湖校区数字重建》](https://github.com/dongbaiwei/SEU-Jiulonghu)，地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。感谢提供场景、摄影、字体、录音和开源工具的作者。
