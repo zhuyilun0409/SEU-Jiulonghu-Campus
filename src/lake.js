@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import {cloudGLSL} from './cloud-layer.js';
 import {surfaceMotion,wavesGLSL,overheadWaterGLSL} from './water-motion.js';
 import * as T from 'three';
@@ -151,7 +152,7 @@ export function lake(scene,geo,light){
   const previousAngle=new T.Quaternion(),previousEye=new T.Vector3();
   water.onBeforeRender=function(renderer,scene,camera){
     if(uniforms.amount.value===0)return;
-    const target=water.getRenderTarget(),size=qualityLevel===2?1152:704;
+    const target=water.getRenderTarget(),size=compact?(qualityLevel===2?704:416):(qualityLevel===2?1152:704);
     const aspect=T.MathUtils.clamp(camera.aspect,.46,2.35);
     const w=Math.round(size*Math.min(aspect,1)),h=Math.round(size/Math.max(1,aspect));
     if(target.width!==w||target.height!==h){target.setSize(w,h);next=-1}

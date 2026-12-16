@@ -1,3 +1,4 @@
+import {northDiningPlaque} from './lettering.js';
 import {equipmentBanks,northServices} from './north-services.js';
 import * as T from 'three';
 
@@ -93,14 +94,7 @@ export function dining(ctx){
       piece(-28.37,2.73,-.739,3.38,1.67,.126,0x343132);
       for(const s of [-1,1])piece(-28.37+s*1.669,2.73,-.654,.031,1.67,.07,0xba956b);
       const board=document.createElement('canvas');board.width=768;board.height=384;
-      const g=board.getContext('2d');
-      g.fillStyle='#272525';g.fillRect(0,0,768,384);g.fillStyle='#ca9163';
-      g.fillRect(56,187,656,3);g.fillRect(56,56,51,6);
-      g.font='76px CampusBrush, serif';g.fillStyle='#edd4a6';
-      g.fillText('桃 园 北 食 堂',52,153);
-      g.font='500 23px Helvetica Neue, sans-serif';g.fillStyle='#ccb593';
-      g.fillText('T A O Y U A N    N O R T H     /     D I N I N G',57,244);
-      g.fillText('东 南 大 学     ·     九 龙 湖 校 区',57,316);
+      northDiningPlaque(board.getContext('2d'));
       const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
       type('桃北题牌',new T.PlaneGeometry(),new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0x635947}),99,0,false);
       piece(-28.37,2.73,-.657,3.296,1.61,1,0xffffff,'桃北题牌');

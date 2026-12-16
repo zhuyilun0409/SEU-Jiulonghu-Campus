@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import {flurries} from './season.js';
 import * as T from 'three';
 import {linkDaylight} from './sunlight.js';
@@ -46,7 +47,7 @@ export function outdoorAir(scene,light,rng){
     // Keep the original close focus when the player walks or sits on a bench.
     const near=.115+1.68*T.MathUtils.smoothstep(pos.y,42,113);
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
-    const size=quality===2?3072:2048;
+    const size=compact?(quality===2?1536:1024):(quality===2?3072:2048);
     if(quality&&sun.shadow.mapSize.x!==size){
       sun.shadow.mapSize.set(size,size);
       sun.shadow.map?.dispose();sun.shadow.map=null;

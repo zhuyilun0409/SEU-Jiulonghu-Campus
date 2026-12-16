@@ -20,3 +20,6 @@
 @media(prefers-reduced-motion: reduce){#boot .mail i:after{animation:none;left:15%;right:15%}}
 @media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot .emblem{height:12vh}}
 #journal #entry .fromLake{font:500 16px/1.8 "Songti SC",Songti,serif;white-space:pre-line;margin:0 0 14px;color:inherit}
+#boot .inkTitle{display:block;margin:auto;width:min(5.1em,80vw);height:auto;filter:drop-shadow(0 3px 7px #193d4c6b)}
+#area:has(>.areaInk){color:transparent;text-shadow:none;position:relative;max-width:100%;overflow:visible}
+#area .areaInk{display:block;position:absolute;top:0;left:0;height:1.09em;width:auto;max-width:100%;object-fit:contain;object-position:left center;filter:drop-shadow(0 1px 3px #071d2e)}

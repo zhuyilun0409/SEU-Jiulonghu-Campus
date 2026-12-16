@@ -1,10 +1,15 @@
 // Local metre coordinates on the triangulated edges of the two road meshes.
 // One sheet serves both editions. The contours and relief have the same UVs.
+import {compact} from './web-bridge.js';
 import * as T from 'three';
 
 const unit=384,TAU=2*Math.PI;
 function pavingMaps(rand){
-  const surface=()=>{const c=document.createElement('canvas');c.width=4*unit;c.height=2*unit;return c.getContext('2d')};
+  const surface=()=>{
+    const c=document.createElement('canvas'),s=compact ? .5 : 1;
+    c.width=4*unit*s;c.height=2*unit*s;
+    const g=c.getContext('2d');g.scale(s,s);return g;
+  };
   const albedo=surface(),relief=surface();
   function paint(id,fn){
     for(const [g,raised] of [[albedo,false],[relief,true]]){
@@ -72,11 +77,12 @@ function pavingMaps(rand){
     g.fillStyle=h?'#bcbcbc':'#c9c1b2';round(g,0,0,374,373,3);
     for(let x=-160;x<169;x+=20){g.fillStyle=h?'#999':'#b5ac9c';g.fillRect(x,-180,2,360)}
   });
-  const data=albedo.getImageData(0,0,unit*4,unit*2);
+  const pixels=albedo.canvas.width/4;
+  const data=albedo.getImageData(0,0,pixels*4,pixels*2);
   for(let i=0;i<data.data.length;i+=4){
     if(data.data[i+3]<4)continue;
     let k=(rand()-.5)*20+(rand()-.5)*13;
-    if(i>=unit*unit*16&&i%(unit*16)<unit*12&&rand()<.046)data.data[i+3]=0;
+    if(i>=pixels*pixels*16&&i%(pixels*16)<pixels*12&&rand()<.046)data.data[i+3]=0;
     for(let j=0;j<3;j++)data.data[i+j]+=k;
   }
   albedo.putImageData(data,0,0);

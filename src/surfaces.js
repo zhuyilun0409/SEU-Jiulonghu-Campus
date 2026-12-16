@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import * as T from 'three';
 import maps from '../assets/surfaces.json';
 import layers from '../assets/district.json';
@@ -5,7 +6,7 @@ import layers from '../assets/district.json';
 // Pack four finishes in one array sampler. Each texel holds relative luminance,
 // normal XY and roughness, avoiding eight more samplers on mobile devices.
 async function districtSurfaces(){
-  const names=['roof','tile','wood','road'],size=2048;
+  const names=['roof','tile','wood','road'],size=compact?512:2048;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const c=canvas.getContext('2d',{willReadFrequently:true});
   c.translate(0,size);c.scale(1,-1);

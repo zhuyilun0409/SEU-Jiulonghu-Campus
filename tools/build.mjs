@@ -1,5 +1,6 @@
 // npm run build produces a self-contained, file:// playable HTML.
 // The optional HD edition uses a sibling packs/pbr directory for extra textures.
+import './check-inscriptions.mjs';
 import {build} from 'esbuild';
 import {mkdirSync, readFileSync, writeFileSync, renameSync, existsSync} from 'node:fs';
 const hd = process.argv.includes('--hd') || new URL(import.meta.url).searchParams.has('hd');
@@ -19,6 +20,7 @@ notices.push('原创程序代码 · '+read('LICENSE'), 'Three.js\n'+read('node_m
  'Rapier 3D (Dimforge)\n'+read('references/Apache-2.0.txt'),
  '校园标牌与标题 · Lake Post 字体子集（基于 Ma Shan Zheng）\n'+read('references/MaShanZheng-OFL.txt'));
 const template=read(src+'game.html')
+ .replace('<h1>九龙湖来信</h1>',()=>'<h1><img class="inkTitle" alt="九龙湖来信" src="data:image/svg+xml;base64,'+readFileSync('web/art/wordmark.svg').toString('base64')+'"></h1>')
  .replace('<!--credits-->',()=>notices.join('\n\n').replaceAll('&','&amp;').replaceAll('<','&lt;'))
  .replace('/*style*/',()=>read(src+'style.css')+'\n'+read('src/post.css'))
  .replace('/*script*/',()=>result.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script'));

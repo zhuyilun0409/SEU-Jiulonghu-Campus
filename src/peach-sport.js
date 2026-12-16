@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import {relocateIsland} from './peach-roundabout.js';
 import * as T from 'three';
 
@@ -29,7 +30,8 @@ export function sportTrees(p,ids,materials){
 // drawn in metre coordinates below, never baked from an aerial photograph.
 function deck(ctx,f,w,d,name,draw){
   const canvas=document.createElement('canvas');
-  canvas.width=w>70?2048:768;canvas.height=1024;
+  const scale=compact?.5:1;
+  canvas.width=(w>70?2048:768)*scale;canvas.height=1024*scale;
   const g=canvas.getContext('2d');
   g.translate(canvas.width/2,canvas.height/2);g.scale(canvas.width/w,canvas.height/d);
   draw(g);

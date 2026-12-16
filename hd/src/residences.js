@@ -1,3 +1,4 @@
+import {dormPlate,title as letter} from './lettering.js';
 import * as T from 'three';
 
 // Read the four actual eaves. In particular, the Juyuan blocks do not have a
@@ -408,13 +409,7 @@ function plates(ctx,blocks,gates){
   const g=c.getContext('2d'),xyz=[],uv=[],ix=[];
   for(const [i,b] of blocks.entries()){
     const x=i%8*256,y=Math.floor(i/8)*88;
-    g.fillStyle='#234560';g.fillRect(x,y,256,88);
-    g.strokeStyle='#dee8ec';g.lineWidth=2;g.strokeRect(x+6,y+6,244,76);
-    g.fillStyle='#f4f7ef';g.font='600 35px "PingFang SC",sans-serif';
-    g.fillText(b.district+'园',x+17,y+54);
-    g.fillRect(x+102,y+13,2,62);
-    g.font='600 57px "Helvetica Neue",sans-serif';
-    g.textAlign='center';g.fillText(b.number+(b.single?'':b.letter),x+175,y+65,121);g.textAlign='left';
+    dormPlate(g,x,y,b.district,String(b.number)+(b.single?'':b.letter));
     const f=ctx.frame(b.x,b.z,b.a);
     for(const side of [-1,1]){
       const k=xyz.length/3,p=b.width+(b.single?.86:1.54);
@@ -429,8 +424,9 @@ function plates(ctx,blocks,gates){
     const X=i%6*340,Y=976+Math.floor(i/6)*96;
     const left=a.slice(2,-1),right=b.slice(2,-1),f=ctx.frame(x,z,yaw);
     g.fillStyle='#193e3e';g.fillRect(X,Y,340,96);
-    g.fillStyle='#ffedc2';g.font='600 36px "PingFang SC",sans-serif';g.textAlign='center';
-    g.fillText(a.slice(0,2)+'  '+left+(left===right?'':'、'+right)+' 舍',X+170,Y+52,310);
+    g.fillStyle='#ffedc2';
+    // The UV crop is 336 by 48. Centre the lettering in the crop.
+    letter(g,a.slice(0,2)+' '+left+(left===right?'':'、'+right)+'舍',X+170,Y+38,310,37,3);
     const k=xyz.length/3;
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
       xyz.push(...f.point((u-.5)*4.51,3.683+(v-.5)*.585,2.693).toArray());

@@ -10,6 +10,8 @@
   },
   "scripts": {
     "build": "node tools/build.mjs",
+    "build:web": "node web/build.mjs",
+    "test:web": "node web/tests/smoke.mjs",
     "build:hd": "node tools/build.mjs --hd",
     "build:mac": "node tools/mac.mjs",
     "build:mac:hd": "node hd/tools/mac.mjs",

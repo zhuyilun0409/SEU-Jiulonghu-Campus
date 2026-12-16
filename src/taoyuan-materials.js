@@ -1,4 +1,6 @@
+import {compact} from './web-bridge.js';
 import {ink} from './calligraphy.js';
+import {title as letter,brush,sans} from './lettering.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -9,8 +11,9 @@ const up=new T.Vector3(0,1,0), tau=2*Math.PI;
 // One shared type atlas for the two colleges, the passage and the courtyard.
 // The illustrations are drawn locally and do not need a font or image server.
 function typeAtlas(){
-  const sheet=document.createElement('canvas');sheet.width=sheet.height=2048;
+  const sheet=document.createElement('canvas');sheet.width=sheet.height=compact?1024:2048;
   const g=sheet.getContext('2d'),cache=new Map(),pieces=[];
+  if(compact)g.scale(.5,.5);
   let x=4,y=932,row=0,illustrations=0;
   function stamp(title,sub,bg,tone,format,w,h){
     const key=[title,sub,bg,tone,format].join('/');
@@ -49,13 +52,28 @@ function typeAtlas(){
       }
     }
     if(format==='vertical'){
-      for(let i=0;i<title.length;i++)text(title[i],h*.215,h*(i+.53)/title.length,'"Kaiti SC","STKaiti","Songti SC",serif','bold');
+      g.fillStyle=tone;
+      if(!ink(g,title,w*.5,h*.5,w*.94,h*.95))
+        for(let i=0;i<title.length;i++)text(title[i],h*.215,h*(i+.53)/title.length,'"Kaiti SC","STKaiti","Songti SC",serif','bold');
     }else if(format){
       text(title,Math.floor(w*.14),h*.163,'"Songti SC","STSong",serif');
       text(sub,w*.047,h*.29,'system-ui','500');
     }else{
-      text(title,Math.min(h*(sub?.58:.73),w*.87/title.length),h*(sub?.4:.52),'"Kaiti SC","STKaiti","Songti SC",serif','bold');
-      if(sub)text(sub,h*.137,h*.842,'system-ui','500');
+      const arrow=title.match(/[←→↑]/)?.[0];
+      const name=title.replace(/[←→↑]/,'').trim();
+      const lh=sub?h*.55:h*.72,cy=sub?h*.388:h*.5;
+      const room=arrow?lh*1.12:0;
+      const center=(w+(arrow==='←'?room:-room))*.5;
+      g.fillStyle=tone;
+      if(arrow){
+        g.save();g.translate(arrow==='←'?room*.54:w-room*.54,cy);
+        g.rotate(arrow==='←'?Math.PI:arrow==='↑'?-Math.PI*.5:0);
+        g.scale(lh,lh);g.strokeStyle=tone;g.lineWidth=.06;g.lineCap=g.lineJoin='round';
+        g.beginPath();g.moveTo(-.31,0);g.lineTo(.31,0);g.moveTo(.072,-.245);g.lineTo(.31,0);g.lineTo(.072,.245);g.stroke();g.restore();
+      }
+      const navigation=arrow&&!name.includes('书院');
+      letter(g,name,center,cy,w*.94-room,lh,lh*.07,navigation?sans:brush,navigation?600:400);
+      if(sub)letter(g,sub,w*.5,h*.84,w*.94,h*.16,h*.015,sans,550);
     }
     g.restore();if(format)[x,y,row]=cursor;
     else{x+=w+8;row=Math.max(row,h)}

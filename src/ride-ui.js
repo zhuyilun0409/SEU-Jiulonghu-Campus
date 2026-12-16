@@ -64,7 +64,8 @@ export function rideSheet(map,draw,notify){
    for(const [i,b] of buttons.entries())b.setAttribute('aria-pressed',i===selection);
    $('cycleAction').textContent=selection===5?'直达九龙湖畔':'从'+stops[selection].name+'出发';
    g.save();
-   g.drawImage(map,2*(940+left),2*(780+top),4320/factor,3480/factor,0,0,2160,1740);
+   const dpi=map.width/2160;
+   g.drawImage(map,dpi*(940+left),dpi*(780+top),map.width/factor,map.height/factor,0,0,2160,1740);
    g.fillStyle='rgba(249,242,211,.22)';g.fillRect(0,0,2160,1740);
    track(g,project,19,guide.active?guide.m:null);
    const add=(x,z)=>{g.beginPath();g.arc(x,z,5,0,Math.PI*2);g.fill()};

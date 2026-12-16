@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import {entranceDetails} from './entrance-details.js';
 import {plaque} from './lettering.js';
 import * as T from 'three';
@@ -14,8 +15,9 @@ const finishes={桃:[0x904635,0xa97c60],梅:[0x433f61,0x9c8053],橘:[0xa05221,0x
 const hex=value=>'#'+value.toString(16).padStart(6,'0');
 
 function signAtlas(scene){
-  const c=document.createElement('canvas');c.width=4096;c.height=2560;
+  const c=document.createElement('canvas');c.width=compact?2048:4096;c.height=compact?1280:2560;
   const g=c.getContext('2d'),labels=new Map(),xyz=[],uv=[],indices=[];
+  if(compact)g.scale(.5,.5);
   function label(name,sub,color,ratio){
     if(labels.has(name))return labels.get(name);
     const cell=labels.size;
@@ -30,7 +32,7 @@ function signAtlas(scene){
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
       const p=center.clone().addScaledVector(axis,w*(u-.5));p.y+=h*(v-.5);
       xyz.push(...p.toArray());
-      uv.push((cell%8*512+2+508*u)/c.width,1-(Math.floor(cell/8)*128+126-124*v)/c.height);
+      uv.push((cell%8*512+2+508*u)/4096,1-(Math.floor(cell/8)*128+126-124*v)/2560);
     }
     indices.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
   }

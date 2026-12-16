@@ -1,3 +1,4 @@
+import {phone} from './web-bridge.js';
 import {travelDetail} from './travel-detail.js';
 import {plazaRamps} from './plaza-ramps.js';
 import {leavesGLSL,coatGLSL} from './season.js';
@@ -266,9 +267,10 @@ function style([name,r,g,b]){
 
 export async function loadCampus(scene,world,camera,renderer) {
   const unzip=source=>new Response(new Blob([source]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([unzip(packed),unzip(visibility),unzip(lawns),unzip(survey),loadSurfaces()]);
+  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([phone?phone.terrain(packed,data.groups):unzip(packed),unzip(visibility),unzip(lawns),unzip(survey),loadSurfaces()]);
   Object.assign(light,maps);
   if(skyBytes.byteLength!==data.groups.reduce((n,g)=>n+g[2],0))throw Error('请重新烘焙校园光照');
+  if(phone)await phone.stage('铺开校园地图',.828);
   let vertex=0;
   clearPaving(new Uint8Array(grassBytes));
   const grass=meadow(scene,light,new Uint8Array(grassBytes),rng(3015));
@@ -376,6 +378,7 @@ export async function loadCampus(scene,world,camera,renderer) {
   forecourts(scene,world);plazaRamps(scene,world);
   cladding.finish();
   const seats=[];
+  if(phone)await phone.stage('布置图书馆和湖岸',.873);
   const updateSites=await photoSites(scene,world,light,seats);
   const updateSpring=spring(scene,world,light,rng(3207));
   inscription(scene,light);
@@ -385,9 +388,11 @@ export async function loadCampus(scene,world,camera,renderer) {
   world.step();
   const updatePeach=taoyuan(scene,world,light,seats,planting,rng(708));
   world.step();
+  if(phone)await phone.stage('种下银杏和樱花',.908);
   const updateAutumn=ginkgoGrove(scene,world,light,planting,water,streets.level,rng(1107));
   const updateForest=await outerCrowns(scene,light,planting);
   const updateGarden=planting.finish(world,streets.road);
+  if(phone)phone.optimize(scene);
   const travel=travelDetail(scene,mat,renderer);
   function update(position,time,hour,range,quality=1,air=null,nextEye=null,motion=null){
     const factor=travel(position,time,quality,range,motion);

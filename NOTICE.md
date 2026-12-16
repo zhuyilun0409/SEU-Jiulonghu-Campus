@@ -13,7 +13,8 @@
 | 校园摄影和衍生贴图 | Wikimedia Commons，摄影者“来斤小仓鼠吧”。六幅原图及处理方式列在[逐项署名](references/credits.txt) | 相关图片及派生贴图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供 |
 | 通用材质、天空 | [Poly Haven](https://polyhaven.com/license)。调色、合并贴图通道、截取云层、分块加载。详见[标准版](references/credits.txt)与[高清版](references/hd.txt)来源表 | CC0 |
 | 角色 | 原创脸型、发型和角色设计。部分骨架、服装、同学面部来自 pixiv VRoid Studio 的 [HairSample_Male](https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Male.vrm) 和早期使用的 [HairSample_Female](https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Female.vrm) | 两个样例的文件元数据标记为 CC0，见[样例使用说明](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use) |
-| 校园题字、标题 | [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体，子集在游戏中使用 Lake Post 名称 | [SIL Open Font License 1.1](references/MaShanZheng-OFL.txt) |
+| 地标题字 | 南门校名和英文、李文正圖書館、健雄書院的建筑题字根据学校手册及照片建模，详见[建筑题字说明](references/credits.txt) | 题字与参考摄影保留原有权利，不含参考原图 |
+| 通用书写字体与标题 | [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体，子集在游戏中使用 Lake Post 名称 | [SIL Open Font License 1.1](references/MaShanZheng-OFL.txt) |
 | 环境声 | stephan 和 ezwa 的 PDSounds 餐厅与鸟鸣录音，Vitalie Ciubotaru 的[蝉鸣录音](https://commons.wikimedia.org/wiki/File:Singing_cicada_audio.ogg)。处理过程包含截取、均衡和循环 | 前两项为公有领域。蝉鸣与其处理后的版本采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 讲座和活动形式参考[吴健雄学院公开资料](https://wjx.seu.edu.cn/)，逐条来源见[游戏内署名文本](references/credits.txt)。游戏中的主讲人、课堂问题、对话与课表安排经过虚构处理。沿途选站与导览功能受到 TomLee0616 [《湖光之上》](https://tomlee0616.github.io/seu-jiulonghu/) 启发，路线和镜头独立编写。

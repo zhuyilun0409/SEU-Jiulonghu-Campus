@@ -1,0 +1,85 @@
+/* Keep the centre of the scene free for the character. An extra row is
+   cheaper than a column on short screens. Don't override game-state display. */
+#jump span,.braking #jump svg{display:none}
+#controls.braking #jump span{display:inline;font-weight:650}
+#controls.braking #jump{background:#7c3933eb;border-color:#f7be9a}
+#hud,#game{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+#phoneTips,#returnHome{color:#dff8f1}
+#game:focus{outline:none}
+@media (pointer:coarse),(any-pointer:coarse){
+ :root{
+  --pad:clamp(11px,3.6vmin,24px);
+  --edge-l:max(var(--pad),env(safe-area-inset-left));
+  --edge-r:max(var(--pad),env(safe-area-inset-right));
+  --edge-t:max(var(--pad),env(safe-area-inset-top));
+  --edge-b:max(var(--pad),env(safe-area-inset-bottom));
+  --button:clamp(44px,12vmin,54px);--gap:clamp(6px,1.9vmin,10px);
+ }
+ #hud header{inset:var(--edge-t) var(--edge-r) auto var(--edge-l);gap:5px}
+ #hud .tools{gap:6px;flex:none}
+ #hud #place{flex:0 1 auto;min-width:0;padding-right:8px}
+ #place span,#place b{white-space:nowrap}
+ #hud #area:has(.areaInk){font-size:clamp(16px,4.9vmin,23px)}
+ #place span{display:block;text-overflow:ellipsis;overflow:hidden}
+ #hud #area{font-size:clamp(15px,4.25vmin,21px)}
+ #time{padding:0 9px;gap:4px}
+ #hud .tools button{width:44px;min-width:44px;height:44px}
+ #hud #radar{top:calc(var(--edge-t) + 65px);left:var(--edge-l);bottom:auto;width:clamp(80px,25vmin,118px);height:clamp(80px,25vmin,118px)}
+ #hud #quest{left:auto;right:var(--edge-r);top:calc(var(--edge-t) + 63px);max-width:min(272px,100vw - var(--edge-r) - var(--edge-l) - 29vmin);min-height:44px}
+ #hud #quest small,#hud #quest strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #hud #stick{display:grid;left:var(--edge-l);bottom:var(--edge-b);width:clamp(100px,28vmin,125px);height:clamp(100px,28vmin,125px)}
+ #jump{display:flex}
+ #hud #controls{right:var(--edge-r);bottom:var(--edge-b);display:grid;gap:var(--gap);grid-template-columns:repeat(3,var(--button));justify-items:end}
+ #hud #controls button{position:relative!important;inset:auto!important;width:var(--button);min-width:var(--button);height:var(--button);touch-action:none;-webkit-tap-highlight-color:transparent}
+ #hud #controls :is(#speed,#height){position:absolute;bottom:calc(100% + 9px);right:0;background:#0e272cd1;border-radius:18px;white-space:nowrap;padding:5px 11px;line-height:1.1}
+ #hud #kmh{font-size:18px}
+ #hud #controls:is(.onBus,.resting,.swimming){display:flex}
+ #hud #controls.flying :is(#descend,#jump){grid-row:2}
+ #hud #controls.flying #descend{grid-column:2}
+ #hud #controls.flying #jump{grid-column:3}
+ #hud #talk,#hud #deskBar:not(.engaged) #rest,#hud #board,#hud #academyUse,#hud #ride{
+   bottom:calc(var(--edge-b) + max(28vmin,106px) + 13px);min-height:44px
+ }
+ #hud #deskBar.engaged{bottom:var(--edge-b);z-index:2}
+ #hud:has(#deskBar.engaged) :is(#stick,#controls){visibility:hidden}
+ #hud #target{left:auto;right:var(--edge-r);top:calc(var(--edge-t) + 134px);transform:none}
+ #hud #notice{bottom:auto;left:50%;right:auto;top:calc(var(--edge-t) + 80px + clamp(80px,25vmin,118px));transform:translateX(-50%);white-space:normal;text-align:center;width:max-content;max-width:88vw;padding:8px 13px}
+ #hud #cycleGuide{top:calc(var(--edge-t) + 60px);right:var(--edge-r);min-width:0;max-width:calc(100vw - var(--edge-r) - var(--edge-l) - 28vmin);transform:none;left:auto}
+ dialog{max-height:calc(98dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top));max-width:calc(100vw - var(--edge-l) - var(--edge-r));-webkit-text-size-adjust:100%}
+ #atlas{max-width:calc(100vw - var(--edge-l) - var(--edge-r))}
+ input[type=text],input[type=search],#poiQuery,select{font-size:16px}
+}
+@media (any-pointer:coarse) and (max-width:365px){
+ #place>svg{display:none}#time svg{display:none}
+ #hud #quest{padding:6px 8px}
+ #hud #quest svg{width:15px}
+ #hud #controls{--gap:6px}
+ #hud #cycleGuide{padding-left:7px;gap:2px}
+ #cycleNext,#cycleLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (any-pointer:coarse) and (orientation:portrait) and (max-height:800px){
+ #hud #talk{left:calc(var(--edge-l) + clamp(50px,14vmin,63px))}
+}
+@media (any-pointer:coarse) and (orientation:landscape){
+ #hud #talk,#hud #board,#hud #academyUse,#hud #deskBar:not(.engaged) #rest,#hud #ride{bottom:var(--edge-b)}
+ #hud #talk{left:calc(50% - clamp(78px,12vw,132px))}
+ #hud #notice{top:var(--edge-t);bottom:auto;max-width:min(40vw,410px);font-size:12px}
+ #hud #target{left:var(--edge-l);right:auto;top:calc(var(--edge-t) + 165px)}
+}
+@media (any-pointer:coarse) and (max-height:520px){
+ #hud #radar{top:calc(var(--edge-t) + 60px);width:clamp(68px,20vmin,90px);height:clamp(68px,20vmin,90px)}
+ #hud #quest{top:calc(var(--edge-t) + 55px)}
+ #hud #target{top:calc(var(--edge-t) + 62px + 21vmin);padding:4px 9px}
+ #hud #stick{width:98px;height:98px}
+ #hud #controls{--button:44px;--gap:7px}
+ #hud #ride{font-size:12px;gap:5px;max-width:61vw}
+ #hud #rideLabel{white-space:normal}
+ #hud #notice{top:calc(var(--edge-t) + 50px);max-width:35vw}
+ #panel .action{min-height:42px}
+}
+@media (any-pointer:coarse) and (orientation:landscape) and (max-width:700px){
+ #hud #quest{max-width:190px}
+ #hud #notice{top:calc(var(--edge-t) + 109px);max-width:46vw}
+ #hud #academyUse{height:43px;padding-inline:9px;font-size:13px}
+ #hud #board{max-width:39vw;white-space:normal}
+}

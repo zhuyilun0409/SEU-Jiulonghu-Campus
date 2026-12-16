@@ -71,7 +71,11 @@ https://wjx.seu.edu.cn/gjxm/list2.htm
 https://wjx.seu.edu.cn/dsjl/list12.psp
 
 九龙湖 · 建筑题字
-本版的建筑文字按 Ma Shan Zheng 开放字体重新排印，门牌、校名和建筑只用于游戏内的地点识别。字体许可见本页末尾。
+校名横式与南门英文依据东南大学视觉识别手册 A3-1 的文字轮廓建模。李文正圖書館的题字依据东南大学 PALM 实验室的正面照片提取和平滑，健雄書院的竖题按学校发布的入口照片手绘。门头金属、光泽和排版为游戏内的近似表现。题字与参考摄影的相关权利归原权利人，未打包参考原图。其他书写字使用 Ma Shan Zheng 子集 Lake Post，许可见下文。
+https://www.seu.edu.cn/_upload/article/files/b3/48/75b665964a5a896c8f3afadefef9/b6688dca-da90-4609-b662-d947700996b4.pdf
+https://www.palmlab.cn/lib.png
+https://seuef.seu.edu.cn/1012/
+https://www.seu.edu.cn/2021/1024/c154a387344/page.htm
 
 沿途选站与互动导览受到 TomLee0616《湖光之上》的启发。路线、地点镜头与游戏内的引导程序为本版独立设计。
 https://tomlee0616.github.io/seu-jiulonghu/

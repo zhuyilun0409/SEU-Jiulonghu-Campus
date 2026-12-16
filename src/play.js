@@ -1,3 +1,4 @@
+import {phone} from './web-bridge.js';
 import {installRide} from './ride-ui.js';
 import {rideGuide} from './ride-guide.js';
 import {seasonMenu,footmarks} from './season.js';
@@ -30,7 +31,7 @@ $('panel').querySelector('.top').insertAdjacentHTML('afterend',`<div class="row"
 createIcons({icons:{VenusAndMars,MapPin,MapPinOff,Pause,Sun,Moon,Bike,Camera,ArrowUp,Play,Flag,Save,RotateCcw,X,Map,Bus,LogOut,Feather,Wind,ArrowDown,Clapperboard,SkipForward,MessageCircle,Landmark,Search,Armchair,BookOpen,ChevronRight,Navigation,NotebookPen}});
 
 const native=window.webkit?.messageHandlers?.campus;
-const state={pos:[6,119],yaw:.059,pitch:.056,angle:.059,bike:false,awakened:false,hour:15.5,quality:1,cycle:true,pin:null,zoom:6.25,album:[],weather:0,season:0,sound:true,term:restoreTerm()};
+const state={pos:[6,119],yaw:.059,pitch:.056,angle:.059,bike:false,awakened:false,hour:15.5,quality:phone?0:1,cycle:true,pin:null,zoom:6.25,album:[],weather:0,season:0,sound:true,term:restoreTerm()};
 state.skate=false;
 state.gender='male';state.pair=restorePair();state.stars=[];
 state.frameLimit=30;state.idleSaver=true;
@@ -81,22 +82,25 @@ const approach=(a,b,t)=>a+clamp(b-a,-t,t);
 const diff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 async function main(){
  await Promise.all([R.init(),campusType()]);
+ if(phone)await phone.stage("准备校园场景",.785);
  const world=new R.World({x:0,y:-20,z:0}),scene=new T.Scene(),canvas=$('game');
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:phone?'default':'high-performance'});
  const render=finish(renderer);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  const camera=new T.PerspectiveCamera(55,1,.115,1850);
  function resize(){
-   const ratio=Math.min(devicePixelRatio,[1,1.5,2][state.quality],Math.sqrt([1200000,2200000,4050000][state.quality]/(innerWidth*innerHeight)));
+   const ratio=phone?phone.ratio(state.quality):Math.min(devicePixelRatio,[1,1.5,2][state.quality],Math.sqrt([1200000,2200000,4050000][state.quality]/(innerWidth*innerHeight)));
    renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false);
    camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?68:55;camera.updateProjectionMatrix();
    renderer.shadowMap.enabled=state.quality>0;
  }
  addEventListener('resize',resize);resize();
  const sky=atmosphere(scene),{update,overWater,waterMotion,seats,footpaths,hd}=await loadCampus(scene,world,camera,renderer);
+ if(phone)await phone.stage('接上松风和南枝',.936);
  const actor=makeActor(scene),peer=makeActor(scene);
  peer.root.visible=false;
  await Promise.all([actor.ready,peer.ready,loadMentor(),loadLecturer()]);
+ if(phone)await phone.stage('调整光线和视角',.962);
  const arrival=pixelArrival(actor);
  const swap=$('swapPlayer'),choices=[...$('playerChoice').children];
  function selectPlayer(value,initial=false){
@@ -373,6 +377,7 @@ async function main(){
  }
  $('talk').onclick=talk;
  function resetInput(){
+   if(phone)phone.release?.();
    keys.clear();stick.x=stick.y=0;drag=null;jump=false;$('stick').firstChild.style.transform='';
  }
  function toggleBike(){
@@ -390,6 +395,7 @@ async function main(){
    $('skate').classList.toggle('on',state.skate);
    $('skate').title=state.skate?'收起滑板':'滑板';
    $('skate').setAttribute('aria-label',$('skate').title);
+   if(phone)phone.vehicle(state);
    $('bike').classList.toggle('on',state.bike);$('speed').hidden=!state.bike&&!state.skate;
    $('bike').title=state.bike?'下车':'骑车';$('bike').setAttribute('aria-label',$('bike').title);
  }
@@ -504,10 +510,12 @@ async function main(){
    const button=$(id);
    button.onpointerdown=e=>{
      button.setPointerCapture(e.pointerId);
-     if(!flight.active&&id==='jump')jump=true;
+     if(!flight.active&&id==='jump'){
+       if(phone&&state.bike)keys.add('Space');else jump=true;
+     }
      keys.add(id);
    };
-   button.onlostpointercapture=()=>keys.delete(id);
+   button.onlostpointercapture=()=>{keys.delete(id);if(phone&&id==='jump')keys.delete('Space')};
  }
  $('save').onclick=()=>{$('panel').close();save(true)};
  $('warp').onclick=()=>{activities.end();if(bus.riding)ride(true);if(!bus.riding)teleport(places[0]);$('panel').close()};
@@ -735,6 +743,7 @@ async function main(){
    guide.auto||keys.size||stick.x||stick.y||jump||swim.entering||Math.abs(speed)>.025||flight.landing||
    (flight.active?Math.abs(flight.climb)>.01:!grounded&&!swim.active),frame);
  function frame(now,step,idle,fresh){
+   if(phone)phone.monitor(now,idle||fresh||paused(),state,resize);
    if(fresh){since=now;frames=0}
    if(arrival.active&&(paused()||reel.active||hall.busy||seat||bus.riding||state.bike||state.skate||swim.active))arrival.stop();
    if(reel.active){
@@ -846,7 +855,10 @@ async function main(){
    if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
  }
  if(location.hash==='#qa'||window.smokeTest)window.qa={actor,guide,population,get velocity(){return speed},clear,cast,sounds,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
+ if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,
+   setDrag(e){drag=e;lastDrag=performance.now()}});
  clockwork.start();$('boot').remove();
+ if(phone)phone.ready();
 }
-main().catch(e=>{console.error(e);$('boot').textContent='加载失败：'+e.message})
+main().catch(e=>{console.error(e);if(phone){phone.fail(e);return}$('boot').textContent='加载失败：'+e.message})
 }

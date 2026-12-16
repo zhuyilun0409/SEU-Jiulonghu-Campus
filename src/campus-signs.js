@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {title,brush} from './lettering.js';
+import {ink as inscription} from './calligraphy.js';
 
 const ink='#103c34',bone='#fff8dc',honey='#ebc17c';
 const han='"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
@@ -41,7 +42,7 @@ export function directory(g,f,names,side,road){
   g.fillStyle='#f1e6c5';g.fillRect(0,0,512,147);
   ginkgoMark(g,65,71,37,ink);
   g.fillStyle=ink;title(g,'东南大学',221,61,214,53,6,brush);
-  row(g,'SOUTHEAST UNIVERSITY',120,108,14,ink,'Georgia,serif',600);
+  inscription(g,'SOUTHEAST UNIVERSITY',221,108,214,14);
   row(g,'九 龙 湖',478,64,21,ink,han,500,'right');
   row(g,'JIULONGHU',478,105,13,ink,han,600,'right');
   names.forEach((key,i)=>{
@@ -49,8 +50,11 @@ export function directory(g,f,names,side,road){
     const bearing=Math.atan2(dx*Math.sin(v)+dz*Math.cos(v),dx*Math.cos(v)-dz*Math.sin(v));
     const angle=Math.round(bearing/(Math.PI/4))*Math.PI/4;
     arrow(g,62,cy,angle,honey);
-    row(g,key,119,cy-19,37,bone,han,600);
-    row(g,en,120,cy+31,19,'#d9e2d2',han,400);
+    // Ordinary directional text stays in printed Chinese. Reserve a
+    // separate, right-aligned column for the distance.
+    const nameSize=Math.min(37,245/key.length);
+    row(g,key,119,cy-19,nameSize,bone,han,600);
+    row(g,en,120,cy+31,20,'#d9e2d2',han,500);
     const d=Math.max(5,Math.round(Math.hypot(dx,dz)/5)*5);
     row(g,d+' m',475,cy-10,23,honey,han,500,'right');
     line(g,34,cy+78,478,cy+78,'#567167',1.7);

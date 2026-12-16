@@ -1,3 +1,5 @@
+import {dormPlate} from './lettering.js';
+import {compact} from './web-bridge.js';
 import * as T from 'three';
 
 // Read the four actual eaves. In particular, the Juyuan blocks do not have a
@@ -196,17 +198,12 @@ export function residences(ctx,plan){
 // One enamel plate per gable, both directions share a slot. The small
 // numbers remain readable from the road even when the main entrance is hidden.
 function plates(ctx,blocks){
-  const c=document.createElement('canvas');c.width=2048;c.height=1024;
+  const c=document.createElement('canvas');c.width=compact?1024:2048;c.height=compact?512:1024;
   const g=c.getContext('2d'),xyz=[],uv=[],ix=[];
+  if(compact)g.scale(.5,.5);
   for(const [i,b] of blocks.entries()){
     const x=i%8*256,y=Math.floor(i/8)*88;
-    g.fillStyle='#234560';g.fillRect(x,y,256,88);
-    g.strokeStyle='#dee8ec';g.lineWidth=2;g.strokeRect(x+6,y+6,244,76);
-    g.fillStyle='#f4f7ef';g.font='600 35px "PingFang SC",sans-serif';
-    g.fillText(b.district+'园',x+17,y+54);
-    g.fillRect(x+102,y+13,2,62);
-    g.font='600 57px "Helvetica Neue",sans-serif';
-    g.textAlign='center';g.fillText(b.number+(b.single?'':b.letter),x+175,y+65,121);g.textAlign='left';
+    dormPlate(g,x,y,b.district,String(b.number)+(b.single?'':b.letter));
     const f=ctx.frame(b.x,b.z,b.a);
     for(const side of [-1,1]){
       const k=xyz.length/3,p=b.width+(b.single?.86:1.54);

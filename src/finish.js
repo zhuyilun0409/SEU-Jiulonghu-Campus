@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import * as T from 'three';
 import {preparePlayers} from './character-preload.js';
 import {skyGrade,airPass} from './sunlight.js';
@@ -14,7 +15,7 @@ export function finish(renderer){
   const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);
   if(!samples?.length)return direct;
   const opts={type:T.HalfFloatType,depthBuffer:false};
-  const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:Math.min(samples[0],4),depthTexture:new T.DepthTexture(1,1)});
+  const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:compact?0:Math.min(samples[0],4),depthTexture:new T.DepthTexture(1,1)});
   const small=new T.WebGLRenderTarget(1,1,opts),temp=new T.WebGLRenderTarget(1,1,opts);
   const size=new T.Vector2();
   const uniforms={

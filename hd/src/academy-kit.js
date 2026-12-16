@@ -1,4 +1,4 @@
-import {ink} from '../../src/calligraphy.js';
+import {roomPanel} from './lettering.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -110,14 +110,10 @@ export function kit(world,seats,rand){
   }
   const signs=new Map();
   function sign(title,subtitle,x,y,z,w,h,a=0,theme='letter',color='#ffe7b6'){
-    const id=[title,subtitle,theme,color].join('|');
+    const id=[title,subtitle,theme,color,w/h].join('|');
     if(!signs.has(id)){
       const ctx=canvas(1024,256);
-      const {width:W,height:H}=ctx.canvas;
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillStyle=color;ctx.font=(theme==='letter'?'bold 166px "Kaiti SC","STKaiti","Songti SC",serif':'600 145px system-ui');
-      if(!ink(ctx,title,W/2,subtitle?105:127,W-35,subtitle?158:212))ctx.fillText(title,W/2,subtitle?105:127,W-35);
-      if(subtitle){ctx.font='500 31px system-ui';ctx.fillText(subtitle,W/2,222,W-39)}
+      roomPanel(ctx,title,subtitle,w/h,theme,color);
       signs.set(id,new T.MeshBasicMaterial({map:texture(ctx),alphaTest:.38}));
     }
     const m=new T.Mesh(new T.PlaneGeometry(w,h),signs.get(id));m.position.set(x,y,z);m.rotation.y=a;group.add(m);

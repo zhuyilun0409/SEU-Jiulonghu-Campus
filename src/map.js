@@ -1,3 +1,5 @@
+import {compact} from './web-bridge.js';
+import {placeName} from './calligraphy.js';
 import {rideSheet} from './ride-ui.js';
 import {autumnPlaces,drawAutumn} from './autumn-plan.js';
 import {bridgePin,bridgeWalk} from './lake-bridge.js';
@@ -59,10 +61,11 @@ export function outdoors(x,z){
 const X=940,Y=780;
 function paint(){
  const map=document.createElement('canvas');
- map.width=4320;map.height=3480;
+ const dpi=compact?1:2;
+ map.width=2160*dpi;map.height=1740*dpi;
  const c=map.getContext('2d');
  c.fillStyle='#ced6bf';c.fillRect(0,0,map.width,map.height);
- c.scale(2,2);c.translate(X,Y);
+ c.scale(dpi,dpi);c.translate(X,Y);
  function path(coords){
    for(const [i,pt] of coords.entries()){
      const [x,z]=project(pt);
@@ -95,6 +98,7 @@ function paint(){
 }
 
 export function setupMap(state,teleport,notify,bus,takeTrip,social){
+ placeName($('area'),$('area').textContent);
  const map=paint(),cycling=rideSheet(map,draw,notify);
  const mini=$('mini').getContext('2d'),big=$('large').getContext('2d');
  let tab='landmarks',line=1,from=0,to=1,visible=[],hits=[];
@@ -247,7 +251,8 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
    open,update(){
      const [x,z]=state.pos;
      mini.fillStyle='#ced6bf';mini.fillRect(0,0,360,360);
-     mini.drawImage(map,(X+x-112)*2,(Y+z-112)*2,448,448,0,0,360,360);
+     const dpi=map.width/2160;
+     mini.drawImage(map,(X+x-112)*dpi,(Y+z-112)*dpi,224*dpi,224*dpi,0,0,360,360);
      cycling.mini(mini,x,z);
      for(const {line,bus:vehicle} of bus.fleet){
        const u=180+(vehicle.position.x-x)*360/224,v=180+(vehicle.position.z-z)*360/224;
@@ -272,7 +277,7 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
        if(d<best-18 && d<78){best=d;name=poi.properties.name.split(' ·')[0]}
      }
      name=districtAt(x,z)||name;
-     if($('area').textContent!==name)$('area').textContent=name;
+     if($('area').textContent!==name)placeName($('area'),name);
      if(state.pin){
        const [label,u,v]=state.pin,d=Math.hypot(u-x,v-z),f=Math.min(1.6,154/Math.max(1,d));
        mark(mini,180+f*(u-x),180+f*(v-z),11);

@@ -1,3 +1,4 @@
+import {placeName} from '../../src/calligraphy.js';
 import {rideSheet} from '../../src/ride-ui.js';
 import {autumnPlaces,drawAutumn} from '../../src/autumn-plan.js';
 import {bridgePin,bridgeWalk} from '../../src/lake-bridge.js';
@@ -95,6 +96,7 @@ function paint(){
 }
 
 export function setupMap(state,teleport,notify,bus,takeTrip,social){
+ placeName($('area'),$('area').textContent);
  const map=paint(),cycling=rideSheet(map,draw,notify);
  const mini=$('mini').getContext('2d'),big=$('large').getContext('2d');
  let tab='landmarks',line=1,from=0,to=1,visible=[],hits=[];
@@ -272,7 +274,7 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
        if(d<best-18 && d<78){best=d;name=poi.properties.name.split(' ·')[0]}
      }
      name=districtAt(x,z)||name;
-     if($('area').textContent!==name)$('area').textContent=name;
+     if($('area').textContent!==name)placeName($('area'),name);
      if(state.pin){
        const [label,u,v]=state.pin,d=Math.hypot(u-x,v-z),f=Math.min(1.6,154/Math.max(1,d));
        mark(mini,180+f*(u-x),180+f*(v-z),11);

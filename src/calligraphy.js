@@ -10,8 +10,13 @@ export function bounds(parts){
   }
   return [x,y,r,t];
 }
+const signs=new Map([
+  ['东南大学','seu'],['東南大學','seu'],['SOUTHEASTUNIVERSITY','en'],
+  ['李文正图书馆','lib'],['李文正圖書館','lib'],['健雄书院','jx'],['健雄書院','jx']
+]);
+const identify=name=>signs.get(name.replace(/\s+/g,''));
 export function ink(g,name,x,y,w,h){
-  const key=({'东南大学':'seu','李文正图书馆':'lib','健雄书院':'jx'})[name];
+  const key=identify(name);
   if(!key)return false;
   const d=sheet[key],row=key==='jx'&&w>h,unit=row?Math.min(h/5090,w/22350):Math.min(w/d.w,h/d.h);
   g.save();g.translate(x,y);g.scale(unit,unit);
@@ -32,4 +37,18 @@ export function ink(g,name,x,y,w,h){
     }
   }
   g.restore();return true;
+}
+
+// Keep the searchable name as plain text. Display a high-resolution copy
+// of its inscription only on arrival, never in small map lists or dialogue.
+export function placeName(el,name){
+  el.textContent=name;
+  const key=identify(name);
+  if(!key||key==='en')return;
+  const d=sheet[key];
+  const c=document.createElement('canvas');
+  c.className='areaInk';c.setAttribute('aria-hidden','true');
+  c.height=116;c.width=Math.ceil(112*(key==='jx'?4.42:d.w/d.h))+4;
+  const g=c.getContext('2d');g.fillStyle='#fffae9';
+  ink(g,name,c.width/2,58,c.width-4,112);el.append(c);
 }

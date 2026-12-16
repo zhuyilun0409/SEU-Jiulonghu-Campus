@@ -14,21 +14,33 @@ export async function campusType(){
 export function title(g,str,x,y,width,height,spacing=0,family=brush,weight=400){
   if(family===brush&&ink(g,str,x,y,width,height))return;
   const chars=[...str];
+  if(!chars.length||width<=0||height<=0)return;
   g.save();g.font=weight+' '+height+'px '+family;
+  // Explicit placement below takes care of tracking, including canvas
+  // contexts previously used for letter-spaced captions.
+  if('letterSpacing' in g)g.letterSpacing='0px';
   const widths=chars.map(k=>g.measureText(k).width);
   const length=widths.reduce((a,b)=>a+b,0)+spacing*(chars.length-1);
-  const scale=Math.min(1,width/length);
+  const scale=Math.min(1,width/Math.max(1,length));
   g.translate(x,y);g.scale(scale,scale);
   g.textAlign='center';g.textBaseline='alphabetic';
   const box=g.measureText(str);
-  const mid=(box.actualBoundingBoxAscent-box.actualBoundingBoxDescent)*.5;
+  const mid=Number.isFinite(box.actualBoundingBoxAscent)?(box.actualBoundingBoxAscent-box.actualBoundingBoxDescent)*.5:height*.32;
   let left=-length*.5;
   chars.forEach((char,i)=>{g.fillText(char,left+widths[i]/2,mid);left+=widths[i]+spacing});
   g.restore();
 }
 export const roman='Georgia, "Times New Roman", serif';
-export const sans='"Helvetica Neue", Arial, sans-serif';
+export const sans='"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif';
 export const translations={
+  '人文社科科研楼':'HUMANITIES & SOCIAL SCIENCES','未来技术楼':'FUTURE TECHNOLOGY',
+  '信息电子教学综合楼':'INFORMATION & ELECTRONICS','土木交通教学科研楼':'CIVIL & TRANSPORTATION ENGINEERING',
+  '土木交通实验楼':'CIVIL ENGINEERING LAB','机械动力实验楼':'MECHANICAL & POWER ENGINEERING',
+  '工科综合科研大楼':'ENGINEERING RESEARCH','能环科研综合楼':'ENERGY & ENVIRONMENT',
+  '国家电网楼':'STATE GRID BUILDING','青教公寓':'FACULTY RESIDENCES','生医科研综合楼':'BIOMEDICAL RESEARCH',
+  '工业发展与培训中心楼':'INDUSTRIAL TRAINING CENTER','兰园宿舍':'LANYUAN RESIDENCES',
+  '特色餐厅':'CAMPUS RESTAURANT','东南大学东门快递服务中心':'EAST GATE PARCEL CENTER',
+  '保卫处':'CAMPUS SECURITY','总务处':'GENERAL AFFAIRS','学生公寓':'STUDENT RESIDENCES',
   '中央大道西':'CENTRAL AVE · WEST','中央大道北':'CENTRAL AVE · NORTH','南门':'SOUTH GATE','北门站':'NORTH GATE',
   '东北门':'NORTHEAST GATE','东门转盘':'EAST GATE','东南路':'DONGNAN ROAD','两江南路':'LIANGJIANG SOUTH ROAD',
   '西门（纪忠楼）':'WEST GATE · JIZHONG HALL','文科大楼北':'HUMANITIES · NORTH','体育馆西':'GYMNASIUM · WEST',
@@ -65,23 +77,68 @@ export function plaque(g,name,sub,color,ratio){
   lacquer.addColorStop(.74,'#00000057');lacquer.addColorStop(1,'#00000099');
   g.fillStyle=lacquer;g.fillRect(0,0,w,128);
   g.strokeStyle='#dfbd80';g.lineWidth=1.7;g.strokeRect(7,7,w-14,114);
-  const unit=/^(桃园|梅园|兰园|橘园|教学楼|材料|文科)([0-9A-Z]+)舍?$/.exec(name);
+  const unit=/^(桃园|梅园|兰园|橘园|教学楼|材料|文科)([0-9A-Z]+)[舍楼]?$/.exec(name);
   if(unit){
-    const prefix=unit[1],n=unit[2],middle=w*.57;
+    const prefix=unit[1],n=unit[2],middle=w*(prefix.length===3 ? .636 : .56);
     const area={桃园:'TAOYUAN',梅园:'MEIYUAN',兰园:'LANYUAN',橘园:'JUYUAN',教学楼:'TEACHING',材料:'MATERIALS',文科:'HUMANITIES'}[prefix];
-    g.fillStyle='#fff5da';title(g,prefix,middle*.5+4,51,middle-36,76,9);
-    g.fillStyle='#ebcd95';title(g,area,middle*.5+4,99,middle-33,17,3.6,sans,600);
-    g.fillRect(middle,24,1.5,80);
-    g.fillStyle='#ffe6ae';title(g,n,(middle+w)/2-3,62,w-middle-29,87,2,roman,600);
+    const cx=middle*.5+3;
+    g.fillStyle='#fff8e3';title(g,prefix,cx,48,middle-38,76,8);
+    g.fillStyle='#edd59f';title(g,area,cx,100,middle-39,20,3.5,sans,600);
+    g.fillRect(middle,22,2.25,84);
+    g.fillStyle='#ffe8b6';title(g,n,(middle+w)/2-2,64,w-middle-32,91,2,roman,600);
   }else{
     const line=translations[name]||sub||'JIULONGHU CAMPUS';
-    const face=Math.min(84,(w-48)/name.length*.94);
+    const face=Math.min(78,(w-48)/name.length*.94);
     const tracking=Math.min(16,Math.max(2,(w-58-face*name.length)/(name.length-1)));
     const gap=(w-face*name.length-tracking*(name.length-1))/2;
     if(gap>79)for(const x of [gap*.55,w-gap*.55])fan(g,x,60,24,'#d1ac69');
     g.fillStyle='#201508';title(g,name,w/2+1,51,w-45,face,tracking);
     g.fillStyle='#fff5d7';title(g,name,w/2,49,w-45,face,tracking);
-    g.fillStyle='#ffda96';title(g,line,w/2,102,w-56,17,2.67,roman,600);
+    g.fillStyle='#ffe3ae';title(g,line,w/2,101,w-58,19,2.29,sans,600);
   }
   g.restore();
+}
+
+// Draw in units of physical height first. The final UV mapping undoes the
+// scale, so a long lintel and a square tablet have the same stroke weight.
+export function roomPanel(g,name,sub,aspect,theme,color){
+  const W=256*aspect;
+  g.save();g.scale(g.canvas.width/W,g.canvas.height/256);g.fillStyle=color;
+  if(name==='东南大学健雄书院'){
+    ink(g,'东南大学',W*.245,128,W*.391,162);
+    g.fillRect(W*.453,68,3,120);
+    ink(g,'健雄书院',W*.715,128,W*.461,165);
+  }else{
+    const artistic=theme==='letter',label=artistic?name.replace(/\s+/g,''):name;
+    title(g,label,W/2,sub?100:128,W*.94,sub?154:177,artistic?16:6,
+      artistic?brush:sans,artistic?400:600);
+  }
+  if(sub){
+    if(!ink(g,sub,W/2,219,W*.7,49)){
+      title(g,sub.replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,'$1'),W/2,218,W*.90,36,7,sans,500);
+    }
+  }
+  g.restore();
+}
+
+export function dormPlate(g,x,y,district,unit){
+  g.save();g.translate(x,y);
+  g.fillStyle='#194361';g.fillRect(0,0,256,88);
+  g.strokeStyle='#dce9ec';g.lineWidth=2;g.strokeRect(5,5,246,78);
+  g.fillStyle='#fff8e3';title(g,district+'园',56,44,88,43,2);
+  g.fillStyle='#e3b979';g.fillRect(106,17,2.5,54);
+  g.fillStyle='#fffcf4';title(g,unit,178,44,114,57,1,sans,600);
+  g.restore();
+}
+
+export function northDiningPlaque(g){
+  const base=g.createLinearGradient(0,0,0,384);
+  base.addColorStop(0,'#463327');base.addColorStop(.58,'#2c2623');base.addColorStop(1,'#261e1c');
+  g.fillStyle=base;g.fillRect(0,0,768,384);
+  g.strokeStyle='#bd925b';g.lineWidth=3;g.strokeRect(16,16,736,352);
+  g.fillStyle='#ebcc97';ink(g,'东南大学',338,74,187,49);
+  g.fillRect(462,57,2,35);title(g,'九龙湖',538,75,116,26,5,sans,500);
+  g.fillStyle='#ffe4ab';title(g,'桃园北食堂',384,194,660,108,18);
+  g.fillStyle='#cba675';g.fillRect(91,278,586,2);
+  g.fillStyle='#f5d49b';title(g,'TAOYUAN NORTH DINING HALL',384,320,630,29,3.4,roman,600);
 }

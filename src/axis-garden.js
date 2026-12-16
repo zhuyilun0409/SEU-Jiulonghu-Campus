@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import * as T from 'three';
 
 // Dimensions fitted to the two existing roads. The view in image1955 looks south.
@@ -29,8 +30,9 @@ export function transplant(p,ids,materials){
 }
 
 function paving(small=false){
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=compact?768:1536;
   const g=canvas.getContext('2d'),tau=Math.PI*2;
+  if(compact)g.scale(.5,.5);
   g.translate(768,768);g.scale(56,56);
   g.fillStyle='#e4ded1';g.fillRect(-14,-14,28,28);
   function arc(r,w,a,b,col){

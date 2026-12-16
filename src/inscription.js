@@ -104,7 +104,7 @@ function college(scene,light){
   };
   const panel=new T.Mesh(new T.PlaneGeometry(1.317,2.707),skin);
   panel.position.set(19.696,1.647,-7.499);panel.receiveShadow=true;gate.add(panel);
-  relief(gate,'jx','健雄书院',19.696,1.65,-7.482,2.267,.023,.00228,metal(light,true));
+  relief(gate,'jx','健雄書院',19.696,1.65,-7.482,2.267,.023,.00228,metal(light,true));
   seal(gate);
   // Give the lintel enough texels to hold the thinner parts of 書 and 院.
   const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=256;
@@ -118,9 +118,9 @@ function college(scene,light){
 export function inscription(scene,light){
   const wall=new T.Group(),header=new T.Group(),gold=metal(light);
   wall.name='南门 · 题字';wall.rotation.y=.063;wall.position.set(41.5,0,735.3);scene.add(wall);
-  relief(wall,'seu','东南大学',0,1.878,.618,1.543,.061,.0053,gold);
+  relief(wall,'seu','東南大學',0,1.878,.618,1.543,.061,.0053,gold);
   relief(wall,'en','Southeast University',0,.774,.616,.276,.033,.0018,gold);
   header.rotation.y=.063;header.name='李文正图书馆 · 铜字';scene.add(header);
-  relief(header,'lib','李文正图书馆',0,11.969,51.792,1.107,.078,.0039,gold);
+  relief(header,'lib','李文正圖書館',0,11.969,51.792,1.107,.078,.0039,gold);
   college(scene,light);
 }

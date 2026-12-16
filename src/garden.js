@@ -1,3 +1,4 @@
+import {compact} from './web-bridge.js';
 import {leavesGLSL} from './season.js';
 import {footwayOffset} from './footway-plan.js';
 import {sportTrees} from './peach-sport.js';
@@ -83,10 +84,14 @@ export function garden(scene,light,random){
   const glow=new T.CanvasTexture(lit.canvas);
   light.lampMap={value:glow};
   light.crownMap={value:canopyTexture(random)};
+  // Keep the RNG in sync across editions. Thinning just the close-up
+  // leaf sprites avoids allocating off-screen detail for every tree.
+  let sprigIndex=0;
   function sprig(x,y,z,size,r,g,b){
+    if(compact&&sprigIndex++%3){random();return}
     const key=Math.floor(x/48)+':'+Math.floor(z/48);
     if(!cells.has(key))cells.set(key,[]);
-    cells.get(key).push(x,y,z,size,r,g,b,random()*6.28);
+    cells.get(key).push(x,y,z,compact?size*1.12:size,r,g,b,random()*6.28);
   }
   function lamp(x,y,z,bridge){
     if(bridge)posts.push([x,y,z]);
