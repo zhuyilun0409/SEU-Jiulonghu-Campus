@@ -1,0 +1,482 @@
+九龙湖来信 · 单机校园沙盒
+个人非官方项目，不代表学校。展示效果与真实校园存在差异，勿用于实地导航。
+
+三维场景改编自《东南大学九龙湖校区数字重建》v1.0.0
+Created by dongbaiwei · GPT-6.3 Astra × Blender
+https://github.com/dongbaiwei/SEU-Jiulonghu
+原作可授权的原创内容：CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+本版将原作转为实时分组网格，精简远景与构件，重新处理树木、材质、灯光与水面，并加入可交互角色、控制、碰撞及游戏玩法。校名、校徽、标识及其他第三方权利另计。
+
+地图 © OpenStreetMap contributors, modified by dongbaiwei
+https://www.openstreetmap.org/copyright
+数据采用 ODbL 1.0：https://opendatacommons.org/licenses/odbl/1-0/
+https://github.com/dongbaiwei/SEU-Jiulonghu/blob/main/docs/map-data.geojson
+源数据副本：references/map-data.geojson。以图书馆为本地坐标原点投影，仅在内存中绘制地图和采样路线。
+
+九龙湖实拍材质 · 摄影：来斤小仓鼠吧 / Wikimedia Commons
+下列照片及本版从照片裁切、透视校正、去光照、调色、平铺和推导法线所得的贴图按 CC BY-SA 4.0 提供：https://creativecommons.org/licenses/by-sa/4.0/
+2019-09-20 图书馆角楼及广场 https://commons.wikimedia.org/wiki/File:Lie_Mo_Tie_Library_in_Southeast_University_Jiulonghu_Campus.jpg
+2020-09-27 图书馆草坪 https://commons.wikimedia.org/wiki/File:Mochtar_riady_library_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 教学楼连廊 https://commons.wikimedia.org/wiki/File:Ambulatory_in_teaching_buildings_of_southeast_university_jiulonghu_campus.jpg
+2020-09-27 桃园新食堂 https://commons.wikimedia.org/wiki/File:New_canteen_of_peach_yard_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 桃园宿舍 https://commons.wikimedia.org/wiki/File:Dormitories_of_peach_yard_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 机械学院楼 https://commons.wikimedia.org/wiki/File:School_of_machanical_engineering_in_southeast_university_jiulonghu_campus.jpg
+教学楼一庭院、食堂挑梁、图书馆角楼、机械楼花箱等细节按照片与原模型艺术化改编，非精确测绘。摄影者未参与制作或背书。
+
+建筑材质 · Poly Haven，CC0：https://polyhaven.com/license
+Granite Tile 04 · Amal Kumar · https://polyhaven.com/a/granite_tile_04
+Concrete Wall 004 · Charlotte Baglioni、Dario Barresi · https://polyhaven.com/a/concrete_wall_004
+Beige Wall 001 · Dimitrios Savva、Rico Cilliers · https://polyhaven.com/a/beige_wall_001
+Grey Roof Tiles · Rob Tuytel · https://polyhaven.com/a/grey_roof_tiles
+Rectangular Facade Tiles 02 · Charlotte Baglioni · https://polyhaven.com/a/rectangular_facade_tiles_02
+Wood Table 001 · Dimitrios Savva、Rico Cilliers · https://polyhaven.com/a/wood_table_001
+Asphalt 02 · Rob Tuytel · https://polyhaven.com/a/asphalt_02
+游戏中重新调色、合并法线与粗糙度通道。这些是通用材质，并非校园建筑实拍贴图。
+
+云层素材 · Greg Zaal、Jarod Guest · Poly Haven，CC0
+https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
+仅取天空半球的云层明暗，非九龙湖实拍天空。图书馆南广场绿化根据历史照片估算，未逐株测绘。
+
+渲染：Three.js r180
+物理：Rapier 3D 0.19.0 (https://github.com/dimforge/rapier.js)
+图标：Lucide 0.548.0
+
+角色与校园生活
+本作虚构教师与两位主角的脸部网格、五官、表情和发型均由本项目制作。主角的皮肤、虹膜和发色使用了项目原创角色设定稿的局部色彩。
+松风使用 pixiv VRoid Studio 的 HairSample_Male 基础骨骼与服装网格，单独调整肩颈、卫衣版型和印花。部分同学沿用样例面部。早期版本还使用了 HairSample_Female。两个样例的模型元数据均标记为 CC0。
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use
+https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Male.vrm
+https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Female.vrm
+学校与人物均为游戏化表现。角色、课表、班号和房间号经过虚构处理。游戏未收录真人照片或录音。
+
+九龙湖来信 · JH01 班
+每学期选取一个虚构教学周，课程互动、模拟试题、人物关系、书院任务、口述内容及十问便笺均为原创。故事把 2024 年秋季的新生讲座放在本届学生的大一上。导师和同学为虚构角色。松风与南枝共用基础骨骼和服装资源，各有独立的造型、表情与动作状态。
+
+东南大学 2023—2024 学年校历、新生军训与学院英语分班考试安排
+https://seugs.seu.edu.cn/_upload/article/files/33/7f/684f5710431d99dec0ee3d22a577/a0916e6f-4493-4e0f-bf9a-523d68a67253.pdf
+https://news.seu.edu.cn/5495/list39.psp
+https://wjx.seu.edu.cn/2023/0828/c21077a461479/page.htm
+
+健雄书院 · 2024 年 10 月 19 日人文讲座《大学十问》与江南园林讲座
+https://wjx.seu.edu.cn/gjxm/list7.htm
+https://wjx.seu.edu.cn/jxsy2/list17.psp
+
+游戏采用虚构主讲人和原创问题，不代表真实讲座内容。
+
+吴健雄学院特色课程、写作与交流及书院导师交流时间
+https://wjx.seu.edu.cn/2020/0525/c65590a330581/page.htm
+https://wjx.seu.edu.cn/2020/0304/c21084a319360/page.htm
+https://wjx.seu.edu.cn/gjxm/list2.htm
+https://wjx.seu.edu.cn/dsjl/list12.psp
+
+九龙湖 · 建筑题字
+校名横式与南门英文依据东南大学视觉识别手册 A3-1 的文字轮廓建模。李文正圖書館的题字依据东南大学 PALM 实验室的正面照片提取和平滑，健雄書院的竖题按学校发布的入口照片手绘。门头金属、光泽和排版为游戏内的近似表现。题字与参考摄影的相关权利归原权利人，未打包参考原图。其他书写字使用 Ma Shan Zheng 子集 Lake Post，许可见下文。
+https://www.seu.edu.cn/_upload/article/files/b3/48/75b665964a5a896c8f3afadefef9/b6688dca-da90-4609-b662-d947700996b4.pdf
+https://www.palmlab.cn/lib.png
+https://seuef.seu.edu.cn/1012/
+https://www.seu.edu.cn/2021/1024/c154a387344/page.htm
+
+沿途选站与互动导览受到 TomLee0616《湖光之上》的启发。路线、地点镜头与游戏内的引导程序为本版独立设计。
+https://tomlee0616.github.io/seu-jiulonghu/
+
+声景 · 环境录音
+以下素材用于模拟校园氛围，录音地点均不在本校。处理包含选段、均衡、循环交叉淡化、单声道压缩和游戏内距离混音。环境人声叠加多段错时录音，不包含游戏台词。脚步、车铃、下课铃、风、雨、喷泉及部分鸟叫由本项目合成。
+stephan · Restaurant ambience · PDSounds 274 · 公有领域
+https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg
+ezwa · Birds singing in garden · PDSounds 128 · 公有领域
+https://commons.wikimedia.org/wiki/File:Birds_singing_in_garden.ogg
+Vitalie Ciubotaru · Singing cicada audio · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Singing_cicada_audio.ogg
+对该蝉鸣录音的剪辑与循环版本亦采用 CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+
+原创程序代码 · MIT License
+
+Copyright (c) 2026 zhuyilun0409 and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Lucide
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2023 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2025.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2023 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Rapier 3D (Dimforge)
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+校园标牌、封面与标题 · Lake Post 字体子集（基于 Ma Shan Zheng）
+Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.

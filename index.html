@@ -1,0 +1,1091 @@
+<!DOCTYPE html><html lang="zh-CN" class="cover" data-build="0e0067b36614a2c0"><head><meta charset="utf-8"><meta name="theme-color" content="#102535">
+<meta name="description" content="漫游东南大学九龙湖校区，骑车过九曲桥，飞到李文正图书馆上空，在健雄书院开启大学四年。非官方单机游戏。">
+<meta name="apple-mobile-web-app-title" content="九龙湖来信">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="files/icon-6dab06fd2cfee3a3.svg">
+<link rel="apple-touch-icon" href="files/icon-180-2940ab94d9c093d3.png">
+<link rel="manifest" href="campus-5960c65976f34b21.webmanifest"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>九龙湖来信 · 东南大学九龙湖校区同人游戏</title><style>*{box-sizing:border-box;letter-spacing:0}
+:root{color-scheme:light;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#fff;--glass:#122627c9;--pad:28px;--accent:#ffcf53}
+body{margin:0;overflow:hidden;background:#152e33;user-select:none;touch-action:none}
+button,select,input{font:inherit;cursor:pointer}
+button{padding:0;color:inherit;background:var(--glass);border:1px solid #ffffff52;border-radius:50%;height:46px;min-width:46px;display:flex;align-items:center;justify-content:center;gap:9px;transition:.14s}
+button:hover{background:#0f4449}button:active{transform:scale(.95)}button:focus-visible{outline:2px solid var(--accent)}
+svg{width:21px;height:21px;stroke-width:2px;flex-shrink:0}
+#game,#hud,#boot{position:fixed;inset:0;width:100%;height:100%}
+#reel{position:fixed;inset:0;display:flex;align-items:flex-end;padding:var(--pad);gap:10px;background:linear-gradient(transparent 76%,#02101982)}
+#reel strong{font-size:19px;line-height:42px;flex:1;text-shadow:0 2px 4px #0009}
+#reel strong:before{content:"";display:block;width:29px;height:2px;background:var(--accent)}
+#shotTime{position:absolute;inset:auto 0 0;height:3px;transform-origin:left;background:var(--accent)}
+#hud{pointer-events:none}#hud button,#stick{pointer-events:auto}
+header,.tools,#place,#controls,#time,.top,.row,#target{display:flex;align-items:center;gap:12px}
+header,.row,.top{justify-content:space-between}
+header,#controls,#radar,#notice,#target,#stick,#fps{position:absolute}
+header{inset:var(--pad) var(--pad) auto}
+#place{gap:10px;text-shadow:0 1px 6px #061823a6,0 0 14px #1e3e5775}
+#place>svg{width:29px;height:29px;stroke:var(--accent);filter:drop-shadow(0 1px 4px #141b1e77)}
+#place span{font-size:13px;font-weight:550}#area{display:block;font-size:21px;font-weight:700;margin-top:2px}
+#time{background:var(--glass);height:42px;border-radius:26px;padding:0 17px;gap:9px;font-size:16px;font-weight:550;font-variant-numeric:tabular-nums}
+#time svg{color:var(--accent)}
+#speed{font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #101a1e;font-size:12px}
+#kmh{font-size:26px}
+#radar{bottom:var(--pad);left:var(--pad);width:164px;height:164px;border:4px solid #132831d9;box-shadow:0 2px 13px #00161e40}
+#radar b{position:absolute;top:-11px;font-size:11px;width:22px;line-height:22px;border-radius:50%;background:#142632}
+#mini{width:100%;height:100%;border-radius:50%;border:1.5px solid white}
+#controls{right:var(--pad);bottom:var(--pad)}
+#bike{width:61px;height:61px;background:var(--accent);color:#142622;border:2px solid #ffe6a6}
+#bike svg{width:29px;height:29px}#bike.on{background:#08765c;color:#fff}
+#target,#notice{left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:24px;background:var(--glass);white-space:nowrap;font-weight:500;max-width:90%}
+#target{top:var(--pad);gap:9px}#target svg{color:var(--accent);width:17px}
+#notice{top:21%;background:#102723e8;bottom:auto}
+#boot{display:grid;place-items:center;background:#103530;color:#f8efda;font-size:23px;font-weight:600}
+#fps{font:13px monospace;left:var(--pad);top:94px;text-shadow:0 1px 4px #000;background:#182826ad;padding:3px 6px}
+dialog{background:#102925f5;color:white;width:min(390px,94vw);border:1px solid #ffffff38;border-radius:8px;padding:24px;max-height:94dvh;overscroll-behavior:contain;touch-action:pan-y}
+dialog::backdrop{background:#0b181a59;backdrop-filter:blur(6px)}
+dialog h2{margin:2px 0;font-size:23px}
+dialog small{color:#aed6cb}
+.top{margin-bottom:18px}
+.row{min-height:47px}
+select{background:#ffffff14;border:1px solid #ffffff36;border-radius:5px;padding:6px 12px;color:white}
+option{color:#192720}
+input{accent-color:#ffd05d}
+input[type=range]{margin:0;width:100%}input[type=checkbox]{height:20px;width:20px}
+.action,#places button,.primary{border-radius:6px;padding:0 15px}
+.action{width:100%;margin-top:10px;background:#ffffff12;border-color:#ffffff33;font-weight:550}
+.primary{color:#172b29;background:var(--accent);border:none;font-weight:600}
+.primary:hover{background:#ffdf86}
+#atlas{width:min(94vw,850px,calc((100dvh - 212px)*1.24));padding:18px;min-width:min(90vw,340px)}
+#large{display:block;width:100%;aspect-ratio:2160/1740;cursor:crosshair;border-radius:4px}
+#places{display:flex;gap:7px;overflow-x:auto;padding:10px 0;touch-action:pan-x}
+#places button{font-size:13px;flex:none;height:32px;background:#ffffff15;padding:0 10px}
+#selection{flex:1}#places button.active{background:#1e725f}
+#stick,#jump{display:none}
+#stick{width:108px;height:108px;left:var(--pad);bottom:var(--pad);border-radius:50%;border:2px solid #ffffff77;background:#14302a59;place-items:center}
+#stick em{width:46px;height:46px;background:#fff9;border-radius:50%}
+@media(pointer:coarse){#stick{display:grid}#jump{display:flex}#radar{bottom:auto;top:85px;width:102px;height:102px}#fps{left:auto;right:var(--pad)}}
+@media(max-width:700px),(max-height:550px){
+ :root{--pad:14px}#area{font-size:16px}#place span{font-size:11px}#place>svg{width:21px;height:21px}#time{font-size:13px;height:36px;padding:0 11px}#time svg{width:16px}header,.tools,#controls,#place{gap:7px}button{min-width:40px;height:40px}#bike{width:51px;height:51px}#radar{width:98px;height:98px}#speed{position:absolute;right:8px;bottom:61px}#target{top:78px;left:auto;right:var(--pad);transform:none;font-size:12px}#notice{bottom:29%;font-size:13px}#fps{top:124px}
+}
+@media(max-height:510px){#radar{width:76px;height:76px;top:auto;bottom:142px}#atlas{min-width:88vw}#large{width:auto;height:47vh;margin:auto}#atlas .top{margin:0 0 3px}#atlas{padding:8px}#places{padding:5px 0}}
+#raceTime{position:absolute;top:94px;left:50%;transform:translateX(-50%);font-weight:600;font-variant-numeric:tabular-nums;background:var(--glass);padding:10px 16px;border-radius:6px;white-space:nowrap}
+#places .visited:before{content:"";width:7px;height:7px;background:var(--accent);border-radius:50%}
+@media(max-width:700px){#raceTime{left:auto;right:var(--pad);transform:none;top:120px;font-size:12px}}
+#credits{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 system-ui;user-select:text}
+#about{width:min(620px,94vw)}
+#legal{background:none;border:0;display:block;text-align:center;color:#b2cbc0;font-size:13px;border-radius:0;height:29px;margin:12px auto -8px}
+@media(max-width:700px),(max-height:550px){#notice{top:auto;bottom:28%;right:8px;left:auto;transform:none;font-size:12px}#raceTime{top:78px}}
+[hidden]{display:none!important}
+#ride,#board{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);background:var(--glass);border-radius:8px;display:flex;align-items:center;gap:12px;padding:6px 12px;white-space:nowrap;font-size:14px}
+#ride button{pointer-events:auto;width:36px;height:36px;min-width:36px}
+#controls.onBus #bike,#controls.onBus #jump{display:none}
+#skate{color:#ffdc8a}
+#skate.on{background:#08765c;color:white;border-color:#99f1d9}
+#controls.onBus #skate,#controls.flying #skate,#controls.swimming :is(#skate,#bike,#jump){display:none}
+#talk,#rest{position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);padding:0 17px;border-radius:8px}
+#rest[aria-pressed=true]{background:#235347}
+#controls.resting :is(#bike,#skate,#flight,#jump){display:none}
+#line{line-height:1.72}
+@media(max-width:940px){#talk,#board,#rest{bottom:150px}}
+@media(max-width:390px) and (pointer:coarse){#controls:not(.onBus):not(.flying) #shoot{position:absolute;right:0;bottom:58px}#speed{right:52px}}
+@media(max-width:700px){#controls:not(.onBus) #speed{right:55px}}
+@media(max-height:480px){#talk,#rest{bottom:80px}}
+#flight{background:#164a49e6;color:#9bffec;border-color:#b9ffe6b0;width:50px;height:50px}
+#flight:not(.learned){box-shadow:0 0 0 3px #b0fff237}
+#controls.flying #flight{color:#103b38;background:#96f3d7}
+#controls.landing #flight{color:#183234;background:#ffd477}
+#controls.onBus #flight,#controls.flying #bike,#descend{display:none}
+#controls.flying #descend,#controls.flying #jump{display:flex;touch-action:none}
+#height{display:flex;gap:7px;align-items:center;font-variant-numeric:tabular-nums;font-size:13px;position:absolute;bottom:64px;right:0;background:var(--glass);padding:7px 14px;border-radius:25px}
+#height svg{color:#96f3d7;width:17px}#meters{font-size:17px}
+@media(max-width:700px),(max-height:550px){
+ #flight{width:43px;height:43px}#height{bottom:56px}
+ #controls.onBus #shoot{position:absolute;bottom:57px;right:0}
+}
+@media(pointer:coarse) and (max-width:350px){
+ #controls:not(.onBus) #shoot{position:absolute;right:0;bottom:58px}
+ #controls.flying #height{right:46px}
+}
+@media(max-width:700px){#ride,#board{font-size:12px;padding:5px 10px}#board{bottom:144px}#ride{bottom:var(--pad)}}
+#rideLine{display:block;color:#a8e6d1;font-size:12px;margin-bottom:3px}
+#atlas{width:min(96vw,1130px);max-width:96vw;padding:18px;min-width:0}
+#atlas .top{margin-bottom:12px}
+#atlas .top small{margin-right:auto}
+.atlas-body{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:16px;align-items:center}
+#large{width:100%;height:auto;max-height:calc(92dvh - 110px);object-fit:contain}
+.atlas-side{height:min(590px,calc(92dvh - 110px));display:flex;flex-direction:column;gap:12px;min-width:0}
+.map-tabs{display:flex;border-bottom:1px solid #ffffff36}
+.map-tabs button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#acd1c4;font-size:14px;height:41px;gap:6px}
+.map-tabs button[aria-pressed=true]{border-color:var(--accent);color:#fff}
+.map-tabs svg,.poi-search svg{width:17px;height:17px}
+#discover,#trip{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.poi-search,#trip label{display:flex;align-items:center;gap:10px;font-size:14px}
+.poi-search{background:#ffffff14;padding:0 10px;border-radius:5px;color:#c6ded6}
+#poiQuery{width:100%;height:40px;cursor:text;outline:0;border:none;background:none;color:white}
+#poiQuery::placeholder{color:#b1c6c2}.poi-search:focus-within{outline:1px solid #ffcf53}
+#places,#stopList{flex:1;display:flex;gap:1px;flex-direction:column;overflow:auto;touch-action:pan-y;padding:0 4px 0 0;overscroll-behavior:contain}
+#places button,#stopList button{display:flex;justify-content:flex-start;flex-shrink:0;border:0;border-bottom:1px solid #ffffff14;border-radius:4px;height:39px;background:none;font-size:14px;padding:0 10px;gap:6px}
+#places button:hover,#stopList button:hover{background:#ffffff12}
+#places button.active,#stopList button.active{background:#1e725f}
+#places button::after,#stopList button::after{content:attr(data-note);margin-left:auto;color:#b8d9cd;font-size:12px}
+#noPlaces{color:#c6ded6;text-align:center;order:-1}
+#selection{font-size:14px;min-width:0;overflow-wrap:anywhere}
+#atlas .row{gap:6px;min-height:44px}#atlas .row button,#takeLine{height:42px;flex-shrink:0;font-size:14px}
+#unmark{border:0;background:none;min-width:34px}
+#lineChoice,#startStop{min-width:0;height:39px}#startStop{flex:1}
+#stopList button:before{content:'';width:9px;height:9px;border-radius:50%;border:2px solid #9acabb}
+#stopList button.active:before{border-color:#ffcf53;background:#ffcf53}
+#stopList button:disabled{cursor:default;color:#c2ded6}
+@media(max-width:790px) and (orientation:portrait){
+ #atlas{padding:12px;width:95vw}.atlas-body{grid-template-columns:1fr;gap:6px}
+ #large{height:min(34dvh,70vw)}.atlas-side{height:min(44dvh,435px);gap:7px}
+ #atlas .top{margin-bottom:7px}#atlas h2{font-size:19px}#album{font-size:11px}
+ #trip,#discover{gap:6px}#ride{max-width:96vw;bottom:82px}#rideLine{font-size:11px}
+}
+@media(max-height:550px){
+ #atlas{padding:8px}.atlas-body{grid-template-columns:minmax(0,1fr) min(45vw,300px);gap:9px}
+ #atlas .top{margin:0 0 4px}.atlas-side,#large{height:calc(93dvh - 69px);gap:5px}
+ #trip,#discover{gap:4px}.map-tabs button,#poiQuery,#startStop,#lineChoice,#takeLine{height:32px}
+}
+
+/* The doorway prompt overrides proximity chat and remains reachable on touch. */
+#academyUse{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);height:50px;padding:0 18px 0 9px;border-radius:25px;background:#102727ed;border:1px solid #e2c485b3;box-shadow:0 5px 20px #001b2538;white-space:nowrap;font-weight:600}
+#academyUse kbd{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#ffdb90;color:#153331;font:700 16px system-ui}
+#academyUse svg{width:17px;height:17px;color:#f5d695;transform:rotate(90deg)}
+#academyUse:hover{background:#22504e}
+#academyFade{position:fixed;inset:0;z-index:2000;background:#07171b}
+.jx-moving #hud{visibility:hidden}
+body:not(.jx-inside) #academyLeave,.jx-inside :is(#skate,#flight,#bike,.reels,#trial,#bus,#radar b){display:none!important}
+.jx-inside #place{background:#0c282ad9;border:1px solid #d8dfcc38;border-radius:12px;padding:10px 14px}
+.jx-inside #place span,#academyArt small{color:#ffe1a1}
+#academyArt p{font-size:16px;line-height:1.9;color:#f8f4df}
+@media(pointer:coarse),(max-width:800px){#academyUse{bottom:148px;height:43px;padding:0 13px;font-size:14px}#academyUse kbd{display:none}}
+@media(max-height:490px){#academyUse{bottom:72px}}
+
+/* Lettering belongs to place names. Controls and small type stay in a UI face. */
+:root{--brush:CampusBrush,"Kaiti SC","Songti SC",serif;--brass:#f0d399}
+#boot{font:400 clamp(38px,5vw,68px) var(--brush);letter-spacing:.095em;background:radial-gradient(ellipse at 50% 13%,#2e5451,#0b2325 76%)}
+#place{margin:-8px 0 0 -7px;padding:8px 38px 9px 8px;background:linear-gradient(94deg,#081f25bd,#0b242c78 64%,transparent);border-radius:4px}
+#place>svg{width:39px;height:39px;stroke:var(--brass);stroke-width:1.7}
+#place span{display:block;color:#fff1d8;font-weight:500;font-size:12px;letter-spacing:.14em}
+#area{font:400 30px/1.1 var(--brush);letter-spacing:.035em;color:#fffaf0;white-space:nowrap}
+#clock,#hourval{font:500 18px "DIN Alternate","Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#hourval{color:var(--brass)}
+#caption{flex:1;min-width:0;padding-bottom:2px}
+#reel{background:linear-gradient(transparent 72%,#04171eb3);padding:calc(var(--pad) + 7px)}
+#shotChapter{font:500 13px 'Helvetica Neue',sans-serif;letter-spacing:.17em;color:#ffe6b2;text-shadow:0 1px 4px #03121c}
+#shotChapter:before{content:'';display:inline-block;width:31px;height:1px;vertical-align:middle;background:var(--brass);margin-right:12px}
+#reel strong{display:block;color:#fff9ed;font:400 clamp(27px,3.2vw,44px)/1.12 var(--brush);letter-spacing:.055em;margin-top:8px;width:fit-content}
+#reel strong:before{display:none}
+#shotTime{background:var(--brass);height:2px}
+#panel,#atlas,#chat,#academyArt{border:1px solid #d4c39359;background:linear-gradient(145deg,#173b3bf7,#0d2426fa 72%);box-shadow:0 12px 56px #031a2187}
+dialog h2,#atlas h2{font:400 30px/1.17 var(--brush);letter-spacing:.045em;color:#fff4d9}
+#panel h2{font-size:36px;margin-top:6px}
+#panel .top{margin-bottom:5px;border-bottom:1px solid #d7c79840;padding-bottom:13px}
+#panel .top small{font-size:11px;letter-spacing:.23em;color:var(--brass)}
+#panel .row{min-height:40px;font-size:14px}
+.reels{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+#autumnReel{grid-column:1 / -1;color:#ffdf90;border-color:#d3ad6669;background:linear-gradient(108deg,#a67c3538,#91663817)}
+#autumnReel:hover{background-color:#9479403b}
+#courtReel{color:#c6ecd3;background:#92e4c112;border-color:#9dd9b96b}
+#courtReel:hover{background:#89daaf33}
+#panel .reels button{font-size:13px;gap:5px}
+#panel .reels svg{width:17px;height:17px}
+#nightReel{color:#c8e5ff;background:#84b9fd14;border-color:#a0cfff6b}
+#nightReel:hover{background:#85bdfd33}
+@media(max-width:365px){#panel .reels svg{display:none}}
+.reels .action{padding:0 4px}
+#sunReel{color:#ffe4ac;background:#edb4661a;border-color:#e5bf7c6b}
+#sunReel:hover{background:#edb4662f}
+#panel .action{height:40px;margin-top:7px;font-size:14px}
+#sunHours{display:flex;gap:4px;margin:10px 0}
+#sunHours button{flex:1;min-width:0;border-radius:4px;font-size:13px;height:33px;background:#ffffff0d;border:1px solid #ddc78940;color:#f6ecd8}
+#sunHours button[aria-pressed=true]{background:var(--brass);color:#0b2927;font-weight:600}
+#sunHours button:hover{border-color:var(--brass)}
+#panel input{accent-color:var(--brass)}
+@media(max-width:740px),(max-height:550px){
+ #place{padding:6px 15px 6px 5px;margin:-4px 0 0 -3px;max-width:calc(100vw - 162px);gap:7px}
+ #place>svg{width:24px;height:24px}#place span{font-size:10px;letter-spacing:.04em}
+ #place>div{min-width:0}#area{font-size:clamp(16px,4.9vw,22px);overflow:hidden;text-overflow:ellipsis}
+ #clock{font-size:15px}#atlas h2{font-size:24px}#reel{padding:14px;gap:7px}#reel strong{font-size:clamp(19px,5.3vw,27px);line-height:1.38;letter-spacing:.01em}
+ #shotChapter{font-size:10px}#panel{padding:17px}
+}
+
+#mentorTag{position:absolute;transform:translate(-50%,-100%);pointer-events:none;border:1px solid #dfc086ad;background:#123133ee;border-radius:6px;padding:5px 12px;font-size:14px;font-weight:600;color:#fff3d7;white-space:nowrap;box-shadow:0 3px 10px #1020202e}
+#mentorTag:after{content:'';position:absolute;left:50%;bottom:-4px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);background:#eacb89}
+.mentor-speaking #hud{visibility:hidden}
+#mentorChat{position:fixed;left:auto;right:5vw;margin:auto 0;width:min(40vw,448px);border-radius:16px;border:1px solid #dcc09080;padding:clamp(19px,2.25vw,36px);background:linear-gradient(140deg,#153d3df8,#11282afa);box-shadow:0 10px 70px #05211e50}
+#mentorChat::backdrop{backdrop-filter:none;background:linear-gradient(90deg,transparent 38%,#0421276b)}
+#mentorChat .top{margin:0;border-bottom:1px solid #e7d7b431;padding-bottom:16px}
+#mentorChat small{color:#dec48e;font-size:13px}
+#mentorChat h2{margin:10px 0 0;font:600 28px 'Songti SC',serif;letter-spacing:.06em}
+#mentorLine{font-size:16px;line-height:1.83;color:#fff9ee;min-height:5.5em;margin:16px 0}
+#mentorTopics button{justify-content:space-between;text-align:left;height:auto;min-height:45px;padding:10px 13px;background:#ffffff0a;border-color:#a5c0b747;border-radius:8px}
+#mentorTopics button:after{content:'›';color:#ffdc9b;font-size:20px}
+#mentorTopics button:hover,#mentorTopics button[aria-pressed=true]{background:#e3c4911e;border-color:#ebcb80;color:#ffe1a2}
+.mentorBottom{display:flex;align-items:center;justify-content:space-between;margin-top:21px}
+.mentorBottom button{height:38px;background:none;border:0;border-radius:8px;color:#f7db9f}
+#mentorChat .mentorBottom small{color:#9cbbb7;font-size:12px}
+@media(orientation:portrait){
+ #mentorChat{width:calc(100vw - 24px);inset:auto 12px 12px;margin:0;padding:16px 19px;max-height:54dvh}
+ #mentorChat .top{padding-bottom:8px}#mentorChat h2{font-size:22px;margin-top:2px}
+ #mentorLine{min-height:3em;margin:10px 0;font-size:14px;line-height:1.55}
+ #mentorTopics button{min-height:37px;margin-top:6px;padding:7px 12px;font-size:14px}
+ .mentorBottom{margin-top:6px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #mentorChat{padding:14px;width:44vw;right:2vw}#mentorChat h2{font-size:19px;margin-top:4px}
+ #mentorLine{min-height:0;line-height:1.45;margin:8px 0;font-size:14px}#mentorChat .top{padding-bottom:5px}
+ #mentorTopics button{min-height:29px;margin-top:5px;padding:4px 8px;font-size:13px}.mentorBottom{margin-top:4px}
+}
+
+/* 健雄书院 · 桌边互动 */
+#deskBar kbd{display:grid;place-items:center;width:23px;height:23px;border:1px solid currentColor;border-radius:6px;font:650 13px system-ui}
+#deskBar button{white-space:nowrap;font-weight:600}
+#deskBar:not(.engaged) #rest{background:#102727ee;color:#ffe3ab;border:1px solid #e1bf82c7;border-radius:23px;box-shadow:0 4px 18px #0b262656}
+#deskBar.engaged{position:absolute;display:flex;align-items:center;gap:9px;bottom:var(--pad);left:50%;transform:translateX(-50%);background:linear-gradient(115deg,#113439f7,#102526f2);border-radius:17px;border:1px solid #ffe1a565;padding:14px 15px 14px 21px;box-shadow:0 9px 26px #0a242945}
+#deskInfo{min-width:212px;margin-right:15px;white-space:nowrap}
+#deskTitle{display:block;letter-spacing:1.2px;color:#ffda94;font-weight:600;font-size:12px;margin-bottom:5px}
+#deskLine{font-size:15px;font-weight:500}
+#deskMeter{height:2px;background:#ffffff24;margin-top:10px}
+#deskMeter i{display:block;height:100%;background:#edc074;transform-origin:left}
+#deskBar.engaged button{position:static;transform:none;border-radius:10px;height:43px;padding:0 14px;font-size:14px;color:#fff;background:#d8f4ee14;border-color:#d8f4ee36}
+#deskBar.engaged button:not(#rest){background:#ffdc96;color:#17383b}
+#deskBar.engaged button:hover{filter:brightness(1.14)}
+#deskBar.engaged button:disabled{opacity:.5;cursor:default}
+@media(pointer:coarse){#deskBar kbd{display:none}}
+@media(max-width:1130px){
+  #deskBar.engaged{flex-wrap:wrap;justify-content:center;width:min(430px,95vw);gap:7px;padding:12px}
+  #deskInfo{width:100%;margin:0;text-align:center;white-space:normal}
+  #deskBar.engaged button{font-size:13px;padding:0 11px;height:38px}
+  #deskMeter{margin:8px 0 2px}
+}
+@media(max-width:760px){#deskBar.engaged{bottom:12px}#deskLine{font-size:14px}}
+@media(max-width:760px) and (pointer:coarse) and (orientation:portrait){#deskBar.engaged{bottom:135px}}
+@media(max-height:500px){#deskBar.engaged{bottom:6px;gap:6px;padding:8px}#deskTitle,#deskMeter{display:none}#deskLine{font-size:13px}}
+
+#deskBar.rising{visibility:hidden}
+
+#hdStops{padding:10px 0 14px;border-bottom:1px solid #d7c79840;font-size:13px}
+#hdStops small{float:right;color:#dec892;font:600 12px ui-monospace,monospace}
+.stopGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px;counter-reset:stops}
+.stopGrid button{justify-content:flex-start;padding:0 11px;font-size:14px;font-weight:550;height:39px;color:#fff9eb;background:#e7d09110;border:1px solid #dbc69042;border-radius:9px}
+.stopGrid button:before{counter-increment:stops;content:'0' counter(stops);font:italic 15px Georgia,serif;color:#ebcd8b}
+.stopGrid button:hover{background:#e2c1772e;border-color:#e2c177}
+
+#seasons{display:flex;align-items:stretch;gap:4px;min-width:0}
+#seasons button{--leaf:#e7cc96;position:relative;min-width:0;height:33px;white-space:nowrap;justify-content:center;background:#ffffff08;border:1px solid #ddc78930;border-radius:5px;color:#efeadd;font-size:13px;padding:0 10px;gap:5px}
+#seasons button[data-season="1"]{--leaf:#ffc4cc}
+#seasons button[data-season="2"]{--leaf:#95d9a4}
+#seasons button[data-season="3"]{--leaf:#ffc168}
+#seasons button[data-season="4"]{--leaf:#bfe4ff}
+#seasons button:before{content:"";width:6px;height:9px;background:var(--leaf);transform:rotate(29deg);border-radius:99% 12% 95% 12%}
+#seasons button:hover{border-color:var(--leaf)}
+#seasons button[aria-pressed=true]{color:#112e2e;font-weight:600;background:var(--leaf);border-color:var(--leaf)}
+#seasons button[aria-pressed=true]:before{background:#123835}
+@media(max-width:480px){#seasons{gap:3px}#seasons button{padding:0 clamp(5px,1.5vw,8px);font-size:12px}#seasons button:before{display:none}}
+
+#nameReel{grid-column:1/-1;background:linear-gradient(110deg,#6ec6ba2b,#71a9c014);border-color:#98baab78;color:#f9efda}
+#nameReel:hover{background-color:#5095853d}
+
+/* An envelope over the lake, shared by the two offline editions. */
+#boot{
+  isolation:isolate;overflow:hidden;text-align:center;
+  background:radial-gradient(ellipse at 51% 67%,#88bdb4 0,#327678 33%,#123e4a 76%,#0a2834);
+  color:#fff9e6;letter-spacing:.025em;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font:500 clamp(17px,3vw,26px)/1.5 "Songti SC",serif;white-space:pre-line;padding:24px
+}
+#boot:before,#boot:after{content:"";position:absolute;pointer-events:none;z-index:-1;inset:65% 0 0}
+#boot:before{background:linear-gradient(#f7c47e66,#094759 13%,#082c39)}
+#boot:after{opacity:.46;background:repeating-radial-gradient(ellipse at 50% -15%,transparent 0 18px,#f8f1c629 19px,transparent 21px);transform:scaleX(6)}
+#boot .dispatch{transform:translateY(-12%);width:min(88vw,680px);margin:auto}
+#boot h1{font:400 clamp(42px,11vw,90px)/1.15 var(--brush);margin:.18em 0 .12em .1em;letter-spacing:.1em;text-shadow:0 4px 22px #14435360}
+#boot .emblem{display:block;margin:auto;width:3em;height:2.4em;stroke:currentColor;fill:none}
+#boot .foreign{font:italic clamp(16px,3vw,25px) Georgia,serif;letter-spacing:.065em}
+#boot .mail{position:absolute;inset:auto 0 max(6%,16px);display:grid;justify-items:center;gap:.75em;font:400 clamp(12px,1.7vw,16px) system-ui,sans-serif;letter-spacing:.12em}
+#boot .mail small{font-size:.75em;letter-spacing:.14em;color:#e4f3e1ba}
+#boot .mail i{height:1px;width:11rem;background:#ffffff2e;position:relative;overflow:hidden;margin-bottom:.35em}
+#boot .mail i:after{content:"";position:absolute;inset:0 50% 0 0;background:linear-gradient(90deg,transparent,#ffe4ac,transparent);animation:posting 1.8s infinite ease-in-out}
+@keyframes posting{from{transform:translateX(-100%)}to{transform:translateX(200%)}}
+@media(prefers-reduced-motion: reduce){#boot .mail i:after{animation:none;left:15%;right:15%}}
+@media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot .emblem{height:12vh}}
+#journal #entry .fromLake{font:500 16px/1.8 "Songti SC",Songti,serif;white-space:pre-line;margin:0 0 14px;color:inherit}
+#boot .inkTitle{display:block;margin:auto;width:min(5.1em,80vw);height:auto;filter:drop-shadow(0 3px 7px #193d4c6b)}
+#area:has(>.areaInk){color:transparent;text-shadow:none;position:relative;max-width:100%;overflow:visible}
+#area .areaInk{display:block;position:absolute;top:0;left:0;height:1.09em;width:auto;max-width:100%;object-fit:contain;object-position:left center;filter:drop-shadow(0 1px 3px #071d2e)}
+
+/* The scenery is rendered with the public game's camera. Keep the horizon
+   visible between the letterhead and the touch targets, in either orientation. */
+html {background:#102535;overscroll-behavior:none}
+html.cover #game,html.cover #hud,html.cover #boot,html.cover #fps{visibility:hidden}
+:root{--top:max(18px,env(safe-area-inset-top));--below:max(14px,env(safe-area-inset-bottom));--outside:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right),18px)}
+#welcome{position:fixed;inset:0;z-index:12;overflow:hidden;isolation:isolate;color:#fff9ea;background:#153044;user-select:none;touch-action:manipulation;transition:opacity .45s ease;letter-spacing:.03em;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#welcome.gone{pointer-events:none;opacity:0}
+#view,.veil,.scenePhoto{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.scenePhoto{object-fit:cover;opacity:0;transition:opacity .8s ease;z-index:0}
+.scenePhoto.shown{opacity:1}
+.veil{z-index:-1;background:linear-gradient(to bottom,rgba(9,29,47,.60),rgba(15,29,50,.22) 32%,transparent 48%,rgba(4,20,34,.17) 63%,rgba(3,20,33,.74)),radial-gradient(ellipse 70% 43% at 50% 20%,rgba(20,34,52,.24),transparent)}
+#welcome svg:not(.seal),#phoneHelp svg{stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#welcome :is(button,a),#phoneHelp button,#oops button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#welcome button{background:none;border:0;min-width:0;gap:8px}
+#welcome button:active,#phoneHelp button:active{transform:scale(.97)}
+#welcome button:focus-visible,#welcome a:focus-visible{outline:2px solid #ffdaa2;outline-offset:5px}
+.wtop,.wbase{position:absolute;left:var(--outside);right:var(--outside);display:flex;align-items:center;justify-content:space-between}
+.wtop{top:max(3.75vh,var(--top))}
+.wtop .campus-place,.wtools,.wbase a{white-space:nowrap;flex:none;display:inline-flex;align-items:center}
+.wtop .campus-place{font-size:15px;letter-spacing:.15em;gap:14px;font-weight:570;text-shadow:0 1px 8px #13282c80}
+#welcome .campus-place svg{width:39px;height:32px;color:#f9daa3}
+.campus-place span{width:1px;height:13px;background:#eadabeb0;transform:rotate(18deg)}
+.wtools{gap:11px}
+#welcome .glass{background:#000e1b36;border:1px solid #f6ecd266;height:42px;border-radius:28px;font-size:14px;letter-spacing:.06em;backdrop-filter:blur(8px)}
+#welcome #how{padding:0 16px}
+#welcome #wide{width:42px}
+#welcome .glass svg{height:18px;width:18px}
+@media(hover:hover){#welcome .glass:hover{background:#274654a1}#welcome #picker button:hover{background:#ffffff24}}
+.logotype{position:absolute;top:clamp(100px,14.4vh,25vh);left:50%;transform:translateX(-50%);width:min(65vw,63vh,750px);color:#fff9e7;pointer-events:none;text-align:center;filter:drop-shadow(0 4px 12px #17253864)}
+#welcome h1{position:relative;font-size:0;margin:0;padding:0;line-height:1}
+#wordmark{display:block;width:100%;height:auto;user-select:none}
+#welcome .seal{position:absolute;top:-2%;left:99%;width:17%;height:auto;overflow:visible;color:#fff4d8;fill:currentColor}
+.seal text{text-anchor:middle;font:600 7.2px/1.1 Georgia,serif;letter-spacing:.4px}
+.seal .stamp{font:600 11px/1.1 "Songti SC",serif;letter-spacing:.75px}
+.foreignName{display:flex;align-items:center;gap:3.6%;margin:3% auto 0;width:98%;font:500 clamp(10px,1.9vh,19px)/1.2 Georgia,serif;letter-spacing:.28em;text-transform:uppercase;color:#ffedce;text-shadow:0 1px 5px #14263462;white-space:nowrap}
+.foreignName:before,.foreignName:after{content:"";background:currentColor;opacity:.76;height:1px;flex:1}
+.startDock{position:absolute;display:grid;justify-items:center;left:50%;transform:translateX(-50%);bottom:max(9vh,calc(var(--below) + 50px));width:min(390px,90vw)}
+#picker{display:flex;align-items:center;margin-bottom:13px;color:#fff9ea;text-shadow:0 1px 4px #03121d,0 0 16px #091f23;font-size:14px;font-weight:500;gap:4px}
+#welcome #picker button{width:42px;height:42px;color:#ffedc7;transition:background .2s}
+#picker svg{width:16px;height:16px;filter:drop-shadow(0 1px 2px #0009)}
+#captionPlace{min-width:138px;letter-spacing:.09em;text-align:center}
+#welcome .launch{display:flex;width:min(275px,74vw);height:64px;justify-content:space-between;padding:0 26px;border-radius:6px;border:1px solid #ffefc9;box-shadow:0 7px 34px #0819264c,inset 0 0 0 4px #fff4d647,inset 0 0 0 5px #ad7d3c38;background:linear-gradient(109deg,#ffe8b3,#ffda93);color:#18322c;font-size:20px;font-weight:650;transition:filter .2s,transform .18s}
+#welcome #label{letter-spacing:.18em;margin-left:.18em}
+#welcome .launch:hover{filter:brightness(1.06)}
+#startGame svg{width:23px;height:23px}
+#weight,.wbase{font:400 12px/1.5 -apple-system,"PingFang SC",sans-serif;color:#fff9e5d6;text-shadow:0 1px 4px #132535b5}
+#weight{margin:17px 0 0;letter-spacing:.09em}
+.wbase{bottom:max(3.2vh,var(--below));font-size:12px}
+.wbase a{gap:6px;color:inherit;text-decoration:none;font:500 14px/1.5 Georgia,serif;padding:12px;margin:-12px}
+#welcome .wbase svg{height:12px;width:12px}
+#loading{width:min(302px,77vw);margin:12px 0}
+#loading>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;font-size:14px;font-weight:500;letter-spacing:.08em;text-shadow:0 1px 6px #0008}
+#meter{height:4px;border-radius:8px;overflow:hidden;background:#fff5}
+#meter div{transform-origin:left;transform:scaleX(0);background:#ffe0a0;height:100%;transition:transform .28s ease}
+#percent{font-variant-numeric:tabular-nums;color:#ffe8ae}
+#phoneHelp,#oops{padding:0;border:none;border-radius:14px;text-align:left;background:#fffaf0;color:#193936;box-shadow:0 20px 50px #09202645;width:min(436px,91vw);overflow-y:auto;max-height:84vh;max-height:calc(100dvh - var(--top) - var(--below) - 8px);font-family:inherit;touch-action:pan-y;overscroll-behavior:contain}
+#phoneHelp::backdrop,#oops::backdrop{background:rgba(5,22,35,.59);backdrop-filter:blur(6px)}
+.letterHead{background:#144340;color:#fff7de;padding:22px 24px;position:relative}
+.letterHead small{font:11px Georgia,serif;letter-spacing:.18em;color:#ebc687}
+.letterHead h2,#oops h2{font-weight:630;letter-spacing:.08em;font-size:23px;line-height:1.15;margin:6px 0 0}
+#helpExit{color:inherit;position:absolute;right:14px;top:calc(50% - 20px);background:#fff1;min-width:40px;height:40px}
+.tips{padding:18px 23px 23px}
+.tipSwitch{display:flex;gap:6px;background:#e9e7db;border-radius:8px;padding:3px}
+.tipSwitch button{flex:1;font-size:14px;height:35px;border:0;border-radius:6px;color:#465c54;background:transparent}
+.tipSwitch button[aria-pressed=true]{color:#18483b;background:#fffdf6;box-shadow:0 1px 4px #0001;font-weight:570}
+#phoneHelp dl{display:grid;grid-template-columns:auto 1fr;gap:14px 15px;font-size:14px;line-height:1.75;margin:17px 0}
+#phoneHelp dt{font-weight:650;color:#19594c}#phoneHelp dd{margin:0}
+#phoneHelp p{font-size:13px;color:#5c6b64;line-height:1.6;padding-top:13px;margin:0 0 17px;border-top:1px solid #d6d6c5}
+#oops{padding:24px}
+#oops>div{display:flex;align-items:center;gap:22px}
+#oops p{font-size:15px;line-height:1.7}
+#oops a{font-size:14px;color:#105549}
+#gotIt,#retry{background:#164b44;color:#fffaf0;padding:0 22px;border-radius:7px;border:none;height:44px;font-size:15px;font-weight:540}
+#gotIt{width:100%}
+@media(orientation:portrait){
+ .logotype{width:min(78vw,48vh,620px);top:calc(17vh + var(--top)*.65)}
+ .foreignName{font-size:min(3.15vw,18px);letter-spacing:.2em;margin-top:4.5%;gap:4.5%}
+ #welcome .seal{left:94%;top:-27%;width:17%}
+ .scenePhoto{object-position:center}
+ .startDock{bottom:calc(var(--below) + 9vh)}
+ .veil{background:linear-gradient(#0c233c61,#10264340 25%,transparent 47%,#06192510 60%,#081c30a8 85%,#091d30d4)}
+}
+@media(max-width:600px){
+ :root{--outside:max(18px,5.5vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .wtop .campus-place{font-size:12px;letter-spacing:.07em;gap:10px}
+ #welcome .campus-place svg{width:31px;height:27px}
+ .wtools{gap:6px}#welcome #how{padding:0 12px;font-size:13px;gap:5px}
+ #welcome .glass,#welcome #wide{height:39px}#welcome #wide{width:39px}
+ .wbase{font-size:11px;bottom:max(18px,var(--below))}
+ #welcome .launch{height:57px;font-size:18px;width:min(254px,74vw)}
+ #weight{margin-top:14px;font-size:11px}
+ #picker{font-size:13px;margin-bottom:7px}
+ .tips{padding:16px}
+}
+@media(orientation:landscape) and (max-height:720px){
+ .wtop{top:max(12px,env(safe-area-inset-top))}
+ .wbase{bottom:max(12px,env(safe-area-inset-bottom))}
+ .wtop .campus-place{font-size:12px;letter-spacing:.07em;gap:8px}
+ #welcome .campus-place svg{width:28px;height:24px}
+ .logotype{width:min(42vw,67vh);top:14.5vh}
+ .foreignName{font-size:clamp(8px,1.9vh,14px);letter-spacing:.21em}
+ .startDock{bottom:max(3.9vh,env(safe-area-inset-bottom))}
+ #welcome .launch{height:clamp(44px,9vh,57px);width:clamp(202px,43vh,259px);font-size:17px;padding:0 21px}
+ #weight{margin-top:9px;font-size:11px}
+ #picker{font-size:12px;margin-bottom:1px}
+ #welcome .glass{height:38px;font-size:13px}
+ #welcome #wide{width:38px}
+ #welcome #picker button{height:35px}
+}
+@media(max-height:450px) and (orientation:landscape){
+ .wbase{font-size:10px} .wbase a{font-size:12px}
+ #picker{position:fixed;display:none}
+ .logotype{top:15vh;width:min(45vw,76vh)}
+ .wtools{gap:6px}
+ .wtop .campus-place{font-size:11px}
+ .tips{padding:12px 18px}
+ .letterHead{padding:12px 20px}
+}
+@media(max-width:359px){
+ :root{--outside:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .wtop .campus-place{font-size:11px;gap:6px;letter-spacing:.035em}
+ #welcome .campus-place svg{width:24px}
+ #welcome #how{padding:0 9px;font-size:12px}
+ .wtools{gap:5px}
+ #welcome #wide{width:37px}
+}
+@media(max-width:305px){
+ #welcome .campus-place svg{display:none}
+ #welcome #how svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){#welcome,#meter div,.scenePhoto{transition:none}}
+</style></head><body>
+<canvas id="game" aria-label="九龙湖校区"></canvas>
+<div id="hud">
+<header>
+  <div id="place"><svg viewBox="0 0 48 44" fill="none" aria-hidden="true"><path d="M2 30h44M4 30a20 20 0 0 1 40 0M13 30a11 11 0 0 1 22 0M19 30a5 5 0 0 1 10 0M16 22l-7-6m12 3-2-8m8 8 2-8m3 11 7-6M8 35h32m-26 5h20"/></svg><div><span>东南大学 · 九龙湖校区</span><b id="area">李文正图书馆</b></div></div>
+  <div class="tools"><div id="time"><i id="sun" data-lucide="sun"></i><i id="moon" data-lucide="moon" style="display:none"></i><span id="clock">15:30</span></div><button id="pause" title="暂停" aria-label="暂停"><i data-lucide="pause"></i></button></div>
+</header>
+<div id="mentorTag" hidden>林老师</div>
+<button id="academyUse" hidden><kbd>E</kbd><span id="academyLabel">进入健雄书院</span><i data-lucide="arrow-up"></i></button>
+<div id="notice" hidden></div>
+<div id="raceTime" hidden></div>
+<div id="ride" hidden><div><small id="rideLine"></small><span id="rideLabel"></span></div><button id="direct" title="直达目的站" aria-label="直达目的站"><i data-lucide="skip-forward"></i></button><button id="alight" title="下车" aria-label="下车"><i data-lucide="log-out"></i></button></div>
+<button id="board" hidden><i data-lucide="bus"></i><span id="nearLine">上车</span></button>
+<button id="talk" hidden title="和同学交谈"><i data-lucide="message-circle"></i>交谈</button>
+<div id="deskBar">
+  <div id="deskInfo" hidden aria-live="polite"><small id="deskTitle"></small><b id="deskLine"></b><div id="deskMeter"><i></i></div></div>
+  <button id="deskAct" hidden><kbd>R</kbd><span id="deskVerb"></span></button>
+  <button id="deskAlt" hidden><kbd>T</kbd><span id="deskOther"></span></button>
+  <button id="rest" hidden><kbd>E</kbd><span id="restLabel">坐下</span></button>
+</div>
+<button id="radar" aria-label="校园地图" title="校园地图"><canvas width="360" height="360" id="mini"></canvas><b>N</b></button>
+<div id="target" hidden><i data-lucide="flag"></i><span id="distance"></span></div>
+<div id="controls">
+  <div id="speed" hidden><b id="kmh">0</b> km/h</div>
+  <output id="height" hidden><i data-lucide="wind"></i><b id="meters">0</b> m</output>
+  <button id="shoot" title="拍照" aria-label="拍照"><i data-lucide="camera"></i></button>
+  <button id="flight" title="觉醒 · 御风" aria-label="觉醒 · 御风"><i data-lucide="feather"></i></button>
+  <button id="skate" title="滑板" aria-label="滑板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g transform="rotate(-24 12 12)"><path d="M2 9q1 3 4 3h12q3 0 4-3"/><circle cx="7" cy="16" r="1.3"/><circle cx="17" cy="16" r="1.3"/></g></svg></button>
+  <button id="bike" title="骑车" aria-label="骑车"><i data-lucide="bike"></i></button>
+  <button id="descend" title="下降" aria-label="下降"><i data-lucide="arrow-down"></i></button>
+  <button id="jump" title="跳跃" aria-label="跳跃"><i data-lucide="arrow-up"></i></button>
+</div>
+<div id="stick"><em></em></div>
+</div>
+<div id="reel" hidden>
+  <div id="caption"><small id="shotChapter"></small><strong id="shotName"></strong></div>
+  <button id="nextShot" title="下一镜" aria-label="下一镜"><i data-lucide="skip-forward"></i></button>
+  <button id="leaveReel" title="结束巡游" aria-label="结束巡游"><i data-lucide="x"></i></button>
+  <div id="shotTime"></div>
+</div>
+<div id="academyFade" hidden></div>
+<dialog id="mentorChat" aria-labelledby="mentorName">
+  <div class="top"><div><small>吴健雄学院　·　迎新辅导员</small><h2 id="mentorName">林老师</h2></div><button class="close" aria-label="结束交谈"><i data-lucide="x"></i></button></div>
+  <p id="mentorLine" aria-live="polite"></p>
+  <div id="mentorTopics"></div>
+  <div class="mentorBottom"><small>游戏原创对白</small><button class="close">老师再见</button></div>
+</dialog>
+<dialog id="academyArt">
+  <div class="top"><small id="artNumber"></small><button class="close" aria-label="合上展签"><i data-lucide="x"></i></button></div>
+  <h2 id="artTitle"></h2><p id="artText"></p><button class="action primary close">继续参观</button>
+</dialog>
+<dialog id="chat" aria-labelledby="classmate">
+  <div class="top"><h2 id="classmate"></h2><button class="close" title="结束交谈" aria-label="结束交谈"><i data-lucide="x"></i></button></div>
+  <p id="line"></p><div id="directions"></div>
+  <button class="action close">再见</button>
+</dialog>
+<dialog id="panel"><div class="top"><div><small>LETTERS FROM JIULONGHU　·　1.0</small><h2>九龙湖来信</h2></div><button class="close" title="继续" aria-label="继续"><i data-lucide="x"></i></button></div>
+<div id="hdStops"><div>地点直达 <small>数字键 1 – 8</small></div>
+<div class="stopGrid"><button>桃园宿舍</button><button>桃园北食堂</button><button>李文正图书馆</button><button>九龙湖沿岸</button><button>南广场喷泉</button><button>临湖栈道</button><button>银杏湖岸</button><button>健雄书院正门</button></div></div>
+<div class="row"><label for="hour">校园时间</label><output id="hourval"></output></div><input id="hour" type="range" min="0" max="23.99" step=".01">
+<div id="sunHours" role="group" aria-label="时段选择">
+ <button data-hour="6.75">晨光</button><button data-hour="12">正午</button><button data-hour="16.5">斜阳</button><button data-hour="17.5">日落</button><button data-hour="18.25">暮蓝</button>
+</div>
+<div class="row"><label for="cycle">昼夜流转</label><input id="cycle" type="checkbox"></div>
+<div class="row seasonRow"><span>四季</span><div id="seasons" role="group" aria-label="校园季节"></div></div>
+<div class="row"><label for="weather">天气</label><select id="weather"><option value="0">晴朗</option><option value="1">薄雾</option><option value="2">阵雨</option></select></div>
+<div class="row"><label for="quality">画质</label><select id="quality"><option value="0">轻量</option><option value="1">均衡</option><option value="2">精细</option></select></div>
+<div class="row"><label for="frameLimit">帧率上限</label><select id="frameLimit"><option value="30">30 FPS · 省电</option><option value="60">60 FPS · 流畅</option><option value="0">不限帧</option></select></div>
+<div class="row"><label for="idleSaver">静止时降至 15 FPS</label><input id="idleSaver" type="checkbox"></div>
+<div class="row"><label for="stats">显示帧率</label><input id="stats" type="checkbox"></div>
+<div class="row"><label for="sound">环境与动作音效</label><input id="sound" type="checkbox"></div>
+<button class="action" id="academyLeave"><i data-lucide="log-out"></i>离开健雄书院</button>
+<button class="action" id="mapOpen"><i data-lucide="map"></i>校园地图</button>
+<div class="reels"><button class="action" id="nameReel" aria-keyshortcuts="I"><i data-lucide="feather"></i>题字特写 · 南门、图书馆与书院　I</button>
+<button class="action" id="autumnReel"><i data-lucide="camera"></i>航拍巡游 · 湖岸与桃园</button>
+<button class="action" id="screening"><i data-lucide="clapperboard"></i>光影巡游</button>
+<button class="action" id="sunReel"><i data-lucide="sun"></i>朝暮巡游</button>
+<button class="action" id="nightReel"><i data-lucide="moon"></i>夜景巡游</button>
+<button class="action" id="courtReel"><i data-lucide="landmark"></i>三园巡游</button></div>
+<button class="action" id="bus"><i data-lucide="bus"></i><span id="departure">乘坐校园接驳车</span></button>
+<button class="action" id="trial"><i data-lucide="bike"></i><span id="trialName"></span><small id="best"></small></button>
+<button class="action" id="warp"><i data-lucide="rotate-ccw"></i>返回图书馆</button>
+<button class="action" id="save"><i data-lucide="save"></i>保存进度</button>
+<button class="action primary close"><i data-lucide="play"></i>继续漫游</button>
+<button id="legal">作品署名与许可</button>
+</dialog>
+<dialog id="about"><div class="top"><h2>作品署名与许可</h2><button class="close" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></div><pre id="credits">九龙湖来信 · 单机校园沙盒
+个人非官方项目，不代表学校。展示效果与真实校园存在差异，勿用于实地导航。
+
+三维场景改编自《东南大学九龙湖校区数字重建》v1.0.0
+Created by dongbaiwei · GPT-6.3 Astra × Blender
+https://github.com/dongbaiwei/SEU-Jiulonghu
+原作可授权的原创内容：CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+本版将原作转为实时分组网格，精简远景与构件，重新处理树木、材质、灯光与水面，并加入可交互角色、控制、碰撞及游戏玩法。校名、校徽、标识及其他第三方权利另计。
+
+地图 © OpenStreetMap contributors, modified by dongbaiwei
+https://www.openstreetmap.org/copyright
+数据采用 ODbL 1.0：https://opendatacommons.org/licenses/odbl/1-0/
+https://github.com/dongbaiwei/SEU-Jiulonghu/blob/main/docs/map-data.geojson
+源数据副本：references/map-data.geojson。以图书馆为本地坐标原点投影，仅在内存中绘制地图和采样路线。
+
+九龙湖实拍材质 · 摄影：来斤小仓鼠吧 / Wikimedia Commons
+下列照片及本版从照片裁切、透视校正、去光照、调色、平铺和推导法线所得的贴图按 CC BY-SA 4.0 提供：https://creativecommons.org/licenses/by-sa/4.0/
+2019-09-20 图书馆角楼及广场 https://commons.wikimedia.org/wiki/File:Lie_Mo_Tie_Library_in_Southeast_University_Jiulonghu_Campus.jpg
+2020-09-27 图书馆草坪 https://commons.wikimedia.org/wiki/File:Mochtar_riady_library_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 教学楼连廊 https://commons.wikimedia.org/wiki/File:Ambulatory_in_teaching_buildings_of_southeast_university_jiulonghu_campus.jpg
+2020-09-27 桃园新食堂 https://commons.wikimedia.org/wiki/File:New_canteen_of_peach_yard_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 桃园宿舍 https://commons.wikimedia.org/wiki/File:Dormitories_of_peach_yard_in_southeast_university_jiulonghu_campus.jpg
+2020-09-27 机械学院楼 https://commons.wikimedia.org/wiki/File:School_of_machanical_engineering_in_southeast_university_jiulonghu_campus.jpg
+教学楼一庭院、食堂挑梁、图书馆角楼、机械楼花箱等细节按照片与原模型艺术化改编，非精确测绘。摄影者未参与制作或背书。
+
+建筑材质 · Poly Haven，CC0：https://polyhaven.com/license
+Granite Tile 04 · Amal Kumar · https://polyhaven.com/a/granite_tile_04
+Concrete Wall 004 · Charlotte Baglioni、Dario Barresi · https://polyhaven.com/a/concrete_wall_004
+Beige Wall 001 · Dimitrios Savva、Rico Cilliers · https://polyhaven.com/a/beige_wall_001
+Grey Roof Tiles · Rob Tuytel · https://polyhaven.com/a/grey_roof_tiles
+Rectangular Facade Tiles 02 · Charlotte Baglioni · https://polyhaven.com/a/rectangular_facade_tiles_02
+Wood Table 001 · Dimitrios Savva、Rico Cilliers · https://polyhaven.com/a/wood_table_001
+Asphalt 02 · Rob Tuytel · https://polyhaven.com/a/asphalt_02
+游戏中重新调色、合并法线与粗糙度通道。这些是通用材质，并非校园建筑实拍贴图。
+
+云层素材 · Greg Zaal、Jarod Guest · Poly Haven，CC0
+https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky
+仅取天空半球的云层明暗，非九龙湖实拍天空。图书馆南广场绿化根据历史照片估算，未逐株测绘。
+
+渲染：Three.js r180
+物理：Rapier 3D 0.19.0 (https://github.com/dimforge/rapier.js)
+图标：Lucide 0.548.0
+
+角色与校园生活
+本作虚构教师与两位主角的脸部网格、五官、表情和发型均由本项目制作。主角的皮肤、虹膜和发色使用了项目原创角色设定稿的局部色彩。
+松风使用 pixiv VRoid Studio 的 HairSample_Male 基础骨骼与服装网格，单独调整肩颈、卫衣版型和印花。部分同学沿用样例面部。早期版本还使用了 HairSample_Female。两个样例的模型元数据均标记为 CC0。
+https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use
+https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Male.vrm
+https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Female.vrm
+学校与人物均为游戏化表现。角色、课表、班号和房间号经过虚构处理。游戏未收录真人照片或录音。
+
+九龙湖来信 · JH01 班
+每学期选取一个虚构教学周，课程互动、模拟试题、人物关系、书院任务、口述内容及十问便笺均为原创。故事把 2024 年秋季的新生讲座放在本届学生的大一上。导师和同学为虚构角色。松风与南枝共用基础骨骼和服装资源，各有独立的造型、表情与动作状态。
+
+东南大学 2023—2024 学年校历、新生军训与学院英语分班考试安排
+https://seugs.seu.edu.cn/_upload/article/files/33/7f/684f5710431d99dec0ee3d22a577/a0916e6f-4493-4e0f-bf9a-523d68a67253.pdf
+https://news.seu.edu.cn/5495/list39.psp
+https://wjx.seu.edu.cn/2023/0828/c21077a461479/page.htm
+
+健雄书院 · 2024 年 10 月 19 日人文讲座《大学十问》与江南园林讲座
+https://wjx.seu.edu.cn/gjxm/list7.htm
+https://wjx.seu.edu.cn/jxsy2/list17.psp
+
+游戏采用虚构主讲人和原创问题，不代表真实讲座内容。
+
+吴健雄学院特色课程、写作与交流及书院导师交流时间
+https://wjx.seu.edu.cn/2020/0525/c65590a330581/page.htm
+https://wjx.seu.edu.cn/2020/0304/c21084a319360/page.htm
+https://wjx.seu.edu.cn/gjxm/list2.htm
+https://wjx.seu.edu.cn/dsjl/list12.psp
+
+九龙湖 · 建筑题字
+校名横式与南门英文依据东南大学视觉识别手册 A3-1 的文字轮廓建模。李文正圖書館的题字依据东南大学 PALM 实验室的正面照片提取和平滑，健雄書院的竖题按学校发布的入口照片手绘。门头金属、光泽和排版为游戏内的近似表现。题字与参考摄影的相关权利归原权利人，未打包参考原图。其他书写字使用 Ma Shan Zheng 子集 Lake Post，许可见下文。
+https://www.seu.edu.cn/_upload/article/files/b3/48/75b665964a5a896c8f3afadefef9/b6688dca-da90-4609-b662-d947700996b4.pdf
+https://www.palmlab.cn/lib.png
+https://seuef.seu.edu.cn/1012/
+https://www.seu.edu.cn/2021/1024/c154a387344/page.htm
+
+沿途选站与互动导览受到 TomLee0616《湖光之上》的启发。路线、地点镜头与游戏内的引导程序为本版独立设计。
+https://tomlee0616.github.io/seu-jiulonghu/
+
+声景 · 环境录音
+以下素材用于模拟校园氛围，录音地点均不在本校。处理包含选段、均衡、循环交叉淡化、单声道压缩和游戏内距离混音。环境人声叠加多段错时录音，不包含游戏台词。脚步、车铃、下课铃、风、雨、喷泉及部分鸟叫由本项目合成。
+stephan · Restaurant ambience · PDSounds 274 · 公有领域
+https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg
+ezwa · Birds singing in garden · PDSounds 128 · 公有领域
+https://commons.wikimedia.org/wiki/File:Birds_singing_in_garden.ogg
+Vitalie Ciubotaru · Singing cicada audio · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Singing_cicada_audio.ogg
+对该蝉鸣录音的剪辑与循环版本亦采用 CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+
+原创程序代码 · MIT License
+
+Copyright (c) 2026 zhuyilun0409 and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Lucide
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2023 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2025.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2023 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Rapier 3D (Dimforge)
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+校园标牌、封面与标题 · Lake Post 字体子集（基于 Ma Shan Zheng）
+Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></dialog>
+<dialog id="atlas">
+<div class="top"><h2>校园地图</h2><small id="album"></small><button class="close" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></div>
+<div class="atlas-body">
+<canvas id="large" width="2160" height="1740"></canvas>
+<div class="atlas-side">
+<div class="map-tabs"><button id="landmarks" aria-pressed="true"><i data-lucide="map-pin"></i>地点</button><button id="gateTab" aria-pressed="false"><i data-lucide="landmark"></i>校门</button><button id="transit" aria-pressed="false"><i data-lucide="bus"></i>接驳</button></div>
+<div id="discover">
+<label class="poi-search"><i data-lucide="search"></i><input id="poiQuery" type="search" placeholder="搜索地点" aria-label="搜索地点" autocomplete="off"></label>
+<div id="places"></div><p hidden id="noPlaces">没有匹配的地点</p>
+<div class="row"><span id="selection"></span><button id="unmark" title="清除标记" aria-label="清除标记"><i data-lucide="map-pin-off"></i></button><button class="primary" id="travel">快速前往</button></div>
+</div>
+<div id="trip" hidden>
+<select id="lineChoice" aria-label="接驳线路"></select>
+<label>上车站<select id="startStop"></select></label>
+<div id="stopList" aria-label="目的站"></div>
+<button class="primary" id="takeLine"><i data-lucide="bus"></i><span id="tripTitle"></span></button>
+</div>
+</div></div>
+</dialog>
+<div id="boot" role="status" aria-live="polite">
+<div class="dispatch"><svg class="emblem" viewBox="0 0 90 72" aria-hidden="true"><circle cx="46" cy="27" r="17.6" fill="#ffdc91" stroke="none"/><g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 31H82M12 31l34 23 31-23M13 40l14 10-9 6M78 40 64 50l8 6M6 59H82M23 66h41"/><path d="M3 22h15m51-3h11"/></g></svg>
+<h1>九龙湖来信</h1><div class="foreign">Letters from Jiulonghu</div></div>
+<div class="mail"><i></i>正在拆开一封信<small>南京 · 东南大学九龙湖校区　 /　 单机版　·　非官方作品</small></div>
+</div><output id="fps" hidden></output>
+<section id="welcome" aria-label="九龙湖来信">
+  <div id="view" aria-hidden="true"></div>
+  <div class="veil"></div>
+  <div class="wtop">
+   <span class="campus-place"><svg viewBox="0 0 40 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2 26h36M6 22h28M7 13h26M4 17h32M10 17v5m5-5v5m5-5v5m5-5v5m5-5v5M10 13a10 10 0 0 1 20 0M20 3V1M5 30h30"/></svg>东南大学<span></span>九龙湖校区</span>
+   <div class="wtools"><button id="how" class="glass" aria-label="操作说明"><svg viewBox="0 0 24 24"><path d="M4 4c3-1 5-.5 8 1.5C15 3.5 17 3 20 4v15c-3-1-5-.5-8 1.5-3-2-5-2.5-8-1.5zM12 6v14"/></svg>玩法</button><button id="wide" class="glass" aria-label="全屏显示" hidden><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4"/></svg></button></div>
+  </div>
+  <div class="logotype">
+   <h1>九龙湖来信<img id="wordmark" alt="" src="files/wordmark-ae666ed95fc2f4a0.svg"/>
+   <svg class="seal" viewBox="0 0 104 69" aria-hidden="true">
+    <g transform="rotate(-14 35 34)"><circle cx="35" cy="34" r="31" fill="#b84d3e" stroke="currentColor" stroke-width="1.6"/><circle cx="35" cy="34" r="27.5" fill="none" stroke="currentColor" stroke-dasharray="1.3 1.9" stroke-width="1.5"/><path d="M14 27h42M14 41h42" stroke="currentColor"/><text x="35" y="22">NANJING</text><text class="stamp" x="35" y="38">九龙湖</text><text x="35" y="51">J L H</text></g>
+    <path d="M60 24c12 5 24-9 41-3m-41 9c12 5 24-9 41-3m-41 9c12 5 24-9 41-3" stroke="currentColor" stroke-width="1.3" fill="none"/>
+   </svg></h1>
+   <div class="foreignName">Letters from Jiulonghu</div>
+  </div>
+  <div class="startDock">
+   <div id="picker" aria-label="更换封面">
+    <button id="prevScene" aria-label="上一张风景"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="captionPlace" aria-live="polite">暮色 · 李文正图书馆</span>
+    <button id="nextScene" aria-label="下一张风景"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+   </div>
+   <button id="startGame" class="launch"><svg viewBox="0 0 26 24"><rect x="2" y="4" width="22" height="16" rx="2.4"/><path d="M3 6l10 8L23 6m0 12-7-6M3 18l7-6"/></svg><span id="label">进入校园</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
+   <div id="loading" hidden>
+    <div id="meter" role="progressbar" aria-label="载入游戏" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+    <div><span id="stage" role="status">正在打开来信</span><span id="percent">0%</span></div>
+   </div>
+   <p id="weight">单机漫游　·　首次加载约 11 MB</p>
+  </div>
+  <div class="wbase"><span>v1.0　·　非官方作品</span><a id="repo" href="https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+</section>
+<dialog id="phoneHelp" aria-labelledby="helpHead">
+ <div class="letterHead"><small>LETTERS FROM JIULONGHU</small><h2 id="helpHead">校园漫游指南</h2><button id="helpExit" aria-label="关闭指南"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+ <div class="tips">
+  <div class="tipSwitch"><button id="touchTab" aria-pressed="true">触屏</button><button id="keyTab" aria-pressed="false">键盘和鼠标</button></div>
+  <dl id="touchCopy"><dt>走动</dt><dd>左下摇杆控制方向，推到外圈奔跑。拖动画面转向，双指开合调整远近。</dd>
+  <dt>出行</dt><dd>点右下角的自行车或滑板。骑车时按住「刹」减速。点羽毛飞行，用上下箭头升降。</dd>
+  <dt>探索</dt><dd>点小地图选地点或自动骑行。点右下的星芒瞬移，靠近同学或座位时点提示互动。</dd>
+  <dt>开学</dt><dd>点书本打开校园日志，跟随「旅程」报到、入住、选课。点暂停可以更换角色和季节。</dd></dl>
+  <dl id="keyCopy" hidden><dt>走动</dt><dd>WASD 或方向键移动，Shift 加速，空格跳跃。鼠标拖动转向，滚轮缩放。</dd>
+  <dt>出行</dt><dd>B 骑车，K 滑板，G 飞行。骑车按空格刹车，飞行时空格上升、Q 下降。</dd>
+  <dt>探索</dt><dd>M 看地图，X 瞬移，E 互动，P 拍照，I 看题字。按 Esc 暂停或返回。</dd>
+  <dt>开学</dt><dd>J 打开校园日志，C 切换主角。按「旅程」提示体验校园生活。</dd></dl>
+  <p>进度保存在当前浏览器，清除网站数据会移除存档。手机建议用 Safari 或 Chrome，初次进入请保持联网。</p>
+  <button id="gotIt">知道了</button>
+ </div>
+</dialog>
+<dialog id="oops" aria-labelledby="oopsTitle">
+ <h2 id="oopsTitle">暂时没能进入校园</h2><p id="oopsText"></p>
+ <div><button id="retry">重新加载</button><a href="https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/tag/v1.0.0" target="_blank" rel="noopener">电脑下载版 ↗</a></div>
+</dialog>
+<script>(()=>{var j={pictures:[{name:"\u66AE\u8272 \xB7 \u674E\u6587\u6B63\u56FE\u4E66\u9986",wide:"files/library-wide-dbec47b5dab93180.webp",vertical:"files/library-vertical-75a020ea62508f1a.webp"},{name:"\u6E56\u5149 \xB7 \u4E5D\u66F2\u6865",wide:"files/bridge-wide-ad9c50ba8c1482f4.webp",vertical:"files/bridge-vertical-346bc7ee92be572c.webp"},{name:"\u6625\u65E5 \xB7 \u6A31\u82B1\u5EAD\u9662",wide:"files/pink-wide-b2190e93614974c0.webp",vertical:"files/pink-vertical-2fc030714aa0b713.webp"}],files:[{key:"campus.bin.gz",type:"terrain",path:"files/campus-6aca2ee255b4d3b9.bin",bytes:2233235,hash:"6aca2ee255b4d3b9726a6723d077d69042ec4065a23268e12c46f053f7b21ed8"},{key:"game",type:"program",path:"files/game-a6f04b7173486243.bin",bytes:1392177,hash:"a6f04b7173486243e90a6a46a9de5d13af84ead7620c16aff4568612dc2d2a98"},{key:"songfeng.glb.gz",type:"binary",path:"files/songfeng-4503de3f6aff28b7.bin",bytes:1327957,hash:"4503de3f6aff28b74ca5f905ce7266431aecd8d32ffe407f5f8cc1c09d8eb421"},{key:"materials",type:"dictionary",path:"files/materials-c3c89008ee09865d.bin",bytes:1013719,hash:"c3c89008ee09865d36678ee7b0d5bb9642720537281689e51ce0d0839a707817"},{key:"portrait-male.glb.gz",type:"binary",path:"files/portrait-male-6fd1ae0918ecb314.bin",bytes:958150,hash:"6fd1ae0918ecb3147837c6972a40d2ee18a83847c3ed787a97bec3a3311f208a"},{key:"portrait-female.glb.gz",type:"binary",path:"files/portrait-female-2ec7026a6dda6a77.bin",bytes:928663,hash:"2ec7026a6dda6a771d635ed8758f917589f44733f297f08db3668e58c7179b65"},{key:"letters",type:"dictionary",path:"files/letters-75639ccb32ff6c79.bin",bytes:766630,hash:"75639ccb32ff6c79a24dea8002083c27a11acb6d2031fb45f29899ac4bb68075"},{key:"campus-brush.ttf",type:"font",path:"files/campus-brush-5985a3a7772f45e0.bin",bytes:629637,hash:"5985a3a7772f45e06cf16716cd2267c3038430db75007e41a23163ce7f2c9eea"},{key:"aerial-forest.gz",type:"binary",path:"files/aerial-forest-eddf34190990534c.bin",bytes:591043,hash:"eddf34190990534cdc65450c82dd6bed108b275260053f3c0285ee3541fd3053"},{key:"skylight.gz",type:"binary",path:"files/skylight-540a9817adcc0e51.bin",bytes:310459,hash:"540a9817adcc0e514b646d2f0dbb1b432a895f29e0580093efa7ac4d84bb42d9"},{key:"seasons",type:"dictionary",path:"files/seasons-2213d1e7de35afab.bin",bytes:241981,hash:"2213d1e7de35afabdb56adf88cf355a648d41100185c189d47dcf03f523f3111"},{key:"lawns.gz",type:"binary",path:"files/lawns-b8c03e5604337cd0.bin",bytes:187985,hash:"b8c03e5604337cd05625811420cc3afb4f901b54c5c736ed89e954a19114b682"}],total:10581636,cacheName:"seu-jiulonghu-campus-web-v1",buildId:"0e0067b36614a2c0"};var{pictures:C,files:P,buildId:D,cacheName:F,total:R}=j,t=e=>document.getElementById(e),b=!1,p=!1,h=!1,L=0,_=matchMedia("(orientation:portrait)"),g=null,E=0;function x(){let e=C[L],a=_.matches?e.vertical:e.wide,r=++E,n=new Image;n.className="scenePhoto",n.alt="",n.onload=()=>{if(r!==E)return;let i=g;g=n,t("view").append(n),t("captionPlace").textContent=e.name,requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add("shown"))),i&&setTimeout(()=>i.remove(),900)},n.onerror=()=>{r===E&&!g&&(t("captionPlace").textContent="\u4E5D\u9F99\u6E56\u6821\u533A")},n.src=a}function k(e){L=(L+e+C.length)%C.length,x()}x();_.addEventListener("change",()=>{p||x()});t("nextScene").onclick=()=>k(1);t("prevScene").onclick=()=>k(-1);var w=t("wide");document.fullscreenEnabled&&(w.hidden=!1,w.onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{w.hidden=!0}},document.addEventListener("fullscreenchange",()=>w.setAttribute("aria-label",document.fullscreenElement?"\u9000\u51FA\u5168\u5C4F":"\u5168\u5C4F\u663E\u793A")));function A(e){t("touchTab").setAttribute("aria-pressed",String(e)),t("keyTab").setAttribute("aria-pressed",String(!e)),t("touchCopy").hidden=!e,t("keyCopy").hidden=e}t("touchTab").onclick=()=>A(!0);t("keyTab").onclick=()=>A(!1);A(navigator.maxTouchPoints>0||matchMedia("(pointer:coarse)").matches);var v=t("phoneHelp");function z(){v.showModal(),v.scrollTop=0}t("how").onclick=z;t("helpExit").onclick=t("gotIt").onclick=()=>v.close();try{JSON.parse(localStorage.getItem("jiulonghu-letters-v1"))?.pos&&(t("label").textContent="\u7EE7\u7EED\u6F2B\u6E38")}catch{}var H=new URL("./",location.href),f=e=>e.catch(()=>null),O=f((async()=>"caches"in window?await caches.open(F):null)()),J=f((async()=>{if(!("serviceWorker"in navigator)||!isSecureContext)return;let e=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});return await navigator.serviceWorker.ready,e})()),I=e=>new URL(e,H).href;async function V(){let e=await O;if(!e||b)return;let a=new Set((await e.keys()).map(r=>r.url));!b&&P.every(r=>a.has(I(r.path)))&&(t("weight").textContent="\u8D44\u6E90\u5DF2\u7F13\u5B58\u3000\xB7\u3000\u8FDB\u5EA6\u4EC5\u5B58\u672C\u673A")}f(V());var W=(e,a)=>{t("oopsTitle").textContent=e,t("oopsText").textContent=a,t("oops").open||t("oops").showModal()};t("retry").onclick=()=>location.reload();t("oops").oncancel=e=>e.preventDefault();function u(e){if(h)return;h=!0,console.warn("Campus could not start",e?.message||e);let a=e?.reason||(navigator.onLine===!1||e?.network?"\u6821\u56ED\u8D44\u6E90\u8FD8\u6CA1\u4E0B\u8F7D\u5B8C\u3002\u6062\u590D\u7F51\u7EDC\u540E\u518D\u8BD5\uFF0C\u5DF2\u7ECF\u7F13\u5B58\u7684\u90E8\u5206\u4F1A\u7EE7\u7EED\u4F7F\u7528\u3002":"\u8BF7\u5173\u95ED\u5176\u4ED6\u5360\u5185\u5B58\u7684\u9875\u9762\uFF0C\u518D\u7528\u8F83\u65B0\u7684 Safari \u6216 Chrome \u6253\u5F00\u3002\u6E38\u620F\u9700\u8981 WebGL 2 \u548C\u6D4F\u89C8\u5668\u538B\u7F29\u652F\u6301\u3002");W("\u6682\u65F6\u6CA1\u80FD\u8FDB\u5165\u6821\u56ED",a)}function y(e,a){let r=Math.round(a*100);t("meter").setAttribute("aria-valuenow",String(r)),t("meter").firstElementChild.style.transform="scaleX("+a+")",t("stage").textContent=e,t("percent").textContent=r+"%"}globalThis.__lettersPage={progress:y,fail:u,help:z,ready(){h||(p=!0,y("\u6B22\u8FCE\u6765\u5230\u4E5D\u9F99\u6E56",1),document.documentElement.classList.remove("cover"),t("welcome").classList.add("gone"),t("welcome").inert=!0,setTimeout(()=>{t("welcome").hidden=!0,t("view").replaceChildren(),g=null},550),delete globalThis.__lettersAsset,f(J.then(e=>e?.active?.postMessage({type:"ready",buildId:D}))))},graphicsLost(){W("\u753B\u9762\u5DF2\u6682\u505C","\u56FE\u5F62\u8D44\u6E90\u6682\u65F6\u4E0D\u53EF\u7528\u3002\u5DF2\u5C1D\u8BD5\u4FDD\u5B58\u8FDB\u5EA6\uFF0C\u5173\u95ED\u5176\u4ED6\u9875\u9762\u540E\u53EF\u4EE5\u91CD\u65B0\u8F7D\u5165\u3002")},graphicsBack(){!h&&t("oops").open&&t("oops").close()}};var X=async e=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",e)),a=>a.toString(16).padStart(2,"0")).join(""),U=new Map;function M(e,a){U.set(e.path,a);let r=[...U.values()].reduce((n,i)=>n+i,0);y(r>R*.875?"\u6574\u7406\u968F\u8EAB\u7269\u54C1":"\u6B63\u5728\u6253\u5F00\u6765\u4FE1",.035+.699*r/R)}async function $(e){let a=await O,r=I(e.path);for(let n=0;n<3;n++){let i=new AbortController,d,s=()=>{clearTimeout(d),d=setTimeout(()=>i.abort(),35e3)};try{s();let c=n===0&&a&&await f(a.match(r)),l=c||await fetch(r,{cache:n?"reload":"default",signal:i.signal});if(!l.ok)throw Error("HTTP "+l.status);let o;if(l.body?.getReader){let G=l.body.getReader();o=new Uint8Array(e.bytes);let m=0;for(;;){let{value:S,done:N}=await G.read();if(N)break;s(),o.set(S,m),m+=S.length,M(e,m)}if(m!==e.bytes)throw Error("resource size mismatch")}else o=new Uint8Array(await l.arrayBuffer());if(clearTimeout(d),o.byteLength!==e.bytes||crypto.subtle&&await X(o)!==e.hash)throw Error("resource checksum mismatch");return a&&!c&&await f(a.put(r,new Response(o,{headers:{"Content-Type":"application/octet-stream"}}))),M(e,o.length),o}catch(c){if(a&&await f(a.delete(r)),n===2||navigator.onLine===!1)throw Object.assign(Error("Resource unavailable: "+e.key),{network:!0,cause:c});await new Promise(l=>setTimeout(l,350*(n+1)))}finally{clearTimeout(d)}}}var T=e=>new Response(new Blob([e]).stream().pipeThrough(new DecompressionStream("gzip")));async function B(){if(b||p)return;if(b=!0,t("startGame").hidden=!0,t("picker").hidden=!0,t("loading").hidden=!1,t("weight").textContent="\u5DE6\u624B\u6447\u6746\u79FB\u52A8\u3000\xB7\u3000\u53F3\u624B\u62D6\u52A8\u770B\u98CE\u666F",y("\u51C6\u5907\u542F\u7A0B",.02),!("DecompressionStream"in window)||!window.WebAssembly)throw Object.assign(Error("Unsupported browser"),{reason:"\u8FD9\u4E2A\u6D4F\u89C8\u5668\u7F3A\u5C11\u6E38\u620F\u9700\u8981\u7684\u89E3\u538B\u529F\u80FD\u3002\u8BF7\u5728\u8FD1\u671F\u7248\u672C\u7684 Safari \u6216 Chrome \u4E2D\u6253\u5F00\u3002"});if(!t("game").getContext("webgl2",{antialias:!0,powerPreference:"default"}))throw Object.assign(Error("Missing WebGL 2"),{reason:"\u5F53\u524D\u6D4F\u89C8\u5668\u672A\u80FD\u5F00\u542F WebGL 2\u3002\u8BF7\u5728\u7CFB\u7EDF\u6D4F\u89C8\u5668\u4E2D\u6253\u5F00\uFF0C\u5E76\u542F\u7528\u56FE\u5F62\u52A0\u901F\u3002"});let e=P.slice(),a=new Map,r;async function n(){for(;e.length&&!h;){let s=e.shift(),c=await $(s);if(s.type==="dictionary")for(let[l,o]of Object.entries(await T(c).json()))a.set(l,o);else s.type==="program"?r=await T(c).blob():s.type==="font"?a.set(s.key,new Uint8Array(await T(c).arrayBuffer())):a.set(s.key,c)}}await Promise.all([n(),n(),n(),n()]),y("\u5C55\u5F00\u6821\u56ED",.755),globalThis.__lettersAsset=s=>{if(!a.has(s))throw Error("Missing asset "+s);let c=a.get(s);return a.delete(s),c};let i=document.createElement("script"),d=URL.createObjectURL(new Blob([r],{type:"application/javascript"}));i.src=d,i.onerror=u,i.onload=()=>{URL.revokeObjectURL(d),a.clear()},window.addEventListener("error",s=>{!p&&s.error&&u(s.error)}),document.body.append(i)}t("startGame").onclick=()=>B().catch(u);document.addEventListener("keydown",e=>{p||b||v.open||t("oops").open||(e.key==="ArrowRight"&&k(1),e.key==="ArrowLeft"&&k(-1),e.key==="Enter"&&document.activeElement===document.body&&B().catch(u))});})();
+</script></body></html>
