@@ -1,6 +1,6 @@
 # 九龙湖来信 v1.0 · Letters from Jiulonghu
 
-[![九龙湖来信 · 东南大学九龙湖校区 · 点击下载 45 秒横屏实机预告](docs/jiulonghu.jpg)](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)
+[![九龙湖来信 · 东南大学九龙湖校区 · 点击下载 1 分 24 秒横屏实机预告](docs/jiulonghu.jpg)](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)
 
 **[手机 / 电脑在线试玩](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/)　·　[下载单文件 HTML](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html)　·　[高清版](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip)　·　[横屏实机预告](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)　·　[全部版本](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases)**
 
