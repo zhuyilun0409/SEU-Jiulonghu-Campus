@@ -117,14 +117,14 @@ $('copyTrial').onclick=async()=>{
    $('copyTrial').textContent='链接已复制，可粘贴到 Safari 或 Chrome';
  }catch{
    $('copyTrial').textContent='长按下方链接复制，再用系统浏览器打开';
-   const input=$('trialURL');input.hidden=false;input.focus();input.select();
+   const input=$('trialURL');input.hidden=false;input.focus();input.select();input.scrollLeft=0;
  }
 };
 $('retry').onclick=()=>location.replace(trial.href);
 let watcher,slow=false;
 function disarm(){
  clearTimeout(watcher);
- if(slow&&!failed){$('oops').close();slow=false}
+ if(slow&&!failed){if($('oops').close)$('oops').close();else $('oops').removeAttribute('open');slow=false}
 }
 function watch(){
  disarm();
@@ -187,11 +187,17 @@ async function fetchOne(f){
   const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>control.abort(),35000)};
   try{
     arm();
-    const local=attempt===0&&cache&&await cacheTask(()=>cache.match(target));
-    const res=local||await fetch(target,{cache:attempt?'reload':'default',signal:control.signal});
-    if(!res.ok)throw Error('HTTP '+res.status);
+    // Even after Cache.match resolves the WebView may stop supplying
+    // its body. Bound both reads and fall through to ordinary HTTP.
+    const local=attempt===0&&cache&&await cacheTask(async()=>{
+      const hit=await cache.match(target);
+      return hit?.ok?hit.arrayBuffer():null;
+    },1600);
+    const res=local?null:await fetch(target,{cache:attempt?'reload':'default',signal:control.signal});
+    if(res&&!res.ok)throw Error('HTTP '+res.status);
     let bytes;
-    if(res.body?.getReader){
+    if(local)bytes=new Uint8Array(local);
+    else if(res.body?.getReader){
       const reader=res.body.getReader();
       bytes=new Uint8Array(f.bytes);
       let n=0;
@@ -226,8 +232,8 @@ async function openCampus(){
  window.addEventListener('error',e=>{if(!started&&e.error)fail(e.error)});
  window.addEventListener('unhandledrejection',e=>{if(!started&&e.reason)fail(e.reason)});
  progress('准备启程',.02);
- if(!('DecompressionStream'in window)||!window.WebAssembly)throw Object.assign(Error('Unsupported browser'),{reason:'这个浏览器缺少游戏需要的解压功能。请在近期版本的 Safari 或 Chrome 中打开。'});
- if(!$('game').getContext('webgl2',{antialias:!light,powerPreference:'default'}))throw Object.assign(Error('Missing WebGL 2'),{reason:'当前浏览器未能开启 WebGL 2。请在系统浏览器中打开，并启用图形加速。'});
+ if(!('DecompressionStream'in window)||!window.WebAssembly)throw Object.assign(Error('Unsupported browser'),{reason:'当前浏览器缺少完整游戏需要的功能。可以直接进入「极速飞览」，或复制链接到 Safari 或 Chrome。'});
+ if(!$('game').getContext('webgl2',{antialias:!light,powerPreference:'default'}))throw Object.assign(Error('Missing WebGL 2'),{reason:'当前浏览器未能开启 WebGL 2。可以试试「极速飞览」，或复制链接到 Safari 或 Chrome。'});
  const queue=files.slice(),data=new Map();
  let engine;
  async function job(){

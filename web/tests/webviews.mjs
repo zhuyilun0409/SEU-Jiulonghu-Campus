@@ -80,6 +80,7 @@ try{
  });
  await r.goto(root+'#qa',{waitUntil:'domcontentloaded'});
  await r.tap('#startGame');await r.waitForSelector('#oops[open]');
+ assert.equal(await r.locator('#oopsTitle').evaluate(el=>getComputedStyle(el).color),'rgb(21, 73, 67)');
  await r.tap('#copyTrial');assert(await r.isVisible('#trialURL'));
  assert.equal(new URL(await r.inputValue('#trialURL')).searchParams.get('mode'),'lite');
  await capture(r,'webview-retry');
