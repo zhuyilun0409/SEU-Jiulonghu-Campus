@@ -1,4 +1,11 @@
-import {Frustum,Matrix4,Matrix3,PerspectiveCamera,Sphere,Vector3} from 'three';
+// Import only the camera and math helpers. The flight view has its own
+// WebGL 1 renderer and never needs Three's WebGL 2 program library.
+import {PerspectiveCamera} from 'three/src/cameras/PerspectiveCamera.js';
+import {Frustum} from 'three/src/math/Frustum.js';
+import {Matrix4} from 'three/src/math/Matrix4.js';
+import {Matrix3} from 'three/src/math/Matrix3.js';
+import {Sphere} from 'three/src/math/Sphere.js';
+import {Vector3} from 'three/src/math/Vector3.js';
 import sky from './sky.glsl';
 import landscape from './terrain.glsl';
 

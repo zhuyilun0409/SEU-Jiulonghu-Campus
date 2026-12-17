@@ -19,7 +19,7 @@
 | 版本 | 打开方式 |
 | --- | --- |
 | [网页试玩 · 约 11 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/) | 首次进入请保持联网。默认限制为 30 FPS，可在暂停菜单调整。浏览器保留完整缓存时可离线重开。 |
-| [极速飞览 · 约 3.2 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/quick/) | 用低配置设备自由飞行，点地名切换机位。只看校园，不读写游戏存档。 |
+| [极速飞览 · 约 3 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/quick/) | 用低配置设备自由飞行，点地名切换机位。只看校园，不读写游戏存档。 |
 | [标准版 · 约 59 MB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html) | 保存 HTML 文件，用支持 WebGL 2 的桌面浏览器打开。下载一次即可离线游玩。 |
 | [高清版 · 约 1.16 GB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip) | 先完整解压，再打开文件夹里的 HTML。请把 `packs` 留在 HTML 旁边。材质细节更多，对内存和图形性能要求也更高。 |
 

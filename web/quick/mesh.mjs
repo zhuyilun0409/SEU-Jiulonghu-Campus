@@ -1,4 +1,5 @@
-import {ShapeUtils,Vector2} from 'three';
+import {ShapeUtils} from 'three/src/extras/ShapeUtils.js';
+import {Vector2} from 'three/src/math/Vector2.js';
 import {gunzipSync} from 'three/addons/libs/fflate.module.js';
 import {meshOrder} from '../client/mesh-order.mjs';
 import {groups,materials} from '../../assets/campus.json';
