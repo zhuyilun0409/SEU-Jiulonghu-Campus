@@ -1,3 +1,4 @@
+import {lightMode} from './web-bridge.js';
 import * as T from 'three';
 import {title,brush} from './lettering.js';
 import {ink as inscription} from './calligraphy.js';
@@ -112,8 +113,9 @@ export function notices(g){
 
 // One small, cropped canvas per print. Only the nearest sign faces are drawn.
 export function printedPanel(ctx,tag,w,d,draw,range=51,gloss=.58){
-  const cv=document.createElement('canvas');cv.width=w;cv.height=d;
-  draw(cv.getContext('2d'));
+  const cv=document.createElement('canvas');const scale=lightMode&&w>900?.5:1;
+  cv.width=w*scale;cv.height=d*scale;
+  const g=cv.getContext('2d');g.scale(scale,scale);draw(g);
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
   ctx.type(tag,new T.PlaneGeometry(),new T.MeshStandardMaterial({map,roughness:gloss,
     emissiveMap:map,emissive:0xffe9c4,emissiveIntensity:.31}),range,0,false);

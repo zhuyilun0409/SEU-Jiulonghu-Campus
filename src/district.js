@@ -1,4 +1,4 @@
-import {compact} from './web-bridge.js';
+import {compact,lightMode} from './web-bridge.js';
 import {onCrossing} from './lake-bridge.js';
 import {onTrail} from './lake-trails.js';
 import * as T from 'three';
@@ -10,9 +10,9 @@ import {inApproach} from './gates.js';
 // One metre per texel. Additive channels: road light, tree shade, wall contact.
 export function district(light){
   const surface=document.createElement('canvas');
-  surface.width=surface.height=compact?1024:2048;
+  surface.width=surface.height=lightMode?512:compact?1024:2048;
   const map=surface.getContext('2d');
-  if(compact)map.scale(.5,.5);
+  map.scale(surface.width/2048,surface.width/2048);
   map.fillRect(0,0,2048,2048);
   map.translate(870,880);map.globalCompositeOperation='lighter';
   const texture=new T.CanvasTexture(surface);

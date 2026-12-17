@@ -1,5 +1,6 @@
 import {leavesGLSL} from './season.js';
 import * as T from 'three';
+import {phone} from './web-bridge.js';
 import atlas from '../assets/leaf-clusters.json';
 import {goldenBank} from './shore-planting.js';
 
@@ -72,7 +73,8 @@ const fragment=`
 `;
 
 export async function outerCrowns(scene,light,planting){
-  const map=await new T.TextureLoader().loadAsync(atlas);
+  const loader=new T.TextureLoader();
+  const map=await (phone?phone.texture(loader,atlas):loader.loadAsync(atlas));
   map.name='远林 · 叶团透光与枝叶深度';map.flipY=false;
   const geometry=new T.InstancedBufferGeometry(),vertices=[],index=[];
   const grid=4;

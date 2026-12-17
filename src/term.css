@@ -22,6 +22,9 @@
 @media(max-width:700px){#swapPlayer{min-width:36px;width:36px;height:36px}#place{max-width:calc(100vw - 204px)}#place span,#area{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:376px){#time svg,#place>svg{display:none!important}#time{padding:0 7px}#place{max-width:calc(100vw - 178px)}}
 #episode[data-office=true]::backdrop{background:transparent;backdrop-filter:none}
+@media(max-height:560px) and (min-aspect-ratio:1.45){
+  #episode[data-office=true]{width:51vw;margin:auto 3vw auto auto;max-height:91dvh}
+}
 body:has(#episode[open][data-office=true]) #hud,body:has(#mentorChat[open]) #hud{display:none}
 @media(max-width:760px){#fps{top:193px}}
 #hud:has(#deskBar.engaged) #quest,#hud:has(#ride:not([hidden])) #quest{display:none}

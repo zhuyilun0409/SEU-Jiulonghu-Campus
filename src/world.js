@@ -1,4 +1,4 @@
-import {phone} from './web-bridge.js';
+import {phone,lightMode} from './web-bridge.js';
 import {travelDetail} from './travel-detail.js';
 import {plazaRamps} from './plaza-ramps.js';
 import {leavesGLSL,coatGLSL} from './season.js';
@@ -267,13 +267,13 @@ function style([name,r,g,b]){
 
 export async function loadCampus(scene,world,camera,renderer) {
   const unzip=source=>new Response(new Blob([source]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([phone?phone.terrain(packed,data.groups):unzip(packed),unzip(visibility),unzip(lawns),unzip(survey),loadSurfaces()]);
+  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([phone?phone.terrain(packed,data.groups):unzip(packed),unzip(visibility),unzip(lawns),lightMode?null:unzip(survey),loadSurfaces()]);
   Object.assign(light,maps);
   if(skyBytes.byteLength!==data.groups.reduce((n,g)=>n+g[2],0))throw Error('请重新烘焙校园光照');
   if(phone)await phone.stage('铺开校园地图',.828);
   let vertex=0;
   clearPaving(new Uint8Array(grassBytes));
-  const grass=meadow(scene,light,new Uint8Array(grassBytes),rng(3015));
+  const grass=lightMode?()=>{}:meadow(scene,light,new Uint8Array(grassBytes),rng(3015));
   const depth=canopyDepth(light,false);
   const styles=data.materials.map(style), mat=sceneryMaterial(),chunks=[];
   const dorms=[];
@@ -281,8 +281,15 @@ export async function loadCampus(scene,world,camera,renderer) {
   const planting=garden(scene,light,rng(981));
   const glass=glazing(scene,camera,light);
   const cladding=facades(scene,glass,light,mat,planting.shine);
-  let water;
+  let water,lastYield=performance.now(),group=0;
   for(const [name,category,count,n,offset,lo,scale] of data.groups){
+    // Let the WebView paint between batches instead of making it allocate
+    // every collision mesh, facade and tree crown in a single JS task.
+    if(phone&&performance.now()-lastYield>23){
+      await phone.stage('铺开校园地图',.828+.025*group/data.groups.length);
+      lastYield=performance.now();
+    }
+    group++;
     const sky=new Uint8Array(skyBytes,vertex,count);
     vertex+=count;
     if(name.endsWith(' | 金属字')||name==='环岛花坛')continue;
@@ -345,7 +352,9 @@ export async function loadCampus(scene,world,camera,renderer) {
     geo.setAttribute('color',new T.BufferAttribute(color,3,true));
     geo.setAttribute('surface',new T.BufferAttribute(surface,1));
     geo.setAttribute('skylight',new T.BufferAttribute(sky,1,true));
-    geo.setIndex(new T.BufferAttribute(indices,1));
+    // Do not keep the full decompressed interleaved buffer alive for a
+    // handful of small index ranges. The decoder can retire it after import.
+    geo.setIndex(new T.BufferAttribute(phone&&indices.buffer===bytes?indices.slice():indices,1));
     if(name.includes('水面')){
       water=lake(scene,geo,light);
       continue;
@@ -362,6 +371,11 @@ export async function loadCampus(scene,world,camera,renderer) {
     scene.add(mesh);
     chunks.push({mesh,category,sphere:geo.boundingSphere});
     if(category===9 || /道路标线/.test(name))continue;
+    if(lightMode){
+      const part=phone.collision(p,indices,ids,styles,category);
+      if(part)world.createCollider(R.ColliderDesc.trimesh(part.positions,part.indices));
+      continue;
+    }
     const faces=[];
     for(let i=0;i<indices.length;i+=3){
       const a=indices[i],b=indices[i+1],c=indices[i+2];
@@ -371,28 +385,35 @@ export async function loadCampus(scene,world,camera,renderer) {
     }
     if(faces.length)world.createCollider(R.ColliderDesc.trimesh(p,new Uint32Array(faces)));
   }
+  if(phone)await phone.stage('连接九曲桥和湖岸',.855);
   libraryRoof(scene,world,light,planting);
   buildCrossing(scene,world,light,planting,trimLights);
   buildTrails(scene,world,light);
+  if(phone)await phone.stage('布置图书馆广场',.864);
   const updateTrees=landscape(scene,world,light,planting,rng(165),data.trees);
   forecourts(scene,world);plazaRamps(scene,world);
   cladding.finish();
   const seats=[];
   if(phone)await phone.stage('布置图书馆和湖岸',.873);
   const updateSites=await photoSites(scene,world,light,seats);
+  if(phone)await phone.stage('挂起校名和馆名',.884);
   const updateSpring=spring(scene,world,light,rng(3207));
   inscription(scene,light);
   buildGates(scene,world);
   world.step();
-  const streets=streetscape(scene,world,light,planting,rng(1902),cladding.fronts,seats,new Uint8Array(grassBytes),new Uint16Array(treeBytes),dorms);
+  if(phone)await phone.stage('铺设校园道路',.889);
+  const streets=await streetscape(scene,world,light,planting,rng(1902),cladding.fronts,seats,new Uint8Array(grassBytes),new Uint16Array(treeBytes),dorms);
   world.step();
+  if(phone)await phone.stage('布置桃园和健雄书院',.904);
   const updatePeach=taoyuan(scene,world,light,seats,planting,rng(708));
   world.step();
   if(phone)await phone.stage('种下银杏和樱花',.908);
   const updateAutumn=ginkgoGrove(scene,world,light,planting,water,streets.level,rng(1107));
-  const updateForest=await outerCrowns(scene,light,planting);
+  if(phone)await phone.stage('整理湖边树木',.916);
+  const updateForest=lightMode?()=>{}:await outerCrowns(scene,light,planting);
+  if(phone)await phone.stage('点亮校园路灯',.922);
   const updateGarden=planting.finish(world,streets.road);
-  if(phone)phone.optimize(scene);
+  if(phone){await phone.stage('准备画面',.929);phone.optimize(scene)}
   const travel=travelDetail(scene,mat,renderer);
   function update(position,time,hour,range,quality=1,air=null,nextEye=null,motion=null){
     const factor=travel(position,time,quality,range,motion);

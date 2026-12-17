@@ -6,6 +6,7 @@ import {mkdirSync,readFileSync,writeFileSync,rmSync,renameSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
+import {quick} from './tools/quick.mjs';
 import {hash,prepare} from './tools/assets.mjs';
 
 const read=file=>readFileSync(file,'utf8');
@@ -67,6 +68,7 @@ const head=[
  '<link rel="manifest" href="'+manifestPath+'">'
 ].join('\n');
 const notices=[read('references/credits.txt'),'原创程序代码 · '+read('LICENSE'),
+ 'fflate\n'+read('references/fflate-MIT.txt'),
  'Three.js\n'+read('node_modules/three/LICENSE'),'Lucide\n'+read('node_modules/lucide/LICENSE'),
  'Rapier 3D (Dimforge)\n'+read('references/Apache-2.0.txt'),
  '校园标牌、封面与标题 · Lake Post 字体子集（基于 Ma Shan Zheng）\n'+read('references/MaShanZheng-OFL.txt')
@@ -81,15 +83,16 @@ const template=read('src/game.html')
  .replace('<!--credits-->',()=>notices.replaceAll('&','&amp;').replaceAll('<','&lt;'))
  .replace('/*style*/',()=>css);
 const cacheName='seu-jiulonghu-campus-web-v1';
+const tour=await quick({stage,write,files,cacheName,icon,wordmark});
 const spec={pictures,files,total,cacheName};
-const buildId=hash(JSON.stringify([spec,template,shell,worker,read('web/client/start.mjs'),read('web/build.mjs')])).slice(0,16);
-const start=await build({...baseOptions,entryPoints:['web/client/start.mjs'],define:{__EDITION__:JSON.stringify({...spec,buildId})}});
+const buildId=hash(JSON.stringify([spec,template,shell,worker,hash(read(stage+'/quick/index.html')),read('web/client/start.mjs'),read('web/build.mjs')])).slice(0,16);
+const start=await build({...baseOptions,target:'es2018',entryPoints:['web/client/start.mjs'],define:{__EDITION__:JSON.stringify({...spec,buildId})}});
 const html=template
  .replace('<html lang="zh-CN">','<html lang="zh-CN" class="cover" data-build="'+buildId+'">')
  .replace('<script>/*script*/</script>',()=>shell+'<script>'+start.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script')+'</script>');
 assert(html.includes('id="startGame"')&&html.includes('data-build=')&&!html.includes('/*script*/'));
 write('index.html',html);
-write('sw.js',worker.replace('__CACHE__',()=>JSON.stringify({cacheName,buildId,art,inputs:files.map(f=>f.path)})));
+write('sw.js',worker.replace('__CACHE__',()=>JSON.stringify({cacheName,buildId,art,tour,inputs:files.map(f=>f.path)})));
 rmSync(dest,{recursive:true,force:true});
 renameSync(stage,dest);
 console.log(dest,buildId,'HTML',Buffer.byteLength(html),'game',total,'bytes');

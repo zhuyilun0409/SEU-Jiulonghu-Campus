@@ -14,11 +14,17 @@ const signs=new Map([
   ['东南大学','seu'],['東南大學','seu'],['SOUTHEASTUNIVERSITY','en'],
   ['李文正图书馆','lib'],['李文正圖書館','lib'],['健雄书院','jx'],['健雄書院','jx']
 ]);
-const identify=name=>signs.get(name.replace(/\s+/g,''));
+const identify=name=>typeof name==='string'&&signs.get(name.replace(/\s+/g,''));
+const rowHeight=5090,rowWidth=22350;
+export function markRatio(name){
+  const key=identify(name);
+  if(!key)return 0;
+  return key==='jx'?rowWidth/rowHeight:sheet[key].w/sheet[key].h;
+}
 export function ink(g,name,x,y,w,h){
   const key=identify(name);
   if(!key)return false;
-  const d=sheet[key],row=key==='jx'&&w>h,unit=row?Math.min(h/5090,w/22350):Math.min(w/d.w,h/d.h);
+  const d=sheet[key],row=key==='jx'&&w>h,unit=row?Math.min(h/rowHeight,w/rowWidth):Math.min(w/d.w,h/d.h);
   g.save();g.translate(x,y);g.scale(unit,unit);
   for(const [i,glyph] of d.marks.entries()){
     let dx=-d.w/2,dy=-d.h/2;

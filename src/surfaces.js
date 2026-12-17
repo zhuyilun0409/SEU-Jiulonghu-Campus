@@ -1,4 +1,4 @@
-import {compact} from './web-bridge.js';
+import {compact,lightMode,phone} from './web-bridge.js';
 import * as T from 'three';
 import maps from '../assets/surfaces.json';
 import layers from '../assets/district.json';
@@ -6,15 +6,23 @@ import layers from '../assets/district.json';
 // Pack four finishes in one array sampler. Each texel holds relative luminance,
 // normal XY and roughness, avoiding eight more samplers on mobile devices.
 async function districtSurfaces(){
-  const names=['roof','tile','wood','road'],size=compact?512:2048;
+  const names=['roof','tile','wood','road'],size=lightMode?256:compact?512:2048;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const c=canvas.getContext('2d',{willReadFrequently:true});
   c.translate(0,size);c.scale(1,-1);
   const image=new Image();
   const buffer=new Uint8Array(names.length*size*size*4);
   async function read(name){
-    image.src=layers[name];await image.decode();
-    c.drawImage(image,0,0,size,size);
+    image.src=layers[name];
+    if(phone){
+      try{
+        await phone.limit(image.decode(),2400,'材质解码超时');
+        c.drawImage(image,0,0,size,size);
+      }catch{
+        c.fillStyle=name.endsWith('Detail')?'#8080bf':'#828282';
+        c.fillRect(0,0,size,size);
+      }
+    }else{await image.decode();c.drawImage(image,0,0,size,size)}
     return c.getImageData(0,0,size,size).data;
   }
   for(const [index,name] of names.entries()){
@@ -36,7 +44,7 @@ async function districtSurfaces(){
 export async function loadSurfaces(){
   const loader=new T.TextureLoader();
   const entries=await Promise.all(Object.entries(maps).map(async ([name,url])=>{
-    const tex=await loader.loadAsync(url);
+    const tex=await (phone?phone.texture(loader,url,name.endsWith('Detail')?[128,128,191]:[130,130,130]):loader.loadAsync(url));
     tex.name=name;
     tex.wrapS=tex.wrapT=T.RepeatWrapping;
     tex.anisotropy=4;

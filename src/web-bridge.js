@@ -2,3 +2,4 @@
 // module to web/client/profile.mjs at bundle time.
 export const phone=null;
 export const compact=false;
+export const lightMode=false;

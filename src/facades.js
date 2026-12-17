@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {lightMode} from './web-bridge.js';
 import {architecture} from './architecture.js';
 
 // Derive mullions from the vertical glass triangles. No separate model transform
@@ -41,7 +42,7 @@ export function facades(scene,glass,light,wallMaterial,shine){
         uv.setXY(index[i],start,row+flag);uv.setXY(index[i+1],start+columns,row+flag);
         uv.setXY(index[i+2],start+columns,row+1+flag);uv.setXY(index[i+5],start,row+1+flag);
       }
-      if(library||h>13)continue;
+      if(lightMode||library||h>13)continue;
       const rotation=new T.Quaternion().setFromAxisAngle(up,Math.atan2(-axis.z,axis.x));
       function section(u,y,z,length,height,depth,tint){
         o.position.copy(a).addScaledVector(axis,u).addScaledVector(up,y).addScaledVector(normal,z);

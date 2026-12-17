@@ -22,6 +22,7 @@
 ## 软件依赖
 
 - [Three.js](https://github.com/mrdoob/three/blob/r180/LICENSE) 提供三维渲染。
+- 极速飞览使用 Three.js 随附的 [fflate](references/fflate-MIT.txt) 解压校园网格和光照数据。
 - [Rapier](https://github.com/dimforge/rapier.js) 提供物理计算，采用 [Apache 2.0](references/Apache-2.0.txt)。
 - [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) 提供界面图标。
 - [esbuild](https://github.com/evanw/esbuild) 和 [Playwright](https://github.com/microsoft/playwright) 用于构建和测试。具体版本见 [package-lock.json](package-lock.json)。

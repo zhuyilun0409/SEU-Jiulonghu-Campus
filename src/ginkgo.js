@@ -1,3 +1,4 @@
+import {lightMode} from './web-bridge.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {windGLSL} from './wind.js';
@@ -10,8 +11,9 @@ const polar=(a,r,y)=>V(r*Math.cos(a),y,r*Math.sin(a));
 // Each part of the atlas is a spray of individual, bilobed fans. The notch
 // and radiating veins also read in the silhouette against the sun.
 function sprays(rand){
-  const c=document.createElement('canvas');c.width=c.height=1024;
+  const c=document.createElement('canvas');c.width=c.height=lightMode?512:1024;
   const pen=c.getContext('2d');
+  if(lightMode)pen.scale(.5,.5);
   function fan(x,y,r,angle,luma){
     pen.save();pen.translate(x,y);pen.rotate(angle);
     pen.scale(r*(.68+.41*rand()),r);

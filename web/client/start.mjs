@@ -2,6 +2,21 @@
 const {pictures,files,buildId,cacheName,total}=__EDITION__;
 const $=id=>document.getElementById(id);
 let busy=false,started=false,failed=false,current=0;
+const embedded=/MicroMessenger|XWEB|XiaoHongShu|\bRedApp\b|; wv\)/i.test(navigator.userAgent);
+const profileParam=new URL(location.href).searchParams.get('mode');
+const mobile=embedded||/Android|iPhone|iPod|iPad|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches;
+let light=profileParam==='lite'||(profileParam!=='full'&&mobile);
+// Retry after a WebView killed this tab during setup with smaller buffers.
+const marker='jiulonghu-incomplete-start-v1';
+let interrupted=false;
+try{interrupted=sessionStorage.getItem(marker)==='building'}catch{}
+if(interrupted&&profileParam!=='full')light=true;
+function describeMode(){
+ $('modeChoice').textContent=light?'省内存':'标准画质';
+ $('modeChoice').setAttribute('aria-pressed',String(light));
+}
+describeMode();
+$('modeChoice').onclick=()=>{if(!busy){light=!light;describeMode()}};
 const portrait=matchMedia('(orientation:portrait)');
 let photo=null,nextPhoto=0;
 function place(){
@@ -49,50 +64,111 @@ try{
 }catch{}
 const base=new URL('./',location.href);
 const safeTask=p=>p.catch(()=>null);
-const storage=safeTask((async()=>('caches'in window?await caches.open(cacheName):null))());
+// A blocked or read-only CacheStorage is a cache miss. Stop attempting
+// that store for this session if a native operation never settles.
+let blocked=false;
+async function cacheTask(task,ms=900){
+ if(blocked)return null;
+ let timer;
+ try{
+   return await Promise.race([task(),new Promise(resolve=>{
+     timer=setTimeout(()=>{blocked=true;resolve(null)},ms);
+   })]);
+ }catch{return null}finally{clearTimeout(timer)}
+}
+const storage=cacheTask(()=>caches.open(cacheName));
 const registered=safeTask((async()=>{
  if(!('serviceWorker' in navigator)||!isSecureContext)return;
  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
  await navigator.serviceWorker.ready;return reg;
 })());
+// On upgrade the old worker may still own the page when the first frame
+// appears. Notify the replacement as soon as it takes control, too.
+function pinPlayable(){
+ if(!started||failed||blocked)return;
+ safeTask(registered.then(reg=>{
+   const worker=navigator.serviceWorker?.controller||reg?.active;
+   worker?.postMessage({type:'ready',buildId});
+ }));
+}
+try{navigator.serviceWorker?.addEventListener('controllerchange',pinPlayable)}catch{}
 const url=file=>new URL(file,base).href;
 async function cached(){
  const cache=await storage;
  if(!cache||busy)return;
- const names=new Set((await cache.keys()).map(r=>r.url));
- if(!busy&&files.every(f=>names.has(url(f.path))))$('weight').textContent='资源已缓存　·　进度仅存本机';
+ const names=new Set((await cacheTask(()=>cache.keys())||[]).map(r=>r.url));
+ if(!busy&&files.every(f=>names.has(url(f.path))))$('estimate').textContent='资源已缓存';
 }
 safeTask(cached());
 const openError=(title,message)=>{
  $('oopsTitle').textContent=title;$('oopsText').textContent=message;
- if(!$('oops').open)$('oops').showModal();
+ if(!$('oops').open){
+   if(typeof $('oops').showModal==='function')$('oops').showModal();
+   else $('oops').setAttribute('open','');
+ }
 };
-$('retry').onclick=()=>location.reload();
+const trial=new URL('./',location.href);
+trial.searchParams.set('mode','lite');
+trial.searchParams.set('v',buildId);
+$('trialURL').value=trial.href;
+$('copyTrial').onclick=async()=>{
+ try{
+   await navigator.clipboard.writeText(trial.href);
+   $('copyTrial').textContent='链接已复制，可粘贴到 Safari 或 Chrome';
+ }catch{
+   $('copyTrial').textContent='长按下方链接复制，再用系统浏览器打开';
+   const input=$('trialURL');input.hidden=false;input.focus();input.select();
+ }
+};
+$('retry').onclick=()=>location.replace(trial.href);
+let watcher,slow=false;
+function disarm(){
+ clearTimeout(watcher);
+ if(slow&&!failed){$('oops').close();slow=false}
+}
+function watch(){
+ disarm();
+ if(!busy||failed||started||document.hidden)return;
+ watcher=setTimeout(()=>{
+   if(started||failed||document.hidden)return;
+   slow=true;
+   const stage=$('stage').textContent;
+   openError('这一步比平常久一些','卡在「'+stage+'」时，可以稍等片刻，也可以重试或先飞览校园。进度保留在本机。');
+ },18000);
+}
+document.addEventListener('visibilitychange',watch);
+window.addEventListener('pageshow',e=>{
+ if(e.persisted&&busy&&!started)location.reload();
+});
 $('oops').oncancel=e=>e.preventDefault();
 function fail(e){
  if(failed)return;
- failed=true;console.warn('Campus could not start',e?.message||e);
- const msg=e?.reason||((navigator.onLine===false||e?.network)?
+ disarm();failed=true;console.warn('Campus could not start',e?.message||e);
+ const msg=typeof e?.reason==='string'?e.reason:((navigator.onLine===false||e?.network)?
    '校园资源还没下载完。恢复网络后再试，已经缓存的部分会继续使用。':
    '请关闭其他占内存的页面，再用较新的 Safari 或 Chrome 打开。游戏需要 WebGL 2 和浏览器压缩支持。');
  openError('暂时没能进入校园',msg);
 }
 function progress(name,fraction){
+ if(failed)return;
+ watch();
  const n=Math.round(fraction*100);
  $('meter').setAttribute('aria-valuenow',String(n));
  $('meter').firstElementChild.style.transform='scaleX('+fraction+')';
  $('stage').textContent=name;$('percent').textContent=n+'%';
 }
 globalThis.__lettersPage={
+ get light(){return light},
  progress,fail,help,
  ready(){
    if(failed)return;
+   try{sessionStorage.removeItem(marker)}catch{}
    started=true;progress('欢迎来到九龙湖',1);
    document.documentElement.classList.remove('cover');$('welcome').classList.add('gone');
    $('welcome').inert=true;
    setTimeout(()=>{$('welcome').hidden=true;$('view').replaceChildren();photo=null},550);
    delete globalThis.__lettersAsset;
-   safeTask(registered.then(reg=>reg?.active?.postMessage({type:'ready',buildId})));
+   pinPlayable();
  },
  graphicsLost(){openError('画面已暂停','图形资源暂时不可用。已尝试保存进度，关闭其他页面后可以重新载入。')},
  graphicsBack(){if(!failed&&$('oops').open)$('oops').close()}
@@ -111,7 +187,7 @@ async function fetchOne(f){
   const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>control.abort(),35000)};
   try{
     arm();
-    const local=attempt===0&&cache&&await safeTask(cache.match(target));
+    const local=attempt===0&&cache&&await cacheTask(()=>cache.match(target));
     const res=local||await fetch(target,{cache:attempt?'reload':'default',signal:control.signal});
     if(!res.ok)throw Error('HTTP '+res.status);
     let bytes;
@@ -127,10 +203,10 @@ async function fetchOne(f){
     }else bytes=new Uint8Array(await res.arrayBuffer());
     clearTimeout(timer);
     if(bytes.byteLength!==f.bytes||crypto.subtle&&(await digest(bytes))!==f.hash)throw Error('resource checksum mismatch');
-    if(cache&&!local)await safeTask(cache.put(target,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}})));
+    if(cache&&!local)await cacheTask(()=>cache.put(target,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}})),1600);
     update(f,bytes.length);return bytes;
   }catch(e){
-    if(cache)await safeTask(cache.delete(target));
+    if(cache)await cacheTask(()=>cache.delete(target));
     if(attempt===2||navigator.onLine===false)throw Object.assign(Error('Resource unavailable: '+f.key),{network:true,cause:e});
     await new Promise(r=>setTimeout(r,350*(attempt+1)));
   }finally{clearTimeout(timer)}
@@ -140,10 +216,18 @@ const expanded=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new De
 async function openCampus(){
  if(busy||started)return;
  busy=true;$('startGame').hidden=true;$('picker').hidden=true;$('loading').hidden=false;
- $('weight').textContent='左手摇杆移动　·　右手拖动看风景';
+ $('weight').classList.add('inFlight');
+ $('modeChoice').hidden=true;
+ $('estimate').textContent=light?'省内存模式':'标准画质';
+ $('retry').textContent=light?'重新加载':'省内存重试';
+ $('game').addEventListener('webglcontextlost',e=>{
+    if(!started){e.preventDefault();fail({reason:'图形内存不足或暂时被回收，请重试，或选择「极速飞览」。'})}
+ });
+ window.addEventListener('error',e=>{if(!started&&e.error)fail(e.error)});
+ window.addEventListener('unhandledrejection',e=>{if(!started&&e.reason)fail(e.reason)});
  progress('准备启程',.02);
  if(!('DecompressionStream'in window)||!window.WebAssembly)throw Object.assign(Error('Unsupported browser'),{reason:'这个浏览器缺少游戏需要的解压功能。请在近期版本的 Safari 或 Chrome 中打开。'});
- if(!$('game').getContext('webgl2',{antialias:true,powerPreference:'default'}))throw Object.assign(Error('Missing WebGL 2'),{reason:'当前浏览器未能开启 WebGL 2。请在系统浏览器中打开，并启用图形加速。'});
+ if(!$('game').getContext('webgl2',{antialias:!light,powerPreference:'default'}))throw Object.assign(Error('Missing WebGL 2'),{reason:'当前浏览器未能开启 WebGL 2。请在系统浏览器中打开，并启用图形加速。'});
  const queue=files.slice(),data=new Map();
  let engine;
  async function job(){
@@ -156,6 +240,8 @@ async function openCampus(){
    }
  }
  await Promise.all([job(),job(),job(),job()]);
+ if(failed)return;
+ try{sessionStorage.setItem(marker,'building')}catch{}
  progress('展开校园',.755);
  globalThis.__lettersAsset=id=>{
    if(!data.has(id))throw Error('Missing asset '+id);
@@ -164,7 +250,6 @@ async function openCampus(){
  const script=document.createElement('script'),objectURL=URL.createObjectURL(new Blob([engine],{type:'application/javascript'}));
  script.src=objectURL;script.onerror=fail;
  script.onload=()=>{URL.revokeObjectURL(objectURL);data.clear()};
- window.addEventListener('error',e=>{if(!started&&e.error)fail(e.error)});
  document.body.append(script);
 }
 $('startGame').onclick=()=>openCampus().catch(fail);

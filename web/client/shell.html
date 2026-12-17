@@ -24,7 +24,11 @@
     <div id="meter" role="progressbar" aria-label="载入游戏" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
     <div><span id="stage" role="status">正在打开来信</span><span id="percent">0%</span></div>
    </div>
-   <p id="weight">单机漫游　·　首次加载约 __MB__ MB</p>
+   <div id="weight">
+    <button id="modeChoice" type="button" aria-label="省内存模式" aria-pressed="false">标准画质</button>
+    <span id="estimate">首次约 __MB__ MB</span>
+    <a id="tour" href="./quick/">极速飞览 <span aria-hidden="true">↗</span></a>
+   </div>
   </div>
   <div class="wbase"><span>v1.0　·　非官方作品</span><a id="repo" href="https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
 </section>
@@ -46,5 +50,10 @@
 </dialog>
 <dialog id="oops" aria-labelledby="oopsTitle">
  <h2 id="oopsTitle">暂时没能进入校园</h2><p id="oopsText"></p>
- <div><button id="retry">重新加载</button><a href="https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/tag/v1.0.0" target="_blank" rel="noopener">电脑下载版 ↗</a></div>
+ <div class="recovery">
+  <button id="retry">重新加载</button>
+  <a id="quickRetry" href="./quick/">极速飞览 ↗</a>
+ </div>
+ <button id="copyTrial" type="button">复制试玩链接，在系统浏览器打开</button>
+ <input id="trialURL" aria-label="试玩链接" readonly hidden>
 </dialog>

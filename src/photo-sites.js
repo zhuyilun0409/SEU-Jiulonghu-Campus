@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {phone,lightMode} from './web-bridge.js';
 import R from '@dimforge/rapier3d-compat';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -13,11 +14,11 @@ const up=new T.Vector3(0,1,0),tau=Math.PI*2;
 export async function photoSites(scene,world,light,seats){
   const loader=new T.TextureLoader(),maps={},normals={};
   await Promise.all(Object.entries(photos).map(async ([name,source])=>{
-    const tex=await loader.loadAsync(source.image);
+    const tex=await (phone?phone.texture(loader,source.image,source.mean?.map(x=>Math.round(255*x))):loader.loadAsync(source.image));
     tex.name='九龙湖实拍 · '+name;tex.colorSpace=T.SRGBColorSpace;
     tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;maps[name]=tex;
     if(!['grass','lawn','plaza'].includes(name)){
-      const detail=await loader.loadAsync(source.detail);
+      const detail=await (phone?phone.texture(loader,source.detail,[128,128,255]):loader.loadAsync(source.detail));
       detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.anisotropy=4;
       normals[name]=detail;
     }
@@ -42,7 +43,9 @@ export async function photoSites(scene,world,light,seats){
     if(key==='lamp'){m.emissive.set(0xffc77e);lights.push(m)}
     materials.set(key,m);return m;
   }
-  function site(name,x,z,angle,build){
+  const queue=[];
+  const site=(...args)=>queue.push(args);
+  function assemble(name,x,z,angle,build){
     const group=new T.Group();group.position.set(x,0,z);group.rotation.y=angle;group.name=name;root.add(group);
     const parts=new Map(),q=group.quaternion;
     const absolute=(x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(q).add(group.position);
@@ -51,6 +54,7 @@ export async function photoSites(scene,world,light,seats){
       world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(p.x,p.y,p.z).setRotation(q));
     }
     function add(geo,color,key='paint',fine=false){
+      if(lightMode&&fine)return;
       if(geo.index){const original=geo;geo=geo.toNonIndexed();original.dispose()}
       if(!geo.attributes.normal)geo.computeVertexNormals();
       const n=geo.attributes.position.count,t=new T.Color(color),colors=new Float32Array(n*3);
@@ -61,7 +65,8 @@ export async function photoSites(scene,world,light,seats){
       parts.get(id).push(geo);
     }
     function box(color,x,y,z,w,h,d,key='paint',fine=false,radius=0){
-      const g=radius?new RoundedBoxGeometry(w,h,d,2,radius):new T.BoxGeometry(w,h,d);
+      if(lightMode&&fine)return;
+      const g=radius&&!lightMode?new RoundedBoxGeometry(w,h,d,2,radius):new T.BoxGeometry(w,h,d);
       if(maps[key]){
         const scale={ivory:[2.36,8.64],plaza:[2.6,2.7],slab:[4.14,3.15],brick:[2.9,2.25],pavers:[1.94,2.48],limestone:[5.1,3.46],clay:[2.48,3.82]}[key];
         const {position,normal,uv}=g.attributes;
@@ -74,6 +79,8 @@ export async function photoSites(scene,world,light,seats){
       add(g.translate(x,y,z),color,key,fine);
     }
     function tube(color,from,to,r,segments=10,key='metal',fine=false){
+      if(lightMode&&fine)return;
+      if(lightMode)segments=Math.min(segments,6);
       const a=new T.Vector3(...from),b=new T.Vector3(...to),dir=b.clone().sub(a);
       const geom=new T.CylinderGeometry(r,r,dir.length(),segments);
       geom.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,dir.normalize()));
@@ -119,6 +126,14 @@ export async function photoSites(scene,world,light,seats){
     for(const u of [-21,-13,13,21])parasol(ctx,u,7.48,.313,u<0?0x2b5955:0x7d3c2f);
   });
   academics(site);
+  let last=performance.now();
+  for(const [i,args] of queue.entries()){
+    if(phone&&(i===0||performance.now()-last>22)){
+      await phone.stage('布置'+args[0].split(' · ')[0],.874+.009*i/queue.length);
+      last=performance.now();
+    }
+    assemble(...args);
+  }
   return (pos,quality)=>{
     for(const mat of lights)mat.emissiveIntensity=.14+(1-light.day.value)*2.25;
     for(const {mesh,center,radius,close} of groups){

@@ -1,3 +1,4 @@
+import {lightMode} from './web-bridge.js';
 import * as T from 'three';
 import {inApproach} from './gates.js';
 
@@ -15,8 +16,9 @@ const events=[
  ['湖畔书会','READING CLUB','#2f5450','#f8dfa4','读']
 ];
 function poster(index){
-  const cv=document.createElement('canvas');cv.width=512;cv.height=1024;
+  const cv=document.createElement('canvas');cv.width=lightMode?256:512;cv.height=cv.width*2;
   const c=cv.getContext('2d'),[title,sub,bg,ink,glyph]=events[index];
+  if(lightMode)c.scale(.5,.5);
   c.fillStyle=bg;c.fillRect(0,0,512,1024);c.fillStyle=ink;
   c.font='bold 22px Helvetica';c.fillText('SEU     /     JIULONGHU',40,64);
   c.fillRect(40,87,432,2);c.font='400 86px CampusBrush,"Songti SC",serif';c.fillText(title,37,196,434);

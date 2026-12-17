@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {title,nameLine,sans,roman,wayArrow} from './lettering.js';
 import R from '@dimforge/rapier3d-compat';
 import {kit,pi,V} from './academy-kit.js';
 import {studyPartner} from './songfeng.js';
@@ -143,10 +144,20 @@ export function outdoorSigns(scene,world,ground){
     const top=new T.Mesh(new T.CylinderGeometry(.32,1,1,4).rotateY(pi/4),new T.MeshStandardMaterial({color:0xa52632}));
     top.scale.set(2.87,.63,2);top.position.y=2.85;g.add(top);
     b(0x982535,0,2.426,0,4.06,.34,2.84);
-    print(g,0,2.427,1.427,4,.33,0,c=>{c.fillStyle='#972232';c.fillRect(0,0,1000,90);text(c,'吴健雄学院     /     迎新引导处',159,60,54,'#fff5df')});
+    print(g,0,2.427,1.427,4,.33,0,(c,h)=>{
+      c.fillStyle='#972232';c.fillRect(0,0,1000,h);
+      c.fillStyle='#ffe5b4';title(c,'吴健雄学院',308,h/2,323,52,8);
+      c.fillRect(498,20,2,h-40);
+      c.fillStyle='#fff5df';title(c,'迎新引导处',693,h/2,333,49,7,sans,600);
+    });
     b(0x17645d,0,.407,.56,2.71,.805,.763);b(wall,0,.82,.56,2.76,.042,.81);
     print(g,0,.445,.95,2.69,.648,0,c=>{
-      c.fillStyle='#10615b';c.fillRect(0,0,1000,260);text(c,'2023   /   WELCOME',44,65,43,'#efd3a0');text(c,'健雄书院    ↑    直行',42,188,95);
+      c.fillStyle='#12534e';c.fillRect(0,0,1000,260);
+      c.fillStyle='#efd3a0';title(c,'2023    /    WELCOME',211,47,330,32,4,sans,600);
+      c.fillRect(407,45,545,2);
+      c.fillStyle='#fff7e5';title(c,'健雄书院',303,144,535,122);
+      c.fillStyle='#f4d69a';wayArrow(c,674,145,91,'↑');
+      c.fillStyle='#fff7e5';title(c,'直行',853,146,192,87,8,sans,600);
     });
     for(let i=0;i<3;i++)b([wall,0x983637,0xfff6d3][i],-.64,.85+i*.036,.62,.42,.032,.28);
     b(0xb03633,.73,1,.48,.34,.31,.074);
@@ -156,7 +167,7 @@ export function outdoorSigns(scene,world,ground){
   });
   const desk=tent.localToWorld(V(0,.415,.56));
   world.createCollider(R.ColliderDesc.cuboid(1.355,.415,.383).setTranslation(desk.x,desk.y,desk.z).setRotation(tent.quaternion));
-  for(const [p,a,label,sub,col] of [[destinations.dorm,axis,'桃园八舍   C','TAOYUAN    /    C    ·    3F    310','#205d5d'],[destinations.teaching,.0627,'教  一','J1      /      TEACHING   BUILDING    01','#7c3436']]){
+  for(const [p,a,label,sub,col] of [[destinations.dorm,axis,'桃园八舍','TAOYUAN    /    C    ·    3F    310','#205d5d'],[destinations.teaching,.0627,'教  一','J1      /      TEACHING   BUILDING    01','#7c3436']]){
     const dorm=p===destinations.dorm;
     const [x,z]=dorm?campus(16,-39.14):[345.3,71.78];
     const door=display(x,z,a,(g,b)=>{
@@ -165,7 +176,12 @@ export function outdoorSigns(scene,world,ground){
       if(!dorm)return;
       b(0xd9d5c4,0,3.22,0,4.95,.24,1.82);b(0x303f43,0,2.843,.53,4.18,.656,.166);
       print(g,0,2.845,.62,4.14,.619,0,(c,h)=>{
-        c.fillStyle=col;c.fillRect(0,0,1000,h);c.textAlign='center';text(c,label,500,87,79,'#fff1d6');text(c,sub,500,130,27,'#f2d09d');
+        c.fillStyle=col;c.fillRect(0,0,1000,h);
+        c.strokeStyle='#dbbe7f';c.lineWidth=2;c.strokeRect(7,7,986,h-14);
+        c.fillStyle='#fff1d6';title(c,label,422,55,430,82,14);
+        c.fillStyle='#f2d09d';c.fillRect(660,25,2,59);
+        c.fillStyle='#ffebbf';title(c,'C',727,54,85,84,0,roman,600);
+        c.fillStyle='#f4dcaa';title(c,sub,500,117,710,26,3,sans,500);
       });
       for(const s of [-1,1]){
         b(0xa39784,1.91*s,1.37,.28,.34,2.76,.69);
@@ -205,21 +221,30 @@ export function reception(scene,world){
   return done=>{
     if(registered===done)return;registered=done;
     front.draw((c,h)=>{
-      c.fillStyle='#0d5650';c.fillRect(0,0,1000,h);text(c,'东南大学   /   吴健雄学院',47,74,41,'#ebce93');
-      text(c,done?'健雄书院    ·    课程咨询':'新生报到    /    JH01 班',45,201,79,'#fff7e5');
+      c.fillStyle='#0d5650';c.fillRect(0,0,1000,h);
+      c.fillStyle='#ebce93';nameLine(c,['东南大学','吴健雄学院'],47,56,632,59);
+      c.fillRect(47,105,906,2);
+      c.fillStyle='#fff7e5';title(c,done?'健雄书院':'新生报到',292,181,493,111,14);
+      c.fillStyle='#ebce93';c.fillRect(582,147,3,66);
+      c.fillStyle='#fff7e5';title(c,done?'课程咨询':'JH01 班',779,180,319,69,5,sans,600);
     });
     side.draw((c,h)=>{
       c.fillStyle='#893438';c.fillRect(0,0,1000,h);c.textAlign='center';
-      text(c,done?'健雄书院':'新生报到',500,392,187,'#fff1da');text(c,done?'课程咨询':'JH01',500,727,188,'#ffd9a2');
+      c.strokeStyle='#e2bb81';c.lineWidth=6;c.strokeRect(30,30,940,h-60);
+      c.fillStyle='#ffefd1';title(c,done?'健雄书院':'新生报到',500,336,810,191,12);
+      c.fillStyle='#e2bb81';c.fillRect(373,517,254,5);
+      c.fillStyle='#ffd9a2';title(c,done?'课程咨询':'JH01',500,719,780,183,6,done?sans:roman,600);
     });
     screen.draw((c,h)=>{
       c.fillStyle='#f6efdf';c.fillRect(0,0,1000,h);c.fillStyle='#80302f';c.fillRect(0,0,1000,82);
-      text(c,'东南大学      /      健雄书院',41,56,36,'#fff7dc');
+      c.fillStyle='#fff7dc';nameLine(c,['东南大学','健雄书院'],45,41,620,57);
+      // At this desk the adviser stands in front of the left third.
       for(let j=0;j<8;j++){
-        c.beginPath();c.arc(818,493,87+j*33,0,2*pi);c.lineWidth=4;c.strokeStyle='#d5b9866b';c.stroke();
+        c.beginPath();c.arc(39,476,92+j*36,0,2*pi);c.lineWidth=3;c.strokeStyle='#d5b98680';c.stroke();
       }
-      text(c,done?'积 健 为 雄':'欢迎新同学',48,262,105,'#18534d','"Kaiti SC",serif');
-      text(c,done?'吴健雄学院   ·   学业交流':'2023 级     /     JH01 班新生报到',54,374,44,'#864532');
+      c.fillStyle='#18534d';title(c,done?'积健为雄':'欢迎新同学',650,222,531,101,8);
+      c.fillStyle='#bf8743';c.fillRect(598,305,104,5);
+      c.fillStyle='#793e30';title(c,done?'吴健雄学院  ·  学业交流':'2023 级   /   JH01 班新生报到',650,369,550,36,2,sans,600);
     });
     sign.draw((c,h)=>{c.fillStyle='#923c3c';c.fillRect(0,0,1000,h);text(c,done?'学业咨询':'JH01 班',92,273,192,'#fff9db')});
   };

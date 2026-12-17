@@ -1,4 +1,4 @@
-import {compact} from './web-bridge.js';
+import {compact,lightMode} from './web-bridge.js';
 import {entranceDetails} from './entrance-details.js';
 import {plaque} from './lettering.js';
 import * as T from 'three';
@@ -306,8 +306,10 @@ export function architecture(scene,light,glass,wallMaterial,shine){
   function add(name,category,geo,rows){
     const pos=geo.attributes.position,index=geo.index.array;
     if(name==='九龙湖体育馆')arenaLights();
-    if(category>=3&&category<=6)roofEdges(geo);
-    for(const row of rows)if(category===5||category===4||name==='纪忠楼')balcony(row,category===5);
+    if(!lightMode){
+      if(category>=3&&category<=6)roofEdges(geo);
+      for(const row of rows)if(category===5||category===4||name==='纪忠楼')balcony(row,category===5);
+    }
     const anEntry=[];
     const special={'游泳馆':[114,0,3.81,.77],'焦廷标馆 · 剧场':[40,4.69,4.69,1.09],
       '梅园食堂':[21,3.65,3.65,1.32],'橘园食堂':[79,4.24,4.24,.89],
@@ -339,7 +341,7 @@ export function architecture(scene,light,glass,wallMaterial,shine){
         fronts.push({name,category,frame,base,kind:category===5||name.includes('宿舍')?'dorm':'campus'});
       }
     }
-    if(category===5||category===4||category===6||category===8){
+    if(!lightMode&&(category===5||category===4||category===6||category===8)){
       const dorm=category===5||name.includes('宿舍');
       const color=(finishes[name[0]]||[category===6?0x765849:0x436368])[0];
       let index=0;

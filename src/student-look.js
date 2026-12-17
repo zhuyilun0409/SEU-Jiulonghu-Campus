@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {phone} from './web-bridge.js';
 import {loadPortrait} from './portrait.js';
 import {paint,outline} from './student-material.js';
 import {looseHair,comb} from './loose-hair.js';
@@ -28,7 +29,7 @@ export async function loadLook(){
   if(!studentTextures){
     const loader=new T.TextureLoader();
     studentTextures=Promise.all([fabric,plum,indigo].map(async x=>{
-      const tex=await loader.loadAsync(x);
+      const tex=await (phone?phone.texture(loader,x):loader.loadAsync(x));
       tex.colorSpace=T.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
       return tex;
     }));

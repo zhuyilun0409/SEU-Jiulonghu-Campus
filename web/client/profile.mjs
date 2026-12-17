@@ -1,23 +1,111 @@
 import {meshOrder} from './mesh-order.mjs';
-import {BufferAttribute} from 'three';
+import {BufferAttribute,DataTexture,Frustum,Matrix4,Scene} from 'three';
 import css from './play.css';
 
 export const compact=true;
 const $=id=>document.getElementById(id);
-const frame=()=>new Promise(done=>requestAnimationFrame(done));
+// Some embedded WebViews suspend rAF while the canvas is still covered.
+// Yield to input, painting and GC without waiting indefinitely for a frame.
+const frame=()=>new Promise(done=>{
+  let id,limit;
+  const complete=()=>{cancelAnimationFrame(id);clearTimeout(limit);done()};
+  limit=setTimeout(complete,65);id=requestAnimationFrame(complete);
+});
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const api=globalThis.__lettersPage;
+export const lightMode=!!api.light;
 let resolution=1,began=0,n=0,pending=0;
 const touches=new Map();
 
+// Keep ground, steps and walkable roofs. High thin, near-vertical facade
+// ornament is visual only here. Rapier receives a compact indexed buffer.
+function collision(p,index,ids,styles,category){
+ const compact=new Uint32Array(ids.length);
+ const used=new Uint32Array(index.length);
+ let n=0,k=0;
+ for(let i=0;i<index.length;i+=3){
+   const a=index[i],b=index[i+1],c=index[i+2];
+   if(styles[ids[a]].skip)continue;
+   const y=p[3*a+1],v=p[3*b+1],w=p[3*c+1];
+   if(Math.max(y,v,w)<-.3)continue;
+   if(category>=3&&Math.min(y,v,w)>3.5){
+     const u=p[b*3]-p[a*3],z=p[b*3+2]-p[a*3+2];
+     const s=p[c*3]-p[a*3],t=p[c*3+2]-p[a*3+2];
+     if(Math.abs(u*t-z*s)<.65&&Math.max(y,v,w)-Math.min(y,v,w)<3.5)continue;
+   }
+   for(let j=i;j<i+3;j++){
+     const id=index[j];
+     if(!compact[id])compact[id]=++k;
+     used[n++]=compact[id]-1;
+   }
+ }
+ if(!n)return;
+ const positions=new Float32Array(k*3);
+ for(let i=0;i<compact.length;i++)if(compact[i]){
+   const d=(compact[i]-1)*3;
+   positions[d]=p[i*3];positions[d+1]=p[i*3+1];positions[d+2]=p[i*3+2];
+ }
+ return {positions,indices:used.subarray(0,n)};
+}
+// Some WebViews leave image decoding promises unsettled under memory
+// pressure. Losing one material should not cost the whole campus.
+function limit(task,ms,reason){
+ let id;
+ const stop=new Promise((_,reject)=>{id=setTimeout(()=>reject(Object.assign(Error(reason),{reason})),ms)});
+ return Promise.race([task,stop]).finally(()=>clearTimeout(id));
+}
+// Compile only what the first camera can see. Calling compile(scene) with
+// the entire map also compiles hidden rooms and distant materials.
+let firstFrame;
+async function prepareView(renderer,scene,camera){
+ scene.updateMatrixWorld();camera.updateMatrixWorld();
+ const frustum=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ const materials=new Set(),items=[];
+ scene.traverseVisible(o=>{
+   if(!o.material||!o.geometry||!camera.layers.test(o.layers)||materials.has(o.material))return;
+   if(o.frustumCulled&&!frustum.intersectsObject(o))return;
+   materials.add(o.material);items.push(o);
+ });
+ // No re-parenting. The actual scene supplies the lighting and fog.
+ const jobs=[];
+ for(let i=0;i<items.length;i+=12){
+   const part=new Scene();part.children=items.slice(i,i+12);
+   const job=renderer.compileAsync(part,camera,scene);
+   jobs.push(job.catch(()=>null));
+   await phone.stage('准备第一帧画面',.972+.02*(i+part.children.length)/items.length);
+ }
+ await limit(Promise.all(jobs),12000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
+}
 export const phone={
+ collision,limit,
+ async texture(loader,url,color=[173,172,159]){
+   try{return await limit(loader.loadAsync(url),6500,'贴图解码超时')}
+   catch{
+     const t=new DataTexture(new Uint8Array([...color,255]),1,1);
+     t.needsUpdate=true;return t;
+   }
+ },
+ firstView(renderer){
+   let prepared=false;
+   return (scene,camera)=>{
+     if(prepared)return renderer.render(scene,camera);
+     if(firstFrame)return;
+     firstFrame=(async()=>{
+       await prepareView(renderer,scene,camera);
+       renderer.render(scene,camera);
+       if(renderer.getContext().isContextLost())throw Error('WebGL context lost');
+       prepared=true;
+     })();
+   };
+ },
  async terrain(bytes,groups){
    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
    const delta=new Uint8Array(await new Response(stream).arrayBuffer());
    return meshOrder(delta,groups,true).buffer;
  },
  async stage(name,fraction){
-   api.progress(name,fraction);await frame();await frame();
+   api.progress(name,fraction);
+   await frame();await new Promise(done=>setTimeout(done,0));
  },
  optimize(scene){
    // Outdoor normal vectors are read-only. Store normalized signed bytes
@@ -38,7 +126,7 @@ export const phone={
    });
  },
  ratio(level){
-   const cap=[530000,820000,1260000][level];
+   const cap=(lightMode?[374000,580000,810000]:[530000,820000,1260000])[level];
    return Math.min(devicePixelRatio,[1.35,1.65,2][level],Math.sqrt(cap/Math.max(1,innerWidth*innerHeight)))*resolution;
  },
  monitor(now,skip,state,resize){
@@ -110,9 +198,18 @@ export const phone={
      try{if(localStorage.getItem('jiulonghu-letters-v1')===window.campusSave()){location.reload();return}}catch{}
      $('panel').close();
    };
-   $('quality').options[0].text='轻量 · 推荐';
-   await phone.stage('走进九龙湖',.985);
+   $('quality').options[0].text=lightMode?'省内存 · 推荐':'轻量 · 推荐';
+   await phone.stage('走进九龙湖',lightMode?.972:.985);
  },
- ready(){requestAnimationFrame(()=>requestAnimationFrame(()=>api.ready()))},
+ async ready(){
+   try{
+     // In a covered WebView the clock deliberately waits for visibility.
+     if(lightMode&&!firstFrame&&document.hidden)await new Promise(resolve=>{
+       const check=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',check);resolve()}};
+       document.addEventListener('visibilitychange',check);
+     });
+     await frame();await firstFrame;await frame();api.ready();
+   }catch(e){api.fail(e)}
+ },
  fail(e){api.fail(e)}
 };

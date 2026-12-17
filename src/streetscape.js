@@ -1,4 +1,5 @@
 import {leavesGLSL} from './season.js';
+import {phone,lightMode} from './web-bridge.js';
 import {commons} from './commons.js';
 import {westCourts} from './peach-west.js';
 import {peachIsland} from './peach-roundabout.js';
@@ -226,7 +227,7 @@ export function streetMaterial(mat,light,wind=0,surface=''){
   return depth;
 }
 
-export function streetscape(scene,world,light,planting,random,fronts,seats,grass,survey,dorms){
+export async function streetscape(scene,world,light,planting,random,fronts,seats,grass,survey,dorms){
   const stats=scene.userData.precinct={gardens:0,benches:0,trees:0,fronts:0,roadMetres:0,crossings:0};
   const box=new T.BoxGeometry(),stem=new T.CylinderGeometry(.57,1,1,8,1,true);
   const plant=blades(),types=new Map(),cells=new Map(),zones=[];
@@ -245,7 +246,12 @@ export function streetscape(scene,world,light,planting,random,fronts,seats,grass
   type('花',plant,plants(perennials(random,true)),86,1);
   type('叶',plant,plants(perennials(random,false)),105,1);
   const transform=new T.Object3D(),temp=new T.Color();
+  let leaves=0;
   function put(key,p,rotation,w,h,d,hex){
+    if(lightMode){
+      if(key==='雨箅')return;
+      if((key==='叶'||key==='花')&&leaves++%3)return;
+    }
     const id=Math.floor(p.x/86)+','+Math.floor(p.z/86);
     let cell=cells.get(id);if(!cell)cells.set(id,cell=new Map());
     let list=cell.get(key);if(!list)cell.set(key,list=[]);
@@ -278,17 +284,17 @@ export function streetscape(scene,world,light,planting,random,fronts,seats,grass
     }
     const fork=p.clone().add(new T.Vector3(-.08*s,height*.36,.03));
     branch(p,fork,.127*s);
-    for(let j=0;j<8;j++){
+    for(let j=0;j<(lightMode?5:8);j++){
       const a=j*2.4+hue*9;
       const mid=fork.clone().add(new T.Vector3(Math.cos(a)*.71,.69+random()*.51,Math.sin(a)*.71).multiplyScalar(s));
       branch(fork,mid,.067*s);
       for(let k=-1;k<=1;k++){
-        const b=a+k*.98,rad=(j<6?.83:.25)*s,tip=mid.clone().add(new T.Vector3(rad*Math.cos(b),(.43+random()*.85+(j<6?0:1))*s,rad*Math.sin(b)));
+        const b=a+k*.98,rad=(j<6?.83:.25)*s,tip=mid.clone().add(new T.Vector3(rad*Math.cos(b),(.43+random()*.85+(j<(lightMode?4:6)?0:1))*s,rad*Math.sin(b)));
         branch(mid,tip,.036*s);
-        for(let i=0;i<9;i++){
+        for(let i=0;i<(lightMode?3:9);i++){
           const v=random()*2-1,f=Math.sqrt(1-v*v)*s*random()*.74;
           const t=tip.clone().add(new T.Vector3(f*Math.cos(2.4*i),v*s*.52,f*Math.sin(2.4*i)));
-          const size=s*(.85+random()*.92),r=new T.Quaternion().setFromEuler(new T.Euler(random()*3,random()*tau,random()*tau));
+          const size=s*(lightMode?1.48:1)*(.85+random()*.92),r=new T.Quaternion().setFromEuler(new T.Euler(random()*3,random()*tau,random()*tau));
           put('冠',t,r,size,size*.92,1,new T.Color(tone).multiplyScalar((1+v*.32)*(.72+random()*.83)));
         }
       }
@@ -297,22 +303,32 @@ export function streetscape(scene,world,light,planting,random,fronts,seats,grass
   }
   const ctx={scene,stats,world,light,put,type,solidBox,level,lawn,frame,random,planting,tree,bloom,seats};
   const {road,paths,paving}=roadworks(ctx);
+  if(phone)await phone.stage('布置教学楼前庭',.892);
   frontages(ctx,fronts,road);
   gardenDoors(dorms);
+  if(phone)await phone.stage('布置广场和运动场',.894);
   aerial(ctx,grass,road,paths,survey);
+  if(phone)await phone.stage('布置食堂和宿舍',.896);
   dining(ctx);
   orangeCourt(ctx,grass);
   residences(ctx,dorms);
+  if(phone)await phone.stage('铺好湖边小径',.898);
   libraryGardens(ctx);
   peachCourts(ctx,dorms);
   peachVerges(ctx,road,blocksArrival);
   peachIsland(ctx,road);
   westCourts(ctx);
-  boughs({...ctx,road});
+  if(phone)await phone.stage('整理校园绿化',.900);
+  if(!lightMode)boughs({...ctx,road});
   commons(ctx,paving);
   const updatePaving=paving.finish();
   stats.paths=paths.length;
+  if(phone)await phone.stage('安放长椅和街灯',.902);
+  let last=performance.now();
   for(const [tile,batches] of cells){
+    if(phone&&performance.now()-last>38){
+      await phone.stage('安放长椅和街灯',.903);last=performance.now();
+    }
     const group=new T.Group();group.name='街区 '+tile;scene.add(group);
     const items=[];
     for(const [key,list] of batches){

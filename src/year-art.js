@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {title,nameLine,roman,sans} from './lettering.js';
 import {origin} from './academy-kit.js';
 import {print,text} from './term-art.js';
 import {studyPartner} from './songfeng.js';
@@ -42,9 +43,11 @@ function seminar(room){
     tube(0x272b31,.007,[-.265,1.104,.48],[-.261,1.247,.451],[-.207,1.348,.37],[-.106,1.474,.234]);
     ball(0x303441,-.098,1.481,.224,.017,.031,.016,[-.76,0,-.56]);
   });
-  print(stage,0,.856,.826,.975,.265,0,(c,h)=>{
+  block(stage,0x663730,0,.856,.838,.981,.271,.042);
+  print(stage,0,.856,.862,.975,.265,0,(c,h)=>{
     c.fillStyle='#7c2b30';c.fillRect(0,0,1000,h);
-    c.textAlign='center';text(c,'健  雄  书  院',500,181,123,'#ffebae','"Songti SC",serif');
+    c.strokeStyle='#d4a35c';c.lineWidth=3;c.strokeRect(15,15,970,h-30);
+    c.fillStyle='#ffebae';title(c,'健雄书院',500,h/2,766,176);
   });
   const focus=print(talk,-13.12,1.794,-2.422,3.858,1.821,0,()=>{},1536);
   const audience=pivot(talk);
@@ -84,7 +87,7 @@ function seminar(room){
         c.fillStyle=ink;c.fillRect(0,0,1000,13);
         for(let i=0;i<14;i++){c.strokeStyle='#b48d4837';c.lineWidth=2;c.beginPath();c.arc(929,482,78+15*i,0,2*pi);c.stroke()}
         c.fillStyle='#be8d50';c.fillRect(285,158,45,4);
-        text(c,'东南大学　｜　吴健雄学院　　健雄书院',285,142,18,ink);
+        c.fillStyle=ink;nameLine(c,['东南大学','吴健雄学院','健雄书院'],285,131,390,28);
         text(c,e.title,280,241,speaker.visible?74:53,ink,'"Songti SC",serif',385);
         text(c,speaker.visible?'如何度过我们人生的黄金时代':'从一扇漏窗看见江南',285,285,23,'#4e4435');
         text(c,speaker.visible?'主讲人　江老师':'人文讲座　 /　 园林与生活',285,345,24,ink);
@@ -104,8 +107,10 @@ function muster(scene,x,y,z,a){
   block(pole,0x8e252b,-.796,2.325,0,1.579,.861,.033);
   print(pole,-.796,2.325,.02,1.576,.854,0,(c,h)=>{
     c.fillStyle='#ac3530';c.fillRect(0,0,1000,h);c.textAlign='center';
-    text(c,'东 南 大 学　·　吴 健 雄 学 院',500,136,58,'#fff3c6');
-    text(c,'JH01',500,347,193,'#ffe5a3','Georgia');text(c,'2023　/　新生军训',500,463,63,'#ffecd1');
+    c.fillStyle='#fff3c6';nameLine(c,['东南大学','吴健雄学院'],500,108,810,89,true);
+    c.fillStyle='#efc581';c.fillRect(98,181,804,3);
+    c.fillStyle='#ffe5a3';title(c,'JH01',500,291,780,200,11,roman,600);
+    c.fillStyle='#ffecd1';title(c,'2023    /    新生军训',500,450,770,58,5,sans,500);
   });
   block(pole,0xd59a54,0,2.838,0,.081,.083,.081);
   for(const [n,x,z] of [[0,2.8,-2.65],[1,3.58,-2.65]]){
@@ -183,7 +188,7 @@ export function chapterStudio(ctx,year){
   }
   function view(camera){
     if(!episode.open)return;
-    const kind=episode.dataset.view;
+    const kind=state.academy&&episode.dataset.office==='true'?'office':episode.dataset.view;
     if(!kind||kind==='duo'||kind==='sports')return;
     const mobile=camera.aspect<.91,wide=innerHeight<=560&&camera.aspect>=1.45;
     function aim(x,h,z,u,b,v,fov){
@@ -194,18 +199,26 @@ export function chapterStudio(ctx,year){
       film.updateProjectionMatrix();
       return film;
     }
+    // Frame the physical wall at its own depth. The dialog sits to its
+    // right on short screens, below it on tall ones. Shift the lens so the
+    // name strip stays level without changing the player's orbit camera.
+    function wallShot(x,y,z,distance,span,rise){
+      const a=camera.aspect;
+      const height=Math.max(rise,span/(a*(wide?.425:1)));
+      const fov=360/Math.PI*Math.atan(height/(2*distance));
+      const cam=aim(origin+x+.12,y,z+distance,origin+x,y,z,fov);
+      const shift=wide?0:mobile?.22:innerHeight<690?.177:.111;
+      cam.setViewOffset(innerWidth,innerHeight,wide?innerWidth*.271:0,innerHeight*shift,innerWidth,innerHeight);
+      return cam;
+    }
+    if(kind==='office')return wallShot(-13.24,1.493,-2.447,mobile?6.43:4.65,4.39,4.59);
     if(kind==='lectern'&&event?.id==='ten'){
       const x=origin-14.321,side=episode.dataset.angle==='side';
       const a=side?.724:.132,d=mobile?1.23:1.45;
       const h=mobile?1.542:1.625;
       return aim(x+Math.sin(a)*d,side?1.566:1.606,-2.13+Math.cos(a)*d,x+(mobile?.011:side?-.034:-.088),h,-2.13,mobile?35:16.05);
     }
-    if(kind==='hall'&&event){
-      const x=origin-14.321;
-      return mobile?
-        aim(x+1.05,1.584,.145,x-.008,1.256,-2.144,41):
-        aim(x+1.121,1.57,.07,x+.49,1.468,-2.144,36);
-    }
+    if(kind==='hall'&&event)return wallShot(-13.55,1.737,-2.422,mobile?4.2:3.1,3.14,1.91);
     if(kind==='tutor'||kind==='room'){
       const x=origin+(kind==='tutor'?-.358:-6.05);
       return aim(x+.13,1.512,-3.245,x-.253,mobile?.677:.815,-5.74,mobile?53:42);

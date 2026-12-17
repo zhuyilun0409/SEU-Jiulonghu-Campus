@@ -1,4 +1,4 @@
-import {phone} from './web-bridge.js';
+import {phone,lightMode} from './web-bridge.js';
 import {installRide} from './ride-ui.js';
 import {rideGuide} from './ride-guide.js';
 import {seasonMenu,footmarks} from './season.js';
@@ -60,6 +60,8 @@ try{
    if(Array.isArray(saved.pin)&&saved.pin.length===4&&typeof saved.pin[0]==='string'&&saved.pin.slice(1).every(Number.isFinite))state.pin=saved.pin;
  }
 }catch{}
+// A high quality save from another browser session must not undo a safe start.
+if(lightMode){state.quality=0;state.frameLimit=30;state.idleSaver=true}
 // Legacy pins used to point through the glass or at the former second entrance.
 if(state.pin&&(state.pin[0]===academyArrival[0]||insideOldHall(state.pin[1],state.pin[2])))state.pin=academyArrival.slice();
 const notify=(text)=>{
@@ -84,7 +86,7 @@ async function main(){
  await Promise.all([R.init(),campusType()]);
  if(phone)await phone.stage("准备校园场景",.785);
  const world=new R.World({x:0,y:-20,z:0}),scene=new T.Scene(),canvas=$('game');
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:phone?'default':'high-performance'});
+ const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode,powerPreference:phone?'default':'high-performance'});
  const render=finish(renderer);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  const camera=new T.PerspectiveCamera(55,1,.115,1850);
@@ -812,12 +814,7 @@ async function main(){
    actor.finishHair();
    const checkingIn=state.academy&&$('episode').open&&$('episode').dataset.office==='true';
    if(hall.active)hall.room.adviser?.frame(paused()&&!$('mentorChat').open&&!checkingIn?0:step,foot,camera,actor.root,hall.busy||paused());
-   if(checkingIn){
-     const portrait=camera.aspect<.9;
-     actor.root.visible=false;
-     camera.position.set(origin-14.52,1.56,portrait?2.84:1.28);
-     camera.lookAt(origin-13.82,portrait?.43:.85,-1.61);
-   }
+   if(checkingIn)actor.root.visible=false;
    arrival.frame(step,camera);
    wake(time,flightBlend*arrival.wake,speed);
    nearby=hall.active?null:population(foot,time,state.hour,paused()?0:step,chat.partner,

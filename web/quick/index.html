@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#183947">
+<title>九龙湖来信 · 极速飞览</title>
+<link rel="icon" href="__ICON__">
+<style>/*style*/</style>
+</head>
+<body>
+<canvas id="flight" aria-label="东南大学九龙湖校区三维航拍视角"></canvas>
+<header><a href="../" aria-label="九龙湖来信首页"><img src="__TITLE__" alt="九龙湖来信"></a><a id="play" href="../?mode=lite">完整试玩 <span>↗</span></a></header>
+<main hidden>
+ <div id="route" aria-label="切换航拍位置">
+  <button id="prev" aria-label="上一处">‹</button>
+  <button id="place" aria-label="选择地点" aria-expanded="false"><small>极速飞览</small><strong>李文正图书馆</strong></button>
+  <button id="next" aria-label="下一处">›</button>
+ </div>
+ <div id="list" hidden></div>
+ <div id="hint">左手移动　·　右手环顾　·　箭头升降</div>
+ <div id="stick" role="group" aria-label="方向摇杆"><i></i></div>
+ <div id="lift"><button id="up" aria-label="上升">↑</button><span id="height">46 m</span><button id="down" aria-label="下降">↓</button></div>
+ <a id="credit" href="../credits.txt">作品说明</a>
+</main>
+<section id="load" role="status">
+ <small>SEU　 /　 JIULONGHU</small><h1>极速飞览</h1>
+ <p id="note">正在打开校园航拍视角…</p><progress max="100" value="2"></progress>
+ <div id="again" hidden><button id="retry">重试</button><button id="copy">复制链接</button></div>
+ <input id="url" type="text" aria-label="飞览链接" readonly hidden>
+</section>
+<noscript>请在开启 JavaScript 的浏览器中打开。</noscript>
+<script>/*game*/</script>
+</body></html>

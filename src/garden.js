@@ -1,4 +1,4 @@
-import {compact} from './web-bridge.js';
+import {compact,lightMode} from './web-bridge.js';
 import {leavesGLSL} from './season.js';
 import {footwayOffset} from './footway-plan.js';
 import {sportTrees} from './peach-sport.js';
@@ -88,6 +88,7 @@ export function garden(scene,light,random){
   // leaf sprites avoids allocating off-screen detail for every tree.
   let sprigIndex=0;
   function sprig(x,y,z,size,r,g,b){
+    if(lightMode)return;
     if(compact&&sprigIndex++%3){random();return}
     const key=Math.floor(x/48)+':'+Math.floor(z/48);
     if(!cells.has(key))cells.set(key,[]);
@@ -172,7 +173,7 @@ export function garden(scene,light,random){
       fitTrailTrees(p,ids,materials);
       sportTrees(p,ids,materials);
       reserved=replacementMask(p,ids,materials);
-      crown(p,ids,styles,materials,index,reserved);
+      if(!lightMode)crown(p,ids,styles,materials,index,reserved);
     }
     const bridge=name.includes('跨水桥梁'),plaza=name.includes('南广场');
     let n=0,cx=0,cy=0,cz=0,trunk=0;

@@ -2,9 +2,9 @@
 
 [![九龙湖来信 · 东南大学九龙湖校区 · 点击下载 1 分 24 秒横屏实机预告](docs/jiulonghu.jpg)](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)
 
-**[手机 / 电脑在线试玩](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/)　·　[下载单文件 HTML](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html)　·　[高清版](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip)　·　[横屏实机预告](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)　·　[全部版本](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases)**
+**[手机 / 电脑在线试玩](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/)　·　[极速飞览](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/quick/)　·　[下载单文件 HTML](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html)　·　[高清版](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip)　·　[横屏实机预告](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)　·　[全部版本](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases)**
 
-一款以**东南大学九龙湖校区**为背景的单机开放世界游戏。骑车过九曲桥，进教一上课，在健雄书院听讲座、约导师午谈。赶时间就直接选个落点瞬移，也可以飞到图书馆上空看校园全景。
+一款以**东南大学九龙湖校区**为背景的单机开放世界游戏。
 
 这是我个人制作的非官方游戏。部分空间布局和故事情节为虚构。
 
@@ -12,15 +12,18 @@
 
 <a href="https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/"><img src="docs/play-qr.png" width="152" height="152" alt="扫码在线试玩九龙湖来信"></a>
 
-**[扫码或点这里进入校园](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/)**。手机建议用较新的 Safari 或 Chrome，横竖屏都可以。左手推摇杆移动，右手拖动转向，双指开合调节视角。点小地图找地点，点羽毛起飞，点书本看日志。
+**[扫码或点这里进入校园](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/)**，点击「进入校园」。手机默认省内存模式，支持横竖屏。左手推摇杆移动，右手拖动转向，双指开合调节视角。
+
+**微信或小红书里加载慢？** 试试[省内存入口](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/?mode=lite&v=mobile2)。若仍停在加载页，可点「极速飞览」，也可以复制链接到 Safari 或 Chrome 打开。换浏览器后存档不会自动同步。
 
 | 版本 | 打开方式 |
 | --- | --- |
-| [网页试玩 · 约 11 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/) | 首次进入请保持联网。默认轻量画质、30 FPS 上限，可在暂停菜单调整。浏览器保留完整缓存时可离线重开。 |
+| [网页试玩 · 约 11 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/) | 首次进入请保持联网。默认限制为 30 FPS，可在暂停菜单调整。浏览器保留完整缓存时可离线重开。 |
+| [极速飞览 · 约 3.2 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/quick/) | 用低配置设备自由飞行，点地名切换机位。只看校园，不读写游戏存档。 |
 | [标准版 · 约 59 MB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html) | 保存 HTML 文件，用支持 WebGL 2 的桌面浏览器打开。下载一次即可离线游玩。 |
 | [高清版 · 约 1.16 GB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip) | 先完整解压，再打开文件夹里的 HTML。请把 `packs` 留在 HTML 旁边。材质细节更多，对内存和图形性能要求也更高。 |
 
-三个版本均为单机游戏，无需账号。进度保存在本机，各版本的存档相互独立。继续游玩时，请使用同一浏览器和原来的网址或文件路径。清理网站数据、使用无痕模式或更换设备都可能让你无法读取原存档。
+游玩无需账号。进度保存在本机，各版本的存档相互独立。继续游玩时，请使用同一浏览器和原来的网址或文件路径。清理网站数据、使用无痕模式或更换设备都可能让你无法读取原存档。
 
 **想逛校园**，按 **M** 看地图，按 **X** 选择地标、教学楼或地图上的落点。部分室内地点需要先在游戏里解锁。
 
@@ -68,10 +71,10 @@ npm test
 ```
 
 - `npm run build` 生成 `output/九龙湖来信.html`。标准版所需运行资源已纳入仓库。
-- 网页试玩版另需在项目根目录运行 `npm ci --prefix web` 和 `npm run build:web`。将 `output/web/` 的内容部署到 HTTPS 静态站点即可。运行 `npm run test:web` 可在本机 Chrome 测试多点触控、地图、飞行和离线读档。
+- 网页试玩版另需在项目根目录运行 `npm ci --prefix web` 和 `npm run build:web`。将 `output/web/` 的内容部署到 HTTPS 静态站点即可。运行 `npm run test:web` 可在本机 Chrome 测试多点触控、地图、飞行和离线读档。用 `npm run test:webviews` 复测内置浏览器的缓存超时、贴图卡住、触控及飞览降级。
 - `npm run build:hd` 生成 `output/九龙湖来信高清版/九龙湖来信.html`。从同一版本的高清包中解压 `packs`，放在这个 HTML 旁。可选高清贴图分块单独随 Release 分发。
 - macOS 14 及以上、已安装 Xcode 命令行工具时，可用 `npm run build:mac` 或 `npm run build:mac:hd` 在本地生成应用。高清应用需要和 HTML、`packs` 保持同级。本地构建使用临时签名，应用把存档放在旁边的“九龙湖来信存档”目录。
-- `npm test` 检查课表、学期、活动和存档数据。先构建标准版，再用 `npm run test:game`、`npm run test:story` 做实机回归。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
+- `npm test` 检查课表、学期、活动和存档数据。先构建标准版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
 
 | 想改的内容 | 从这里读起 |
 | --- | --- |
@@ -81,6 +84,7 @@ npm test
 | 地图与瞬移 | [src/map.js](src/map.js) · [src/blink.js](src/blink.js) · [落地特效](src/blink-arrival.js) |
 | 高清版 | [hd/src/game.js](hd/src/game.js) · [材质加载](hd/src/hd-stream.js) |
 | 网页试玩与触控 | [网页构建](web/build.mjs) · [加载和缓存](web/client/start.mjs) · [触控与画质](web/client/profile.mjs) |
+| 极速飞览 | [画面与触控](web/quick/) · [光照烘焙](web/tools/quick.mjs) |
 | 离线打包 | [tools/build.mjs](tools/build.mjs) |
 
 ## 航拍图片致谢

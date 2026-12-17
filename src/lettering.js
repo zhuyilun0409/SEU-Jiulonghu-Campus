@@ -1,10 +1,12 @@
-import {ink} from './calligraphy.js';
+import {phone} from './web-bridge.js';
+import {ink,markRatio} from './calligraphy.js';
 // Load before any of the offline canvas atlases are drawn.
 import brushBytes from '../assets/campus-brush.ttf';
 export const brush='CampusBrush, "Kaiti SC", STKaiti, "Songti SC", serif';
 export async function campusType(){
   try{
-    const face=await new FontFace('CampusBrush',brushBytes).load();
+    const loading=new FontFace('CampusBrush',brushBytes).load();
+    const face=await (phone?phone.limit(loading,3700,'字体加载超时'):loading);
     document.fonts.add(face);
   }catch(e){console.warn('题字使用系统字体',e.message)}
 }
@@ -12,7 +14,7 @@ export async function campusType(){
 // Track individual glyphs in physical aspect space. Long titles use a
 // smaller point size instead of horizontally compressing the characters.
 export function title(g,str,x,y,width,height,spacing=0,family=brush,weight=400){
-  if(family===brush&&ink(g,str,x,y,width,height))return;
+  if(ink(g,str,x,y,width,height))return;
   const chars=[...str];
   if(!chars.length||width<=0||height<=0)return;
   g.save();g.font=weight+' '+height+'px '+family;
@@ -32,6 +34,45 @@ export function title(g,str,x,y,width,height,spacing=0,family=brush,weight=400){
 }
 export const roman='Georgia, "Times New Roman", serif';
 export const sans='"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif';
+// The school and the academy share a baseline with the accompanying
+// department, room or course. Size each inscription from its actual bounds.
+export function nameLine(g,labels,x,y,width,height,center=false){
+  const sizes=labels.map(label=>markRatio(label)||[...label].length*.84);
+  const total=sizes.reduce((a,b)=>a+b,labels.length-1);
+  const em=Math.min(height,width/total);
+  let at=center?x-em*total/2:x;
+  for(const [i,name] of labels.entries()){
+    if(i){
+      g.fillRect(at+.48*em,y-.33*em,.04*em,.66*em);
+      at+=em;
+    }
+    const span=sizes[i]*em;
+    if(!ink(g,name,at+span/2,y,span,em)){
+      title(g,name,at+span/2,y,span,em*.72,em*.1,sans,600);
+    }
+    at+=span;
+  }
+}
+
+// Arrowheads and stems share the same stroke on every platform.
+export function wayArrow(g,x,y,size,direction){
+  g.save();g.translate(x,y);g.rotate(({'↑':0,'→':1,'↓':2,'←':3})[direction]*Math.PI/2);
+  g.scale(size,size);g.lineWidth=.105;g.lineJoin='round';g.lineCap='round';
+  g.strokeStyle=g.fillStyle;
+  g.beginPath();g.moveTo(-.35,-.095);g.lineTo(0,-.45);g.lineTo(.35,-.095);
+  g.moveTo(0,-.43);g.lineTo(0,.445);g.stroke();g.restore();
+}
+
+export function roomNumber(g,label,w,h){
+  const code=/^教一[\s·-]*(\d{3}[A-Z]?)$/.exec(label);
+  if(!code)return false;
+  const mid=w*.437;
+  title(g,'教一',mid*.52,h*.485,mid*.85,h*.56,4);
+  g.fillRect(mid,h*.225,h*.012,h*.55);
+  title(g,code[1],(mid+w)*.5,h*.49,(w-mid)*.86,h*.59,5,sans,650);
+  return true;
+}
+
 export const translations={
   '人文社科科研楼':'HUMANITIES & SOCIAL SCIENCES','未来技术楼':'FUTURE TECHNOLOGY',
   '信息电子教学综合楼':'INFORMATION & ELECTRONICS','土木交通教学科研楼':'CIVIL & TRANSPORTATION ENGINEERING',
@@ -104,17 +145,26 @@ export function plaque(g,name,sub,color,ratio){
 export function roomPanel(g,name,sub,aspect,theme,color){
   const W=256*aspect;
   g.save();g.scale(g.canvas.width/W,g.canvas.height/256);g.fillStyle=color;
+  if(!sub&&roomNumber(g,name,W,256)){g.restore();return}
+  const arrow=/^([↑←↓→])|([↑←↓→])$/.exec(name);
   if(name==='东南大学健雄书院'){
-    ink(g,'东南大学',W*.245,128,W*.391,162);
-    g.fillRect(W*.453,68,3,120);
-    ink(g,'健雄书院',W*.715,128,W*.461,165);
+    nameLine(g,['东南大学','健雄书院'],W/2,128,W*.92,179,true);
+  }else if(arrow){
+    const size=Math.min(W*.14,sub?114:142),edge=size*.87;
+    const label=name.replace(/[↑←↓→]/,'').trim();
+    const y=sub?100:128;
+    wayArrow(g,arrow[1]?edge:W-edge,y,size,arrow[0]);
+    const code=/[A-Z]/.test(label);
+    title(g,label,W/2+(arrow[1]?edge:-edge),y,W*.93-2*edge,sub?151:169,12,code?sans:brush,code?600:400);
   }else{
     const artistic=theme==='letter',label=artistic?name.replace(/\s+/g,''):name;
     title(g,label,W/2,sub?100:128,W*.94,sub?154:177,artistic?16:6,
       artistic?brush:sans,artistic?400:600);
   }
   if(sub){
-    if(!ink(g,sub,W/2,219,W*.7,49)){
+    if(sub.replace(/\s+/g,'')==='东南大学·吴健雄学院'){
+      nameLine(g,['东南大学','吴健雄学院'],W/2,219,W*.90,54,true);
+    }else if(!ink(g,sub,W/2,219,W*.7,49)){
       title(g,sub.replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g,'$1'),W/2,218,W*.90,36,7,sans,500);
     }
   }

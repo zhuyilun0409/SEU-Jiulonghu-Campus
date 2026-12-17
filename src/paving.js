@@ -1,12 +1,12 @@
 // Local metre coordinates on the triangulated edges of the two road meshes.
 // One sheet serves both editions. The contours and relief have the same UVs.
-import {compact} from './web-bridge.js';
+import {compact,lightMode} from './web-bridge.js';
 import * as T from 'three';
 
 const unit=384,TAU=2*Math.PI;
 function pavingMaps(rand){
   const surface=()=>{
-    const c=document.createElement('canvas'),s=compact ? .5 : 1;
+    const c=document.createElement('canvas'),s=lightMode ? .25 : compact ? .5 : 1;
     c.width=4*unit*s;c.height=2*unit*s;
     const g=c.getContext('2d');g.scale(s,s);return g;
   };

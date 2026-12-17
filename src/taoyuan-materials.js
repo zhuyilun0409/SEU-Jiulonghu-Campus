@@ -1,4 +1,4 @@
-import {compact} from './web-bridge.js';
+import {compact,lightMode} from './web-bridge.js';
 import {ink} from './calligraphy.js';
 import {title as letter,brush,sans} from './lettering.js';
 import * as T from 'three';
@@ -97,8 +97,8 @@ function typeAtlas(){
 // Bake small-scale occlusion and warm ceiling pools in the same metre grid as
 // the furniture. This keeps indoor lighting local even with shadows disabled.
 function surfaceLight(){
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
-  const c=canvas.getContext('2d');c.scale(8,8);c.translate(64,64);
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=lightMode?512:1024;
+  const c=canvas.getContext('2d');c.scale(canvas.width/128,canvas.width/128);c.translate(64,64);
   c.fillStyle='black';c.fillRect(-64,-64,128,128);c.globalCompositeOperation='lighter';
   function dab(x,z,w,d,warm){
     c.save();c.translate(x,z);c.scale(w,d);

@@ -1,4 +1,5 @@
 import {print,text} from './term-art.js';
+import {nameLine} from './lettering.js';
 
 // A small whiteboard in the discussion room. Draw only when the booking changes.
 const diagrams={
@@ -24,7 +25,7 @@ export function seminarBoard(desk){
     c.fillStyle='#e6e5d7';c.fillRect(0,0,1000,h);
     for(let y=7;y<h;y+=13)for(let x=6;x<1000;x+=13){c.fillStyle='#77816d2b';c.fillRect(x,y,1.3,1.3)}
     line(0,h-4,1000,h-4,'#8a9793',5);line(0,3,1000,3,'#858e88',4);
-    text(c,e.kind+'　 /　 健雄书院',45,70,21,'#7f613f');
+    c.fillStyle='#73492d';nameLine(c,['健雄书院',e.kind],45,59,340,31);
     text(c,a,45,118,37,ink,'"Kaiti SC",serif',335);
     line(47,132,238,128,brick,2);
     c.textAlign='center';

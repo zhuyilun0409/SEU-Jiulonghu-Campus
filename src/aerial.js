@@ -98,6 +98,9 @@ function canopy(ctx,road,data){
       }
     }
   }
+  // Other gardens also place instances of these two materials. On small
+  // devices retain the mesh tree belts instead of adding a second canopy.
+  if(!data.length){labGrounds(ctx,plant);return}
   const edge=frame(0,0,yaw);
   for(let row=0;row<4;row++)for(let k=0;k<164;k++){
     const v=k*8.4-638+random()*4;

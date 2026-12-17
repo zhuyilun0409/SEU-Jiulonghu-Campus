@@ -1,4 +1,4 @@
-import {compact} from './web-bridge.js';
+import {compact,lightMode,phone} from './web-bridge.js';
 import * as T from 'three';
 import {preparePlayers} from './character-preload.js';
 import {skyGrade,airPass} from './sunlight.js';
@@ -8,8 +8,9 @@ import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 export function finish(renderer){
   const direct=(scene,camera)=>{
     renderer.render(scene,camera);
-    preparePlayers(renderer,scene,camera);
+    if(!lightMode)preparePlayers(renderer,scene,camera);
   };
+  if(lightMode)return phone.firstView(renderer);
   if(!renderer.extensions.has('EXT_color_buffer_float'))return direct;
   const gl=renderer.getContext();
   const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);

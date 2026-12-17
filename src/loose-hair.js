@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {lightMode} from './web-bridge.js';
 import {V} from './student-geometry.js';
 import {hairShape} from './hair-shape.js';
 
@@ -17,7 +18,7 @@ export function comb(head,style,role,pigment=null){
   // the exact tip, even on odd-sized grids. No extra mesh or draw call.
   const distant=[];
   function farGrid(start,steps,n){
-    if(!pigment)return;
+    if(!pigment||lightMode)return;
     for(let i=0;i<steps;i+=2)for(let j=0;j<n;j+=2){
       const a=start+i*(n+1)+j,b=a+Math.min(2,n-j);
       const stride=Math.min(2,steps-i)*(n+1);
@@ -42,7 +43,10 @@ export function comb(head,style,role,pigment=null){
     const widthCurve=new T.CatmullRomCurve3(widths.map((w,i)=>V(w,i,0)));
     const phase=rand()*6.28,shade=new T.Color(palette[tint]);
     const fine=kind==='fly'||Math.max(...widths)<.009;
-    const rows=[],steps=kind==='fixed'?Math.min(32,4*points.length):kind==='wisp'?22:28,N=fine?4:8;
+    // A lower tessellation of the same curves preserves every guide and tip.
+    const rows=[],steps=lightMode?(kind==='fixed'?Math.min(14,2*points.length):12):
+      kind==='fixed'?Math.min(32,4*points.length):kind==='wisp'?22:28;
+    const N=lightMode?(fine?2:4):(fine?4:8);
     farGrid(vertices.length/3,steps,N);
     const previous=V();
     for(let j=0;j<=steps;j++){

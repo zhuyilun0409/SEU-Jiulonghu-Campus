@@ -1,34 +1,15 @@
 // Test the packaged project under a subpath, or set CAMPUS_URL to the live Pages URL.
 import assert from 'node:assert/strict';
-import {createServer} from 'node:http';
-import {readFileSync,mkdirSync} from 'node:fs';
-import {extname,resolve} from 'node:path';
+import {server,testSite} from './server.mjs';
+import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright-core';
-const dist=resolve('output/web');
-const prefix='/SEU-Jiulonghu-Campus/';
-const types={'.html':'text/html;charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript',
- '.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png'};
-const server=createServer((req,res)=>{
- const path=new URL(req.url,'http://localhost').pathname;
- if(!path.startsWith(prefix)){res.writeHead(404).end();return}
- try{
-   const file=resolve(dist,path.slice(prefix.length)||'index.html');
-   assert(file.startsWith(dist+'/'));
-   res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
-   res.end(readFileSync(file));
- }catch{res.writeHead(404).end()}
-});
 const env=process.env;
 const shots=env.CAMPUS_SHOTS||'.tmp/web-tests';
 mkdirSync(shots,{recursive:true});
 const errors=[];
 let browser;
 try{
- let root=env.CAMPUS_URL;
- if(!root){
-   await new Promise(r=>server.listen(0,'127.0.0.1',r));
-   root='http://127.0.0.1:'+server.address().port+prefix;
- }
+ const root=await testSite();
  browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,
    args:process.platform==='darwin'?['--enable-gpu','--use-angle=metal']:['--enable-gpu']});
  const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,locale:'zh-CN',isMobile:true,hasTouch:true});
@@ -116,7 +97,16 @@ try{
    console.log('Skate, bicycle, braking, flight, auto ride, teleport passed');
    await resize(390,844);await tap('#pause');await p.selectOption('#weather','1');
    await tap('#phoneTips');await until(()=>document.querySelector('#phoneHelp').open);await tap('#helpExit');
-   await p.waitForFunction(async()=>!!(await caches.match(new URL('__last_playable__',new URL('./',location.href)))),null,{timeout:45000});
+   const pinned=await p.evaluate(async id=>{
+     const key=new URL('__last_playable__',location.href);
+     for(let attempt=0;attempt<150;attempt++){
+       const response=await caches.match(key);
+       if(response&&(await response.text()).includes('data-build="'+id+'"'))return true;
+       await new Promise(done=>setTimeout(done,200));
+     }
+     return false;
+   },buildId);
+   assert(pinned,'The current build must be playable offline before leaving');
    await tap('#returnHome');await p.waitForSelector('#startGame:visible');
    await until(()=>document.querySelector('#label').innerText==='继续漫游');
    const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('jiulonghu-letters-v1')));

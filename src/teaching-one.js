@@ -1,4 +1,5 @@
 import {classroomBoards} from './course-wall.js';
+import {nameLine} from './lettering.js';
 import {pi} from './academy-kit.js';
 import {studio,wall,metal,ink,oak,trim,mint,half,print,text,plant,furnitureSeat} from './term-art.js';
 import {lessons} from './term-plan.js';
@@ -37,7 +38,8 @@ function board(k,x,i){
     slide.draw((c,h)=>{
       c.fillStyle='#f6f6ef';c.fillRect(0,0,1000,h);
       c.fillStyle='#006d60';c.fillRect(0,0,1000,93);
-      text(c,'东南大学    /    '+L.name,45,61,38);text(c,'J1 · '+L.room,792,60,33,'#ffd690');
+      c.fillStyle='#fff7dc';nameLine(c,['东南大学',L.name],45,46,678,60);
+      text(c,'J1 · '+L.room,792,60,33,'#ffd690');
       text(c,L.topic,53,206,61,'#143e3c','"Songti SC",serif');
       text(c,[ 'lim    (1 − cos x) / x²    =   '+(step?'1 / 2':'?'), 'a  =  (1, 1)     b  =  (1, 0)', 'By the time I arrived, the class'][i],54,336,i===2?47:63,'#2e5968','Georgia',892);
       text(c,['x → 0',step?'θ  =  π / 4':'θ  =  ?',step?'had already begun.':'___ already begun.'][i],55,406,i?46:34,'#2e5968','Georgia');
