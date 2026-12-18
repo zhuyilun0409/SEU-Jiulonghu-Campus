@@ -10,22 +10,25 @@ export const gateName='桃七八宿舍区';
 export const colleges=['秉文书院','健雄书院'];
 export const academyFront={left:5.45,right:59.85,front:-10.23,back:-24.83,door:16,marker:-8.32};
 export const academyArrival=[colleges[1],...campus(academyFront.door,-5.92),axis];
-export function insideOldHall(x,z){
-  if(x<650||x>716||z< -447||z> -418)return false;
+export const bingwenArrival=[colleges[0],...campus(-16,-7.06),axis];
+export function oldHallDoor(x,z){
+  if(x<590||x>716||z< -447||z> -402)return null;
   const [u,v]=court(x,z),a=academyFront;
-  return u>=a.left-.1&&u<=a.right+.1&&v<=a.front+.28&&v>=a.back-.31;
+  if(Math.abs(u)>=a.left-.1&&Math.abs(u)<=a.right+.1&&v<=a.front+.28&&v>=a.back-.31)return u<0?bingwenArrival:academyArrival;
+  return null;
 }
+export const insideOldHall=(x,z)=>!!oldHallDoor(x,z);
 export function atAcademyDoor(x,z){
   const [u,v]=court(x,z),a=academyFront;
   return Math.abs(u-a.door)<1.92&&v>a.front&&v< -4.9;
 }
 export const peachPlaces=[
   [gateName,...campus(0,65),axis],
-  [colleges[0],...campus(-16,.45),axis],academyArrival,
+  bingwenArrival,academyArrival,
   ['桃七宿舍区',...campus(0,32),axis],['桃八宿舍区',...campus(0,-30),axis]
 ];
 const queries=['桃78 桃园七八 桃园78 桃7-8 桃园7-8 七八舍 桃园七、八舍 桃七八围合',
-  '桃八B 桃8B 桃园8B 秉文 茶室','桃八D 桃8D 桃园8D 健雄 正门 书院大门 健雄书院正门 健雄书院大门 咖啡吧 新生报到 报道 JH01',
+  '桃八B 桃8B 桃园8B 秉文 秉文书院正门 茶室 书画室','桃八D 桃8D 桃园8D 健雄 正门 书院大门 健雄书院正门 健雄书院大门 咖啡吧 新生报到 报道 JH01',
   '桃7 桃园7 桃园七 桃园7舍 桃七A 桃七B 桃七C 桃七D','桃8 桃园8 桃园八 桃园8舍 桃八A'];
 // (row centre, left wing, right wing), looking in from the southern gate.
 export const rows=[[47,'7B','7D'],[17,'7A','7C'],[-17.5,'8B','8D'],[-47,'8A','8C']];
@@ -39,7 +42,7 @@ export function peachMatch(name,query){
 export function collegeAt(x,z){
   if(x<568||x>744||z< -495||z> -320)return null;
   const [u,v]=court(x,z),d=Math.abs(u);
-  if(u<=-5.45&&d<=59.85&&v<=-9.96&&v>=-25.12)return colleges[0];
+  if(u< -11.55&&u> -20.6&&v>=academyFront.front&&v< -6.45)return colleges[0];
   if(u>11.55&&u<20.6&&v>=academyFront.front&&v< -7.12)return colleges[1];
   if(d<3.1&&v>=39.27&&v<=54.63)return gateName;
   return null;
@@ -47,7 +50,7 @@ export function collegeAt(x,z){
 export function nearCollege(x,z){
   if(x<568||x>744||z< -495||z> -320)return false;
   const [u,v]=court(x,z);
-  return u<0?u> -62&&v< -6.4&&v> -28:atAcademyDoor(x,z);
+  return u<0?Math.abs(u+16)<3.4&&v< -6.4&&v> -10.4:atAcademyDoor(x,z);
 }
 export function districtAt(x,z){
   if(x<568||x>744||z< -495||z> -320)return null;

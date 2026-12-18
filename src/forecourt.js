@@ -1,3 +1,4 @@
+import {campusPoint,benchU,benchV} from './library-plan.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {southPlaza} from './map.js';
@@ -36,9 +37,8 @@ export function forecourts(scene,world){
       item(box,0x365630,px,.74,pz,9.76,.64,15.6);
     }
     // Slatted seats face the central lawn. Keep the staircase and central axis open.
-    for(const u of [19,32,47,58]){
-      const px=side*u+8.54,pz=135.55-side*u*.063;
-      const seat=(color,dx,dy,dz,w,h,d,solid)=>item(box,color,px+dx+dz*.063,.39+dy,pz+dz-dx*.063,w,h,d,solid);
+    for(const u of benchU){
+      const seat=(color,dx,dy,dz,w,h,d,solid)=>item(box,color,...campusPoint(side*u+dx,.398+dy,benchV+dz),w,h,d,solid);
       for(const dx of [-.87,.87]){
         seat(slate,dx,.23,0,.097,.45,.52);
         seat(slate,dx,.61,-.24,.07,.65,.07);

@@ -1,5 +1,6 @@
 // Run from the repository root. All input files come from the public edition.
 import '../tools/check-inscriptions.mjs';
+import {uiTypeCss,uiTypeNotices} from '../tools/ui-type.mjs';
 import {build} from 'esbuild';
 import sharp from 'sharp';
 import {mkdirSync,readFileSync,writeFileSync,rmSync,renameSync} from 'node:fs';
@@ -18,7 +19,7 @@ const {blobs,plugin}=await prepare();
 const baseOptions={bundle:true,minify:true,write:false,target:'es2022',format:'iife',legalComments:'inline',
   logOverride:{'import-is-undefined':'error'}};
 const engine=await build({
- ...baseOptions,entryPoints:['src/game.js'],
+ ...baseOptions,entryPoints:['src/game.js'],define:{__LOCAL_MENU__:'false'},
  loader:{'.ttf':'binary','.gz':'binary','.geojson':'json','.css':'text'},
  plugins:[plugin,{name:'web-profile',setup(b){
     b.onResolve({filter:/^\.\/web-bridge\.js$/},()=>({path:resolve('web/client/profile.mjs')}));
@@ -67,7 +68,7 @@ const head=[
  '<link rel="apple-touch-icon" href="'+icons[0].src+'">',
  '<link rel="manifest" href="'+manifestPath+'">'
 ].join('\n');
-const notices=[read('references/credits.txt'),'原创程序代码 · '+read('LICENSE'),
+const notices=[read('references/credits.txt'),uiTypeNotices(),'原创程序代码 · '+read('LICENSE'),
  'fflate\n'+read('references/fflate-MIT.txt'),
  'Three.js\n'+read('node_modules/three/LICENSE'),'Lucide\n'+read('node_modules/lucide/LICENSE'),
  'Rapier 3D (Dimforge)\n'+read('references/Apache-2.0.txt'),
@@ -76,7 +77,7 @@ const notices=[read('references/credits.txt'),'原创程序代码 · '+read('LIC
 write('credits.txt',notices);
 write('.nojekyll','');
 const shell=read('web/client/shell.html').replace('__WORD__',wordmark).replace('__MB__',String(Math.ceil(total/1e6)));
-const css=['src/style.css','src/post.css','web/client/cover.css'].map(read).join('\n');
+const css=['src/style.css','src/post.css','web/client/cover.css'].map(read).join('\n')+'\n'+uiTypeCss(asset);
 const worker=read('web/client/worker.js');
 const template=read('src/game.html')
  .replace('<meta charset="utf-8">','<meta charset="utf-8">'+head)
@@ -86,7 +87,7 @@ const cacheName='seu-jiulonghu-campus-web-v1';
 const tour=await quick({stage,write,files,cacheName,icon,wordmark});
 const spec={pictures,files,total,cacheName};
 const buildId=hash(JSON.stringify([spec,template,shell,worker,hash(read(stage+'/quick/index.html')),read('web/client/start.mjs'),read('web/build.mjs')])).slice(0,16);
-const start=await build({...baseOptions,target:'es2018',entryPoints:['web/client/start.mjs'],define:{__EDITION__:JSON.stringify({...spec,buildId})}});
+const start=await build({...baseOptions,target:'es2018',loader:{'.css':'text'},entryPoints:['web/client/start.mjs'],define:{__EDITION__:JSON.stringify({...spec,buildId})}});
 const html=template
  .replace('<html lang="zh-CN">','<html lang="zh-CN" class="cover" data-build="'+buildId+'">')
  .replace('<script>/*script*/</script>',()=>shell+'<script>'+start.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script')+'</script>');

@@ -1,6 +1,7 @@
+import {addVehicle} from './vehicle-lots.js';
 import * as T from 'three';
 import {peachKit} from './taoyuan-materials.js';
-import {colleges,campus,academyFront} from './taoyuan-plan.js';
+import {axis,colleges,campus,academyFront} from './taoyuan-plan.js';
 const iron=0x273738,oak=0xb68252,cedar=0x754730,gold=0xc9995d,white=0xe9e4d9,
       blue=0x26595f,milk=0xffe8c3,gray=0x495559;
 const pi=Math.PI,level=.18;
@@ -106,40 +107,23 @@ function gateway(k){
   }
 }
 
-// Parked bicycles on the dormitory side. Share tyres, fenders and frames
-// across the four racks, with gaps to reach the rear footpath.
-function bicycleStand(k,x,z){
-  const {box,put,pipe,random}=k;
+// The stand stays behind when a student rides a bicycle away.
+function bicycleStand(k,scene,x,z){
+  const {box,pipe,random}=k;
   box(0xaaa797,x,.066,z,7.24,.169,2.47,'tile',true);
   for(const dx of [-3.46,3.46])pipe(gray,[x+dx,.15,z+.44],[x+dx,.61,z+.44],.039);
   pipe(gray,[x-3.46,.37,z+.44],[x+3.46,.37,z+.44],.036);
-  k.body(x,.52,z,7.14,.81,1.84);
+  k.body(x,.37,z+.44,6.96,.083,.079);
   for(let j=0;j<8;j++){
     if(j===1||j===6&&random()<.47)continue;
     const u=x+(j-3.5)*.87,v=z+random()*.287-.14;
     const tint=[0x3697ba,0xd8973a,0x247464,0x315765,0xc55b43][Math.floor(random()*5)];
-    const side=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),pi/2);
-    const hub=[u,.467,v-.513],front=[u,.467,v+.513],seat=[u,.894,v-.121];
-    for(const pt of [hub,front]){
-      put('tyre','paint',0x252d31,...pt,1,1,1,side);
-      for(let spoke=0;spoke<6;spoke++){
-        const dy=.292*Math.cos(spoke*pi/6),dz=.292*Math.sin(spoke*pi/6);
-        pipe(0xbfbdb8,[u,.467-dy,pt[2]-dz],[u,.467+dy,pt[2]+dz],.006,'paint',true);
-      }
-    }
-    for(const [start,end] of [[hub,seat],[hub,[u,.459,v]],[seat,[u,.459,v]],[[u,.459,v],[u,.92,v+.372]],[[u,.67,v-.061],[u,.92,v+.372]],[front,[u,1.19,v+.33]]])
-      pipe(tint,start,end,.029);
-    pipe(iron,seat,[u,1.02,v-.136],.024);
-    put('soft','paint',iron,u,1.048,v-.139,.196,.072,.269);
-    box(iron,u,1.199,v+.34,.582,.041,.051);
-    box(gray,u,.911,v+.556,.36,.058,.294);
-    for(const dx of [-.158,.158])for(let i=0;i<4;i++)
-      box(gray,u+dx,1.003,v+.441+i*.075,.018,.176,.017);
-    box(tint,u,1.082,v+.681,.35,.046,.032);
+    const [px,pz]=campus(u,v);
+    addVehicle(scene,'bike',{x:px,y:.155,z:pz},axis+pi,tint);
   }
 }
 
-function landscaping(k,planting){
+function landscaping(k,planting,scene){
   const {box,put,body,zone,pipe,pool,random}=k;
   zone('桃园 · 林下步道');
   // Ground-floor thresholds are flush with the central tiled walk.
@@ -180,7 +164,7 @@ function landscaping(k,planting){
       planting.shade(...campus(x,z),4.2);
       box(milk,x,.32,z+.679,.57,.065,.026,'bulb');pool(x,z,2.9,2.6);
     }
-    for(const center of [18.5,41.1])bicycleStand(k,center*d,5.68);
+    for(const center of [18.5,41.1])bicycleStand(k,scene,center*d,5.68);
     for(const x of [9,28,52]){
       bench(k,d*x,4.17,.15,0,0x986747);
       box(0xbeb4a3,d*x,.069,4.13,3.36,.16,3,'tile',true);
@@ -211,8 +195,7 @@ function bingwenHall(k){
   const name=colleges[0],accent=cedar,frame=cedar,pale=0xe3d1b9;
   const x=n=>-n;
   zone(name);
-  // The undercroft has two independent, traversable portals. Keep a continuous
-  // cross aisle at v=-17.5, and both lines of approach free of furniture.
+  // The shared path and terrace stay outside. Enter through the main doors.
   box(0xbe9369,x(32.62),.1,-17.52,54.28,.16,14.91,'wood',true);
   box(0xc69b72,x(32.64),3.445,-17.59,55.38,.252,15.69,'paint',true);
   box(0xdbc6a6,x(32.63),3.446,-9.91,55,.264,.71,'tile');
@@ -263,143 +246,15 @@ function bingwenHall(k){
     box(accent,center,.184,-10.98,3.82,.01,1.17);
     for(let j=-1;j<=1;j+=2)box(gold,center+j*1.81,.191,-10.98,.029,.014,1.08);
   }
-  // Recessed timber soffit or exposed beams and suspended linear lighting.
-  for(let j=0;j<12;j++){
-    const u=7.28+j*4.57;
-    if(Math.min(Math.abs(u-16),Math.abs(u-46))>3.2){
-      for(const v of [-10.58,-24.32])box(gray,x(u),1.73,v,.32,3.16,.523,'tile',true);
-    }
-    box(cedar,x(u),3.218,-17.5,.21,.219,14.46);
-    for(const v of [-13.2,-21.05]){
-      const cx=x(u+.41);
-      box(iron,cx,2.991,v,2.77,.099,.14);
-      box(milk,cx,2.925,v,2.69,.048,.105,'bulb');
-      for(const e of [-1,1])box(iron,cx+e,3.13,v,.017,.32,.017);
-      pool(cx,v,3.11,3.5);
+  box(0x273a40,-32.62,1.71,-17.52,54.02,3.31,14.35,'tile',true);
+  for(const u of [16,46])for(const v of [-10.23,-24.83]){
+    const d=v===-10.23?1:-1;
+    for(const side of [-1,1]){
+      box(0x315154,-u+side,1.5,v,1.95,2.59,.095,'privacy');
+      box(iron,-u+side*.076,1.5,v+.076*d,.066,2.59,.087);
+      pipe(gold,[-u+side*.201,.96,v+.17*d],[-u+side*.201,1.82,v+.17*d],.026);
     }
   }
-  for(let j=0;j<65;j++){
-    box(j%4?oak:cedar,x(32.58),3.251,-10.52-j*.216,53.9,.106,.083,'wood');
-  }
-  for(const v of [-16.27,-18.39]){
-    box(gold,x(32.6),.184,v,53.68,.011,.054);
-    box(iron,x(32.6),3.1,v,53.62,.084,.08);
-    box(milk,x(32.6),3.048,v,53.58,.026,.049,'bulb');
-  }
-  for(const v of [-13.49,-21.45]){
-    for(const u of (v< -18?[6.61,19.69,27.39,34.76,41.83,56.57]:[6.61,19.55,43.52,58.52]))plant(k,x(u),level,v,1.03);
-  }
-  // Information desk alongside the entrance and a welcome wall along the axis.
-  box(accent,x(10.13),.695,-14.81,3.29,1.03,.774,'wood',true);
-  box(white,x(10.13),1.21,-14.81,3.43,.11,.91);
-  for(let j=-7;j<=7;j++)box(gold,x(10.13)+j*.193,.68,-14.4,.052,.856,.074,'wood');
-  box(iron,x(10.31),1.59,-14.82,.79,.47,.083);
-  box(gray,x(10.31),1.365,-14.84,.09,.26,.108);plant(k,x(9),1.264,-14.81,.35);
-  box(accent,x(10.18),1.67,-15.92,5.42,3.03,.153,'wood',true);
-  sign(name,'BINGWEN COLLEGE',x(10.18),1.98,-15.823,3.12,.811);
-  box(0x584234,x(9.96),1.71,-22.96,6.3,3.09,.22,'paint',true);
-  for(const side of [-1,1]){
-    for(let i=0;i<8;i++)box(oak,x(9.96)+side*(2.12+i*.139),1.71,-22.785,.058,3,.152,'wood');
-    plant(k,x(9.96)+side*2.63,level,-22.12,1.01);
-  }
-  sign(name,'学   •   思   •   行',x(9.96),1.98,-22.833,3.41,.925);
-  bench(k,x(9.96),-22.25,level,pi,0xb38251);
-  for(const u of [22,28.4,35.2,41.13,50.9,56.38])shelf(k,x(u),-24.1,true);
-  for(const u of [24,31.15,38.3,52.8])study(k,x(u),-20.69,true);
-  bingwen(k);
-}
-function shelf(k,x,z,warm){
-  const {box,random,pool}=k;
-  const width=4.28;
-  box(0x543627,x,1.4,z-.15,width,2.456,.135,'wood');
-  k.body(x,1.39,z,width,2.46,.472);
-  for(let i=-2;i<=2;i++)box(oak,x+i*1.065,1.4,z,.057,2.45,.488,'wood');
-  const books=[0x877254,0x477376,0xedd1a5,0x8e4334,0x4f6174,0x692c29,0xe5dbc2,0xbe844c];
-  for(let i=0;i<6;i++){
-    const y=.243+i*.464;
-    box(warm?oak:0xcfa876,x,y,z,width,.056,.5,'wood');
-    if(i===5)break;
-    for(let bay=-2;bay<2;bay++){
-      if(random()<.16)continue;
-      const ends=5+Math.floor(5*random());
-      for(let j=0;j<ends;j++){
-        const h=.242+.129*random();
-        box(books[Math.floor(random()*books.length)],x+1.065*bay+.103+j*.104,y+.027+h/2,z+.043,.097,h,.31,'paint',false,0,true);
-      }
-      if(i%2===1)box(milk,x+bay*1.065+.54,y+.418,z+.218,.916,.021,.034,'bulb');
-    }
-  }
-  pool(x,z+1.2,2.51,2.19);
-}
-function study(k,x,z,bw){
-  const {box,put,pipe,body,pool}=k;
-  if(bw)box(0x843c2a,x,.189,z,4.69,.014,3.67);
-  if(bw)for(const t of [-1,1])box(0xd2ac71,x,.199,z+t*1.76,4.49,.008,.022);
-  box(bw?oak:0xf7f6ee,x,.915,z,3.72,.105,1.052,'wood');
-  for(const s of [-1,1]){
-    box(iron,x+s*1.55,.536,z,.095,.739,.951);
-    bench(k,x,z+s*1.114,level,s<0?pi:0,bw?0xb18461:0x292a2b);
-    const cx=x+s*1.32;
-    pipe(gold,[cx,.964,z],[cx,1.393,z],.019);
-    put('tube','paint',gold,cx,.984,z,.23,.038,.23);
-    put('soft','paint',bw?0x235146:blue,cx,1.392,z,.418,.133,.214);
-    box(milk,cx,1.32,z,.39,.025,.195,'bulb');
-    for(let i=0;i<3;i++)box([0x953a2b,0xe7c798,0x325e63][i],x+s*.688,.996+i*.048,z,.33,.046,.235,'paint',false,.15*i,true);
-    box(white,x+s*.229,.98,z+.144,.352,.026,.24,'paint',false,.078,true);
-  }
-  body(x,.568,z,3.72,.78,1.052);pool(x,z,3.12,2.64);
-}
-
-function bingwen(k){
-  const {box,put,body,sign,pipe,pool}=k;
-  // Carved moon windows frame views across the south terrace from the reading aisle.
-  for(const u of [22.72,33.65,40.53,54.65]){
-    put('window','wood',0x886044,-u,1.741,-15.53,1,1,1);
-    body(-u,1.73,-15.47,4.0,3.04,.133);
-    for(const s of [-1,1]){
-      put('ring','paint',gold,-u,1.74,-15.476+s*.089,1.1,1.1,1.31);
-      for(let i=0;i<5;i++)box(cedar,-u+s*(1.44+i*.124),1.73,-15.47,.059,3.09,.219,'wood');
-    }
-    bench(k,-u,-14.91,level,0,0x98704e);
-    const x=-u+.43;
-    put('tube','wood',oak,x,.785,-13.89,1.025,.083,1.025);
-    put('tube','paint',iron,x,.471,-13.89,.115,.574,.115);
-    body(x,.48,-13.89,.88,.612,.88);
-    plant(k,x,.829,-13.89,.32);
-    pool(-u,-15.29,2.76,2.32);
-  }
-  for(const [x,title,sub] of [[-28.12,'松间书会','READING CLUB'],[-50.64,'一盏春茶','TEA & TALK']]){
-    box(0xd8ccae,x,1.68,-10.95,2.86,3.01,.181,'wood',true);
-    sign(title,sub,x,1.656,-11.054,1.52,2.31,pi,'#eee6d0','#514031','landscape');
-  }
-  for(const x of [-28,-50]){
-    box(oak,x,.85,-13.61,3.16,.13,1.29,'wood');
-    for(const s of [-1,1]){
-      box(cedar,x+s*1.31,.51,-13.61,.129,.64,1.16,'wood');
-      for(const u of [-.78,.78]){
-        put('tube','wood',cedar,x+u,.402,-13.61+s*1.114,.66,.41,.66);
-        put('tube','paint',0xb79362,x+u,.616,-13.61+s*1.114,.687,.078,.687);
-        body(x+u,.4,-13.61+s*1.114,.6,.44,.6);
-        k.chair(x+u,level,-13.61+s*1.114,s<0?pi:0);
-        put('tube','paint',white,x+u*.68,.985,-13.61+s*.301,.141,.139,.141);
-        put('tube','paint',0xa16030,x+u*.68,1.056,-13.61+s*.301,.112,.006,.112);
-      }
-    }
-    put('ball','paint',0x87402c,x,1.059,-13.61,.412,.31,.349);
-    pipe(0x87402c,[x+.087,1.009,-13.61],[x+.299,1.208,-13.61],.044);
-    put('ball','paint',cedar,x,1.231,-13.61,.095,.075,.095);
-    body(x,.556,-13.61,3.16,.736,1.29);
-  }
-  for(const cx of [-16,-27.93,-38,-46,-50.1]){
-    for(let j=-1;j<=1;j++){
-      const x=cx+j*.818,y=2.653+Math.abs(j)*.215;
-      pipe(iron,[x,3.25,-13.56],[x,y,-13.56],.014);
-      put('tube','bulb',milk,x,y,-13.56,.362,.391,.362);
-      for(const e of [-1,1])put('tube','wood',cedar,x,y+.199*e,-13.56,.389,.035,.389);
-    }
-  }
-  box(cedar,-50.05,2.764,-15.864,1.7,.704,.12,'wood');
-  sign('茶室','TEA',-50.05,2.76,-15.79,1.27,.622);
 }
 
 function academyExterior(k){
@@ -461,7 +316,7 @@ function academyExterior(k){
 
 export function taoyuan(scene,world,light,seats,planting,random){
   const k=peachKit(scene,world,light,seats,random);
-  gateway(k);landscaping(k,planting);
+  gateway(k);landscaping(k,planting,scene);
   bingwenHall(k);academyExterior(k);
   return k.finish();
 }

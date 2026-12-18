@@ -1,3 +1,5 @@
+import {onPeachLawn} from './peach-lawn.js';
+
 // Treat stands, not individual random leaves, as turning colour. Reuse
 // survey positions. None of the cherry, maple or willow plantings pass here.
 export function goldenBank(x,z){
@@ -15,7 +17,9 @@ export function goldenBank(x,z){
 
 // The exported grove has one 39-vertex block per trunk and crown. Keep its
 // anchor for the survey exclusion test and for the high-detail bark layer.
-// Drop only the old faces and leaf sprites, not the terrain beneath them.
+// A shoreline replacement keeps its trunk anchor for the real ginkgo.
+// The open lawn also releases that anchor, its shade and the HD bark.
+export const clearedTrunk=2;
 export function replacementMask(p,ids,materials){
   if(ids.length%39)return;
   let mask;
@@ -23,9 +27,10 @@ export function replacementMask(p,ids,materials){
     if(materials[ids[j]][0]!=='Wood'||materials[ids[j+9]][0]!=='Wood')continue;
     let x=0,z=0;
     for(let i=j;i<j+5;i++){x+=p[i*3]/5;z+=p[i*3+2]/5}
-    if(!goldenBank(x,z))continue;
+    const mode=onPeachLawn(x,z)?clearedTrunk:goldenBank(x,z)?1:0;
+    if(!mode)continue;
     mask??=new Uint8Array(ids.length);
-    mask.fill(1,j,j+39);
+    mask.fill(mode,j,j+39);
   }
   return mask;
 }

@@ -1,3 +1,4 @@
+import {foodOrigin,foodSpace} from './food-space.js';
 import {landscapeGLSL,landscapeGrid} from './landscape-light.js';
 import * as T from 'three';
 
@@ -158,15 +159,15 @@ export const nightGLSL=`
     vec3 gold=vec3(1.,.586,.246),pearl=vec3(1.,.798,.548);
     vec3 lit=vec3(0.);
     float stone=clamp(.32+dot(base,vec3(.23,.56,.21)),.35,1.);
-    if(wp.x>540.&&wp.x<610.&&wp.z< -193.&&wp.z> -240.){
-      vec2 q=mat2(.969158,.246435,-.246435,.969158)*(wp.xz-vec2(580.41,-227.11));
+    if(wp.x>592.&&wp.x<650.&&wp.z< -224.&&wp.z> -318.){
+      vec2 q=${foodSpace}*(wp.xz-${foodOrigin});
       float u=q.x,v=q.y;
       float sill=exp(-.54*abs(y-4.83));
-      float stairX=abs(u+9.01);
-      float stairY=.167+clamp(8.796-v,0.,7.756)*.612;
-      if(v>-1.5&&v<12.8&&stairX<5.9&&abs(y-stairY)<2.42){
-       float stepWash=exp(-abs(stairX-2.34)*1.48)*(.7+.3*cos((v-1.12)*2.024));
-       float falloff=(1.-smoothstep(2.24,5.9,stairX))*smoothstep(-1.5,1.3,v)*(1.-smoothstep(8.1,12.8,v));
+      float stairX=abs(v-2.43);
+      float stairY=.168+2.3735*(clamp((9.24-u)/4.438,0.,1.)+clamp((3.122-u)/4.438,0.,1.));
+      if(u> -9.8&&u<12.&&stairX<4.&&abs(y-stairY)<2.42){
+       float stepWash=exp(-abs(stairX-1.93)*1.48)*(.7+.3*cos((u-1.12)*2.024));
+       float falloff=(1.-smoothstep(1.95,4.,stairX))*smoothstep(-9.8,-7.,u)*(1.-smoothstep(9.2,12.,u));
        lit+=gold*(.046+.39*stepWash)*exp(-abs(y-stairY)*1.27)*falloff;
       }
       if(v<4.8&&v> -5.1&&abs(u)<24.){

@@ -39,12 +39,18 @@ export function engine(canvas,shadow){
    attribute vec4 tint;
    uniform mat4 vp;
    uniform vec3 origin,scale;
+   uniform float sprayTime;
    varying vec3 wp,base;
    varying float kind;
    void main(){
      wp=origin+position*scale;
      base=tint.rgb/255.;
      kind=tint.a;
+     if(kind>5.5){
+       float lift=max(0.,wp.y-.727);
+       wp.y+=lift*(.028*sin(sprayTime*2.27+base.r*15.)+.097*base.g*sin(sprayTime*1.22));
+       wp.x+=lift*.021*sin(sprayTime*.94);
+     }
      gl_Position=vp*vec4(wp,1.);
    }`,derivatives+shader(landscape));
  const dome=link(gl,'attribute vec2 position;varying vec2 uv;void main(){uv=position;gl_Position=vec4(position,1.,1.);}',shader(sky));
@@ -113,7 +119,7 @@ export function engine(canvas,shadow){
    gl.useProgram(scene.program);
    const l=scene.loc,range=Math.min(1580,630+3.5*y);
    gl.uniformMatrix4fv(l.vp,false,vp.elements);
-   gl.uniform3f(l.eye,x,y,z);gl.uniform1f(l.range,range);gl.uniform1f(l.clock,(now*.001)%1000);
+   gl.uniform3f(l.eye,x,y,z);gl.uniform1f(l.range,range);gl.uniform1f(l.clock,(now*.001)%1000);gl.uniform1f(l.sprayTime,(now*.001)%1000);
    let triangles=0;
    for(const b of batches){
      if(!frustum.intersectsSphere(b.sphere))continue;

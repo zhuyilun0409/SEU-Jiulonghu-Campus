@@ -1,4 +1,8 @@
+import {diningGlass} from './taobei-arcade.js';
+import {taobei} from './taobei-plan.js';
+import {northFront} from './taobei-front.js';
 import * as T from 'three';
+import {libraryDetails} from './library-facade.js';
 import {phone,lightMode} from './web-bridge.js';
 import R from '@dimforge/rapier3d-compat';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -38,6 +42,8 @@ export async function photoSites(scene,world,light,seats){
       // Keep real tonal detail without multiplying the original exposure twice.
       m.color.setRGB(...mean.map(v=>Math.min(22,Math.pow(v,-2.12))));
     }
+    if(key==='taobeiWindow')diningGlass(m,light);
+    if(key==='taobeiGlass')Object.assign(m,{transparent:true,opacity:.34,depthWrite:false,roughness:.19,metalness:.26});
     if(key==='metal'){m.metalness=.35;m.roughness=.38}
     if(key==='cloth'){m.side=T.DoubleSide;m.map=maps.fabric;m.normalMap=normals.fabric;m.color.setRGB(8.8,8.7,6.1)}
     if(key==='lamp'){m.emissive.set(0xffc77e);lights.push(m)}
@@ -86,7 +92,7 @@ export async function photoSites(scene,world,light,seats){
       geom.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,dir.normalize()));
       add(geom.translate(...a.lerp(b,.5).toArray()),color,key,fine);
     }
-    build({box,tube,add,collide,absolute,seats,angle});
+    build({box,tube,add,collide,absolute,seats,angle,group,world,light});
     for(const [id,list] of parts){
       const [key,close]=id.split(':');
       const geo=mergeGeometries(list);geo.computeBoundingSphere();
@@ -106,13 +112,13 @@ export async function photoSites(scene,world,light,seats){
           `);
         };
       }
-      mesh.castShadow=mesh.receiveShadow=key!=='lamp';group.add(mesh);
+      mesh.castShadow=mesh.receiveShadow=key!=='lamp'&&key!=='taobeiGlass';group.add(mesh);
       groups.push({mesh,close,center:absolute(...geo.boundingSphere.center.toArray()),radius:geo.boundingSphere.radius});
       list.forEach(g=>g.dispose());
     }
   }
   site('教学楼一 · 庭院',345.25,70.97,.0627,arcade);
-  site('桃园北食堂 · 赤陶廊架',580.41,-227.11,.249,dining);
+  site('桃园北食堂 · 赤陶廊架',...taobei,dining);
   site('李文正图书馆 · 双塔',0,0,.063,library);
   site('机械楼 · 前庭',-322.2,249.6,.069,mechanics);
   site('梅园食堂 · 桂影露台',663.82,429.81,.063,ctx=>{
@@ -139,7 +145,7 @@ export async function photoSites(scene,world,light,seats){
     for(const {mesh,center,radius,close} of groups){
       const distance=center.distanceTo(pos)-radius;
       mesh.visible=distance<(close?[40,82,125]:[130,270,450])[quality];
-      mesh.castShadow=mesh.visible&&distance<91&&mesh.material.name!=='lamp';
+      mesh.castShadow=mesh.visible&&distance<91&&!['lamp','taobeiGlass'].includes(mesh.material.name);
     }
   };
 }
@@ -235,16 +241,18 @@ function arcade(ctx){
   }
 }
 
-function dining({box,tube,collide,add}){
+function dining(ctx){
+  const {box,tube,collide,add}=ctx;
+  northFront(ctx,false);
   const red=0xc25738;
-  // Leave the existing broad stair intact. The new pergola reads through the
-  // spaces between its slats, with a separate shadow and outer drip edge.
   box(0xd4c9b6,-4,.147,9.5,42,.036,18,'slab');
   box(0x977e67,-4,.152,17.1,42,.041,1.6,'pavers');
-  for(const x of [-24.05,-16.52,7.32,14.95]){
-    tube(red,[x,.16,2.2],[x,10.26,2.2],.31,32,'clay');
-    tube(iron,[x,.15,2.2],[x,.4,2.2],.36,28);
-    collide(x,5.2,2.2,.58,10.12,.58);
+  for(const x of [-24.05,-16.52,11.52,14.95]){
+    // The shop-side columns sit against the glass, clear of the lower run.
+    const v=x>0?.48:2.2;
+    tube(red,[x,.16,v],[x,10.26,v],.31,32,'clay');
+    tube(iron,[x,.15,v],[x,.4,v],.36,28);
+    collide(x,5.2,v,.58,10.12,.58);
   }
   box(cream,-4.55,10.47,2.18,40.05,.57,.47,'limestone');
   box(0xb3b8b9,-4.55,10.8,2.22,40.14,.083,.64,'metal');
@@ -259,14 +267,6 @@ function dining({box,tube,collide,add}){
   collide(-27.81,5.33,-2.03,6.45,10.32,2.47);
   for(let i=-2;i<=2;i++)box(0x823c2f,-27.81+i*1.288,5.34,-.781,.019,10.23,.028,'metal',true);
   for(let i=1;i<8;i++)box(0x873d2c,-27.81,.18+i*1.284,-.781,6.44,.018,.027,'metal',true);
-  for(const side of [-1,1]){
-    const x=-9.45+side*2.53;
-    for(let j=0;j<6;j++){
-      const z=.54+j*1.13,y=4.25-j*.764;
-      tube(zinc,[x,y-.56,z],[x,y+.87,z],.039,10);
-    }
-    for(const offset of [.18,.56,.91])tube(zinc,[x,4.25+offset,.54],[x,.43+offset,6.19],offset>.9?.057:.023,12);
-  }
   for(const x of [3.8,11.2]){
     for(let i=0;i<9;i++){
       const cx=x+i*.6;
@@ -294,6 +294,7 @@ function dining({box,tube,collide,add}){
 }
 
 function library({box,tube}){
+  libraryDetails(box);
   for(const side of [-1,1]){
     const x=side*60.4;
     box(0xd5d5cd,x,29.74,41.9,13.54,.304,16.85,'ivory');

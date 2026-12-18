@@ -1,5 +1,9 @@
+import {office,officeEntry,officeFootprints,drawOffice} from './office-plan.js';
+import {galleryFootprint,drawPond,pondMap} from './east-bank.js';
+import {courtPin,courtDistrict,signV} from './library-plan.js';
+import {mapFont} from './settings/map-font.js';
 import {compact} from './web-bridge.js';
-import {placeName} from './calligraphy.js';
+import {diningArea,diningPlaza,diningArcade} from './taobei-plan.js';
 import {rideSheet} from './ride-ui.js';
 import {autumnPlaces,drawAutumn} from './autumn-plan.js';
 import {bridgePin,bridgeWalk} from './lake-bridge.js';
@@ -10,22 +14,23 @@ import geo from '../references/map-data.geojson';
 import {gatePlaces} from './gates.js';
 import {routes} from './routes.js';
 import {courtLocations} from './academics.js';
-import {destinations,termMatch} from './term-plan.js';
+import {destinations,termMatch,newDoorPins} from './term-plan.js';
 export const $=s=>document.getElementById(s);
 export const places=[
  ['李文正图书馆',6,119,.059],['至善亭',-18,-278,.07],['纪忠楼',-353,134,0],['九龙湖体育馆',710,192,0],
  ['南门',43.7,770,.063],['焦廷标馆',630,-25,0],['梅园',571,408,-1.51],['桃园',511,-158,-Math.PI/2],['橘园',-574,565,.03],
  ['人文社科科研楼',-329,-185,-.65],['教学区',402,85,.06],['橘园田径场',-380,698,Math.PI],gatePlaces[0],
  bridgePin,...gatePlaces.slice(1),
- ['中央大草坪',14,220,.063],['游泳馆',777,-14,0],['大学生活动中心',650,-140,Math.PI],
- destinations.teaching,['教学楼8',449,-135,Math.PI],['行政办公楼',-80,601,Math.PI],
+ courtPin('中央大草坪',0,signV+11.72),['游泳馆',777,-14,0],['大学生活动中心',650,-140,Math.PI],
+ destinations.teaching,['教学楼8',449,-135,Math.PI],officeEntry,
  ['计算机楼',-15,435,Math.PI/2],['电子电工实验楼',66,462,-Math.PI/2],['田家炳楼',328,514,0],
  ['梅园食堂',664.1,445.2,.042],['橘园食堂',-558.5,566.5,.063],['桃园食堂',598.1,-129.5,-.63],
- ['桃园北食堂',577.5,-206.7,-.12],['兰园',514,-547,-Math.PI/2],['东门快递服务中心',558,222,-Math.PI/2],
+ diningPlaza,['兰园',514,-547,-Math.PI/2],['东门快递服务中心',558,222,-Math.PI/2],
  ['九龙湖宾馆',-697,-462,0],['图书馆北',-50,-121,Math.PI],...courtLocations,
  ['桃园1A',765.5,-113,.063],['梅园1A',640,659,.064],['橘园1A',-536.12,731.1,.075],
  ['社科楼湖畔阅读区',-326.5,-269.8,.063],['焦廷标馆剧场',666.9,-32.3,.056],
- ['体育馆南广场',713.35,172,.064],['软件楼',-68.9,492.48,.07],...peachPlaces,destinations.welcome,destinations.dorm,...autumnPlaces
+ ['体育馆南广场',713.35,172,.064],['软件楼',-68.9,492.48,.07],...peachPlaces,destinations.welcome,destinations.dorm,...autumnPlaces,
+ ...newDoorPins
 ];
 export function project([x,y]){return [(x-118.814083615)*94500,(31.88984205-y)*110900]}
 export const roads=geo.features.filter(f=>f.properties.kind==='road').map(f=>f.geometry.coordinates.map(project));
@@ -33,7 +38,7 @@ const pathTest=document.createElement('canvas').getContext('2d');
 const solids=new Path2D(),boundary=new Path2D();
 for(const {geometry,properties} of geo.features){
   if(!['campus','building','construction'].includes(properties.kind))continue;
-  if(properties.name===lab)continue;
+  if(properties.name===lab||properties.name===galleryFootprint||properties.name===office)continue;
   const path=properties.kind==='campus'?boundary:solids;
   for(const polygon of geometry.type==='Polygon'?[geometry.coordinates]:geometry.coordinates){
     const ring=polygon[0].map(project);
@@ -43,7 +48,7 @@ for(const {geometry,properties} of geo.features){
     path.closePath();
   }
 }
-for(const polygon of labFootprints){
+for(const polygon of [...labFootprints,...officeFootprints]){
   solids.moveTo(...polygon[0]);
   for(const p of polygon.slice(1))solids.lineTo(...p);
   solids.closePath();
@@ -56,7 +61,7 @@ export function onCampus(x,z){
      Math.abs(u*Math.sin(.063)+v*Math.cos(.063))<southPlaza.depth/2);
 }
 export function outdoors(x,z){
-  return onCampus(x,z)&&!pathTest.isPointInPath(solids,x,z);
+  return onCampus(x,z)&&(diningArcade(x,z)||!pathTest.isPointInPath(solids,x,z));
 }
 const X=940,Y=780;
 function paint(){
@@ -66,21 +71,21 @@ function paint(){
  const c=map.getContext('2d');
  c.fillStyle='#ced6bf';c.fillRect(0,0,map.width,map.height);
  c.scale(dpi,dpi);c.translate(X,Y);
- function path(coords){
+ function path(coords,water=false){
    for(const [i,pt] of coords.entries()){
-     const [x,z]=project(pt);
+     const [x,z]=water?pondMap(...project(pt)):project(pt);
      if(!i)c.moveTo(x,z);else c.lineTo(x,z);
    }
  }
  for(const [kind,color] of Object.entries({campus:'#acc8a0',water:'#73b6c2',road:'#fff9df',running_track:'#c47e65',pitch:'#649c7f',construction:'#d7caab',building:'#e6e3cd'})){
    for(const {geometry:g,properties:p} of geo.features){
-     if(p.kind!==kind||p.name===lab)continue;
+     if(p.kind!==kind||p.name===lab||p.name===galleryFootprint||p.name===office)continue;
      c.beginPath();
      if(g.type==='LineString'){
        path(g.coordinates);c.strokeStyle=color;c.lineWidth=9;c.lineCap='round';c.lineJoin='round';c.stroke();
      }else{
        const polygons=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];
-       for(const poly of polygons)for(const ring of poly){path(ring);c.closePath()}
+       for(const poly of polygons)for(const ring of poly){path(ring,kind==='water');c.closePath()}
        c.fillStyle=color;c.fill('evenodd');c.lineWidth=kind==='campus'?4:1.6;c.strokeStyle=kind==='water'?'#589aa5':'#728c78';c.stroke();
      }
    }
@@ -92,13 +97,14 @@ function paint(){
  c.restore();
  drawLab(c);
  drawAxis(c);
+ drawPond(c);
+ drawOffice(c);
  drawCourt(c);
  drawAutumn(c,bridgeWalk);
  return map;
 }
 
 export function setupMap(state,teleport,notify,bus,takeTrip,social){
- placeName($('area'),$('area').textContent);
  const map=paint(),cycling=rideSheet(map,draw,notify);
  const mini=$('mini').getContext('2d'),big=$('large').getContext('2d');
  let tab='landmarks',line=1,from=0,to=1,visible=[],hits=[];
@@ -107,7 +113,7 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
  function labels(points){
    const boxes=[];
    hits=[];
-   big.font='bold 38px system-ui';big.textAlign='center';big.lineWidth=10;big.lineJoin='round';
+   big.font='bold 38px '+mapFont();big.textAlign='center';big.lineWidth=10;big.lineJoin='round';
    for(const [name,x,z,index] of points){
      const u=X+x,v=Y+z,half=big.measureText(name).width*.5+12;
      const tx=Math.max(half,Math.min(2160-half,u));
@@ -178,7 +184,7 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
  function partnerDot(c,x,z,r,who=''){
    c.save();c.beginPath();c.arc(x,z,r,0,Math.PI*2);
    c.fillStyle='#a13559';c.fill();c.strokeStyle='#fff0d7';c.lineWidth=r*.26;c.stroke();
-   if(who){c.font='bold 35px system-ui';c.textAlign='center';c.lineWidth=11;c.lineJoin='round';c.strokeText(who,x,z-33);c.fillText(who,x,z-33)}
+   if(who){c.font='bold 35px '+mapFont();c.textAlign='center';c.lineWidth=11;c.lineJoin='round';c.strokeText(who,x,z-33);c.fillText(who,x,z-33)}
    c.restore()
  }
  function draw(){
@@ -247,8 +253,8 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
  $('radar').onclick=open;
  $('mapOpen').onclick=()=>{$('panel').close();open()};
  return {
-   bindRide:cycling.bind,sheet:map,onCampus,match:(name,q)=>termMatch(name,q)||peachMatch(name,q),
-   open,update(){
+   draw,bindRide:cycling.bind,sheet:map,onCampus,match:(name,q)=>termMatch(name,q)||peachMatch(name,q),
+   open,update(height=0){
      const [x,z]=state.pos;
      mini.fillStyle='#ced6bf';mini.fillRect(0,0,360,360);
      const dpi=map.width/2160;
@@ -268,7 +274,10 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
      let best=Infinity,name='九龙湖校区';
      for(const [n,u,v] of places){
        const d=Math.hypot(x-u,z-v);
-       if(d<best&&d<205){best=d;name=n}
+       if(d<best&&d<205){
+         best=d;
+         name=diningArea(n,d,height,innerWidth<520);
+       }
      }
      for(const poi of geo.features){
        if(poi.properties.kind!=='building'||/配套用房|门房/.test(poi.properties.name))continue;
@@ -276,8 +285,8 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
        const d=Math.hypot(x-a,z-b);
        if(d<best-18 && d<78){best=d;name=poi.properties.name.split(' ·')[0]}
      }
-     name=districtAt(x,z)||name;
-     if($('area').textContent!==name)placeName($('area'),name);
+     name=courtDistrict(x,z)||districtAt(x,z)||name;
+     if($('area').textContent!==name)$('area').textContent=name;
      if(state.pin){
        const [label,u,v]=state.pin,d=Math.hypot(u-x,v-z),f=Math.min(1.6,154/Math.max(1,d));
        mark(mini,180+f*(u-x),180+f*(v-z),11);

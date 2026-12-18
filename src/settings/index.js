@@ -1,0 +1,185 @@
+import {createElement,Keyboard,SlidersHorizontal,Mouse,MousePointer2,X,Monitor,Clock3,Volume2,Leaf,Activity,RotateCcw,Settings,Type,Check} from 'lucide';
+import {defaults,deviceOptions,cleanOptions,initialType,typefaces} from './preferences.js';
+import {isShortcut} from './keymap.js';
+import {keyboard} from './keyboard.js';
+import style from './sheet.css';
+
+function icon(shape){
+  const svg=createElement(shape);
+  svg.setAttribute('aria-hidden','true');
+  return svg.outerHTML;
+}
+const switches=[
+  ['idleSaver',Leaf,'静止时省电','停下 4 秒后降至 15 FPS，移动时恢复。'],
+  ['stats',Activity,'显示帧率','在画面左上方查看实时帧率，也可按 F3。'],
+  ['sound',Volume2,'环境与动作音效','控制风声、脚步、车铃等游戏音效。']
+];
+const choices=[
+  ['quality',Monitor,'画质',[[0,'轻量'],[1,'均衡'],[2,'精细']],'画面卡顿时，试试轻量画质。'],
+  ['frameLimit',Clock3,'帧率上限',[[30,'30 FPS'],[60,'60 FPS'],[0,'不限帧']],'30 FPS 更省电，60 FPS 转动视角更流畅。']
+];
+const safeStart={quality:0,frameLimit:30,idleSaver:true};
+
+// A shadow tree isolates the controls from the different title, HUD and web
+// stylesheets. The game explicitly registers this dialog with its render clock.
+export function createSettings(key,{quality=1}={}){
+  const preferences=deviceOptions(key);
+  const standard={...defaults,quality};
+  function setType(){
+    const font=preferences.values.typeface??initialType;
+    if(font==='system')delete document.documentElement.dataset.typeface;
+    else document.documentElement.dataset.typeface=font;
+  }
+  preferences.ready.then(setType);
+  const host=document.createElement('div');
+  host.id='gameSettings';
+  document.body.append(host);
+  const root=host.attachShadow({mode:'open'});
+  const $=id=>root.getElementById(id);
+  root.innerHTML=`<style>${style}</style><dialog id="settingsDialog" aria-labelledby="optionsTitle">
+    <header>
+      <h2 id="optionsTitle" tabindex="-1" autofocus>${icon(Settings)}设置</h2>
+      <nav aria-label="设置分类">
+        <button id="keyboardTab" aria-controls="keyboardPage">${icon(Keyboard)}键盘概览</button>
+        <button id="typeTab" aria-controls="typePage">${icon(Type)}界面字体</button>
+        <button id="displayTab" aria-controls="displayPage">${icon(SlidersHorizontal)}画面与声音</button>
+      </nav>
+      <button id="closeSettings" aria-label="关闭设置" title="关闭设置 · Esc">${icon(X)}</button>
+    </header>
+    <div id="pages">
+      <section id="keyboardPage" aria-label="键盘概览">
+        <div class="modes"><div id="scenes" role="group" aria-label="按场景查看"></div>
+          <span class="tip">${icon(MousePointer2)}按键或点选键帽查看用法</span>
+        </div>
+        <div id="keyboard" role="group" aria-label="游戏键盘"></div>
+        <div id="legend" aria-hidden="true"></div>
+        <div id="details">
+          <div id="inspect" role="status" aria-atomic="true">
+            <kbd id="inspectCap"></kbd>
+            <div><h3><span id="inspectLabel"></span><small id="inspectGroup"></small></h3><p id="inspectHint"></p></div>
+          </div>
+          <div id="mouse"><div>${icon(Mouse)}</div><div>
+            <h3>鼠标操作</h3>
+            <p id="mouseHint"></p>
+          </div></div>
+        </div>
+      </section>
+      <section id="typePage" aria-label="界面字体" hidden>
+        <div id="fontChoices" role="group" aria-label="选择日常界面字体">
+          ${Object.entries(typefaces).map(([id,name])=>`
+          <button class="sample" data-type="${id}" aria-label="${name}">
+            <span class="typeName">${name}${id===initialType?'<em>默认</em>':''}<i>${icon(Check)}</i></span>
+            <span class="sampleCopy" style="font-family:var(--ui-${id})">
+              <strong>前往健雄书院</strong>
+              <span>带上报到单，到一楼找老师领钥匙。</span>
+            </span>
+          </button>`).join('')}
+        </div>
+        <p id="typeHint" role="status"></p>
+      </section>
+      <section id="displayPage" aria-label="画面与声音" hidden>
+        <div class="options">
+          <div class="choiceList">${choices.map(([name,glyph,title,items,hint])=>`
+            <div role="group" aria-label="${title}">
+              <h3>${icon(glyph)}${title}</h3>
+              <div class="choices">${items.map(([value,text])=>`<button data-option="${name}" data-value="${value}">${text}</button>`).join('')}</div>
+              <p>${hint}</p>
+            </div>`).join('')}</div>
+          <div class="switchList">${switches.map(([name,glyph,title,hint])=>`
+            <button role="switch" aria-label="${title}" data-option="${name}">
+              ${icon(glyph)}<span><strong>${title}</strong><span>${hint}</span></span><i></i>
+            </button>`).join('')}</div>
+        </div>
+        <div class="apply"><p id="saveHint" role="status"></p><button id="defaultSettings">${icon(RotateCcw)}恢复默认</button></div>
+      </section>
+    </div>
+  </dialog>`;
+  const dialog=$('settingsDialog'),board=keyboard($);
+  const controls=[...root.querySelectorAll('[data-option]')];
+  let page,live={},limited=false,usingTab=false;
+  dialog.addEventListener('pointerdown',()=>{usingTab=false});
+  function select(section){
+    page=section;
+    for(const name of ['keyboard','type','display']){
+      $(name+'Page').hidden=section!==name;
+      $(name+'Tab').setAttribute('aria-pressed',String(section===name));
+    }
+    $('pages').scrollTop=0;
+  }
+  function sync(){
+    const options={...standard,...preferences.values,...cleanOptions(live.state),...(limited?safeStart:{})};
+    for(const b of controls){
+      const {option,value}=b.dataset;
+      if(value===undefined)b.setAttribute('aria-checked',String(options[option]));
+      else b.setAttribute('aria-pressed',String(options[option]===Number(value)));
+      b.disabled=limited&&Object.hasOwn(safeStart,option);
+    }
+    const face=preferences.values.typeface??initialType;
+    for(const option of root.querySelectorAll('[data-type]'))option.setAttribute('aria-pressed',String(option.dataset.type===face));
+    $('typeHint').classList.toggle('warn',preferences.failed);
+    $('typeHint').textContent=preferences.failed?'本机设置暂时无法保存。当前字体可在本次游戏中使用。':
+      '已选用'+typefaces[face]+'。菜单、任务、对话和手机会同步更换，校名和建筑题字保持原样。';
+    $('saveHint').classList.toggle('warn',preferences.failed);
+    $('saveHint').textContent=preferences.failed?'无法保存本机设置，本次更改仅在当前游戏中生效。':
+      limited?'省内存模式以轻量画质和 30 FPS 启动。可在首页切换模式。':
+      live.state?'修改立即生效，所有本机档案共用。':'修改会自动保存在本机，进入校园后生效。';
+  }
+  async function change(patch){
+    const saved=preferences.change(patch);
+    if(patch.typeface)setType();
+    live.apply?.(patch);
+    sync();
+    await saved;
+    sync();
+  }
+  for(const b of controls)b.onclick=()=>{
+    const {option,value}=b.dataset;
+    change({[option]:value===undefined?b.getAttribute('aria-checked')!=='true':Number(value)});
+  };
+  $('defaultSettings').onclick=()=>change(limited?{sound:standard.sound,stats:standard.stats}:standard);
+  $('keyboardTab').onclick=()=>select('keyboard');
+  $('displayTab').onclick=()=>select('display');
+  $('typeTab').onclick=()=>select('type');
+  for(const b of root.querySelectorAll('[data-type]'))b.onclick=()=>change({typeface:b.dataset.type});
+
+  function close(){
+    dialog.close();
+    live={};
+  }
+  $('closeSettings').onclick=close;
+  dialog.oncancel=e=>{e.preventDefault();close()};
+  dialog.onclick=e=>{
+    if(e.target!==dialog)return;
+    const box=dialog.getBoundingClientRect();
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)close();
+  };
+  // Use capture to keep shortcuts (including numeric travel and keyup-to-fire)
+  // out of the simulation, while retaining system shortcuts and Tab navigation.
+  function input(e){
+    if(!dialog.open)return;
+    e.stopImmediatePropagation();
+    if(e.type!=='keydown'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+    if(e.code==='Escape'||isShortcut(e)){
+      e.preventDefault();
+      if(!e.repeat)close();
+      return;
+    }
+    if(e.code==='Tab'){usingTab=true;return}
+    if(page!=='keyboard'||e.code==='Enter')return;
+    if(e.code==='Space'&&usingTab&&root.activeElement?.matches('button'))return;
+    usingTab=false;
+    if(!e.repeat&&board.inspect(e.code))e.preventDefault();
+    if(e.code==='Space'||e.code.startsWith('Arrow')||e.code==='Backspace'||e.code==='F3')e.preventDefault();
+  }
+  addEventListener('keydown',input,true);
+  addEventListener('keyup',input,true);
+  function open(context={}){
+    if(dialog.open)return;
+    live=context;limited=!!context.limited;usingTab=false;
+    board.show(context.scene||'all',context.desk);
+    sync();select('keyboard');
+    dialog.showModal();
+    $('pages').scrollTop=0;
+  }
+  return {dialog,open,preferences};
+}

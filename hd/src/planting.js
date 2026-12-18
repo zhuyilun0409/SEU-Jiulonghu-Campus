@@ -1,4 +1,8 @@
 import {landscapeGLSL,accent} from './landscape-light.js';
+import {parterre,libraryUplight} from '../../src/library-facade.js';
+import {treeWells,oval} from '../../src/office-plan.js';
+import {promenadeRows,shoreTrees} from '../../src/east-bank.js';
+import {plantCourt} from '../../src/library-square.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {windShader} from './wind.js';
@@ -65,6 +69,7 @@ function instancer(scene,light,geometry,material,name){
   for(const m of [material,depth]){
     m.onBeforeCompile=s=>{
       windShader(s,light,true);
+      if(m===material)libraryUplight(s,light);
       if(m===material){
         Object.assign(s.uniforms,{lampGrid:light.lampGrid,day:light.day});
         s.vertexShader='varying vec3 accentPos;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -161,7 +166,7 @@ export function landscape(scene,world,light,planting,random,trees){
   }
 
   // Local metres on the library axis. The two rear beds are separated by a walkway;
-  // only the outer bed carries standard trees. The two terrace rows are clipped hedges.
+  // only the outer bed carries standard trees. The terrace beds are added below.
   function bed(u,v,y,w,d,h,base,flower=false){
     const center=local(u,y+h*.5,v);
     trim.put(center,w,h,d,new T.Color(base),rot);
@@ -187,7 +192,7 @@ export function landscape(scene,world,light,planting,random,trees){
         tuft(front,local(side*u,y,v+offset),1.04,.64,1.07,94,0x476b30);
       }
     }
-    for(const x of [20.5,28,38,49,59,68]){
+    for(const x of parterre){
       bed(x*side,57,1.56,5.36,6.15,.43,0x44682f);
       bed(x*side,67,1.56,5.36,6.15,.37,0x547b30);
       for(const du of [-1.12,1.12]){
@@ -198,12 +203,7 @@ export function landscape(scene,world,light,planting,random,trees){
       accent(light,local(x*side,1.82,58),1);
       tree(front,local(x*side,1.85,67),4.65+random()*1.39,5.41+random()*1.36,true);
     }
-    for(const u of [21,41,52,69])for(const v of [99.34,127.25])accent(light,local(u*side,v<110?1.78:1.17,v+.87),u>50?3:1);
-    for(const [center,width] of [[32,25.95],[61,22.95]]){
-      bed(side*center,99.34,1.55,width,2.94,.87,0x54782c);
-      bed(side*center,121.5,1.04,width,2.67,.84,0x547a2d);
-      bed(side*center,127.25,1.01,width,2.46,.67,0x456830,true);
-    }
+    for(const u of [21,41,52,69])for(const v of [99.34,126.68])accent(light,local(u*side,v<110?1.78:1.17,v+.87),u>50?3:1);
   }
   for(const [x,z,h,w] of trees){
     const u=Math.abs(x*cs-z*sn),v=x*sn+z*cs;
@@ -227,6 +227,19 @@ export function landscape(scene,world,light,planting,random,trees){
       tree(row,p,7+random()*6,8+random()*3,false,true);
     }
   }
+  const walk=block('月牙湾西 · 林下步道');
+  plantCourt(bed,(x,v,h,w)=>tree(walk,local(x,-.035,v),h,w));
+  const eastWalk=block('月牙湾东 · 林下步道');
+  for(const [i,x] of promenadeRows.entries()){
+    for(const v of [124.88,138.46]){
+      const h=(x>218?4.95:6.82)+.78*Math.sin(i*4.12+v);
+      tree(eastWalk,local(x,.15,v),h,h*.947);
+    }
+  }
+  const garden=block('图书馆东 · 临水树荫');
+  for(const [u,v,h,w] of shoreTrees)tree(garden,local(u,0,v),h,w);
+  const south=block('行政办公楼 · 门廊广场');
+  for(const [i,[u,v]] of treeWells.entries())tree(south,local(u,oval.y,v),4.58+.39*Math.cos(i*7.77),4.02);
   const beds=trim.finish(),flowers=buds.finish();
   const zones=Array.from(blocks.values(),group=>{
     const trunk=group.wood.finish(),crown=group.leaves.finish();

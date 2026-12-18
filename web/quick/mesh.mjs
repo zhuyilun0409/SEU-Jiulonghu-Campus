@@ -3,11 +3,14 @@ import {Vector2} from 'three/src/math/Vector2.js';
 import {gunzipSync} from 'three/addons/libs/fflate.module.js';
 import {meshOrder} from '../client/mesh-order.mjs';
 import {groups,materials} from '../../assets/campus.json';
+import {office} from '../../src/office-plan.js';
+import {galleryFootprint} from '../../src/east-bank.js';
+import {axisScene,adjustAxis} from './court.mjs';
 import {marks} from '../../src/calligraphy.js';
 
-const {bridgeWalk,inlayWidth}=__QUICK__;
+const {bridgeWalk,inlayWidth,faces}=__QUICK__;
 const palette=materials.map(([name,r,g,b])=>{
- const kind=/水面/.test(name)?1:/Grass|草坪|草甸/.test(name)?2:
+ const kind=/水面/.test(name)?1:/Grass|草坪|草甸|中轴新草/.test(name)?2:
     /青叶|嫩叶|黄杨|深叶|^(Fir|Sage|Leaf|Mint|Lime|Moss|Amber|Grove|Hedge)$/.test(name)?3:
     /Glass|玻璃|幕墙|门窗|透光|暖窗|背光窗|高窗/.test(name)?4:0;
  if(kind===3){
@@ -34,12 +37,13 @@ export async function buildMap(engine,terrain,exposure,progress){
  let vertex=0,last=performance.now(),k=0;
  for(const [name,category,count,n,offset,origin,scale] of groups){
    const sky=vertex;vertex+=count;k++;
-   if(name.endsWith(' | 金属字'))continue;
+   if(name.endsWith(' | 金属字')||name===galleryFootprint||name===office)continue;
    const raw=new Uint16Array(bytes,offset,count*3),ids=new Uint8Array(bytes,(offset+6*count+3)&~3,count);
    const Index=count<65536?Uint16Array:Uint32Array;
    let index=new Index(bytes,(ids.byteOffset+count+3)&~3,n);
    const bridge=name==='桥面'||name.includes('跨水桥梁');
    if(bridge||name.includes('正门金匾'))index=clean(index,ids,raw,origin,scale,bridge);
+   const altered=adjustAxis(name,raw,ids,index,materials,origin,scale);
    const tint=new Uint8Array(count*4);
    const lake=name.includes(' | 水面');
    for(let i=0;i<count;i++){
@@ -48,7 +52,7 @@ export async function buildMap(engine,terrain,exposure,progress){
      tint[4*i+3]=lake?1:category===1&&p[3]===3?2:p[3];
    }
    const center=origin.map((v,i)=>v+32768*scale[i]);
-   engine.add(raw,tint,index,origin,scale,center,32768*Math.hypot(...scale),
+   engine.add(altered?.xyz||raw,tint,altered?.index||index,altered?[0,0,0]:origin,altered?[1,1,1]:scale,center,32768*Math.hypot(...scale)+(altered?92:0),
       category===9?450:category===12?425:category===16?260:0);
    if(performance.now()-last>18){
      await progress(.52+.45*k/groups.length);last=performance.now();
@@ -56,6 +60,7 @@ export async function buildMap(engine,terrain,exposure,progress){
  }
  if(vertex!==light.length)throw Error('Lighting data mismatch');
  crossing(engine);
+ axisScene(engine,faces);
  lettering(engine,'seu',41.5,1.878,735.3,.69,1.543);
  lettering(engine,'en',41.5,.774,735.3,.664,.276);
  lettering(engine,'lib',0,11.969,0,51.889,1.107);

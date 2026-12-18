@@ -31,8 +31,9 @@ export function studentPose(person,t,out,offset){
   pivot(1,0,0,.926,0,0,hipYaw,rollHip,dx,dy,dz);
   pivot(2,1,0,1.002,0,lean+.009*breath,walk?-.17*swing:.039*sin(mood),
     -.74*rollHip+person.lean);
+  const surprise=Math.sin(Math.min(1,(person.gumTime||0)/1.13)*PI);
   const glance=person.gaze+.096*sin(mood*.982)+(person.speaking?.07*sin(6.35*mood):0);
-  pivot(3,2,0,1.489,-.027,-lean*.87+.034*cos(mood*1.437),glance+.042*swing,-.02*breath);
+  pivot(3,2,0,1.489,-.027,-lean*.87-.17*surprise+.034*cos(mood*1.437),glance+.042*swing,-.02*breath+.165*surprise);
   pivot(18,3,0,1.67,.126,-.13-.06*dip*power,.095*roll,.14*roll*power);
   const fraction=(mood*.2935)%1;
   pivot(22,3,0,1.589,-.143,0,0,0,0,0,0,1-.91*Math.max(0,1-Math.abs(fraction-.37)*53));
@@ -88,6 +89,10 @@ export function studentPose(person,t,out,offset){
     }else if(i&&books){shoulder=-.212;fore=1.348;wrist=.204;spread=.089}
     else if(person.speaking&&i){shoulder=.182;fore=1.158+.17*breath;spread=.258}
     else if(!walk){shoulder=.018*breath-.081;fore=.194+.05*breath;spread=sign*.138}
+    if(surprise){
+      shoulder+=(.58-shoulder)*surprise;fore+=(1.54-fore)*surprise;
+      spread+=sign*.52*surprise;
+    }
     pivot(upper,2,sx,1.373,0,shoulder,0,spread);
     pivot(elbow,upper,sx,1.079,0,fore,-sign*(cycle?.064:run?.169:.087),0);
     pivot(hand,elbow,sx,.828,0,wrist,.08*sign);

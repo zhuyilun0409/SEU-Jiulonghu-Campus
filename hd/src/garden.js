@@ -3,7 +3,7 @@ import {footwayOffset} from '../../src/footway-plan.js';
 import {sportTrees} from '../../src/peach-sport.js';
 import {fitTrailTrees} from '../../src/lake-trails.js';
 import {oldCrossing} from '../../src/lake-bridge.js';
-import {replacementMask,keepOtherTrees} from '../../src/shore-planting.js';
+import {replacementMask,keepOtherTrees,clearedTrunk} from '../../src/shore-planting.js';
 import {landscapeGLSL} from './landscape-light.js';
 import * as T from 'three';
 import {lampGrid} from './night.js';
@@ -52,7 +52,7 @@ export const canopyGLSL=`
 
 // Each forest tree in this export has two pentagonal trunk rings and 29 crown
 // vertices. Scatter before shrinking the core so the outer silhouette stays porous.
-function shapeGrove(p,ids,materials,trunks,styles){
+function shapeGrove(p,ids,materials,trunks,styles,reserved){
   const stride=39;
   if(ids.length%stride)return;
   for(let start=0;start<ids.length;start+=stride){
@@ -66,7 +66,7 @@ function shapeGrove(p,ids,materials,trunks,styles){
       r=Math.max(r,Math.hypot(p[j*3]-x,p[j*3+2]-z));
     }
     const tint=new T.Color().fromArray(styles[ids[start+10]].col.map(c=>c/255));
-    if(top>base+2&&r>.8)trunks.push([x,base,z,top-base,r,tint,.67*Math.hypot(p[start*3]-x,p[start*3+2]-z)]);
+    if(reserved?.[start]!==clearedTrunk&&top>base+2&&r>.8)trunks.push([x,base,z,top-base,r,tint,.67*Math.hypot(p[start*3]-x,p[start*3+2]-z)]);
     for(let j=0;j<stride;j++){
       const k=(start+j)*3,phase=x*.74+z*1.33+j*2.4;
       const shrink=j<10?.67:.604+.136*Math.cos(phase);
@@ -183,7 +183,7 @@ export function garden(scene,light,random){
     let n=0,cx=0,cy=0,cz=0,trunk=0;
     for(let i=0;i<ids.length;i++){
       const [label]=materials[ids[i]],x=p[3*i],y=p[3*i+1],z=p[3*i+2];
-      if(!plaza&&(category===9&&label==='Wood'||label==='精修 · 树干')&&trunk++%(category===9?10:16)===0)streets.shade(x,z,6);
+      if(!plaza&&(category===9&&label==='Wood'||label==='精修 · 树干')&&trunk++%(category===9?10:16)===0&&reserved?.[i]!==clearedTrunk)streets.shade(x,z,6);
       if(!plaza&&styles[ids[i]].k===6&&y>.4){
         const col=styles[ids[i]].col;
         if(reserved?.[i]){random();random()}
@@ -198,7 +198,7 @@ export function garden(scene,light,random){
         cx=cy=cz=0;
       }
     }
-    if(category===9)shapeGrove(p,ids,materials,trunks,styles);
+    if(category===9)shapeGrove(p,ids,materials,trunks,styles,reserved);
     return keepOtherTrees(index,reserved);
   }
   function finish(world,roadTest){

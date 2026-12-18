@@ -3,7 +3,7 @@
   <div class="veil"></div>
   <div class="wtop">
    <span class="campus-place"><svg viewBox="0 0 40 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2 26h36M6 22h28M7 13h26M4 17h32M10 17v5m5-5v5m5-5v5m5-5v5m5-5v5M10 13a10 10 0 0 1 20 0M20 3V1M5 30h30"/></svg>东南大学<span></span>九龙湖校区</span>
-   <div class="wtools"><button id="how" class="glass" aria-label="操作说明"><svg viewBox="0 0 24 24"><path d="M4 4c3-1 5-.5 8 1.5C15 3.5 17 3 20 4v15c-3-1-5-.5-8 1.5-3-2-5-2.5-8-1.5zM12 6v14"/></svg>玩法</button><button id="wide" class="glass" aria-label="全屏显示" hidden><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4"/></svg></button></div>
+   <div class="wtools"><button id="coverSettings" class="glass" aria-label="设置" aria-haspopup="dialog" aria-keyshortcuts="/ F1" title="设置 · 键盘概览"><svg viewBox="0 0 24 24"><path d="M4 6h8m4 0h4M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>设置</button><button id="how" class="glass" aria-label="操作说明"><svg viewBox="0 0 24 24"><path d="M4 4c3-1 5-.5 8 1.5C15 3.5 17 3 20 4v15c-3-1-5-.5-8 1.5-3-2-5-2.5-8-1.5zM12 6v14"/></svg>玩法</button><button id="wide" class="glass" aria-label="全屏显示" hidden><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4"/></svg></button></div>
   </div>
   <div class="logotype">
    <h1>九龙湖来信<img id="wordmark" alt="" src="__WORD__"/>
@@ -30,7 +30,7 @@
     <a id="tour" href="./quick/">极速飞览 <span aria-hidden="true">↗</span></a>
    </div>
   </div>
-  <div class="wbase"><span>v1.0　·　非官方作品</span><a id="repo" href="https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+  <div class="wbase"><span>v1.1　·　非官方作品</span><a id="repo" href="https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
 </section>
 <dialog id="phoneHelp" aria-labelledby="helpHead">
  <div class="letterHead"><small>LETTERS FROM JIULONGHU</small><h2 id="helpHead">校园漫游指南</h2><button id="helpExit" aria-label="关闭指南"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
@@ -38,12 +38,17 @@
   <div class="tipSwitch"><button id="touchTab" aria-pressed="true">触屏</button><button id="keyTab" aria-pressed="false">键盘和鼠标</button></div>
   <dl id="touchCopy"><dt>走动</dt><dd>左下摇杆控制方向，推到外圈奔跑。拖动画面转向，双指开合调整远近。</dd>
   <dt>出行</dt><dd>点右下角的自行车或滑板。骑车时按住「刹」减速。点羽毛飞行，用上下箭头升降。</dd>
+  <dt>车辆</dt><dd>到车旁点提示开走或骑走，摇杆控制方向和油门，向后拉可倒车。</dd>
+  <dt>泡泡糖</dt><dd>按住粉色按钮，拖动准心，松开直线发射。踩上地面的泡泡可以弹跳。</dd>
   <dt>探索</dt><dd>点小地图选地点或自动骑行。点右下的星芒瞬移，靠近同学或座位时点提示互动。</dd>
   <dt>开学</dt><dd>点书本打开校园日志，跟随「旅程」报到、入住、选课。点暂停可以更换角色和季节。</dd></dl>
   <dl id="keyCopy" hidden><dt>走动</dt><dd>WASD 或方向键移动，Shift 加速，空格跳跃。鼠标拖动转向，滚轮缩放。</dd>
   <dt>出行</dt><dd>B 骑车，K 滑板，G 飞行。骑车按空格刹车，飞行时空格上升、Q 下降。</dd>
+  <dt>车辆</dt><dd>靠近路边车辆按 F 上下车。W 前进，S 倒车，A、D 转向，空格刹车，H 鸣笛。</dd>
+  <dt>泡泡糖</dt><dd>按住 R 瞄准，松开发射。也可以按住右键，左键点射。踩上地面的泡泡可以弹跳。</dd>
   <dt>探索</dt><dd>M 看地图，X 瞬移，E 互动，P 拍照，I 看题字。按 Esc 暂停或返回。</dd>
-  <dt>开学</dt><dd>J 打开校园日志，C 切换主角。按「旅程」提示体验校园生活。</dd></dl>
+  <dt>开学</dt><dd>J 打开校园日志，N 查看手机，C 切换主角。</dd>
+  <dt>键盘</dt><dd>点首页的「设置」，或在游戏中按 / 查看完整键盘概览。</dd></dl>
   <p>进度保存在当前浏览器，清除网站数据会移除存档。手机建议用 Safari 或 Chrome，初次进入请保持联网。</p>
   <button id="gotIt">知道了</button>
  </div>

@@ -1,3 +1,5 @@
+import {northEntry} from '../src/north-arrival.js';
+import {plans} from '../src/term-plan.js';
 import {launch} from './campus-tester.mjs';
 import {interiors} from '../src/blink-list.js';
 import assert from 'node:assert/strict';
@@ -18,6 +20,8 @@ async function choosePoint(u,v){
   await next();return info();
 }
 await run(async()=>{
+  const start=(await status()).pos;
+  assert(Math.hypot(start[0]-northEntry[1],start[2]-northEntry[2])<.15);
   await shot('01-入口');await open();await shot('02-自由选点');
   const known=await p.evaluate(()=>{
     const all=qa.blink.read().marks.filter(s=>!s.room&&!s.partner);
@@ -40,7 +44,9 @@ await run(async()=>{
   await shot('03-收藏');await go();
   const echo=await status();
   assert(Math.hypot(plan.x-echo.pos[0],plan.z-echo.pos[2])<.27);
-  await open();await find('back');await go();assert(Math.abs((await status()).pos[0]-6)<1);
+  await open();await find('back');await go();
+  const prior=(await status()).pos;
+  assert(Math.hypot(...prior.map((n,i)=>n-start[i]))<.28,'return to exact departure point');
   await open();await button('室内');await shot('04-室内');
   await find('in-home');assert(await p.isDisabled('#blinkGo'));
   await find('in-welcome');await go();assert.equal((await status()).action,'mentor');
@@ -86,7 +92,7 @@ await run(async()=>{
     const row=await status();
     console.log(s.key,row.room,row.pos,row.action);
     assert.equal(row.room,s.room==='academy'?'book':s.room);
-    if(s.spawn)assert(Math.hypot(row.pos[0]-({academy:2400,exam:2900,teaching:2600,corridor:2700,suite:2800}[s.room]+s.spawn[0]),row.pos[2]-s.spawn[1])<.3,s.key);
+    if(s.spawn)assert(Math.hypot(row.pos[0]-((s.room==='academy'?2400:plans[s.room].x)+s.spawn[0]),row.pos[2]-s.spawn[1])<.3,s.key);
   }
   await open();await p.fill('#blinkQuery','教三');assert(await p.locator('.blinkItem[data-key="out-教学楼3"]').count());
   await p.fill('#blinkQuery','');await find('peer');await go();

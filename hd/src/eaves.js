@@ -1,3 +1,4 @@
+import {taobei} from '../../src/taobei-plan.js';
 // Match residences.streetWall rather than rounding to the balcony count on
 // the opposite elevation. A missing ground storey at Jianxiong remains open.
 export function eaves({frame,put},dorms){
@@ -18,7 +19,7 @@ export function eaves({frame,put},dorms){
       }
     }
   }
-  put('diningFlashing',frame(580.41,-227.11,.249),0,0,0,0,99);
+  put('diningFlashing',frame(...taobei),0,0,0,0,99);
   const library=frame(0,0,.063);
   for(let i=2;i<=7;i++)for(const d of [-1,1])put('bronzeGuard',library,d*i*7.28,0,0,0,81);
   for(const x of [-7.344,0,7.344])put('returnGate',library,x,0,0,0,64);

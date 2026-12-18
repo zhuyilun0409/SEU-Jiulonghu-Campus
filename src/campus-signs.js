@@ -1,3 +1,4 @@
+import {diningPlaza} from './taobei-plan.js';
 import {lightMode} from './web-bridge.js';
 import * as T from 'three';
 import {title,brush} from './lettering.js';
@@ -18,7 +19,9 @@ export function ginkgoMark(g,x,y,r,color){
   g.beginPath();g.moveTo(0,.26);g.quadraticCurveTo(-.05,.53,.2,.67);g.stroke();g.restore();
 }
 function row(g,text,x,y,sz,c=ink,font=han,bold=500,align='left'){
-  g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.font=bold+' '+sz+'px '+font;g.fillText(text,x,y);
+  g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.font=bold+' '+sz+'px '+font;
+  const w=g.measureText(text).width;
+  if(!inscription(g,text,x+(align==='left'?w/2:align==='right'?-w/2:0),y,w,sz))g.fillText(text,x,y);
 }
 function line(g,x1,y1,x2,y2,col,w=2){
   g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
@@ -29,7 +32,7 @@ function arrow(g,x,y,a,col){
 }
 const tags={
   '教学楼一':[345.56,75.95,'Teaching Building 1'],'教学楼八':[449,-135,'Teaching Building 8'],
-  '图书馆':[6,119,'Library'],'桃园北食堂':[577.5,-206.7,'Taoyuan North Canteen'],
+  '图书馆':[6,119,'Library'],'桃园北食堂':[diningPlaza[1],diningPlaza[2],'Taoyuan North Canteen'],
   '桃园七八舍':[669.5,-344.42,'Taoyuan 7 & 8'],'桃园一舍':[765.5,-113,'Taoyuan 1'],
   '九曲桥':[-182.3,-62.9,'Jiuqu Bridge'],'体育馆':[710,192,'Gymnasium'],
   '焦廷标馆':[630,-25,'Jiaotingbiao Hall'],'至善亭':[-18,-278,'Zhishan Pavilion'],

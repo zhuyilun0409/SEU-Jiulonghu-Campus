@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {crowd} from './crowd.js';
+import {crowd,dress} from './crowd.js';
 import {routines,where,rhythms} from './routines.js';
 import {runPace} from './pose.js';
 
@@ -38,8 +38,8 @@ export function population(scene,ground,footpaths,rand,lightPeople){
     const allowed=rhythms(hour);
     near.length=0;selection.clear();
     for(const r of routes){
-      if(r.day>=allowed[r.activity])continue;
-      where(r,time);
+      if(r.day>=(allowed[r.activity]??1))continue;
+      where(r,time-(r.gumDelay||0));
       const x=foot.x-r.px,z=foot.z-r.pz,ds=x*x+z*z;
       if(ds>7330||r.role==='queue'&&ds>3800)continue;
       r.distance=ds-(r.taken?42:0);near.push(r);
@@ -60,11 +60,11 @@ export function population(scene,ground,footpaths,rand,lightPeople){
       const a=pool[idx++];
       r.taken=true;
       Object.assign(a,{lane:r,size:r.size,odometer:0,stride:r.phase%1,speed:r.speed,
-        fresh:true,lean:0,gaze:0,avoid:0,motion:0,stepX:0,stepZ:0,hold:0,passSide:0});
+        fresh:true,gumTime:0,lean:0,gaze:0,avoid:0,motion:0,stepX:0,stepZ:0,hold:0,passSide:0});
     }
   }
   let nextScan=-1,lastX=0,lastZ=0,lastHour=-1,elapsed=0;
-  return (foot,time,hour,deltaTime,partner,rider=null)=>{
+  function update(foot,time,hour,deltaTime,partner,rider=null){
     const ux=rider?-sin(rider.angle):0,uz=rider?-cos(rider.angle):0;
     const passingSpeed=rider?rider.speed:0;
     stats.yielding=0;
@@ -83,7 +83,13 @@ export function population(scene,ground,footpaths,rand,lightPeople){
       const r=a.lane;
       if(!r)continue;
       const p=a.root.position,rot=a.root.rotation,bike=r.role==='bike',moving=bike||r.role==='run';
-      if(a!==partner)where(r,now);
+      const surprised=a.gumTime>0;
+      if(surprised){
+        r.gumDelay=(r.gumDelay||0)+Math.min(dt,a.gumTime);
+        a.gumTime=Math.max(0,a.gumTime-dt);
+      }
+      if(a!==partner)where(r,now-(r.gumDelay||0));
+      if(surprised)r.speed=0;
       if(r.outOfSight){a.root.visible=false;a.fresh=true;continue}
       const dx=foot.x-r.px,dz=foot.z-r.pz;
       const headingX=-sin(r.yaw),headingZ=-cos(r.yaw);
@@ -93,12 +99,12 @@ export function population(scene,ground,footpaths,rand,lightPeople){
       // each encounter, including fast overtakes from behind on narrow paths.
       const passingBy=rider&&abs(dx)+abs(dz)<21&&foot.y<2.1&&a!==partner&&r.role!=='queue';
       const along=-dx*ux-dz*uz,across=dx*uz-dz*ux;
-      const width=bike?1.19:.98;
+      const width=(bike?1.19:.98)+(rider?.car?.79:0);
       if(passingBy){
         const vx=ux*passingSpeed-headingX*r.speed,vz=uz*passingSpeed-headingZ*r.speed;
         const t=-(dx*vx+dz*vz)/Math.max(.17,vx*vx+vz*vz);
         const sideAtPass=(dx+vx*t)*uz-(dz+vz*t)*ux;
-        const direct=abs(along)<2.7&&abs(across)<width+.15;
+        const direct=abs(along)<(rider.car?4.5:2.7)&&abs(across)<width+.15;
         if(direct||t>-.14&&t<1.19&&abs(sideAtPass)<width&&hypot(dx+vx*t,dz+vz*t)<width+.62){
           const offset=direct?across:sideAtPass;
           if(a.hold<=0)a.passSide=abs(offset)<.08?(r.id%2?1:-1):Math.sign(offset);
@@ -148,10 +154,10 @@ export function population(scene,ground,footpaths,rand,lightPeople){
       }
       // Keep a swept corridor after damping as well. On a tight bend the
       // tangent may have changed since the initial sidestep was planned.
-      if(passingBy&&abs(along)<3.2&&abs(across)<2.3&&abs(p.y-foot.y)<.59){
+      if(passingBy&&abs(along)<(rider.car?4.9:3.2)&&abs(across)<(rider.car?3.1:2.3)&&abs(p.y-foot.y)<.59){
         const u=p.x-foot.x,v=p.z-foot.z;
         const span=abs(u*ux+v*uz),lateral=v*ux-u*uz;
-        const clearance=width*(1-T.MathUtils.smoothstep(span,1.02,3.16));
+        const clearance=width*(1-(rider.car?T.MathUtils.smoothstep(span,2.69,4.88):T.MathUtils.smoothstep(span,1.02,3.16)));
         if(abs(lateral)<clearance){
           const prevSide=(prevZ-foot.z)*ux-(prevX-foot.x)*uz;
           const sign=keepStep&&abs(prevSide)>.47?Math.sign(prevSide):abs(lateral)>.23?Math.sign(lateral):a.passSide||1;
@@ -199,5 +205,27 @@ export function population(scene,ground,footpaths,rand,lightPeople){
     renderer.finish();
     stats.variants=renderer.group.children.reduce((n,m)=>n+Number(m.visible),0);
     return nearest;
+  }
+
+  // Traffic interacts with people in the visible pool, not an independent
+  // copy of their routes. A dismounted cyclist keeps their face and stride.
+  update.visible=visible;
+  update.onFoot=(id,aside)=>{
+    const r=routes[id];
+    if(r?.role!=='bike')return false;
+    const a=visible.find(p=>p.lane===r);
+    r.phase+=(r.cruise-1.32)*elapsed;
+    r.cruise=1.32;r.speed=1.32;r.role='walk';r.look-=6;
+    if(a&&aside){
+      a.stepX=aside.x-r.px;a.stepZ=aside.z-r.pz;
+      a.root.position.copy(aside);a.motion=0;a.lean=0;
+    }
+    return true;
   };
+  update.driver=(p,angle)=>{
+    const r={id:routes.length,look:2,day:0,phase:0,offset:0,role:'walk',activity:'driver',
+      cruise:0,a:[p.x,p.z],yaw:angle};
+    dress(r);routes.push(r);nextScan=0;
+  };
+  return update;
 }

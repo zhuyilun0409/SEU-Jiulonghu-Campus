@@ -1,0 +1,106 @@
+// The diagram, narrow-screen list and real key lookup all use KeyboardEvent.code.
+// Only the captions change with context. Selecting any key shows its other uses.
+export const scenes={
+  all:['全部','Space'],walk:['步行','KeyE'],air:['飞行','KeyG'],car:['开车','KeyF'],
+  bike:['骑行','KeyH'],skate:['滑板','KeyK'],desk:['室内活动','KeyR'],reel:['巡游','ArrowRight']
+};
+export const groups={move:'移动',campus:'校园',travel:'出行',power:'异能',system:'菜单与镜头'};
+export const stops=['桃园宿舍','桃园北食堂','李文正图书馆','九龙湖沿岸','南广场喷泉','临湖栈道','银杏湖岸','健雄书院正门'];
+const walk='walk',street='walk bike skate',free='walk air car bike skate desk';
+const info=(group,label,help,modes=free,changes={})=>({group,label,help,modes:modes.split(' '),changes});
+const menu=(label,help)=>info('system',label,help,free+' reel');
+const settings=menu('键位','按 / 或 F1 打开或收起设置。Mac 的功能键被系统占用时，可直接用 /。');
+const sprint=info('move','加速','按住左或右 Shift 奔跑、加快游泳、飞行或滑板速度。开车时配合前进键加速。','walk air car skate',{walk:'奔跑'});
+const movement={
+  KeyW:info('move','前进','向前走、游泳或飞行。开车时踩油门，骑车时蹬车，滑板上向前蹬地。',free,{car:'油门',bike:'蹬车',skate:'蹬地'}),
+  KeyS:info('move','后退','向后移动。开车或骑车时先减速，再倒车。滑板上按住减速。',free,{car:'倒车',bike:'倒车',skate:'减速'}),
+  KeyA:info('move','向左','向左移动。驾驶、骑行或滑行时向左转。',free,{car:'左转',bike:'左转',skate:'左转'}),
+  KeyD:info('move','向右','向右移动。驾驶、骑行或滑行时向右转。',free,{car:'右转',bike:'右转',skate:'右转'})
+};
+export const bindings={
+  ...movement,
+  Escape:menu('暂停','漫游时暂停游戏。在菜单和手机中逐级返回，瞄准时取消发射，巡游时退出。'),
+  F1:settings,Slash:settings,
+  F3:menu('帧率','显示或隐藏实时帧率，也可以在「画面与声音」里切换。'),
+  Tab:menu('切换焦点','在菜单中切换选项。按 Shift + Tab 回到上一个选项，按回车确认。'),
+  Enter:menu('确认','确认选中的按钮。搜索院系、地图或瞬移地点时，按回车选中第一项。'),
+  Backspace:info('system','手机返回','在校园手机中返回上一页。编辑文字时仍然是删除字符。'),
+  ShiftLeft:sprint,ShiftRight:sprint,
+  Space:info('move','跳跃','步行或滑板时跳跃，飞行时按住上升。开车和骑车时刹车，入座后起身，巡游时切镜。',free+' reel',
+    {air:'上升',car:'刹车',bike:'刹车',desk:'起身',reel:'下一镜'}),
+  KeyE:info('campus','互动','靠近后按提示交谈、进出建筑、入座或起身。在接驳站上车，乘车时按 E 下车。','walk desk'),
+  KeyL:info('campus','交谈','与身边的另一位主角交谈。相隔较远时打开校园日志的「同行」页。','walk desk'),
+  KeyC:info('campus','换角色','切换到另一位主角，再按一次切回。两位主角共用一份校园进度。'),
+  KeyJ:info('campus','日志','打开或合上校园日志，查看主线、课表、书院、同行和笔记。'),
+  KeyN:info('campus','手机','打开或收起校园手机，查课表、看班群、安排班务。搜索框中可正常输入文字。'),
+  KeyM:info('campus','地图','打开校园地图，搜索地点、设置标记或规划接驳路线。再按一次收起。'),
+  KeyP:menu('拍照','拍下当前画面，收进校园手机相册。巡游途中也能拍照。'),
+  KeyV:info('system','巡游','在室外开始光影巡游。巡游中按 V 或 Esc 返回漫游。','walk air car bike skate reel',{reel:'退出'}),
+  KeyI:info('system','题字','在室外观看南门、李文正图书馆和健雄书院的题字特写。','walk air car bike skate'),
+  KeyG:info('power','飞行','在室外御风起飞。按空格上升、Q 下降。再按 G 自动降落，降落中按 G 恢复悬停。','walk air bike skate',{air:'降落'}),
+  KeyQ:info('power','下降','飞行时按住降低高度，松开悬停。想自动落地可以按 G。','air'),
+  KeyX:info('power','瞬移','打开或关闭瞬移地图。搜索地点，或直接在地图上点选落点后确认。'),
+  KeyR:info('power','口香糖','室外步行或飞行时，按住 R 移动准心，松开直线发射，轻按点射。入座后用它翻页、喝咖啡或回答问题。','walk air desk',{desk:'主操作'}),
+  KeyT:info('campus','备选项','自习或阅读时切换书页和人物视角。上课时看提示或选第二个答案，开会时选择另一项。','desk'),
+  KeyF:info('travel','上下车','靠近路边的汽车或单车按 F 使用，也能接手慢行车辆。开车时再按 F 会先停稳再下车。接驳车用 E。','walk car bike',{car:'下车',bike:'下车'}),
+  KeyB:info('travel','单车','在室外骑上或收起随身单车。要使用路边的车，请走近按 F。',street,{bike:'下车'}),
+  KeyK:info('travel','滑板','站在室外地面上按 K 踏上滑板。向前蹬地，按空格跳跃，再按 K 收起。',street,{skate:'收起'}),
+  KeyH:info('travel','喇叭','开车时按 H 鸣笛，骑自行车时按 H 响铃。','car bike',{car:'鸣笛',bike:'车铃'})
+};
+for(const [i,name] of stops.entries()){
+  const caption=['桃园','北食堂','图书馆','湖岸','南广场','栈道','银杏岸','书院'][i];
+  bindings['Digit'+(i+1)]=info('travel',caption,'直达'+name+'。使用键盘上排的数字键，在漫游和暂停菜单里都能用。');
+}
+for(const [code,letter] of Object.entries({ArrowUp:'W',ArrowDown:'S',ArrowLeft:'A',ArrowRight:'D'})){
+  const action=movement['Key'+letter],next=code==='ArrowRight';
+  bindings[code]={...action,help:'与 '+letter+' 相同。'+action.help+(next?'巡游时切到下一镜。':''),
+    modes:next?[...action.modes,'reel']:action.modes,changes:next?{...action.changes,reel:'下一镜'}:action.changes};
+}
+// A mode can give the same physical key a different meaning. In particular
+// the two prompts on the desk can change while a lesson progresses.
+const indoor={
+  KeyR:'坐下后按 R 执行第一项操作。阅读时翻页，上课时回答，喝咖啡时再喝一口。',
+  KeyT:bindings.KeyT.help,
+  KeyE:'靠近座位按 E 入座，结束活动后再按一次起身。靠近门口也可以按 E 进出。',
+  Space:'坐下后按空格起身，也可以用方向键或 W、A、S、D 离开座位。'
+};
+const travel={
+  car:{Space:'按住空格刹车，按 F 会自动停车并下车。',KeyH:'按 H 鸣笛，提醒路上的行人。'},
+  bike:{Space:'按住空格刹车。自动骑行途中，按空格或方向键都可以接管。',KeyH:'按 H 响铃，提醒路上的行人。'},
+  skate:{Space:'滑板着地时按空格起跳，在空中也可以用 A、D 调整方向。'},
+  air:{Space:'按住空格上升，松开后悬停。按 Q 下降，按 G 自动降落。'},
+  reel:{Space:'跳到下一镜，也可以按方向键 →。',ArrowRight:'切到下一镜。想留下当前画面，可以先按 P 拍照。',Escape:'结束巡游，回到原来的位置。'}
+};
+export function explain(code,scene,action){
+  if(scene==='desk'&&indoor[code]){
+    if(action&&code==='KeyE')return '按 E '+action+'，结束当前活动。';
+    if(action&&code==='KeyT')return '按 T 选择「'+action+'」。只有画面中出现第二项操作时才可用。';
+    if(action&&code==='KeyR')return '当前操作是「'+action+'」。关闭设置后按 R，按 E 可以结束活动。';
+    return indoor[code];
+  }
+  return travel[scene]?.[code]||bindings[code]?.help;
+}
+export const mouseHints={
+  reel:['点右下角的跳过按钮切到下一镜。','点关闭按钮结束巡游。'],
+  desk:['拖动环顾四周，滚轮调整远近。','也可以直接点选画面中的操作。'],
+  car:['拖动环顾四周，滚轮调整远近。','行驶时松开鼠标，镜头自动回正。'],
+  all:['拖动环顾四周，滚轮调整远近。','按住右键瞄准，左键发射口香糖。']
+};
+mouseHints.skate=mouseHints.bike=mouseHints.car;
+const letters=s=>[...s].map(ch=>['Key'+ch,ch,1]);
+const key=(code,name=code,units=1)=>[code,name,units];
+// One visual row occupies fifteen key widths. ArrowUp/Down share one position.
+export const rows=[
+  [key('Escape','Esc',1.5),...Array.from({length:12},(_,i)=>key('F'+(i+1),undefined,1.125))],
+  [key('Backquote','~'),...[...'1234567890'].map(n=>key('Digit'+n,n)),key('Minus','−'),key('Equal','='),key('Backspace','⌫',2)],
+  [key('Tab','Tab',1.5),...letters('QWERTYUIOP'),key('BracketLeft','['),key('BracketRight',']'),key('Backslash','\\',1.5)],
+  [key('CapsLock','Caps',1.75),...letters('ASDFGHJKL'),key('Semicolon',';'),key('Quote',"'"),key('Enter','Enter',2.25)],
+  [key('ShiftLeft','Shift',2.25),...letters('ZXCVBNM'),key('Comma',','),key('Period','.'),key('Slash','/ ?'),key('ShiftRight','Shift',2.75)],
+  [key('Fn'),key('ControlLeft','Ctrl'),key('AltLeft','Alt'),key('MetaLeft','⌘',1.25),key('Space','空格',5.5),key('MetaRight','⌘',1.25),
+    key('AltRight','Alt'),key('ArrowLeft','←'),key('ArrowUp','↑'),key('ArrowDown','↓'),key('ArrowRight','→')]
+];
+export function isShortcut(e){
+  if(e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey)return false;
+  const source=e.composedPath()[0];
+  return (e.code==='Slash'||e.code==='F1'||e.key==='?')&&!source.matches?.('input:not([type=range],[type=checkbox]),textarea,[contenteditable=true]');
+}

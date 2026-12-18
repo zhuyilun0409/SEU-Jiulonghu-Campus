@@ -90,6 +90,12 @@ function seminar(k,x){
       const angle=j*pi/3,v=u+Math.sin(angle)*1.395,t=z+Math.cos(angle)*1.395;
       furnitureSeat(k,v,t,angle,'lesson1',j%2?0x9b9d9f:0x69767b);
     }
+    // The first table by the door is reserved for face-to-face discussions.
+    if(dx<0&&z>0){
+      cylinder(0xb2b6b6,u,.79,z,.218,.022,'metal');
+      cylinder(0x40515a,u,.807,z,.186,.016);
+      continue;
+    }
     cylinder(ink,u,.8,z,.34,.052);box(0xaab3ae,u,1.02,z,.056,.48,.056,'metal');
     box(0x222e36,u,1.273,z,1.103,.659,.091);
     for(const d of [-1,1]){

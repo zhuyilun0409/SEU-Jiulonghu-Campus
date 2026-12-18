@@ -20,7 +20,7 @@ try{
  })));
  await p.waitForTimeout(1200);
  console.log('loaded',await get());
- await shot(mobile?'mobile':'library');
+ await shot(mobile?'mobile':'north-gate');
  const [colors,frame]=await samples();
  assert.deepEqual(errors,[]);
  assert(colors>60,'canvas empty');
@@ -28,7 +28,7 @@ try{
  else {
  const start=await get();
  await p.click('#shoot');
- assert.deepEqual(await p.evaluate(()=>qa.state.album),['李文正图书馆']);
+ assert.deepEqual(await p.evaluate(()=>qa.state.album),['北门']);
  await p.keyboard.down('w');await p.waitForTimeout(1400);await p.keyboard.up('w');
  const after=await get();console.log('walk',after);
  const [,moving]=await samples();
@@ -44,7 +44,7 @@ try{
  await p.reload();await p.waitForFunction(()=>window.qa);console.log('reload',await get());
  assert.equal((await get())[1],true);
  assert(Math.abs((await get())[0][2]+278)<2);
- assert.deepEqual(await p.evaluate(()=>qa.state.album),['李文正图书馆']);
+ assert.deepEqual(await p.evaluate(()=>qa.state.album),['北门']);
  const locations=await p.evaluate(()=>qa.places.map(p=>[p[0],qa.teleport(p),+qa.foot.y.toFixed(2)]));
  assert(locations.every(([,ok])=>ok));
  await p.click('#pause');await p.click('#trial');await p.waitForTimeout(420);

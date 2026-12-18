@@ -1,7 +1,8 @@
+import {diningView} from './taobei-plan.js';
 // The crossing opposite classroom building 1 is skewed relative to the façade.
 export const schoolAxis=[345.56,75.95,-.047];
 export const bikeSheds=[
-  [550.08,-205.65,.249,5,'桃园北食堂'],
+  [...diningView(25.51,10.8),5,'桃园北食堂'],
   [388.16,69.38,.063,4,'教一东侧'],
 ];
 // A continuous forecourt connects both the school pavement and the cycle path.

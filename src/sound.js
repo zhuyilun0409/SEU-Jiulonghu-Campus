@@ -3,9 +3,9 @@ const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 export function campusAudio(state,foot,space){
-  const waterCourt=!!space?.getObjectByName('月华 · 图书馆南广场');
+  const waterCourt=space?.getObjectByName('月华 · 图书馆南广场')?.position;
   let landscape,snow,walkOnSnow=false;
-  let ctx,master,wind,rain,rolling,rumble,stepPhase=0;
+  let ctx,master,wind,rain,rolling,rumble,engine;
   function noise(low,high,short=false){
     const node=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),vol=ctx.createGain();
     const buffer=ctx.createBuffer(1,(typeof short==='number'?short:short?.38:3)*ctx.sampleRate,ctx.sampleRate);
@@ -57,6 +57,24 @@ export function campusAudio(state,foot,space){
   });
   return {
     bell,soundToggle,
+    ignition(stop=false){
+      resume();note(92,.206,.19,0,38);note(347,.062,.087,.048,110);
+      if(!stop)note(287,.037,.41,.16,561);
+    },
+    gum(kind,amount){
+      if(kind==='shoot'){
+        resume();note(360,.094,.112,0,725+amount*301);note(716,.044,.136,.039,1041);
+      }else if(kind==='jump'){
+        note(195,.128,.218,0,618+amount*362);note(724,.053,.181,.094,1196);
+      }else if(kind==='stick'){
+        note(413,.083,.122,0,152);note(769,.041,.087,.032,427);
+      }else{
+        note(864,.093,.079,0,189);note(1220,.039,.075,.008,432);
+      }
+    },
+    horn(){
+      resume();note(375,.135,.62);note(462,.089,.57,.008);
+    },
     get ambience(){return landscape?.stats},
     // Offline playback test tap. Only the game's own master bus is included.
     capture(){
@@ -106,7 +124,14 @@ export function campusAudio(state,foot,space){
         note(f,.021*force,.11+.045*(i%2),.139+.071*i,f*1.45);
       }
     },
-    frame(dt,time,speed,grounded,paused,swim=false){
+    touchdown(amount){
+      if(!ctx||!state.sound||ctx.state!=='running')return;
+      note(136,.15*amount,.19,0,46);note(87,.083*amount,.16,.045,39);
+      const dust=noise(140,1280,.32),now=ctx.currentTime;
+      dust.linearRampToValueAtTime(.32*amount,now+.017);
+      dust.exponentialRampToValueAtTime(.0001,now+.26);
+    },
+    frame(dt,time,speed,grounded,paused,swim=false,landed=false,glide=0,car=null){
       if(!ctx||!state.sound||ctx.state!=='running')return;
       const now=ctx.currentTime;
       master.gain.setTargetAtTime(paused?.1:.48,now,.096);
@@ -114,16 +139,23 @@ export function campusAudio(state,foot,space){
       const ice=state.season===4&&!inside;
       landscape.frame(time,paused,swim,foot,space?.userData.students);
       if(walkOnSnow&&!ice){snow.cancelScheduledValues(now);snow.setTargetAtTime(0,now,.047);walkOnSnow=false}
-      wind.setTargetAtTime(inside?.012:(ice?.146:.116)+.037*Math.sin(time*.58)+Math.min(.23,speed*.008),now,.38);
+      wind.setTargetAtTime(inside?.012:(ice?.146:.116)+.037*Math.sin(time*.58)+Math.min(.23,speed*.008)+.26*glide,now,glide>.02?.09:.38);
       rain.setTargetAtTime(state.weather===2&&state.season!==4?(inside?.014:.098):0,now,.22);
-      const roll=state.skate?.094:state.bike?.052:0;
+      if(car&&!engine){
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type='triangle';gain.gain.value=0;osc.connect(gain).connect(master);osc.start();
+        engine={pitch:osc.frequency,volume:gain.gain};
+      }
+      if(engine){
+        const power=car?clamp(car.acceleration/6,0,1):0;
+        engine.pitch.setTargetAtTime(49+speed*5.4+14*power,now,.132);
+        engine.volume.setTargetAtTime(car&&!paused?.015+.038*power+Math.min(speed,17)*.003:0,now,.075);
+      }
+      const roll=car?.095:state.skate?.094:state.bike?.052:0;
       rolling.setTargetAtTime(!paused&&grounded?roll*clamp(speed/8,0,1):0,now,.07);
       if(swim&&!paused)rumble.setTargetAtTime(.08+.056*Math.sin(time*4.7),now,.082);
       else if(!grounded)rumble.setTargetAtTime(0,now,.08);
-      if(!grounded||paused||roll||speed<.5){stepPhase=0;return}
-      stepPhase+=dt*(speed>4?3.72:2.22);
-      if(stepPhase>=1){
-        stepPhase-=1;
+      if(landed&&grounded&&!paused&&!roll&&!swim&&speed>=.5){
         if(ice){
           walkOnSnow=true;snow.cancelScheduledValues(now);snow.setValueAtTime(.0001,now);
           snow.linearRampToValueAtTime(.099,now+.033);snow.exponentialRampToValueAtTime(.0001,now+.22);

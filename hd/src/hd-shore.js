@@ -1,3 +1,4 @@
+import {campusPoint} from '../../src/library-plan.js';
 import {accent} from './landscape-light.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
@@ -163,6 +164,9 @@ export function shoreline(ctx){
  for(const [x,z,nx,nz,l,shade] of survey.edge){
    if(x> -138||z>123||random()>.058+shade*.177||Math.hypot(x+193,z+55)<8)continue;
    willow(x-2.27*nx,z-2.27*nz,random()*6.28,.864+random()*.448);
+ }
+ for(const [u,v,yaw,size] of [[157.16,61.01,2.31,.88],[167.66,94.6,.59,1.02],[188.95,47.02,1.72,.94]]){
+   const [x,,z]=campusPoint(u,0,v);willow(x,z,yaw,size);
  }
  scene.userData.hydro={transects:survey.edge.length,posts:scene.userData.jiuqu.postBases.length,willows:trees,landing:zone};
 }

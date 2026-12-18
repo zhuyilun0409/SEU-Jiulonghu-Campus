@@ -150,3 +150,18 @@ html.cover #game,html.cover #hud,html.cover #boot,html.cover #fps{visibility:hid
 @media(max-height:450px) and (orientation:landscape){
  #welcome #weight a,#welcome #weight button{min-height:32px;margin:-8px 0}
 }
+#welcome #coverSettings{padding:0 16px}
+@media(max-width:600px){
+  #welcome #coverSettings{padding:0 12px;font-size:13px;gap:5px}
+}
+@media(max-width:475px){
+  #welcome #coverSettings,#welcome #how{font-size:12px;padding:0 9px}
+  #welcome :is(#coverSettings,#how) svg{display:none}
+  #welcome .campus-place{font-size:11px;gap:6px;letter-spacing:0}
+  #welcome .campus-place svg{width:22px}
+}
+@media(max-width:360px){
+  #welcome .campus-place svg{display:none}
+  #welcome #wide{width:32px;height:32px}
+  #welcome #coverSettings,#welcome #how{padding:0 7px;height:34px}
+}

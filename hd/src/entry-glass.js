@@ -1,3 +1,4 @@
+import {foodOrigin,foodRight} from './food-space.js';
 // An exterior glass treatment for three Blender door sets. Project a shallow
 // recess through the glass from the same view ray used by the sky reflection.
 // The doors, handles, kick plates and lettering are the original 3D meshes.
@@ -7,8 +8,8 @@ export const entryGlass=`
   }
   vec3 behindGlass(vec3 p,vec3 local,vec3 surface,vec3 ray,float night){
     bool library=local.z>42.,dorm=local.z<-.5;
-    vec2 right=library?vec2(.998016,-.062958):vec2(.969159,-.246435);
-    float u=dorm?local.x:dot(p.xz-(library?vec2(0.):vec2(580.41,-227.11)),right);
+    vec2 right=library?vec2(.998016,-.062958):${foodRight};
+    float u=dorm?local.x:dot(p.xz-(library?vec2(0.):${foodOrigin}),right);
     float v=local.y-(library?6.408:dorm?.233:.167);
     float h=library?4.33:dorm?3.19:3.26;
     float depth=library?6.35:dorm?3.64:4.71;

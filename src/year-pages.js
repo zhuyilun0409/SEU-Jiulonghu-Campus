@@ -43,7 +43,7 @@ export function yearPages(ctx,ui){
       senior:'这回换我带路',done:'四年纪念页'}[g]||ch?.name;
     banner(phaseName(y)+'　/　JH01',name,dateTag(y),g==='holiday'?2:i);
     if(g==='done'){
-      text(imprint(y)+'\n'+lastPage(state.pair));heading('大一留下的问题');text(letters(y));
+      text(imprint(y)+'\n'+lastPage(state.pair));heading('大一留下的问题');text(letters(y,state.profile));
       choices(entry,[['去迎新棚重读',goGoal],['看看两人的相册',()=>ctx.social.album()]]);
       for(const [n,c] of chapters.entries())row(semesters[n].label+'　'+c.name,keepsake(y,n)+' · '+mail(y,n),'翻阅',()=>archive(n));
       note('大四没有排课。所有上过的课程、书院的约定，以及还没走完的路都留在这里。');return;
@@ -55,8 +55,10 @@ export function yearPages(ctx,ui){
       const list=intro?['队列集合','英语考试','军训结营']:['上课','书院','走访','期末'];
       list.forEach((title,n)=>add(items,'span',(n<order.indexOf(g)?'✓ ':n+1+'　')+title,n<order.indexOf(g)?'past':order[n]===g?'now':''));
     }
+    const assembly=state.handset?.minutes.find(m=>m.id===0);
+    const gathering=assembly?['林栀在班群里标出了红旗的位置。到体育馆南广场以后，班长负责点名。','陈屿约好在桃八楼下等大家。到体育馆南广场以后，班长负责点名。'][assembly.vote]:'阿禾把闹钟提前了十分钟。可我们拿着小程的地图，还是绕到了体育馆另一边。先找到 JH01 班的小旗。';
     const lines={
-      drill:[y.drill?'还在队伍里':'明早八点，体育馆南广场','阿禾把闹钟提前了十分钟。可我们拿着小程的地图，还是绕到了体育馆另一边。先找到 JH01 班的小旗。','前往军训集合点'],
+      drill:[y.drill?'还在队伍里':'早上八点，体育馆南广场',y.drill===2?'散训时，教官在队伍前面展开了英语分级考试通知。':gathering,'前往军训集合点'],
       exam:['教一 211　·　18:30 — 20:30','军训第九天，晚上的英语分级考试就要开始了。身份证和一卡通已经装好。\n模拟卷已答 '+y.answers.length+' / 5 题，退出可以继续。','前往教一 211'],
       finish:['九月的第二个星期二','交卷那晚我们并排走回桃园。'+examLine(markOf(y.answers))+' 今天是军训的最后一天。','返回广场结营'],
       course:['去听一堂课',ch?.lead+'\n'+ch?.classLine,'去上《'+s?.name+'》'],
@@ -64,7 +66,7 @@ export function yearPages(ctx,ui){
       field:[ch?.where,'阿禾已经在等我了。'+(i===0?'手里那两张纸，一张画着路线，另一张写着大学里的第一个问题。':ch?.detail.split('。')[0]+'。'),ch?.field],
       final:['回桃八 C310',keepsake(y)+'已经夹进书里。回寝室整理这一学期的课堂笔记，和阿禾商量假期的事。','整理期末笔记'],
       holiday:[phaseName(y)+'　·　旧信封',ch?.letter+'\n回信后将进入'+(semesters[i+1]?.label||'新的学期')+'，也可以留在假期继续逛逛。','拆信，给阿禾回信'],
-      senior:['没有早八的第一天','这学期的课表是一张白纸。阿禾把小程当年的红马甲递给我。信封里还装着'+mail(y,5)+'。想参加迎新时，就去桃七八门口吧。','回迎新引导处']
+      senior:['没有早八的第一天','这学期的课表是一张白纸。阿禾把小程当年的红马甲递给我。信封里还装着'+mail(y,5)+'。想参加迎新时，就回北门的红棚吧。','回迎新引导处']
     };
     const [title,body,cta]=lines[g];heading(title);text(body);
     const options=[[cta,goGoal]];
@@ -150,7 +152,7 @@ export function yearPages(ctx,ui){
     banner(e.kind,e.title,'健雄书院 · '+e.space.name,e.type);
     heading(e.subtitle);small(e.time+'　·　'+e.space.tip);
     if(record){
-      if(e.id==='ten')text(letters(y));
+      if(e.id==='ten')text(letters(y,state.profile));
       else text('我的笔记　/　'+eventNote(y,e));
     }else text(e.opening);
     const options=[];

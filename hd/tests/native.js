@@ -62,7 +62,7 @@
   report.samples.push({title,ms:Math.round(settled),mode:load.mode,io:load.io,mb:load.mb,resident:load.state,gl:ctx.getError(),fps:Math.round(intervals.length*1e5/(stamp-begin))/100,
    times,hidden,changes:visibility.length-head,pixels:[ctx.drawingBufferWidth,ctx.drawingBufferHeight],elapsed:stamp-begin,frames:intervals.length,p99:intervals[Math.floor(.99*intervals.length)],p95:intervals[Math.floor(.95*intervals.length)],worst:intervals.at(-1),over50:intervals.filter(v=>v>50).length});
  };
- const sites=[['桃园宿舍',765.5,-113,.063,.194,15.26],['桃园北食堂',574.8,-207,-.184,.117,15.33],['李文正图书馆',6,113,.059,.168,15.15],['九龙湖',-193,-55,2.46,.03,16.85]];
+ const sites=[['桃园宿舍',765.5,-113,.063,.194,15.26],['桃园北食堂',...qa.places.find(p=>p[0]==='桃园北食堂').slice(1),.117,15.33],['李文正图书馆',6,113,.059,.168,15.15],['九龙湖',-193,-55,2.46,.03,16.85]];
  for(const site of window.fullBench?sites:sites.slice(2,3))await run(site);
  report.drawn=renderer.info.render.triangles;
  document.getElementById('shoot').click();document.getElementById('save').click();

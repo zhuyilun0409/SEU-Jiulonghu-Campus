@@ -21,5 +21,40 @@
 @media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot .emblem{height:12vh}}
 #journal #entry .fromLake{font:500 16px/1.8 "Songti SC",Songti,serif;white-space:pre-line;margin:0 0 14px;color:inherit}
 #boot .inkTitle{display:block;margin:auto;width:min(5.1em,80vw);height:auto;filter:drop-shadow(0 3px 7px #193d4c6b)}
-#area:has(>.areaInk){color:transparent;text-shadow:none;position:relative;max-width:100%;overflow:visible}
-#area .areaInk{display:block;position:absolute;top:0;left:0;height:1.09em;width:auto;max-width:100%;object-fit:contain;object-position:left center;filter:drop-shadow(0 1px 3px #071d2e)}
+#area,#reel strong{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:0}
+
+/* Leave the student's legs and the entire bicycle visible while moving. */
+@media(pointer:fine) and (min-width:970px){
+ #vehicleUse{bottom:max(20px,2.8vh)}
+ #vehicleUse.holdingBike{left:auto;right:var(--pad);transform:none;bottom:calc(var(--pad) + 66px);height:39px;gap:7px;font-size:13px;padding:0 13px 0 7px}
+ #vehicleUse.holdingBike kbd{width:24px;height:24px;font-size:13px}
+ #vehicleUse.holdingBike svg{display:none}
+}
+#controls #bubble{background:#34263cdb;border-color:#ffd5e8a1;touch-action:none;-webkit-touch-callout:none}
+#controls #bubble svg{width:30px;height:30px;stroke-width:1.8;stroke:none}
+#controls #bubble:hover,#controls #bubble.charging{background:#6c3353;border-color:#ffd4de}
+#controls #bubble.charging{box-shadow:0 0 0 3px #ffb3cc61}
+#controls #bubble{position:relative}
+#controls #bubble span{position:absolute;bottom:-4px;right:-4px;font-size:10px;color:#ffe5ef;background:#42203a;line-height:15px;width:16px;border-radius:4px}
+#game.sighting{cursor:none}
+#game.sighting~#hud :is(#pairTalk,#talk,#academyUse,#vehicleUse,#rest,#board){visibility:hidden;pointer-events:none}
+#bubbleAim{position:absolute;inset:0;pointer-events:none;color:#ffa1c9;font:600 11px system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+#bubbleAim svg,#bubbleAim i,#bubbleAim output{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#bubbleAim svg{width:46px;height:46px;filter:drop-shadow(0 1px 2px #12212c70);transition:width .1s,height .1s}
+#bubbleAim.fired svg{width:55px;height:55px}
+#bubbleAim output{top:calc(50% + 35px);background:#102331aa;color:#fff;padding:2px 7px;border-radius:10px;line-height:1.28;white-space:nowrap}
+#bubbleAim.obstructed{color:#ffcb69}
+#bubbleAim.obstructed output{color:inherit}
+#bubbleAim i{width:9px;height:9px;background:currentColor;border-radius:50%;border:2px solid #442f27;box-shadow:0 0 0 1.5px #fff}
+#bubbleAim[hidden],#bubbleAim output:empty,#controls #bubble[hidden],.jx-inside #controls #bubble{display:none!important}
+@media(pointer:coarse){#controls #bubble span{display:none}}
+@media(max-height:510px){#bubbleAim svg{width:36px;height:36px}#bubbleAim output{top:calc(50% + 28px)}}
+
+/* Desktop has one-click access. The pause menu keeps the full entry on touch. */
+#panel #keyOverview{justify-content:flex-start;gap:10px;color:#fff6df;border-color:#ffe0975e;background:#f6d78912}
+#panel #keyOverview:hover{background:#ffdf8a22}
+#keyOverview svg{color:#ffdc8e}
+#keyOverview kbd{margin-left:auto;color:#ffedbe;border:1px solid #ffedbe70;border-radius:4px;padding:1px 7px;font:550 13px/18px system-ui}
+@media(max-width:830px),(pointer:coarse){#hud #quickKeys{display:none}}
+#panel .seasonRow>span{white-space:nowrap}
+#panel #seasons button{padding-inline:clamp(4px,1.55vw,8px)}

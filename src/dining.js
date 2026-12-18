@@ -1,12 +1,14 @@
+import {diningLink} from './taobei-link.js';
+import {replacedTaobeiFace,taobei,setBackDining} from './taobei-plan.js';
 import {northDiningPlaque} from './lettering.js';
-import {equipmentBanks,northServices} from './north-services.js';
+import {equipmentBanks,installDiningRoof} from './north-services.js';
 import * as T from 'three';
 
-// The four roofs are drawn in the coordinates of their front elevations.
+// The entrance frame and roof survey are independent at Taoyuan North.
 // For each equipment bank: centre, width, number of rows. See flights
 // 361/1887, 1881, 1858 and 931/2043 in references/aerial.
 const halls={
-  桃园北食堂:[580.41,-227.11,.249,10.26,
+  桃园北食堂:[...taobei,10.26,
     equipmentBanks],
   桃园食堂:[606.9,-136.8,.063,10.26,
     [[-28,-29.9,19,13],[-6,-30,20,13],[14,-18.5,17,6],[14,-41.9,17,6],[30.4,-30,12,12]]],
@@ -18,7 +20,7 @@ const halls={
 export function diningSurfaces(name,p,ids,materials,surface,indices){
   const site=halls[name];if(!site)return indices;
   const [x,z,yaw]=site;
-  for(let i=0;i<ids.length;i++){
+  if(name!=='桃园北食堂')for(let i=0;i<ids.length;i++){
     const label=materials[ids[i]][0],y=p[3*i+1];
     const v=(p[i*3]-x)*Math.sin(yaw)+(p[i*3+2]-z)*Math.cos(yaw);
     if(/焦廷标馆红/.test(label)||name==='桃园食堂'&&/白色铝板/.test(label)&&v>1.17&&y<6.5||
@@ -28,9 +30,10 @@ export function diningSurfaces(name,p,ids,materials,surface,indices){
   let count=0;
   for(let i=0;i<indices.length;i+=3){
     if(/光伏/.test(materials[ids[indices[i]]][0]))continue;
-    if(name==='桃园北食堂'&&ids[indices[i]]===63&&p[indices[i]*3+1]>10.25)continue;
+    if(name==='桃园北食堂'&&replacedTaobeiFace(p,indices,i,ids[indices[i]]))continue;
     for(let k=0;k<3;k++)indices[count++]=indices[i+k];
   }
+  if(name==='桃园北食堂')setBackDining(p,ids);
   return indices.subarray(0,count);
 }
 
@@ -40,47 +43,14 @@ export function dining(ctx){
   const stats=scene.userData.halls={};
   type('食堂屋面',new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.65}),525);
   type('食堂排风',new T.CylinderGeometry(.5,.5,1,12),new T.MeshStandardMaterial({metalness:.25,roughness:.47}),320);
-  for(const [name,[x,z,a,roof,banks]] of Object.entries(halls)){
-    const f=frame(x,z,a),pt=f.point,report=stats[name]={banks:banks.length,rows:0,vents:0};
+  diningLink(ctx);
+  for(const [name,[x,z,a,,banks]] of Object.entries(halls)){
+    const f=frame(x,z,a),pt=f.point;
+    const report=stats[name]={banks:banks.length,rows:0,vents:0};
     const piece=(u,y,v,w,h,d,tint=white,key='食堂屋面',yaw=a)=>put(key,pt(u,y,v),yaw,w,h,d,tint);
     const lamp=(u,y,v,w,d)=>piece(u,y,v,w,.048,d,0xffe8bd,'灯');
-    function rack(u,v,w,n){
-      const pitch=3.28;
-      const q=new T.Quaternion().setFromEuler(new T.Euler(.21,a,0,'YXZ'));
-      piece(u,roof+.058,v,w+.32,.083,n*pitch-.27,0x61686d);
-      for(let i=0;i<n;i++){
-        const z=v+(i-(n-1)*.5)*pitch;
-        piece(u,roof+.37,z-.76,w-.4,.52,.092,grey);
-        piece(u,roof+.17,z+.84,w-.4,.164,.081,grey);
-        piece(u,roof+.462,z,w,.106,2.87,i%3===0?0x40587a:0x4b6181,'光伏组件',q);
-        report.rows++;
-      }
-    }
-    function exhaust(u,v,n,step=3.11){
-      const length=(n-1)*step;
-      piece(u,roof+.38,v,length+2,.71,1.72,grey);
-      piece(u,roof+.81,v,length+2.21,.17,1.89,stone);
-      for(let i=0;i<n;i++){
-        const k=u-length/2+i*step;
-        piece(k,roof+1.43,v,1.35,1.12,1.27,0xadb9bb);
-        piece(k,roof+2.06,v,1.48,.16,1.4,white);
-        piece(k,roof+2.24,v,1.12,.32,1.12,grey,'食堂排风');
-        piece(k,roof+2.42,v,1.06,.07,1.06,steel,'食堂排风');
-        piece(k,roof+2.49,v,.38,.112,.38,grey,'食堂排风');
-        for(let j=-1;j<=1;j++)piece(k,roof+1.43+j*.192,v+.646,1.12,.062,.043,steel);
-        report.vents++;
-      }
-    }
-    function skylight(u,v,w,d){
-      piece(u,roof+.54,v,w+.35,1,d+.21,stone);
-      piece(u,roof+1.07,v,w,.136,d,0x7596a3);
-      const n=Math.ceil(w/1.95),m=Math.ceil(d/2.63);
-      for(let j=0;j<=n;j++)piece(u+w*(j/n-.5),roof+1.186,v,.097,.125,d,white);
-      for(let j=0;j<=m;j++)piece(u,roof+1.175,v+d*(j/m-.5),w,.117,.11,white);
-    }
-    for(const bank of banks)rack(...bank);
+    installDiningRoof(ctx,name,halls[name],report);
     if(name==='桃园北食堂'){
-      northServices({piece,roof,exhaust,skylight,report});
       // The red end wall meets a two-storey slit of opening windows.
       piece(-25.41,5.17,-.739,1.16,9.77,.16,0x212a2c);
       for(let i=0;i<7;i++){
@@ -101,9 +71,6 @@ export function dining(ctx){
       lamp(-28.37,3.565,-.569,3.42,.087);
       for(const side of [-1,1])lamp(side*5.7,4.38,-1.04,9.8,.131);
     }else if(name==='桃园食堂'){
-      skylight(14,-30.18,16.52,2.53);
-      skylight(-29.15,-53.43,12.11,4.35);
-      exhaust(-6,-53.31,5);exhaust(15,-53.59,5);
       for(const s of [-1,1]){
         const k=s*17.88;
         piece(k,4.61,-1.56,1.11,9.19,5.52,stone);
@@ -117,8 +84,6 @@ export function dining(ctx){
       for(let i=-5;i<=5;i++)piece(i*3.24,9.65,.408,.043,.61,.056,grey,'构件');
       piece(0,4.064,1.196,35.78,.179,.395,0x6d8084);
     }else if(name==='梅园食堂'){
-      skylight(9,-23,9.1,6.41);skylight(-24,-39,11,3.22);
-      exhaust(9,-31,5);exhaust(-11,-11.56,4);
       for(const s of [-1,1]){
         piece(s*10.14,4.17,-1.08,1.34,7.99,2.46,white);
         solidBox(f,s*10.14,4.17,-1.08,1.34,7.99,2.46);
@@ -131,8 +96,6 @@ export function dining(ctx){
       lamp(0,7.79,1,19.64,.128);
       piece(0,3.64,.12,20.7,.114,.45,0x908369);
     }else{
-      skylight(-25.04,-29.78,2.92,22.8);skylight(11,-8.93,11.46,2.69);
-      exhaust(-12,-55.52,6);exhaust(9,-55.52,5);
       for(const k of [-19,-6.47,6.47,19]){
         piece(k,4.82,-3.72,1.07,9.48,1.79);
         piece(k,4.81,-2.77,.88,9.52,.16,stone);

@@ -120,17 +120,20 @@ export const stoneworkGLSL=`
   vec2 edge=.5-abs(fract(block)-.5);
   vec2 width=max(fwidth(block),vec2(.0001));
   vec2 groove=1.-smoothstep(vec2(.002),.006+.68*width,edge);
+  // Ease out sub-pixel seams. The forecourt photograph already contains
+  // a pattern of pavers at a different scale.
+  if(floorTile)groove*=.49*(1.-smoothstep(vec2(.009),vec2(.062),width));
   float joint=(formed||plaster)?0.:max(groove.x,groove.y);
   float tint=hash2(floor(block))-.5;
   float local=1.-smoothstep(26.,146.,eye);
   float staining=noise2(wall*vec2(4.,.37))-.5;
   vec3 pigment=mix(vec3(1.),coat.albedo,(floorTile?.48:base?.93:.75)*(.55+.45*local));
-  diffuseColor.rgb*=pigment*(1.-.23*joint*local+(formed||plaster?0.:.105*tint));
+  diffuseColor.rgb*=pigment*(1.-.23*joint*local+(formed||plaster?0.:(floorTile?.055:.105)*tint));
   if(!floorTile){
     float foot=exp(-max(wp.y,0.)*.94);
     diffuseColor.rgb*=1.-(.06+.11*foot)*staining-.235*foot;
     diffuseColor.rgb*=mix(vec3(1.),vec3(.93,.947,.97),wet*(.45+.55*foot));
   }else diffuseColor.rgb*=.92;
-  finishSlope=coat.slope*local;
+  finishSlope=coat.slope*local*(floorTile?.51:1.);
   finishRoughness=mix(clamp(.39+coat.roughness*.49,.42,.93),floorTile?.31:.54,wet);
 `;

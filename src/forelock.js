@@ -10,6 +10,13 @@ const basis=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-3*c+d-a)));
 export function forelock(surface,lock,male){
   const cx=male?470:475,cy=male?654:660,rx=male?113:120;
   const point=(x,y,relief=0)=>{
+    // A shallow part over the brow, with the tips clear of the eyebrows.
+    if(!male){
+      const fringe=smoothstep(y,166,399),fan=x-537;
+      const arcBias=Math.exp(-((fan/115)**2));
+      y-=fringe*(7+3*arcBias)*(1-smoothstep(abs(x-480),131,230));
+      x+=fringe*(fan<0?-9:5)*arcBias;
+    }
     const px=(cx-x)/2.43,py=(cy-y)/2.43-42;
     const b=1-(px/rx)**2-((py-82)/(male?133:138))**2;
     const arc=b>.18?sqrt(b):max(.08,.42426+(b-.18)*.925);
@@ -62,7 +69,7 @@ export function softFringe(surface,lock){
   blade(3,3,[507,145,529,170,5],[410,213,470,244,6],[320,325,350,352,5],
     [257,392,279,393,4],[205,434,205,434,3]);
   // Central S lock, the curved cut-out below it and the loose strand beside it.
-  blade(3,5,[538,100,553,122,8],[490,167,553,188,11],[460,247,540,255,13],
+  blade(3,5,[538,100,553,122,8],[486,167,553,188,11],[461,247,540,255,13],
     [438,312,504,319,13],[438,368,464,367,12],[445,407,454,406,12],[465,443,465,443,10]);
   blade(3,2.3,[524,164,542,173,7],[462,227,494,237,10],[418,300,436,321,11],
     [408,344,415,356,10],[415,382,420,382,10],[430,411,430,411,9]);

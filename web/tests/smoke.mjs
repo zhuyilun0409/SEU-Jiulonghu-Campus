@@ -31,7 +31,7 @@ try{
    assert(await p.evaluate(([id,x,y])=>document.querySelector(id)?.contains(document.elementFromPoint(x,y)),[id,x,y]),id+' is covered');
  };
  const checkHUD=async name=>{
-   for(const id of ['#radar','#quest','#pause','#stick','#bike','#skate','#jump','#blink','#shoot','#flight'])await visible(id);
+   for(const id of ['#radar','#quest','#pause','#stick','#bike','#skate','#jump','#blink','#shoot','#flight','#bubble'])await visible(id);
    const issues=await p.evaluate(()=>[...document.querySelectorAll('#hud button')].filter(b=>{
       const r=b.getBoundingClientRect();return r.width>0&&(r.left<0||r.right>innerWidth+1||r.top<0||r.bottom>innerHeight+1);
    }).map(b=>b.id));
@@ -57,11 +57,30 @@ try{
    await shot('cover');
    await tap('#nextScene');await until(()=>document.querySelector('#captionPlace').textContent.includes('九曲桥'));
    await tap('#prevScene');await until(()=>document.querySelector('#captionPlace').textContent.includes('图书馆'));
+   await visible('#coverSettings');await tap('#coverSettings');assert(await p.isVisible('#settingsDialog'));
+   await tap('[data-scene=air]');await shot('key-guide');
+   assert.equal(await p.locator('[data-code=Space] small').textContent(),'上升');
+   await tap('#typeTab');
+   assert(await p.isVisible('[data-type=kai][aria-pressed=true]'));
+   assert.equal(await p.getAttribute('html','data-typeface'),'kai');
+   await tap('[data-type=round]');
+   await tap('#displayTab');assert(await p.isDisabled('[data-option=quality][data-value="2"]'));
+   await tap('[data-option=sound]');await tap('#closeSettings');
    await tap('#how');await tap('#keyTab');assert(await p.isVisible('#keyCopy'));await tap('#touchTab');await tap('#gotIt');
    assert.equal(binary.length,0,'Only the cover should download before launch');
    await launch();assert(binary.length>0);
    console.log('First load',new Set(binary).size,'game files');
    await shot('library');
+   assert(await p.evaluate(()=>qa.state.sound===false));
+   await tap('#pause');await tap('#keyOverview');await tap('[data-scene=car]');
+   assert.equal(await p.locator('[data-code=Space] small').textContent(),'刹车');
+   await tap('#typeTab');
+   assert(await p.isVisible('[data-type=round][aria-pressed=true]'));
+   await tap('[data-type=kai]');
+   assert.equal(await p.getAttribute('html','data-typeface'),'kai');
+   await tap('#displayTab');await tap('[data-option=sound]');await tap('#closeSettings');
+   assert(await p.evaluate(()=>qa.state.sound&&document.getElementById('panel').open));
+   await tap('#panel .top .close');
    for(const [w,h]of [[390,844],[320,568],[568,320],[844,390],[768,1024]]){
      await resize(w,h);await shot('hud-'+w);await checkHUD('HUD at '+w);
    }

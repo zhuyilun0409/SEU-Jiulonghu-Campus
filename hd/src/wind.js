@@ -32,7 +32,15 @@ export function windShader(shader,light,instanced){
 
 export function canopyDepth(light,instanced){
   const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
-  depth.onBeforeCompile=shader=>windShader(shader,light,instanced);
+  depth.onBeforeCompile=shader=>{
+    windShader(shader,light,instanced);
+    if(!instanced){
+      // Recess just the shadow caster for shallow paving slabs. At sunset
+      // the PCF footprint can straddle both sides of the same stone.
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nif(surface==1.&&position.y<1.6)transformed.y-=.11;');
+    }
+  };
   depth.customProgramCacheKey=()=>instanced?'crown':'forest';
   return depth;
 }

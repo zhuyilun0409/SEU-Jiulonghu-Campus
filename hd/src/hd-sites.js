@@ -1,5 +1,5 @@
 import * as T from 'three';
-import R from '@dimforge/rapier3d-compat';
+import {taobei} from '../../src/taobei-plan.js';
 import {title,brush,sans,roman,fan} from './lettering.js';
 
 export function signboard(ctx,name,f,x,y,z,w,h,res,draw,pitch=0,glow=.4){
@@ -44,29 +44,12 @@ function cafeMenu(g,w,h){
  g.fillStyle='#e7b067';g.font='italic 26px '+roman;g.fillText('Bon appétit',w/2,h-58);
 }
 export function diningDetails(ctx){
- const {put,solid,world,frame,random}=ctx;
- const f=frame(580.41,-227.11,.249);
+ const {put,solid,frame,random}=ctx;
+ const f=frame(...taobei);
  put('portico',f,0,0,0,0,149);
- const pivot=f.abs(.65,0,-5.04),flight=frame(pivot.x,pivot.z,f.a+Math.PI/2);
- const stairWidth=.82;
- put('cafeSteps',flight,0,0,0,0,390,[stairWidth,1,1]);
  put('pavingCourt',f,0,0,0,0,127);
  for(const u of [-22,-20,-18,-12,-6,-4,-2,0,2,4,6,12,14,16,18]){
   put('bistroDoor',f,u,0,-4.04,0,72);
- }
- const rise=(4.915-.167)/28;
- for(let i=0;i<28;i++){
-  const top=.167+(i+1)*rise;
-   solid(flight,-9.01*stairWidth,(top+.12)/2,1.04+(27.5-i)*.277,4.94*stairWidth,top-.12,.277);
- }
- solid(flight,-9.01*stairWidth,4.825,-1.01,5.47*stairWidth,.18,4.1);
- solid(flight,-9.01*stairWidth,5.389,-3.01,4.85*stairWidth,.942,.062);
- solid(f,1.5,7.623,4.783,23.7,5.683,.31);
- // Handrails follow exactly the same pitch as the staircase mesh.
- for(const d of [-1,1]){
-   const p=flight.abs((-9.01+d*2.432)*stairWidth,3.05,4.90);
-   const q=new T.Quaternion().setFromEuler(new T.Euler(Math.atan2(rise,.277),flight.a,0,'YXZ'));
-   world.createCollider(R.ColliderDesc.cuboid(.044,.564,4.61).setTranslation(p.x,p.y,p.z).setRotation(q));
  }
  const places=[[-19.45,9.87],[4.86,11.36],[11.49,11.36],[-13.57,15.21],[17.84,6.12]];
  for(const [j,[x,z]] of places.entries()){
@@ -80,7 +63,7 @@ export function diningDetails(ctx){
  }
  // An angled chalkboard, independent of the game's interaction prompts.
  const pos=f.abs(-11.766,0,2.728);
- const g=frame(pos.x,pos.z,.249-.29);
+ const g=frame(pos.x,pos.z,taobei[2]-.29);
  put('cafeBoard',g,0,0,0,0,62);
  solid(g,0,.888,0,1.04,1.44,.648);
  signboard(ctx,'桃北 · 今日小食',g,0,1.084,.219,.802,1.16,512,cafeMenu,-.211);

@@ -138,12 +138,13 @@ export function waterSpray(scene,motion,level){
   sheet.frustumCulled=spray.frustumCulled=false;
   sheet.renderOrder=5;spray.renderOrder=6;
   root.add(sheet,spray);root.visible=false;scene.add(root);
-  return luminosity=>{
+  return (luminosity,parent=scene,surface=level)=>{
+    if(root.parent!==parent)parent.add(root);
     const {x,y,z:age,w:energy}=motion.impact.value;
     root.visible=energy>0&&age<1.61;
     if(!root.visible)return;
     day.value=luminosity;
-    root.position.set(x,level,y);
+    root.position.set(x,surface,y);
     sheet.visible=age<.86;
     droplets.instanceCount=Math.min(seeds.length/4,Math.round(214+energy*566));
   };

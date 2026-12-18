@@ -1,5 +1,15 @@
+import {diningLinkShell} from './taobei-link.js';
+import {surveyCars} from './vehicle-lots.js';
 import {phone,lightMode} from './web-bridge.js';
 import {travelDetail} from './travel-detail.js';
+import {reshapeCourt} from './library-plan.js';
+import {office,officeTrees} from './office-plan.js';
+import {administration} from './administration.js';
+import {galleryFootprint,adjustPond,pondTrees} from './east-bank.js';
+import {restorePavilion,pavilionPaths} from './pavilion-lawn.js';
+import {fountain} from './fountain.js';
+import {librarySquare} from './library-square.js';
+import {libraryFinish} from './library-facade.js';
 import {plazaRamps} from './plaza-ramps.js';
 import {leavesGLSL,coatGLSL} from './season.js';
 import {windowRecess} from './window-recess.js';
@@ -89,13 +99,28 @@ function sceneryMaterial() {
           if(kind==1.&&abs(axis.x)<95.&&axis.y>61.&&axis.y<134.&&roofBlend>.95){
             vec3 brick=texture2D(libraryPaving,axis/vec2(3.1,2.2)).rgb;
             float edging=smoothstep(.43,.48,abs(fract(axis.x/12.)-.5));
-            diffuseColor.rgb=mix(diffuseColor.rgb,brick*.94,.74*(1.-edging));
+            float inset=1.-edging;
+            vec3 slab=mix(vec3(dot(brick,vec3(.21,.72,.07))),brick,.84);
+            diffuseColor.rgb=mix(diffuseColor.rgb,slab*.94,.52*inset);
+            finishSlope*=1.-.61*inset;
           }
         }else if(kind==3.){
           float n=noise2(p*.17)*.34+noise2(p*2.2)*.12;
           float stripe=.032*sin(dot(p,vec2(1.2,.35)));
           float turf=noise2(p*.066)+.24*noise2(p*.74)+.11*noise2(p*5.);
           vec3 meadow=mix(vec3(.51,.66,.69),vec3(1.23,.91,.73),smoothstep(.44,1.11,turf));
+          // Reduce the coarse gold/green mottling only on the fan-shaped lawn.
+          float fan=step(157.,axis.y)*(1.-smoothstep(.963,1.013,length((axis-vec2(-2.5,153.))/vec2(254.,229.))));
+          float sweep=length((axis-vec2(-2.42,141.))*vec2(.97,1.));
+          float cut=.029*sin(sweep*1.47+.28*turf)+.018*sin(sweep*.245+.47*turf);
+          meadow=mix(meadow,vec3(.884,.863,.762)+.29*(meadow-vec3(.87,.83,.73))+cut,fan);
+          stripe*=1.-.59*fan;
+          // One continuous lawn across the clipped walk and the old pavilion base.
+          if(axis.y< -247.46&&axis.y> -349.5&&abs(axis.x+1.6)<33.02){
+            diffuseColor.rgb=vec3(.249,.381,.106);
+            meadow=mix(vec3(.941,.918,.834),meadow,.32);
+            stripe*=.42;
+          }
           float field=gust(p,t);
           diffuseColor.rgb*=meadow*(.65+n+.34*grain+stripe+.065*field)*(1.-.23*wet);
           vec2 turfUV=p/vec2(6.8,4.3);
@@ -185,6 +210,7 @@ function sceneryMaterial() {
         }else{
           diffuseColor.rgb*=.96+.14*grain;
         }
+        ${libraryFinish}
         if(snowPack>0.&&kind!=4.&&kind!=5.&&kind!=6.&&kind!=11.)
           diffuseColor.rgb=powder(diffuseColor.rgb,wp,face.y,kind,exposureSky);
         if(day<.999){
@@ -292,7 +318,7 @@ export async function loadCampus(scene,world,camera,renderer) {
     group++;
     const sky=new Uint8Array(skyBytes,vertex,count);
     vertex+=count;
-    if(name.endsWith(' | 金属字')||name==='环岛花坛')continue;
+    if(name.endsWith(' | 金属字')||name===galleryFootprint||name===office||name==='环岛花坛'||diningLinkShell(name,lo))continue;
     if(name===lab){
       const {geo,collider}=engineering();
       cladding.add(name,category,geo);
@@ -321,12 +347,20 @@ export async function loadCampus(scene,world,camera,renderer) {
       }
       if(category===12&&/锈铜|铜脊|古铜|赤陶|格栅/.test(data.materials[ids[i]][0]))surface[i]=10;
       if(category===1&&data.materials[ids[i]][0]==='Grove')surface[i]=3;
+      if(name==='桥面'&&p[3*i]>176&&p[3*i]<201&&p[3*i+2]>8&&p[3*i+2]<23&&p[3*i+1]>.29)
+        color.set([138,56,39],i*3);
+      if(name==='校园绿地 | 岸线'&&p[3*i]>147&&p[3*i]<212&&p[3*i+2]>8&&p[3*i+2]<112&&data.materials[ids[i]][0]==='Bank')
+        color.set([67,84,26],i*3);
       if(name.startsWith('南大门')&&data.materials[ids[i]][0]==='Stone'){
         surface[i]=7;color.set([172,173,171],i*3);
       }
       if(data.materials[ids[i]][0]==='精修 · 红花'){
         surface[i]=6;color.set([18,43,9],i*3);
       }
+    }
+    if(name==='停车场 | 车辆点景'){
+      surveyCars(scene,p,ids,data.materials);
+      continue;
     }
     if(category===5||category===6)residence(dorms,name,p,ids,data.materials,color,surface);
     if(category===6)original=diningSurfaces(name,p,ids,data.materials,surface,original);
@@ -341,10 +375,15 @@ export async function loadCampus(scene,world,camera,renderer) {
       original=original.subarray(0,j);
     }
     let indices=openArcade(name,p,plazaIndices(name,fieldIndex(name,original,ids,data.materials,p),surface));
+    indices=reshapeCourt(name,p,indices);
+    indices=adjustPond(name,p,indices);
+    if(category===9)pondTrees(p,ids,data.materials);
+    if(name==='林带 04 · 02')officeTrees(p,ids,data.materials);
     if(category===9)transplant(p,ids,data.materials);
     if(name==="游泳馆")trimLights.pool(p,ids,data.materials);
     if(name==="图书馆 · 双庭屋面及金属阵列")indices=libraryStructure(indices,p,ids);
-    if(name==="步道与自行车道")indices=keepPaths(p,indices);
+    if(name==="步道与自行车道")indices=pavilionPaths(p,keepPaths(p,indices));
+    if(category===12)indices=restorePavilion(name,p,ids,data.materials,indices);
     if(name==="桥面"||name.includes("跨水桥梁"))indices=keepOtherBridges(p,indices);
     indices=planting.sample(name,category,p,ids,styles,data.materials,indices,cladding.fronts)??indices;
     const geo=new T.BufferGeometry();
@@ -387,6 +426,7 @@ export async function loadCampus(scene,world,camera,renderer) {
   }
   if(phone)await phone.stage('连接九曲桥和湖岸',.855);
   libraryRoof(scene,world,light,planting);
+  const updateOffice=administration(scene,world,light,planting,new Uint8Array(grassBytes));
   buildCrossing(scene,world,light,planting,trimLights);
   buildTrails(scene,world,light);
   if(phone)await phone.stage('布置图书馆广场',.864);
@@ -396,6 +436,8 @@ export async function loadCampus(scene,world,camera,renderer) {
   const seats=[];
   if(phone)await phone.stage('布置图书馆和湖岸',.873);
   const updateSites=await photoSites(scene,world,light,seats);
+  const updateFountain=fountain(scene,world,light,null,rng(1902));
+  const updateCourt=librarySquare(scene,world,light,planting,seats);
   if(phone)await phone.stage('挂起校名和馆名',.884);
   const updateSpring=spring(scene,world,light,rng(3207));
   inscription(scene,light);
@@ -430,6 +472,9 @@ export async function loadCampus(scene,world,camera,renderer) {
     grass(position,quality);
     cladding.update(position,quality,factor);
     updateSites(position,quality);
+    updateCourt(position,quality);
+    updateOffice(position,quality,range);
+    updateFountain(position,quality);
     updateSpring(position,quality);
     glass.update(quality);
     for(const {mesh,category,sphere} of chunks){

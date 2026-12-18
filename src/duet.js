@@ -1,7 +1,8 @@
+import {namesFor} from './identity.js';
 import cards from '../assets/duet.json' with {type:'json'};
 // The two protagonists have a shared story clock and a two-sided diary.
 // A remembered moment has one key for both points of view.
-export const names={male:'松风',female:'南枝'};
+
 export const opposite=g=>g==='female'?'male':'female';
 export const scenesForTwo=[
   {id:'steps',label:'图书馆的第一张合照',place:'李文正图书馆',hour:16.6,need:0,
@@ -60,6 +61,7 @@ export function topic(term){
 }
 const threshold=45;
 export function duetUI(ctx,partner,ui){
+  const names=namesFor(ctx.state.profile);
   const {state,save,sounds}=ctx,{name,other,stamp,visit,near,call,meet,location,marker}=partner;
   const {say,open,close,book,point,talk}=ui,pair=state.pair;
   const end=()=>{talk.close();book.close()};
@@ -96,7 +98,7 @@ export function duetUI(ctx,partner,ui){
     function decide(which){
       pair.relation=which;
       stamp('heart:'+which,which==='love'?'说出了那句喜欢，决定在一起':'约好做很久很久的朋友');sounds.success();save();
-      sayTo('松风  ×  南枝　·　'+relation(pair),which==='love'?'“还记得报到那天吗？那时候，我连你的名字都要对着班级名单找。”':'“那就说好了。好朋友也要一起回来，在同一棵树下再拍一张。”',[['记下今天',journal],['再走一会儿',close]]);
+      sayTo(names.male+'  ×  '+names.female+'　·　'+relation(pair),which==='love'?'“还记得报到那天吗？那时候，我连你的名字都要对着班级名单找。”':'“那就说好了。好朋友也要一起回来，在同一棵树下再拍一张。”',[['记下今天',journal],['再走一会儿',close]]);
     }
   }
   function dates(){end();open(3);showDates()}
@@ -121,7 +123,7 @@ export function duetUI(ctx,partner,ui){
     const m=pair.log.find(m=>m.id==='date:'+d.id);if(!m)return;
     reset();heading(d.label);
     const card=add(entry,'figure','','keepsake');
-    const img=add(card,'img','');img.src=cards[d.id];img.alt=d.place+' · 松风与南枝';
+    const img=add(card,'img','');img.src=cards[d.id];img.alt=d.place+' · '+names.male+'与'+names.female;
     add(card,'figcaption',m.line);
     small(m.when+'　 /　 '+d.place+'　 /　 '+names[m.by]+' 记');
     const reply=d.answers.find(v=>v[2]===m.line)?.[1];
@@ -129,7 +131,7 @@ export function duetUI(ctx,partner,ui){
     const savePhoto=()=>{
       const pic=cards[d.id],native=window.webkit?.messageHandlers?.campus;
       if(native)native.postMessage({type:'photo',data:pic.split(',')[1]});
-      else{const a=document.createElement('a');a.href=pic;a.download='松风和南枝-'+d.place+'.jpg';a.click()}
+      else{const a=document.createElement('a');a.href=pic;a.download=names.male+'和'+names.female+'-'+d.place+'.jpg';a.click()}
       sounds.shutter();
     };
     choices(entry,[['返回相册',album],['保存合照',savePhoto],['再次赴约',()=>{if(meet(d))end()}]]);
@@ -173,7 +175,7 @@ export function duetUI(ctx,partner,ui){
     pages=components;tools=items;
     const {banner,row,heading,small,note,strip,reset}=pages,{add,choices,entry}=tools;
     const score=affection(pair);
-    banner('JH01　/　同行手记','松风　×　南枝',relation(pair)+'　·　好感 '+score+' / 100',1);
+    banner('JH01　/　同行手记',names.male+'　×　'+names.female,relation(pair)+'　·　好感 '+score+' / 100',1);
     const rail=add(entry,'div','','feeling');add(rail,'span','').style.width=score+'%';
     heading(other()+'　·　'+location());
     const pending=scenesForTwo.find(d=>d.id===pair.invite);
@@ -189,8 +191,8 @@ export function duetUI(ctx,partner,ui){
     const list=add(entry,'div','');
     function memories(filter=0){
       list.replaceChildren();
-      const tabs=strip(['共同回忆','松风视角','南枝视角'],filter,memories);list.append(tabs);
-      const seen=pair.log.filter(m=>filter===0||names[m.by]===names[filter===1?'male':'female']);
+      const tabs=strip(['共同回忆',names.male+'视角',names.female+'视角'],filter,memories);tabs.classList.add('perspectives');list.append(tabs);
+      const seen=pair.log.filter(m=>filter===0||m.by===(filter===1?'male':'female'));
       if(!seen.length)add(list,'div','这一页还是空的。先说声你好吧。','aside');
       for(const m of [...seen].reverse()){
         const item=add(list,'div','','memory');add(item,'small',m.when+'　/　'+names[m.by]+(m.gain?'　好感 +'+m.gain:''));add(item,'div',m.line);

@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {carPark,cycleOutline} from './parked.js';
+import {addVehicle} from './vehicle-lots.js';
+import {carPark} from './parked.js';
 
 // All courts use the local axes of their actual buildings. The additional
 // random stream must not move trees, parked cycles or pedestrians elsewhere.
@@ -31,10 +32,10 @@ export function nursery(ctx,seed){
       const s=f.point(u-w*.5+i+1,0,v);planting.shade(s.x,s.z,1.25+d*.39);
     }
   }
-  function tree(f,u,v,height,rad,min=3.4,y=.012){
+  function tree(f,u,v,height,rad,min=3.4,y=.012,leaves){
     const p=f.point(u,y,v);
     if(planting.trunks.some(([x,,z])=>(p.x-x)**2+(p.z-z)**2<min*min))return false;
-    const tint=clump[Math.floor(clump.length*rand())];
+    const tint=leaves??clump[Math.floor(clump.length*rand())];
     planting.trunks.push([p.x,y,p.z,height,rad,tint,.022*height]);
     planting.shade(p.x,p.z,rad*1.38);
     put('行道树干',f.point(u,y+.313*height,v),f.yaw,height*.022,height*.648,height*.022,0x645347);
@@ -109,15 +110,11 @@ export function libraryGardens(ctx){
     solidBox(f,x,.075,z,5.874,.164,2.216);
     for(const side of [-1,1])detail(f,x+side*2.895,.169,z,.053,.019,2.162,0xece8df);
   }
-  // On the compact edition, the long-range silhouette is also the near bicycle.
-  if(!ctx.highDetail){
-    ctx.type('车架',cycleOutline(),new T.MeshStandardMaterial({vertexColors:true,roughness:.57}),518);
-    for(const [x,z,side] of libraryCycleRows){
-      solidBox(f,x,.633,z,5.62,.91,1.959);
-      for(let i=0;i<8;i++){
-        if((i+Math.round(x))%4===0)continue;
-        put('车架',f.point(x+(i-3.5)*.672,.179,z),f.yaw+(side<0?0:Math.PI),.96,.96,.96,i%5===0?0xf9a37b:0xe8f8ff);
-      }
+  if(!ctx.highDetail)for(const [x,z,side] of libraryCycleRows){
+    for(let i=0;i<8;i++){
+      if((i+Math.round(x))%4===0)continue;
+      const p=f.point(x+(i-3.5)*.672,.168,z);
+      addVehicle(ctx.scene,'bike',p,f.yaw+(side<0?Math.PI:0),i%5===0?0xd97b46:0x3799b7);
     }
   }
   const car=carPark(ctx,rand);

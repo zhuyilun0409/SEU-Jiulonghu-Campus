@@ -6,14 +6,15 @@ import {looseHair,comb} from './loose-hair.js';
 import {shortCut} from './portrait-hair.js';
 import {pivot} from './student-geometry.js';
 import {throat} from './student-neck.js';
-import girlBytes from '../assets/portrait-female.glb.gz';
+import scholarBytes from '../assets/portrait-female.glb.gz';
+import girlBytes from '../assets/portrait-heroine.glb.gz';
 import boyBytes from '../assets/portrait-male.glb.gz';
 import plum from '../assets/hair-female.json';
 import indigo from '../assets/hair-male.json';
 import fabric from '../assets/student-jacket.json';
 
-let scholarBase,studentTextures;
-// Take a neutral copy before attaching the player's skeleton, hair and gaze.
+let scholarBase,scholarTask,studentTextures;
+// Keep the original neutral face for classmates, independent of the player.
 export function scholarPortrait(){
   const copy=scholarBase.clone(true);
   copy.traverse(o=>{
@@ -34,11 +35,32 @@ export async function loadLook(){
       return tex;
     }));
   }
+  scholarTask??=loadPortrait(scholarBytes,false,true).then(p=>{scholarBase=p.scene});
   const [girl,boy,[jacket,plumSheen,blueSheen]]=await Promise.all([
-    loadPortrait(girlBytes,false,true),loadPortrait(boyBytes,false,true),studentTextures
+    loadPortrait(girlBytes,false,true,true),loadPortrait(boyBytes,false,true),studentTextures,scholarTask
   ]);
-  scholarBase??=girl.scene.clone(true);
   return {girl,boy,faces:[...girl.faces,...boy.faces],jacket,plumSheen,blueSheen};
+}
+
+// Keep ease over the moving thighs and less fabric under the arms. Work in
+// bind space once, retaining the artist's bone weights, creases and UV seams.
+function giveClearance(mesh,top){
+  const p=mesh.attributes.position,s=T.MathUtils.smoothstep;
+  for(const j of new Set(mesh.index.array)){
+    const x=p.getX(j),ax=Math.abs(x),y=p.getY(j),z=p.getZ(j);
+    if(top){
+      const waist=s(ax,.074,.166)*(1-s(ax,.176,.231))*s(y,.9,1.084)*(1-s(y,1.221,1.309));
+      const underarm=s(ax,.209,.322)*(1-s(ax,.436,.563))*s(1.39-y,.005,.088);
+      // Turn the two front panels up over the seated thigh. Leave the
+      // centre, badge, drawstrings and the back length where they were.
+      const fold=s(-z,.034,.124)*s(ax,0,.078)*(1-s(y,1.02,1.21))*s(y,.872,.97);
+      const hem=z<0?.11*(1-s(y,.878,1.004)):0;
+      p.setXYZ(j,x-Math.sign(x)*.024*waist,y+.03*underarm+.054*fold,z*(1+hem));
+    }else{
+      const tuck=s(y,.871,.98),front=z<0?.174*s(y,.773,.873):0;
+      p.setXYZ(j,x*(1-.14*tuck),y,z*(1-front)*(1-.28*tuck));
+    }
+  }
 }
 
 // Share the tailored bind meshes, never a skeleton or expression.
@@ -67,6 +89,11 @@ function fit(original,name){
     }
     body=garment;
   }
+  if(name==='trousers')body=original.clone();
+  if(name==='sweater'||name==='trousers'){
+    giveClearance(body,name==='sweater');
+    giveClearance(geometry,name==='sweater');
+  }
   if(name==='skin'){
     const ids=geometry.index.array,keep=[];
     for(let i=0;i<ids.length;i+=3){
@@ -81,6 +108,24 @@ function fit(original,name){
   const pair={body,geometry};
   tailored.set(original,pair);
   return pair;
+}
+
+// Use a private expression rig and the same neck joint weights as the student.
+// The original guest and both protagonists keep their own meshes and poses.
+export function classmatePortrait(avatar){
+  const remove=[],faces=[],head=avatar.getObjectByName('J_Bip_C_Head');
+  let skin;
+  avatar.traverse(o=>{
+    if(!o.isSkinnedMesh)return;
+    if(o.morphTargetInfluences||o.material.name==='hair')remove.push(o);
+    if(o.material.name==='skin')skin=o;
+    if(['skin','sweater','trousers','shoes'].includes(o.material.name))o.geometry=fit(o.geometry,o.material.name).geometry;
+  });
+  for(const o of remove)o.removeFromParent();
+  throat(skin,true,skin.material);
+  const portrait=scholarPortrait();head.add(portrait);
+  portrait.traverse(o=>{if(o.morphTargetDictionary?.EYE_Close!==undefined)faces.push(o)});
+  return faces;
 }
 
 // Both appearances ride the same skeleton. Swapping the render meshes keeps
@@ -103,7 +148,6 @@ export function installLook(avatar,root,{girl:portrait,boy,jacket,plumSheen,blue
     const name=o.material.name,original=o.geometry;
     const {body,geometry}=fit(original,name);
     o.geometry=body;
-    if(name==='sweater')for(const line of male)if(line.geometry===original)line.geometry=body;
     const mat=paint(o.material);if(name==='sweater')mat.map=jacket;
     if(name==='trousers')mat.color.set(0xaaa5c2);
     if(name==='shoes')mat.color.set(0xffeddf);
@@ -111,7 +155,7 @@ export function installLook(avatar,root,{girl:portrait,boy,jacket,plumSheen,blue
       o.material=paint(o.material);
       male.push(throat(o,false,o.material));female.push(throat(o,true,mat));
     }
-    for(const style of name==='skin'?[mat]:[mat,outline]){
+    for(const style of name==='shoes'?[mat,outline]:[mat]){
       const layer=new T.SkinnedMesh(geometry,style);layer.bind(o.skeleton,o.bindMatrix);
       layer.frustumCulled=false;layer.castShadow=style===mat;layer.name='女主角 · '+name;
       o.parent.add(layer);female.push(layer);

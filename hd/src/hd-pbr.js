@@ -1,3 +1,4 @@
+import {taobeiRoof} from '../../src/taobei-plan.js';
 import {leavesGLSL,coatGLSL} from '../../src/season.js';
 import * as T from 'three';
 import {landingGLSL} from './landing.js';
@@ -165,7 +166,7 @@ export function faces(scene,stream,get){
    if(!table)return;
    const p=geo.attributes.position.array,ind=geo.index.array,sky=geo.attributes.skylight.array;
    const surface=geo.attributes.surface.array;
-   const axis=house?dorm.a:dining?.249:.063,cos=Math.cos(axis),sin=Math.sin(axis);
+   const axis=house?dorm.a:dining?taobeiRoof[2]:.063,cos=Math.cos(axis),sin=Math.sin(axis);
    // The roof survey runs after the HD faces have moved into material batches.
    if(house)geo.userData.roofIndex=ind;
    // The road shoulder and crossing builders must see every lane, including

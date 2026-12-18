@@ -1,3 +1,4 @@
+import {reflectScene} from './planar.js';
 import {compact} from './web-bridge.js';
 import {cloudGLSL} from './cloud-layer.js';
 import {surfaceMotion,wavesGLSL,overheadWaterGLSL} from './water-motion.js';
@@ -162,7 +163,7 @@ export function lake(scene,geo,light){
     skyState=sky;
     previousAngle.copy(camera.quaternion);previousEye.copy(camera.position);
     next=light.t.value+Math.max(interval,scene.userData.reflectionInterval);
-    render.call(this,renderer,scene,camera);
+    reflectScene(this,render,renderer,scene,camera);
   };
   function update(pos,time,quality){
     if(last.distanceToSquared(pos)>9){

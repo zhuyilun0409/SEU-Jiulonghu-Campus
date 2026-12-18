@@ -1,5 +1,6 @@
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
+#import "../../tools/HandsetPhotos.h"
 
 @interface Campus : NSObject <NSApplicationDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply, WKNavigationDelegate, NSWindowDelegate>
 @property NSWindow *window;
@@ -18,6 +19,7 @@
 - (BOOL)record:(NSString *)text {
     if (![text isKindOfClass:NSString.class] || text.length > 65536) return NO;
     NSData *data = [text dataUsingEncoding:NSUTF8StringEncoding];
+    if (!data || data.length > 65536) return NO;
     id json = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
     if (![json isKindOfClass:NSDictionary.class] || ![json[@"pos"] isKindOfClass:NSArray.class]) return NO;
     return [data writeToURL:self.saveURL options:NSDataWritingAtomic error:NULL];
@@ -33,6 +35,8 @@
     if ([body[@"type"] isEqual:@"save"]) {
         if (![self record:body[@"state"]]) [self notice:@"存档失败，请检查磁盘"];
         else if ([body[@"manual"] boolValue]) [self notice:@"进度已保存"];
+    } else if ([body[@"type"] isEqual:@"album"]) {
+        if (!WriteHandsetAlbum(self.store,body[@"items"])) [self notice:@"相册写入失败，仅保留在本次游戏中"];
     } else if ([body[@"type"] isEqual:@"photo"] && [body[@"data"] isKindOfClass:NSString.class]) {
         NSData *photo=[[NSData alloc] initWithBase64EncodedString:body[@"data"] options:0];
         NSString *name=[NSString stringWithFormat:@"九龙湖-%.0f.jpg",NSDate.date.timeIntervalSince1970*1000];
@@ -97,7 +101,7 @@
     if ([object isKindOfClass:NSDictionary.class]) {
         initial=[[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:object options:0 error:NULL] encoding:NSUTF8StringEncoding];
     }
-    NSString *setup=[NSString stringWithFormat:@"window.smokeTest=%@;window.offlineSave=%@;window.addEventListener('error',e=>window.bootError=e.message);",self.testing?@"true":@"false",initial];
+    NSString *setup=[NSString stringWithFormat:@"window.smokeTest=%@;window.offlineSave=%@;window.offlineAlbum=%@;window.addEventListener('error',e=>window.bootError=e.message);",self.testing?@"true":@"false",initial,ReadHandsetAlbum(self.store)];
     [cfg.userContentController addUserScript:[[WKUserScript alloc] initWithSource:setup injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
     NSRect area = NSScreen.mainScreen.visibleFrame;
     NSRect frame=NSMakeRect(0,0,MIN(1440,area.size.width*.89),MIN(900,area.size.height*.85));

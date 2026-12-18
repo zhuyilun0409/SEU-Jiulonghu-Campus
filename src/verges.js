@@ -1,5 +1,15 @@
 import {streetSurface} from './paving.js';
-const crossings=[[713,186,.063],[806,-20,.063],[666,-14,.063],[344,111,.035],
+import {axis,campusPoint} from './library-plan.js';
+// 1948 and 1987 show a pair of crossings at each garden mouth, with a
+// separate crossing of the avenue outside each row. Clip them to the road.
+function localCrossing(u,v,across=false){
+  const [x,,z]=campusPoint(u,0,v);
+  return [x,z,axis+(across?Math.PI/2:0)];
+}
+const gardenCrossings=[...[-40.76,37.04].flatMap(u=>[584.72,605.36].map(v=>localCrossing(u,v,true))),
+  ...[-48.31,44.55,-237.74,-251.86].map(u=>localCrossing(u,594.84)),
+  localCrossing(-40.74,663.21,true),localCrossing(-40.74,691.13,true)];
+const crossings=[...gardenCrossings,[713,186,.063],[806,-20,.063],[666,-14,.063],[344,111,.035],
     [-323,152,.063],[65,450,-1.508],[77,650,-1.508],[73,571,-1.508],
     [553,95,-1.508],[-510,141,-1.63],[529,430,-1.49],[147,587,.062],[-109,606,.062],
     [869,-48,-1.57],[-53,-175,-1.508],[725,-348,.07],[866,172,.02]];

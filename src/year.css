@@ -113,3 +113,14 @@ body:has(#episode[open][data-view]:not([data-view=""])) #hud{display:none!import
 #episode[data-view="lectern"] #message .choices button{border-radius:23px;padding:5px 16px;border:0;min-height:37px;font-size:14px}
 #episode[data-view="lectern"] #message .choices button:first-child{background:#ffffff19;color:#ffedcc}
 #episode[data-view="lectern"] #message .choices button:last-child{background:#f3e3c6;color:#203d36}
+
+/* Player-selected names and long school labels also appear on narrow screens. */
+#entry .weekStrip.perspectives button{white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding:6px 3px}
+#journalTitle,#speaker,#roleName,#entry .folio strong,#entry h3,#journal .choices button,#episode .choices button{overflow-wrap:anywhere}
+#entry .folio svg{right:0}
+#playerChoice{flex-shrink:0}
+#journal .top small{overflow-wrap:anywhere}
+@media(max-width:450px){
+  #journal .takeRole,#episode .takeRole{max-width:32%;white-space:normal;overflow-wrap:anywhere;min-height:32px;height:auto;padding:5px 7px}
+  #journal #journalTitle{font-size:19px}
+}

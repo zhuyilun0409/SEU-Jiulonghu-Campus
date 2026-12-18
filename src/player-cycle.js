@@ -19,24 +19,26 @@ export function playerCycle(parent,paint){
   const grips=[-1,1].map(s=>pivot(fork,s<0?'左握把':'右握把',s*.253,gripY-.766,gripZ+.447));
   const nodes={frame:p,front,rear,fork,crank:arm,leftPedal:pedals[0],rightPedal:pedals[1]};
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.414,metalness:.18});
-  if(!cached||cached.paint!==paint){
+  const frame=mat.clone();frame.color.setHex(paint);
+  if(!cached){
     p.updateMatrixWorld(true);
     const lists={};
     cityCycle(({geometry,color,axis})=>{
-      const tint=new T.Color(color==='enamel'?paint:color);
+      const tint=new T.Color(color==='enamel'?0xffffff:color);
       const n=geometry.attributes.position.count,values=new Float32Array(n*3);
       for(let i=0;i<n;i++)tint.toArray(values,i*3);
       geometry.setAttribute('color',new T.BufferAttribute(values,3));
       geometry.applyMatrix4(new T.Matrix4().copy(nodes[axis].matrixWorld).invert());
-      (lists[axis]??=[]).push(geometry);
+      (lists[axis+(color==='enamel'?'_paint':'')]??=[]).push(geometry);
     },true,true);
     const parts=Object.entries(lists).map(([name,list])=>{
       const g=mergeGeometries(list);list.forEach(a=>a.dispose());return [name,g];
     });
-    cached={paint,parts};
+    cached={parts};
   }
-  for(const [name,g] of cached.parts){
-    const part=new T.Mesh(g,mat);part.name='单车 · '+name;part.castShadow=part.receiveShadow=true;nodes[name].add(part);
+  for(const [key,g] of cached.parts){
+    const [name,tint]=key.split('_');
+    const part=new T.Mesh(g,tint?frame:mat);part.name='单车 · '+name;part.castShadow=part.receiveShadow=true;nodes[name].add(part);
   }
   let phase=.83,rolling=0,steer=0,roll=0;
   const yawAxis=new T.Vector3(0,1,.267).normalize();
@@ -70,5 +72,5 @@ export function playerCycle(parent,paint){
     return {targets,phase,roll,steer};
   }
   p.visible=false;
-  return {p,move,wheels:[rear,front]};
+  return {p,move,repaint(color=paint){frame.color.setHex(color)},wheels:[rear,front]};
 }

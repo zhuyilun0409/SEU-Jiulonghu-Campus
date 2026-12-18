@@ -2,6 +2,7 @@
 // Simulation keeps its own fixed 60 Hz accumulator in play.js.
 export function renderClock(state,dialogs,canvas,active,draw){
   const chat=document.getElementById('mentorChat'),episode=document.getElementById('episode');
+  const meeting=document.getElementById('classSession');
   let pending=null,deadline=0,previousRate=-1,last=0,activity=0;
   let yaw,pitch,zoom;
   // WKWebView can be entirely occluded during the standalone pixel test.
@@ -22,11 +23,11 @@ export function renderClock(state,dialogs,canvas,active,draw){
     pending=null;
     if(hidden())return;
     const paused=dialogs.some(d=>d.open);
-    const portrait=chat.open||(episode.open&&episode.dataset.office==='true');
+    const portrait=meeting?.open||chat.open||(episode.open&&episode.dataset.office==='true');
     if(!activity||yaw!==state.yaw||pitch!==state.pitch||zoom!==state.zoom||active())activity=now;
     yaw=state.yaw;pitch=state.pitch;zoom=state.zoom;
     const idle=state.idleSaver&&!paused&&now-activity>=4000;
-    const rate=idle?15:state.frameLimit;
+    const rate=meeting?.open?24:idle?15:state.frameLimit;
     if(previousRate!==rate||now<last)deadline=0;
     previousRate=rate;
     if(deadline&&now+.75<deadline){schedule();return}

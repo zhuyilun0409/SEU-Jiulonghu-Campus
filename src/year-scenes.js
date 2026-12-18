@@ -1,3 +1,4 @@
+import {classMemory} from './handset/campus.js';
 import {messageFrom,lastPage,classEcho} from './after-class.js';
 import {semesters} from './semester-data.js';
 import {chapters,questions,examItems,markOf,examLine,thought,letters,goal,phaseName,keepsake,taken,turnover,graduate,imprint,mail} from './year-plan.js';
@@ -15,7 +16,8 @@ export function scenes(ctx,ui){
   function gather(){
     const line=(title,text,buttons)=>say(title,text,buttons,y.drill===2?'体育馆南广场　 /　 08.31　散训':'体育馆南广场　 /　 08.23　集合','drill');
     if(!y.drill){
-      line('迟到的十分钟','我和阿禾绕着体育馆跑了半圈，才看见印着 JH01 的小旗。队尾的'+ctx.social.other()+'举起手，给我们空出两个位置。',[
+      const meeting=classMemory(state,0);
+      line(meeting?'班旗在这儿':'迟到的十分钟',(meeting||'我和阿禾绕着体育馆跑了半圈，才看见印着 JH01 的小旗。')+'我接过班旗，点完名。队尾的'+ctx.social.other()+'举起手，给我们空出两个位置。',[
         ['向同学道谢',()=>{y.bond=0;y.drill=1;remember('hello','军训第一天，在队尾留了两个位置',3);save();gather()}],
         ['先帮忙传水',()=>{y.bond=1;y.drill=1;remember('hello','军训第一天，接力把水传到了队尾',3);save();gather()}]
       ]);return;
@@ -65,7 +67,7 @@ export function scenes(ctx,ui){
     const review=Number.isInteger(edit)&&edit>=0&&edit<y.answers.length;
     const n=review?edit:y.answers.length,item=examItems[n],line=(t,s,buttons)=>say(t,s,buttons,'教一 211　 /　 08.31　18:30 — 20:30','exam');
     if(!y.checked){
-      line('英语分级考试　·　A 卷','墙上的时钟刚跳到六点半。把证件放在桌面左上角，手机收进包里。\n游戏模拟卷共 5 题，可随时合上试卷，成绩不改变你的课表。',[
+      line('英语分级考试　·　A 卷',(state.handset?.examPosted?'何畅在二楼冲我招手，举起了刚从寝室带来的证件。\n':'')+'墙上的时钟刚跳到六点半。把证件放在桌面左上角，手机收进包里。\n游戏模拟卷共 5 题，可随时合上试卷，成绩不改变你的课表。',[
         ['摆好身份证和一卡通',()=>{state.hour=18.5;y.checked=true;save();exam()}],['再准备一下',close]
       ]);return;
     }
@@ -173,7 +175,7 @@ export function scenes(ctx,ui){
       opts.push(['近看讲台',()=>frontRow(true)]);
       if(sheet.inscription)opts.unshift(['读封存的便笺',receipt]);
       if(sheet.draft)opts.unshift(['接着写便笺',()=>write(sheet.draftAt,sheet.responses[sheet.draftAt]??0)]);
-      line('大学十问　·　江老师 主讲',e.opening+'\n现在由'+ctx.social.name()+'写听讲笔记，每个人都能单独封存一张。',opts);
+      line('大学十问　·　江老师 主讲',classMemory(state,1)+e.opening+'\n现在由'+ctx.social.name()+'写听讲笔记，每个人都能单独封存一张。',opts);
     }else{
       const opts=e.turns.map(([label],i)=>[label,()=>follow(i)]);
       if(done)opts.push(['翻看上次笔记',receipt]);
@@ -184,7 +186,7 @@ export function scenes(ctx,ui){
   function field(){
     const i=y.index,ch=chapters[i],event=events[ch.event];
     const memory=i===0?'地图里夹着刚才那张纸，“'+thought(y,state.gender)+'”。':eventNote(y,event);
-    say(ch.field,ch.detail+'\n'+memory,ch.paths.map(([label,result,token],index)=>[label,()=>{
+    say(ch.field,(i?classMemory(state,i+1):'')+ch.detail+'\n'+memory,ch.paths.map(([label,result,token],index)=>[label,()=>{
       y.paths[i]=index;remember('field:'+i,'与阿禾在'+ch.where+'留下'+token,2);commit();
       if(i===4&&index===0)sounds.bell();
       say('收进地图　·　'+token,result+'\n'+classEcho(state,i,index),next('回 C310 整理学期笔记'),ch.where+'　 /　 '+phaseName(y),'field');
@@ -216,11 +218,11 @@ export function scenes(ctx,ui){
   }
   function senior(){
     const where='迎新引导处　 /　 大四';
-    const end=()=>say('九龙湖来信',imprint(y)+'\n'+lastPage(state.pair)+'\n小程把一支红笔递给我。这回，换我给别人画路了。\n大四没有排课。你可以继续漫游、赴约、回听课堂。',[
+    const end=()=>say('九龙湖来信',classMemory(state,7)+imprint(y)+'\n'+lastPage(state.pair)+'\n小程把一支红笔递给我。这回，换我给别人画路了。\n大四没有排课。你可以继续漫游、赴约、回听课堂。',[
       ['查看四年纪念页',()=>menu()],['和同学们继续逛逛',close]
     ],where,'field');
     if(y.phase==='done'){end();return}
-    const text='行李箱的轮子一路咔嗒响。三年前传到手里的那张纸，现在从地图里掉了出来。\n'+letters(y)+'\n棚外的同学探头问：“请问，健雄书院怎么走？”';
+    const text='行李箱的轮子一路咔嗒响。三年前传到手里的那张纸，现在从地图里掉了出来。\n'+letters(y,state.profile)+'\n棚外的同学探头问：“请问，健雄书院怎么走？”';
     say('又见面了，JH01',text,['带新同学走一遍','递一张纸，请他画下自己的路'].map((a,k)=>[a,()=>{
       if(!graduate(y,k))return;
       remember('postscript',lastPage(state.pair));remember('graduate','在迎新棚翻开大一的便笺',5);commit();end()

@@ -1,3 +1,4 @@
+import {taobei} from './taobei-plan.js';
 import {lightMode} from './web-bridge.js';
 import * as T from 'three';
 import {inApproach} from './gates.js';
@@ -43,10 +44,9 @@ export function frontages(ctx,fronts,road){
   const extra=[
     ['人文社科科研楼',-224.36,-259.06,'foyer',4.08],
     ['社科楼湖畔',-327.5,-283.58,'library',3.9],
-    ['桃园北食堂',580.41,-227.11,'north',4.14,.249],
+    ['桃园北食堂',taobei[0],taobei[1],'north',4.14,taobei[2]],
     ['焦廷标馆 · 圆形报告厅',603,-53.5,'round',3.98],
     ['至善亭',-20,-300,'park',0],
-    ['李文正图书馆',8.6,133.75,'park',0],
     ['信息电子教学综合楼',316.5,-422.27,'garden',0],
     ['能环科研综合楼',-440.78,394.43,'garden',0],
     ['生医科研综合楼',177,-406,'garden',0],
@@ -177,11 +177,9 @@ export function frontages(ctx,fronts,road){
       }
     }
     if(kind==='park'){
-      if(name==='至善亭'){
-        for(const s of [-1,1])for(const v of [7.8,14.3,21.2]){
-          garden(s*11.96,v,3.87,v===21.2,v===7.8);
-        }
-      }else for(const s of [-1,1])for(const u of [13,25,39,53,65])garden(s*u,5.61,5.27,u===25||u===53,false);
+      for(const s of [-1,1])for(const v of [7.8,14.3,21.2]){
+        garden(s*28.12,v,3.87,v===21.2,v===7.8);
+      }
       continue;
     }
     if(kind==='north'){

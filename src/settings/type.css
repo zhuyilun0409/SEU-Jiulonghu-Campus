@@ -1,0 +1,28 @@
+/* Only HTML interface text opts in. In-world surfaces, sign artwork, album
+   images and the hand-lettered title SVG have independent drawing code. */
+:root{
+  --ui-system:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+  --ui-round:JLH-round,var(--ui-system);
+  --ui-kai:JLH-kai,var(--ui-system);
+  --ui-serif:JLH-serif,var(--ui-system);
+}
+:root[data-typeface=round]{--daily:var(--ui-round)}
+:root[data-typeface=kai]{--daily:var(--ui-kai)}
+:root[data-typeface=serif]{--daily:var(--ui-serif)}
+:root[data-typeface],
+:root[data-typeface] :is(#area,#reel strong,#handset,#credits,#welcome,#boot .mail,#cycleCounter,.cycleHead span,#blinkName),
+:root[data-typeface] :is(dialog,#journal,#episode,#mentorChat,#phoneHelp,#atlas) h2,
+:root[data-typeface] #journal #entry :is(.fromLake,.folio strong,.keepsake figcaption){
+  font-family:var(--daily);
+}
+/* Keep task headings concise when replacing the original large brush type. */
+:root[data-typeface] :is(#panel,#atlas,#about,#chat,#academyArt) h2,
+:root[data-typeface] #blinkTitle,:root[data-typeface] .cycleHead span{
+  font-family:var(--daily);font-weight:650;letter-spacing:.025em;font-size:23px;line-height:1.35
+}
+:root[data-typeface] #panel h2{font-size:27px}
+:root[data-typeface] #journal #entry .fromLake{line-height:1.86}
+:root[data-typeface=kai] :is(#entry p,#message p,#line){font-size:16px}
+@media(max-width:480px),(max-height:480px){
+  :root[data-typeface] :is(#panel,#atlas,#chat) h2,:root[data-typeface] #blinkTitle{font-size:20px}
+}

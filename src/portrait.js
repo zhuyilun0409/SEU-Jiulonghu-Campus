@@ -1,4 +1,5 @@
 import * as T from 'three';
+import * as heroine from './heroine-colors.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 // All positions are evaluated after the morphs. In particular the iris stays
@@ -142,33 +143,38 @@ const hallTrim=`
   float sheen=pow(max(0.,dot(normal,normalize(l+normalize(vViewPosition)))),14.);
   outgoingLight=diffuseColor.rgb*(.58+.74*max(dot(normal,l),0.))+vec3(.012,.013,.016)*sheen;
 `;
-function shade(o,look,fixed){
+function shade(o,look,fixed,refined){
   const art=o.userData.illustrated;
   const {name,map,side}=o.material;
   const m=new T.MeshToonMaterial({name,map,side,vertexColors:true});
   if(map)map.anisotropy=4;
   const iris=name==='eyes'?new T.Vector3().fromArray(o.userData.iris):null;
-  m.customProgramCacheKey=()=>'portrait-ink-2-'+name+(fixed?'hall':art||'');
+  m.customProgramCacheKey=()=>'portrait-ink-2-'+name+(fixed?'hall':refined?'heroine':art||'');
   m.onBeforeCompile=s=>{
     s.vertexShader=vertex+s.vertexShader.replace('#include <project_vertex>',coords+'\n#include <project_vertex>');
     s.fragmentShader=vertex+s.fragmentShader;
     if(iris){
       s.uniforms.iris={value:iris};s.uniforms.look={value:look};
-      s.fragmentShader=eyes+s.fragmentShader.replace('#include <map_fragment>',fixed?hallEyes:art?illustratedEye:eyeMap);
+      s.fragmentShader=eyes+s.fragmentShader.replace('#include <map_fragment>',fixed?hallEyes:refined?heroine.eye:art?illustratedEye:eyeMap);
     }
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',
-      (name==='face'?(fixed?hallLit:art?studentTint:tint):fixed&&name==='trim'?hallTrim:'outgoingLight=diffuseColor.rgb;')+'\n#include <opaque_fragment>');
+      (name==='face'?(fixed?hallLit:refined?heroine.skin:art?studentTint:tint):fixed&&name==='trim'?hallTrim:'outgoingLight=diffuseColor.rgb;')+'\n#include <opaque_fragment>');
   };
   o.material=m;o.castShadow=name==='face';o.frustumCulled=false;
 }
-const line=new T.MeshBasicMaterial({color:0x833e41,side:T.BackSide});
-line.onBeforeCompile=s=>{
-  s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`
-    float w=1.-smoothstep(.016,.045,position.y);
-    float outer=smoothstep(.053,.085,abs(position.x));
-    transformed+=normal*(.00051*max(w,outer));
-    #include <project_vertex>`);
-};
+function contourLine(color,thickness){
+  const line=new T.MeshBasicMaterial({color,side:T.BackSide});
+  line.customProgramCacheKey=()=>'portrait-contour-'+thickness;
+  line.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`
+      float w=1.-smoothstep(.016,.045,position.y);
+      float outer=smoothstep(.053,.085,abs(position.x));
+      transformed+=normal*(${thickness}*max(w,outer));
+      #include <project_vertex>`);
+  };
+  return line;
+}
+const line=contourLine(0x833e41,.00051),heroineLine=contourLine(0x955154,.00044);
 // Both actors can appear in the same frame. Decode each student GLB once.
 // Clone the hierarchy before creating materials so the morph weights and
 // look directions stay independent while sharing geometry and textures.
@@ -177,14 +183,14 @@ async function parseSource(bytes){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return (await new GLTFLoader().parseAsync(await new Response(stream).arrayBuffer(),'')).scene;
 }
-export async function loadPortrait(bytes,fixed=false,shared=false){
+export async function loadPortrait(bytes,fixed=false,shared=false,refined=false){
   if(shared&&!studentMeshes.has(bytes))studentMeshes.set(bytes,parseSource(bytes));
   const scene=shared?(await studentMeshes.get(bytes)).clone(true):await parseSource(bytes);
   const faces=[],look=new T.Vector2();
   scene.traverse(o=>{
     if(!o.isMesh)return;
     if(!fixed&&o.morphTargetDictionary?.EYE_Close===undefined)throw Error('Missing portrait morphs');
-    shade(o,look,fixed);faces.push(o);
+    shade(o,look,fixed,refined);faces.push(o);
   });
   if(fixed)return {scene,look,faces};
   const skin=faces.find(m=>m.material.name==='face');
@@ -201,7 +207,7 @@ export async function loadPortrait(bytes,fixed=false,shared=false){
     contour.setAttribute('position',p);contour.setAttribute('normal',g.attributes.normal);
     contour.morphAttributes=g.morphAttributes;contour.morphTargetsRelative=g.morphTargetsRelative;
   }
-  const edge=new T.Mesh(contour,line);
+  const edge=new T.Mesh(contour,refined?heroineLine:line);
   edge.name='Contour';edge.morphTargetInfluences=skin.morphTargetInfluences;
   edge.morphTargetDictionary=skin.morphTargetDictionary;
   skin.parent.add(edge);

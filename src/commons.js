@@ -1,7 +1,8 @@
+import {diningView} from './taobei-plan.js';
 import * as T from 'three';
 import {bikeSheds,schoolAxis,shedApron} from './footway-plan.js';
 import {directory,notices,printedPanel} from './campus-signs.js';
-import {cycleOutline} from './parked.js';
+import {addVehicle,placementKey} from './vehicle-lots.js';
 
 const dark=0x193735,forest=0x1d5449,bronze=0xb79053,ash=0x495656,
   oak=[0x956044,0xac7957,0x96654a,0xa56f48,0xb68157],limestone=0xcec7ae;
@@ -10,7 +11,7 @@ const signposts=[
   [395.36,96.7,-1.14,'南工路',['教学楼一','教学楼八','体育馆']],
   [532.18,91.9,.77,'南工路',['教学楼一','图书馆','体育馆']],
   [654.73,-345.35,.38,'桃园',['桃园七八舍','桃园北食堂','桃园一舍']],
-  [560.03,-204.64,.249,'桃园',['桃园北食堂','桃园七八舍','教学楼一']],
+  [...diningView(29.3,15.74),'桃园',['桃园北食堂','桃园七八舍','教学楼一']],
   [679.38,-322.91,-2.18,'桃园',['桃园七八舍','健雄书院','桃园北食堂']],
   [733.08,-130.83,-1.38,'桃园',['桃园一舍','桃园北食堂','体育馆']],
   [-187.25,-78.47,1.93,'三江西路',['九曲桥','图书馆北门','至善亭']],
@@ -112,8 +113,6 @@ function printBins(ctx){
   },39);
 }
 function sheds(ctx,paving,out){
-  const bike=cycleOutline(true);
-  ctx.type('车棚 · 单车',bike,new T.MeshStandardMaterial({roughness:.59,metalness:.157,vertexColors:true}),97);
   ctx.type('车棚 · 护管',new T.CylinderGeometry(.5,.5,1,9,1,false),
     new T.MeshStandardMaterial({roughness:.49,metalness:.49}),81);
   ctx.type('车棚 · 阳光板',new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.281,metalness:.25}),129);
@@ -130,7 +129,6 @@ function sheds(ctx,paving,out){
     out.parking.push([name,x,z,yaw,y]);
     part('铺装',0xc0c1b7,0,-.015,0,w+.482,.192,3.61);
     body(0,-.013,0,w+.48,.188,3.61);
-    body(0,.685,-.22,w-.12,1.273,1.881);
     if(name==='教一东侧'){
       const [u,v,length,span]=shedApron;
       part('铺装',0xd9d6c5,u,.018-y,v,length,.178,span);
@@ -161,6 +159,7 @@ function sheds(ctx,paving,out){
       const u=(j-n*.5)*2.25;
       box(dark,u,1.217,-1.18,.102,2.34,.132);
       box(limestone,u,.217,-1.18,.322,.28,.322);
+      body(u,1.21,-1.18,.15,2.3,.15);
       rod(u,1.52,-1.18,u,2.54,.43,.084,dark);
       for(let k=0;k<4;k++){
         const a=-1.634+k*.8165,b=a+.8165;
@@ -168,6 +167,7 @@ function sheds(ctx,paving,out){
       }
       const point=f.point(u,0,-.148);ctx.planting.shade(point.x,point.z,2.13);
     }
+    const firstFrame=name==='桃园北食堂'?ctx.frame(550.08,-205.65,.249):f;
     for(let j=0;j<n*3;j++){
       let u=(j-(n*3-1)*.5)*.75;
       rod(u-.175,.086,-.816,u-.175,.526,-.816);
@@ -175,8 +175,9 @@ function sheds(ctx,paving,out){
       rod(u-.175,.526,-.816,u+.175,.526,-.816);
       if((j+n)%5===1)continue;
       const side=(j%3)*.066-.074;
-      part('车棚 · 单车',[0xfff6e6,0xd6eff5,0xf2b989,0x919fa1,0xefc7b1][j%5],
-        u,.105,-.051+side,.93,.88+(j%4)*.034,.94,yaw+Math.PI+side*1.88);
+      const cycle=addVehicle(ctx.scene,'bike',f.point(u,y+.086,-.051+side),yaw+side*1.88,
+        [0x3a91a6,0x068dbc,0xe7a428,0x43707c,0xa35542][j%5],0,1,1,'rack-'+name+'-'+j);
+      cycle.previousId=placementKey('bike',firstFrame.point(u,0,-.051+side));
       out.parked++;
     }
     box(dark,0,arc(1.59)-.038,1.59,w+.111,.119,.112);
@@ -231,12 +232,12 @@ export function commons(ctx,paving){
   walkToClass(ctx,paving);
   const a=schoolAxis[2];
   bulletin(ctx,341.48,92.86,a+1.19);
-  bulletin(ctx,564.51,-206.61,.249);
+  bulletin(ctx,...diningView(-23.96,16.45));
   bulletin(ctx,681.25,-347.76,.231);
   bulletin(ctx,397.12,81.41,1.63);
   for(const args of [[348.55,85.82,-1.617],[348.7,94.86,-1.617],
                      [351.83,100.91,.069],[662.91,-346.39,.231],[-187.64,-82.63,1.636]])seat(ctx,...args);
-  for(const args of [[341.08,96.71,1.232],[554.74,-203.52,.249],[660.36,-345.8,.231],
+  for(const args of [[341.08,96.71,1.232],diningView(-30.26,15.91),[660.36,-345.8,.231],
                      [-187.23,-80.73,1.61],[397.32,84.92,1.636]])bins(ctx,...args);
   sheds(ctx,paving,out);
 }

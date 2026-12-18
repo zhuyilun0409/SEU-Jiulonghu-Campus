@@ -1,3 +1,4 @@
+import {taobei,diningPoint as food} from '../taobei-plan.js';
 // Times below are the game's timetable, shared with the passing bell.
 import {campus} from '../taoyuan-plan.js';
 import {shoreWalks} from '../lake-trails.js';
@@ -19,7 +20,7 @@ export function rhythms(hour){
   };
 }
 const orient=(x,z,a)=>(u,v)=>[x+cos(a)*u+sin(a)*v,z-sin(a)*u+cos(a)*v];
-const school=orient(345.56,75.95,-.047),food=orient(580.41,-227.11,.249);
+const school=orient(345.56,75.95,-.047);
 function path(points,loop=false){
   if(loop)points=[...points,points[0]];
   const edges=[];
@@ -179,7 +180,7 @@ export function where(r,time){
     r.outOfSight=false;
     const p=8-Math.floor(step)+1-smooth;
     const v=-3.264+p*.968,x=-5.89+.128*Math.max(v-.36,0)+r.offset;
-    [r.px,r.pz]=food(x,v);r.yaw=.249+(v>.36?.125:0);
+    [r.px,r.pz]=food(x,v);r.yaw=taobei[2]+(v>.36?.125:0);
     r.speed=u>=1?0:6*u*(1-u)*.884;
     return;
   }

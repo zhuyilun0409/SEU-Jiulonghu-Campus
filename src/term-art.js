@@ -1,10 +1,11 @@
+import {welcomeTent} from './north-arrival.js';
 import * as T from 'three';
-import {title,nameLine,sans,roman,wayArrow} from './lettering.js';
+import {title,nameLine,sans,roman} from './lettering.js';
 import R from '@dimforge/rapier3d-compat';
 import {kit,pi,V} from './academy-kit.js';
 import {studyPartner} from './songfeng.js';
 import {deskPose} from './indoor-pose.js';
-import {destinations,plans} from './term-plan.js';
+import {destinations,plans,publicDoors} from './term-plan.js';
 import {campus,axis} from './taoyuan-plan.js';
 
 export const wall=0xf2f0e9,metal=0x59636a,ink=0x26373d,oak=0xc59466,trim=0xd3d5d1,mint=0x27766d;
@@ -61,21 +62,21 @@ export function furnitureSeat(k,x,z,yaw,type,colour,occupied=false){
 }
 
 // The window view is geometry, so parallax and sunlight survive camera movement.
-export function studio(world,seats,id){
+export function studio(world,seats,id,view){
   let seed=plans[id].x;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const spec=plans[id],k=kit(world,seats,random,spec.x),{box,part,pipe,scene,group}=k;
+  const spec=plans[id],k=kit(world,seats,random,spec.x,!!view),{box,part,pipe,scene,group}=k;
   scene.name=spec.title;const height=id==='suite'?6:0;
   const fill=new T.HemisphereLight(0xfffefd,0xd4d6d6,1.8),sun=new T.DirectionalLight(0xffeac7,2.2);
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-  const width=id==='suite'?7:18;
+  const width=view?.span??(id==='suite'?7:18);
   Object.assign(sun.shadow.camera,{left:-width,right:width,top:width,bottom:-width,near:.3,far:67});
   sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.014;sun.shadow.bias=-.00032;
   sun.target.position.set(spec.x,0,0);scene.add(fill,sun,sun.target);
   const night=new T.Color(0x173052),daySky=new T.Color(0xaacff0);
   scene.background=new T.Color();scene.fog=new T.FogExp2(0xd7e4e8,.011);
-  box(0x839953,0,-height-.17,0,128,.25,115,'outside');
-  for(const s of [-1,1]){
+  if(!view)box(0x839953,0,-height-.17,0,128,.25,115,'outside');
+  for(const s of view?[]:[-1,1]){
     const z=s*27;
     box(0xdcc9ad,0,9.2-height,z,95,18.4,6,'outside');
     for(let j=0;j<6;j++){
@@ -116,12 +117,29 @@ export function studio(world,seats,id){
   }
   function finish(){
     k.finish();
-    return {scene,group,update(dt,state,day){
+    return {scene,group,dispose(){
+      k.release();sun.shadow.dispose();
+      // The player and activity props are reparented by the shared controller.
+      // Only release artwork owned by this room, not the guest avatars' shared rig.
+      const owned=new Set();
+      group.traverse(obj=>{
+        if(obj.isSkinnedMesh){
+          obj.skeleton?.dispose();
+          if(['hair','sweater','trousers'].includes(obj.material.name))owned.add(obj.material);
+          return;
+        }
+        if(obj.isInstancedMesh)owned.add(obj);
+        if(obj.geometry)owned.add(obj.geometry);
+        if(obj.material){owned.add(obj.material);if(obj.material.map)owned.add(obj.material.map)}
+      });
+      for(const asset of owned)asset.dispose();
+    },update(dt,state,day){
       elapsed+=dt;k.day.value=day;
       scene.background.copy(night).lerp(daySky,day);scene.fog.color.copy(scene.background);
       sun.position.set(spec.x+Math.cos((state.hour-6)*pi/12)*10,9+4*day,-21);
       sun.intensity=(.11+day*2.04)*(state.weather?.33:1);
       fill.intensity=1.32+.66*day;fill.color.set(day<.28?0xffe7cd:0xfffef9);
+      if(view)view.light(sun,fill,scene,spec.x,state,day);
       for(const fn of anim)fn(elapsed,state,day);
     }};
   }
@@ -130,6 +148,17 @@ export function studio(world,seats,id){
 
 export function outdoorSigns(scene,world,ground){
   const items=[];
+  for(const {pin:[name,x,z,a],height,room} of publicDoors){
+    const g=new T.Group();g.name=name+' · 入馆';g.position.set(x,height+.045,z);g.rotation.y=room==='dining'?a+half:a;
+    const gold=new T.MeshBasicMaterial({color:0xffdc78,side:T.DoubleSide});
+    for(const [r,w] of [[1,.047],[1.11,.015]]){
+      const ring=new T.Mesh(new T.RingGeometry(r-w,r,64),gold);ring.rotation.x=-half;g.add(ring);
+    }
+    for(const s of [-1,1]){
+      const bar=new T.Mesh(new T.BoxGeometry(.46,.014,.07),gold);bar.rotation.y=-s*.6;bar.position.set(.18*s,0,-.19);g.add(bar);
+    }
+    scene.add(g);items.push(g);
+  }
   function display(x,z,yaw,build){
     const g=new T.Group();g.position.set(x,ground(x,z,2.1)??.16,z);g.rotation.y=yaw;scene.add(g);
     const box=(col,u,y,v,w,h,d)=>{
@@ -139,7 +168,38 @@ export function outdoorSigns(scene,world,ground){
     build(g,box);items.push(g);g.visible=false;return g;
   }
   let volunteer;
-  const tent=display(...campus(2.05,59.86),axis,(g,b)=>{
+  for(const [x,z,name,en,col] of [[-224.35,-257.86,'湖滨餐厅','LAKESIDE DINING',0x1c554d],[-539.51,551.42,'橘园超市','CAMPUS MARKET',0x146e58]]){
+    display(x,z,.063,(g,b)=>{
+      if(name==='橘园超市')g.scale.x=.391;
+      b(col,0,2.934,0,5.59,.73,.288);b(0xffdeae,0,2.55,.036,5.65,.045,.281);
+      for(const d of [-1,1]){
+        b(0x31494a,d*1.13,1.28,0,2.238,2.54,.137);b(0x557779,d*1.123,1.409,.075,2.131,2.061,.033);
+        b(0xd6b57b,d*.189,1.344,.156,.047,.811,.081);b(col,d*1.125,1.027,.135,2.191,.108,.051);
+      }
+      print(g,0,2.94,.157,5.55,.709,0,(c,h)=>{
+        c.fillStyle=name==='湖滨餐厅'?'#1c554d':'#146e58';c.fillRect(0,0,1000,h);c.fillStyle='#fff5df';
+        if(name==='橘园超市'){
+          c.scale(2.56,1);title(c,name,195,47,348,74,6);title(c,en,195,103,299,19,1,sans,550);
+        }else{title(c,name,310,h*.5,430,97,6);title(c,en,746,h*.5,383,36,2,sans,550)}
+      });
+    });
+  }
+  display(712.82,165.33,.063,(g,b)=>{
+    b(0x1e3543,0,1.96,0,10.81,4.06,.61);
+    for(let n=-3;n<=3;n++){
+      b(0x426277,n*1.47,1.6,.32,1.38,3.02,.074);
+      b(0xabc4c4,n*1.47,1.01,.38,1.38,.079,.028);
+      for(const s of [-1,1])b(0xd6b580,n*1.47+s*.167,1.25,.43,.039,.706,.095);
+    }
+    b(0xf8dca4,0,3.22,.32,10.35,.047,.18);
+    print(g,0,3.674,.33,8.2,.774,0,(c,h)=>{
+      c.fillStyle='#1e3543';c.fillRect(0,0,1000,h);c.fillStyle='#ffe4ae';
+      title(c,'九龙湖体育馆',359,h/2,463,71,9);title(c,'主馆  /  SOUTH',744,h/2,292,33,1,sans,550);
+    });
+  });
+  const tent=display(...welcomeTent,(g,b)=>{
+    g.name='北门 · 迎新引导处';
+    b(0xb9b6a9,0,-.085,.03,4.3,.17,3.05);
     for(const u of [-1.75,1.75])for(const z of [-1.15,1.15])b(0xe9e9e4,u,1.25,z,.042,2.5,.042);
     const top=new T.Mesh(new T.CylinderGeometry(.32,1,1,4).rotateY(pi/4),new T.MeshStandardMaterial({color:0xa52632}));
     top.scale.set(2.87,.63,2);top.position.y=2.85;g.add(top);
@@ -155,15 +215,23 @@ export function outdoorSigns(scene,world,ground){
       c.fillStyle='#12534e';c.fillRect(0,0,1000,260);
       c.fillStyle='#efd3a0';title(c,'2023    /    WELCOME',211,47,330,32,4,sans,600);
       c.fillRect(407,45,545,2);
-      c.fillStyle='#fff7e5';title(c,'健雄书院',303,144,535,122);
-      c.fillStyle='#f4d69a';wayArrow(c,674,145,91,'↑');
-      c.fillStyle='#fff7e5';title(c,'直行',853,146,192,87,8,sans,600);
+      c.fillStyle='#fff7e5';title(c,'北门迎新',303,144,523,106,10,sans,600);
+      c.fillStyle='#f4d69a';c.fillRect(605,91,3,106);
+      c.fillStyle='#fff7e5';title(c,'咨询处',800,146,310,81,6,sans,600);
     });
     for(let i=0;i<3;i++)b([wall,0x983637,0xfff6d3][i],-.64,.85+i*.036,.62,.42,.032,.28);
     b(0xb03633,.73,1,.48,.34,.31,.074);
+    // Paper campus maps and the counter's back rail ground the volunteer.
+    for(const x of [-1.75,1.75])for(const z of [-1.15,1.15])b(0x414748,x,.051,z,.223,.103,.224);
+    for(const side of [-1,1])b(0xedebe3,side*1.75,2.22,0,.043,.055,2.28);
+    for(const x of [.14,.53]){
+      b(0xede6ce,x,.854,.714,.358,.018,.233);
+      b(0xb4c6b0,x,.864,.714,.27,.007,.164);
+      b(0x688e97,x,.868,.714,.042,.004,.165);
+    }
     print(g,.73,1,.52,.338,.29,0,(c,h)=>{c.fillStyle='#aa2a39';c.fillRect(0,0,1000,h);text(c,'志愿者',56,552,288)},256);
     volunteer=studyPartner(g,{standing:true,shirt:0xff6454,hair:0xf4cc90});
-    volunteer.root.position.set(.12,0,-.16);volunteer.root.rotation.y=pi;
+    volunteer.root.position.set(-.796,0,-.16);volunteer.root.rotation.y=pi+.21;
   });
   const desk=tent.localToWorld(V(0,.415,.56));
   world.createCollider(R.ColliderDesc.cuboid(1.355,.415,.383).setTranslation(desk.x,desk.y,desk.z).setRotation(tent.quaternion));

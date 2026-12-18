@@ -1,3 +1,7 @@
+import {officeArea} from './office-plan.js';
+import {gardenReserve} from './east-bank.js';
+import {eastGarden} from './east-garden.js';
+import {onPeachLawn} from './peach-lawn.js';
 import {onIsland} from './peach-roundabout.js';
 import {inBlueCourt} from './peach-sport.js';
 import {onTrail} from './lake-trails.js';
@@ -73,7 +77,7 @@ function canopy(ctx,road,data){
     const {x,y,z}=p;
     // Consume the original random sequence even for omitted trees. The rest
     // of the lake and the planted streets should stay in their old locations.
-    if(y>-.8&&(onIsland(x,z)||x>882&&x<923&&z>-374&&z<-177||forecourtTree(x,z)||blocksArrival(x,z)||onTrail(x,z)||onCrossing(x,z)||inBlueCourt(x,z))){
+    if(y>-.8&&(gardenReserve(x,z)||officeArea(x,z)||onPeachLawn(x,z)||onIsland(x,z)||x>882&&x<923&&z>-374&&z<-177||forecourtTree(x,z)||blocksArrival(x,z)||onTrail(x,z)||onCrossing(x,z)||inBlueCourt(x,z))){
       for(let j=0;j<33;j++)random();
       trunk.add(x,z);return;
     }
@@ -157,6 +161,7 @@ function canopy(ctx,road,data){
 export function aerial(ctx,grass,road,paths,data){
   const stats=ctx.scene.userData.aerial={trees:0,arc:0,hedges:0,benches:0,roofs:0};
   axisGarden(ctx,grass,paths);
+  eastGarden(ctx,grass,paths);
 
   athletics(ctx);
   solarRoofs(ctx);

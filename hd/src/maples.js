@@ -20,9 +20,9 @@ export function maples(ctx,rng){
  }
  const axis=frame(0,0,.063);
  for(const s of [-1,1]){
-   tree(axis.abs(s*21.69,1.14,127.26),.69*s,.957,0xffebcc,true);
-   tree(axis.abs(s*38.14,1.15,121.45),2.5*s,1.31,0xeaa89f,true);
-   tree(axis.abs(s*29.44,1.65,99.35),-1.2*s,1.122,0xffdfbd,true);
+   tree(axis.abs(s*26.42,.59,126.68),.69*s,.957,0xffebcc,true);
+   tree(axis.abs(s*42.14,1.026,110.68),2.5*s,1.31,0xeaa89f,true);
+   tree(axis.abs(s*64.17,1.56,99.35),-1.2*s,1.122,0xffdfbd,true);
  }
  const {x,z,a}=scene.userData.hydro.landing,deck=frame(x,z,a);
  for(const [u,v,rot,k,col] of [[-15.42,-4.48,2.49,.85,0xfce3bf],[-3.97,-6.54,1.31,.94,0xffbaa2],[6.18,-2.92,.94,.85,0xffe6cf],

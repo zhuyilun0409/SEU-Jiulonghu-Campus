@@ -18,7 +18,8 @@ function texture(ctx){
   return tex;
 }
 
-export function kit(world,seats,rand,offset=origin){
+export function kit(world,seats,rand,offset=origin,transient=false){
+  const colliders=[],localSeats=new Set();
   const scene=new T.Scene(),group=new T.Group();
   scene.name='健雄书院 · 内景';group.position.x=offset;scene.add(group);
   const pieces={box:new T.BoxGeometry(),soft:new RoundedBoxGeometry(1,1,1,1,.095),
@@ -85,7 +86,8 @@ export function kit(world,seats,rand,offset=origin){
   const parts=new Map(),o=new T.Object3D(),rgb=new T.Color();
   function solid(x,y,z,w,h,d,angle=0){
     const q=new T.Quaternion().setFromAxisAngle(Y,angle);
-    world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(offset+x,y,z).setRotation(q));
+    const body=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(offset+x,y,z).setRotation(q));
+    if(transient)colliders.push(body);
     if(y-h/2<.19&&h>.25&&w<13&&d<13)pool(x,z,w*.71+.28,d*.71+.28);
   }
   function part(geo,kind,color,x,y,z,w,h,d,rot=0,shadow=true){
@@ -105,8 +107,9 @@ export function kit(world,seats,rand,offset=origin){
   function cylinder(col,x,y,z,d,h,kind='paint'){
     part('disk',kind,col,x,y,z,d,h,d);
   }
-  function sit(x,z,yaw=0,approach=yaw,activity){
-    seats.push({point:V(offset+x,0,z),yaw:approach,facing:yaw,activity});
+  function sit(x,z,yaw=0,approach=yaw,activity,y=0){
+    const seat={point:V(offset+x,y,z),yaw:approach,facing:yaw,activity};
+    seats.push(seat);if(transient)localSeats.add(seat);
   }
   const signs=new Map();
   function sign(title,subtitle,x,y,z,w,h,a=0,theme='letter',color='#ffe7b6'){
@@ -121,7 +124,7 @@ export function kit(world,seats,rand,offset=origin){
   function finish(){
     for(const [id,list] of parts){
       const [geo,kind,cast]=id.split(':'),m=new T.InstancedMesh(pieces[geo],mats[kind],list.length/19);
-      m.name='健雄 · '+id;
+      m.name=scene.name+' · '+id;
       for(let i=0;i<m.count;i++){
         m.setMatrixAt(i,o.matrix.fromArray(list,19*i));m.setColorAt(i,rgb.fromArray(list,19*i+16));
       }
@@ -129,5 +132,10 @@ export function kit(world,seats,rand,offset=origin){
     }
     parts.clear();world.step();
   }
-  return {scene,group,part,box,solid,cylinder,sit,pipe,pool,sign,day,rand,finish};
+  function release(){
+    for(const collider of colliders)world.removeCollider(collider,false);
+    for(let i=seats.length-1;i>=0;i--)if(localSeats.has(seats[i]))seats.splice(i,1);
+    atlas.dispose();
+  }
+  return {scene,group,part,box,solid,cylinder,sit,pipe,pool,sign,day,rand,finish,release};
 }

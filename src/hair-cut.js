@@ -34,7 +34,7 @@ export function cut(role,vertices,locks){
     const cover=.014*inner*fall*(1-front);
     const X=x-s*(tuck+cover)+.0025*smoothstep(y,.125,.212);
     const Y=y-.0031*smoothstep(y,.124,.219)+.0023*sin(x*24)*smoothstep(y,.138,.221);
-    const Z=z*(1-.084*back*aboveHood)-.0035*back;
+    const Z=z*(1-.084*back*aboveHood)-.0035*back+.014*front*smoothstep(-y,.006,.125);
     return [X,Y,Z];
   }
   for(let i=0;i<vertices.length;i+=3){

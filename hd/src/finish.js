@@ -38,20 +38,26 @@ export function finish(renderer){
     uniform sampler2D inputMap;
     uniform vec2 axis;
     uniform bool start;
+    vec3 highlight(vec2 uv){
+      vec3 c=texture2D(inputMap,uv).rgb;
+      if(any(isnan(c))||any(isinf(c)))return vec3(0.);
+      // Extract light before downsampling. Cap very hot sign strokes so
+      // their halo doesn't bleach neighbours or reprint text on a face.
+      float peak=max(c.r,max(c.g,c.b));
+      float gain=smoothstep(.59+.46*day,1.48+.6*day,peak);
+      return c*gain*min(1.,2.55/max(.001,peak));
+    }
     void main(){
       vec3 c;
       if(start){
-        c=(texture2D(inputMap,st+pixel).rgb+texture2D(inputMap,st-pixel).rgb+
-           texture2D(inputMap,st+pixel*vec2(-1.,1.)).rgb+texture2D(inputMap,st+pixel*vec2(1.,-1.)).rgb)*.25;
-        // Prevent a non-finite HDR sample (e.g. a subpixel specular)
-        // from being spread by both axes of the bloom kernel.
-        if(any(isnan(c))||any(isinf(c)))c=vec3(0.);
-        float brightness=max(c.r,max(c.g,c.b));
-        c*=smoothstep(.12+.53*day,.55+.58*day,brightness);
+        vec2 diag=vec2(pixel.x,-pixel.y);
+        c=(highlight(st+pixel)+highlight(st-pixel)+highlight(st+diag)+highlight(st-diag))*.25;
       }else{
-        c=texture2D(inputMap,st).rgb*.227;
-        c+=(texture2D(inputMap,st+axis*1.385).rgb+texture2D(inputMap,st-axis*1.385).rgb)*.316;
-        c+=(texture2D(inputMap,st+axis*3.231).rgb+texture2D(inputMap,st-axis*3.231).rgb)*.0705;
+        // Bilinear pairs (1,2) and (3,4) cover every reduced texel once.
+        // Stretching their offsets leaves gaps between bright replicas.
+        c=texture2D(inputMap,st).rgb*.227027;
+        c+=(texture2D(inputMap,st+axis*1.384615).rgb+texture2D(inputMap,st-axis*1.384615).rgb)*.316216;
+        c+=(texture2D(inputMap,st+axis*3.230769).rgb+texture2D(inputMap,st-axis*3.230769).rgb)*.070270;
       }
       gl_FragColor=vec4(c,1.);
     }`);
@@ -73,12 +79,6 @@ export function finish(renderer){
     float depth(vec2 uv){
       float z=texture2D(zMap,uv).r;
       return clip.x*clip.y/(clip.y-z*(clip.y-clip.x));
-    }
-    float valley(vec2 offset,float z){
-      vec2 dz=z-vec2(depth(st+offset),depth(st-offset));
-      dz*=1./max(.001,z*length(offset));
-      dz=clamp(dz,-4.,4.)*(1.-smoothstep(vec2(4.),vec2(14.),abs(dz)));
-      return smoothstep(.26,2.7,dz.x+dz.y);
     }
     // Trace reflected rays on stone, asphalt and wood. Dry surfaces use a broader lobe.
     // Reject off-screen samples and fade unreliable silhouettes at depth jumps.
@@ -135,14 +135,9 @@ export function finish(renderer){
       if(polished&&pixelColor.a<.98&&z<62.){
         c=reflection(z,c,(1.-pixelColor.a)*(1.-smoothstep(35.,62.,z)));
       }
-      if(z<170.){
-        vec2 stepSize=pixel*clamp(250./z,2.,9.);
-        float valleySum=valley(stepSize*vec2(1.,0.),z)+valley(stepSize*vec2(0.,1.),z)+
-                        valley(stepSize*vec2(1.25,1.25),z)+valley(stepSize*vec2(1.25,-1.25),z);
-        if(aoDetails){
-          float ao=access(z);
-          c*=max(vec3(.28),vec3(1.)-ao*vec3(1.12,1.17,1.23)-.036*valleySum);
-        }else c*=1.-.118*valleySum*(1.-smoothstep(75.,170.,z));
+      if(aoDetails&&z<170.){
+        float ao=access(z);
+        c*=max(vec3(.36),vec3(1.)-ao*vec3(.82,.88,.91));
       }
       if(showAir)c=scatter(c,z);
       if(hasLamps)c+=texture2D(lampHaze,st).rgb;
@@ -158,7 +153,7 @@ export function finish(renderer){
         }
         c=sum/samples*mix(1.,.68,smoothstep(1.91,2.9,z));
       }
-      c+=texture2D(bloom,st).rgb*mix(.42,.104,day);
+      c+=texture2D(bloom,st).rgb*mix(.15,.032,day);
       c*=mix(1.28,1.1,day);
       float luma=dot(c,vec3(.2126,.7152,.0722));
       c=mix(vec3(luma),c,1.065);
@@ -226,7 +221,7 @@ export function finish(renderer){
       renderer.setRenderTarget(to);blur.render(renderer);
     }
     filter(target,small,0,0,true);
-    filter(small,temp,1.8,0);filter(temp,small,0,1.8);
+    filter(small,temp,1,0);filter(temp,small,0,1);
     renderer.setRenderTarget(null);grade.render(renderer);
   };
 }

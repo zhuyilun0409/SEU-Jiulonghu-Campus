@@ -59,89 +59,139 @@ function roots(surface,rand){
   }
 }
 
+
+const mm=path=>path.map(x=>x*.001);
+const signed=(x,f)=>Math.sign(x)*Math.pow(Math.abs(x),f);
 function falls(lock,rand){
-  // Three staggered lengths, combed over the hood. A slow S bend keeps
-  // the whole fall coherent; the thinner ends split into individual curls.
+  function ribbon(points,width,normal,tone,kind,volume=.245){
+    lock(points.map(mm),mm(width),normal,tone,kind,volume);
+  }
+  // A shallow U shaped hem. Each plane follows its own guide around the hood
+  // and turns out at a different height. Fine divisions come off mid-length.
   for(let layer=0;layer<3;layer++){
-    const count=[14,16,12][layer];
+    const count=[13,13,10][layer];
     for(let j=0;j<count;j++){
-      const a=(j/(count-1)-.5)*2.79+(rand()-.5)*.051,s=sin(a),c=cos(a);
-      const wave=sin(5*a+.6*layer),f=rand(),lift=layer*.007;
-      const length=[.24,.2,.155][layer]+.069*c+.018*wave+.024*f;
-      const width=(.019+.0058*c)*(.87+.2*rand());
-      const P=(r,y,z,dx)=>[s*r+dx,y,z];
-      const points=[.346,.603,.919,1.221,1.495].map((p,i)=>{
-        const q=dome(PI-a+.092*sin(p*2.1+a),p,-.009+(.006+.54*lift)*smoothstep(i,0,3));
-        return q.toArray();
+      const g=2*j/(count-1)-1;
+      const a=g*1.351+.041*sin(j*2.41+layer),s=sin(a),c=cos(a);
+      const f=rand(),p=rand(),lift=8.2*layer;
+      const wave=sin(a*3.73+layer*.99+.34),curl=sin(a*7.1-.43*layer);
+      const length=[191,159,137][layer]+[70,64,53][layer]*c+18*wave+27*f;
+      const w=(15.6+4.9*c)*(1.04+.14*p)*(layer===2?.829:1);
+      const path=[.38,.694,1.017,1.31].map((angle,i)=>{
+        const u=dome(PI-a+.109*sin(angle*2.2+a)-.071,angle,-.011+(.009+.00041*lift)*smoothstep(i,0,3));
+        return u.multiplyScalar(1000).toArray();
       });
-      const bend=.008*wave+.012*s;
-      points.push(P(.113+lift*.59,.032,.059+.078*c+lift,bend*.13),
-        P(.117+lift*.67,-.012,.092+.058*c+lift,bend*.23),
-        P(.126+lift*.8,-.069,.123+.039*c+lift,-.002*wave),
-        P(.13+lift,-length*.545,.135+.034*c+lift,-.007*wave-.001*s),
-        P(.123+lift,-length*.733,.142+.024*c+lift,-.004*wave+.011*s),
-        P(.115+lift,-length*.885,.143+.022*c+lift+.009*wave,bend+.011*s),
-        P(.112+lift,-length,.127+.031*c+lift+.018*wave,.019*wave-.012*s+.014*cos(8*a+layer)));
-      lock(points,[.0001,.008,.017,width,width,width,width,width*.97,width*.91,width*.79,width*.49,.00008],
-        (t,q)=>q.y>.056?radial(t,q):V(s*(1-t*.61),.08,.53+c*.57),
-        layer===0?1+j%2:2+(j+layer)%3,layer?'back':'inner',.295);
-      if(layer===2&&j%2===0){
-        const split=points.map(([x,y,z],i)=>[x+.01*cos(i*.46+a),y-.022*smoothstep(i,8,11),z+.005]);
-        lock(split,[.00006,.00034,.001,.002,.002,.0024,.0023,.0026,.0022,.0017,.001,.00006],
-          (t,q)=>q.y>.055?radial(t,q):V(s*.49,.05,.62+c*.46),j%2?3:4,'fly',.16);
+      const out=13*wave,leg=length-76;
+      const xEdge=signed(s,.926);
+      path.push(
+        [s*(114+lift*.58)+3*wave,63,22+112*c+lift*.61],
+        [s*(118+lift*.66)+2*wave,14,48+92*c+lift*.86],
+        [s*(122+lift*.73)-6*wave,-36,83+69*c+lift],
+        [xEdge*(122+lift*.81)-out,-76,118+43*c+lift+3.8*curl],
+        [xEdge*(121+lift*.97)-out+5*curl,-76-.28*leg,135+32*c+lift+4*curl],
+        [xEdge*(118+lift)+4*wave+9*curl,-76-.53*leg,139+30*c+lift+6*curl],
+        [xEdge*(116+lift)+14*wave+12*curl,-76-.75*leg,136+26*c+lift+12*curl],
+        [xEdge*(106+lift)+19*wave+5*curl,-76-.89*leg,129+26*c+lift+11*curl],
+        [xEdge*(102+lift)+13*wave-16*curl+21*(p-.5),-length,116+28*c+lift+24*curl]
+      );
+      const normal=(t,q)=>radial(t,q).lerp(V(s*(.55-.13*t),.03,.58+c*.56),1-smoothstep(q.y,.035,.112)).normalize();
+      const widths=[.06,8,14,w*.98,w,w,w*.993,w*.96,w*.9,w*.77,w*.52,w*.255,.035];
+      const tone=layer===0?1+j%2:2+(j+layer)%3;
+      ribbon(path,widths,normal,tone,layer?'back':'inner',.234);
+      if((layer&&j%3===0)||layer===2&&j%2===1){
+        const sign=(j%3===0?1:-1),b=rand();
+        const split=path.map(([x,y,z],i)=>{
+          const v=i/12;
+          return [x+sign*(w*.36+4.1*sin(i*.63+a)+7.1*v**3),y-(.31+b)*21*v**4,z+4.2+4*sin(PI*v)];
+        });
+        ribbon(split,[.03,.91,1.65,2,1.9,2.13,2.4,2.25,2.16,2,1.44,.85,.024],normal,j%2?3:4,'fly',.22);
       }
     }
   }
   for(const d of [-1,1]){
-    for(let j=0;j<6;j++){
-      const t=j/5,u=d*(.084+.019*t);
-      lock([[u*.95,.109,-.074],[u,.077,-.062],[u,.042,-.051],[u,.002,-.044],
-        [u*1.046,-.017,-.046],[u*1.083,-.034,-.033],[u*1.085,-.047-.019*t,-.025]],
-        [.007,.016,.02,.02,.018,.012,.0002],[.62*d,.09,-1],j%2?1:2,'wisp');
-    }
-    for(let j=0;j<8;j++){
-      const t=j/7,x=d*(.116+.007*cos(t*1.4)),f=rand(),length=.208+t*.035+.03*f;
-      const bank=[.59,.91,1.22,1.51].map(a=>dome(d*(1.18+t*.65),a,.002).toArray());
-      lock([...bank,[x,.036,-.026+t*.079],[x*1.084,-.006,.019+.084*t],
-        [x*1.118,-.049,.077+.061*t],[x*1.174,-.1,.114+.038*t],
-        [x*1.185,-.155,.124+.027*t],[x*(1.103+f*.076),-length*.87,.134+.034*t],
-        [x*(.92+.195*rand()),-length,.139+.023*t]],
-        [.0002,.014,.019,.021,.021,.021,.023,.021,.016,.01,.00015],
-        (t,q)=>q.y>.067?radial(t,q):V(d,.05,.18+t*.42),j%3+2,'back',.38);
-    }
-    // A wide outer bend and a slimmer inner lock share the same root
-    // region. Each has a different point of release from the shoulder.
-    const offsets=[
-      [96,94,89,86,78,66,112,12,2],
-      [104,105,111,121,115,89,126,17,3],
-      [119,117,122,128,125,111,112,14,2],
-      [110,112,114,124,117,101,124,9,4],
-      [124,127,136,141,137,121,101,1.4,4],
-      [91,90,83,81,78,68,97,1.95,4],
-      [114,114,115,118,103,83,135,2,3]
-    ];
-    for(const [j,[root,temple,cheek,shoulder,turn,tip,length,w,tone]] of offsets.entries()){
-      const f=.001*d,depth=(j===2||j===4?.016:0),len=(length+4*sin(j*3+d))*1e-3;
-      const bank=[.71,.99,1.275].map(a=>dome(d*(.879+root*.0024),a,.0017).toArray());
-      const width=w/1000;
-      lock([...bank,[f*root,.072,-.064+depth],[f*temple,.028,-.062+depth],
-        [f*cheek,-.009,-.064+depth],[f*lerp(cheek,shoulder,.57),-len*.36,-.069+depth*.64],
-        [f*shoulder,-len*.63,-.076+depth*.6],[f*turn,-len*.848,-.083+depth*.5],
-        [f*lerp(turn,tip,.53),-len*.956,-.089+depth*.46],[f*tip,-len,-.092+depth*.31]],
-        [.0001,width*.56,width*.87,width,width*.93,width*.9,width*.858,width*.81,width*.62,width*.28,.00005],
-        (t,q)=>q.y>.108?radial(t,q):V(.5*d,.1,-1),tone,'front',.322);
-    }
+    // Carry a small group of highlights from the part over the crown.
+    // The broad, shallow lock has a fine edge which releases a little later.
     for(let j=0;j<5;j++){
-      const f=j/4,x=d*(.085+.012*f),tip=.008+rand()*.058;
-      lock([[d*.055,.18,-.076],[x*.92,.127,-.091],[x,.082,-.091+.014*f],[x,.038,-.081+.01*f],
-        [x*.968,-.002,-.076-.008*f],[x*.93,-tip*.74,-.074-.007*f],[x*1.036,-tip,-.071-.009*f]],
-        [.0001,.008,.012,.011,.008,.004,.00007],[d*.64,.09,-1],2+j%3,'wisp');
+      const a=d*(.13+.294*j)+.056*Math.cos(j+d),s=sin(a),c=cos(a);
+      const run=12*sin(2.81*j+d),len=121+23*sin(j*3.74+d)+19*c;
+      const path=[.22,.475,.743,1.017,1.286,1.475].map((t,i)=>{
+        const angle=PI-a-.087*sin(1.55*t+a);
+        const q=dome(angle,t,[-.007,.001,.004,.006,.008,.009][i]).multiplyScalar(1000);
+        q.x-=13*(1-i/5)**2;
+        return q.toArray();
+      });
+      path.push([s*128+run*.28,48,49+103*c],
+        [s*129+run*.12,13,72+89*c],[s*132-run*.46,-31,105+68*c],
+        [s*137-run,-68,129+55*c],[s*137-run*.6,-68-(len-68)*.61,152+37*c+run*.42],
+        [s*125+run,-len,158+29*c+.59*run]);
+      const n=(t,q)=>radial(t,q).lerp(V(s*.47,.047,.58+c*.46),1-smoothstep(q.y,.026,.114)).normalize();
+      const w=6.7+1.8*cos(j*1.3+d);
+      ribbon(path,[.02,1.5,.52*w,.83*w,w,w,.9*w,.77*w,.63*w,.5*w,.34*w,.05],n,j%2?3:4,'back',.24);
+      if(j%2===0){
+        const edge=path.map(([x,y,z],i)=>[x+c*d*(3+.34*i),y-15*(i/11)**4,z+1.3-3*s*d]);
+        ribbon(edge,[.05,.57,.99,1.13,1.25,1.36,1.26,1.17,.88,.66,.53,.02],n,4,'fly',.18);
+      }
     }
-    for(let j=0;j<7;j++){
-      const x=d*(.122+.007*rand()),f=rand(),w=.0016+.0037*rand();
-      lock([[x,.109,-.012],[x*1.042,.041,.008],[x*1.126,-.026,.024+.049*f],[x*1.132,-.078,.057+.063*f],
-        [x*1.245,-.13,.071+.051*f],[x*1.351,-.212,.107+.063*f],[x*1.26,-.238-.057*f,.143+.032*f]],
-        [.0002,w*.86,w,w,w*.82,w*.62,.00011],[d,.1,.5],3+j%3,'fly');
+    // Layers close behind the ear. The part held by the flower is tucked
+    // further back than the loose side, including when the head turns.
+    const pin=d>0,dx=pin?7:-2;
+    const side=(t,q)=>radial(t,q).lerp(V(.91*d,.038,.25),1-smoothstep(q.y,.018,.117)).normalize();
+    for(let j=0;j<8;j++){
+      const f=j/7,a=d*(1.197+.643*f),r=rand();
+      const path=[.44,.72,.996,1.279].map((theta,i)=>dome(a-.12*d*(1-i/3),theta,-.005+.008*i/3).multiplyScalar(1000).toArray());
+      const x=119+4.3*sin(f*PI)+r*3;
+      const L=176+41*f+29*r,sign=(j%2?.9:-.73);
+      path.push([d*x,68,-42+68*f+dx],[d*(x-1),22,-26+71*f+dx],
+        [d*(x+4),-14,5+72*f+dx],[d*(x+11),-45,48+59*f+dx],
+        [d*(x+22),-79,85+45*f],[d*(x+23+4*sign),-109,111+29*f],
+        [d*(x+15+10*sign),-109-(L-109)*.39,123+25*f+11*sign],
+        [d*(x+4+7*sign),-109-(L-109)*.75,130+26*f+9*sign],
+        [d*(x-11+16*sign),-L,118+31*f+11*sign]);
+      ribbon(path,[.07,8,14,16,17,17,16,16.6,15,14,11,5.9,.03],side,2+j%3,'back',.27);
+    }
+    for(let j=0;j<4;j++){
+      const x=83+j*5.6;
+      ribbon([[d*x*.9,123,-79],[d*x,79,-60],[d*x,44,-54],[d*(x+1),12,-45],[d*(x-1),-17,-42],
+        [d*(x+6),-41,-32],[d*(x+12),-67-j*5.3,-14]],
+        [1,12,15.2,15.2,12,6,.07],[d*.63,.06,-1],j%2?1:2,'wisp');
+    }
+    // Guide tuples specify cheek, shoulder and the two direction changes
+    // of the tip, followed by length, depth offset, width and value.
+    const tufts=pin?[
+      [92,91,87,76,64,76,-6,5.1,3],[104,102,108,103,89,117,1,13,2],
+      [111,116,129,117,90,133,6,11,3],[118,124,137,128,104,111,17,7.5,3],
+      [108,111,112,98,82,109,-8,4,4],[95,94,89,79,70,105,-3,1.1,4],
+      [122,132,142,140,122,129,9,1.46,4],[101,108,119,110,92,138,-4,1.9,3]
+    ]:[
+      [91,85,81,75,66,86,-4,6.6,2],[100,97,98,91,78,124,-4,11,3],
+      [111,115,122,113,85,136,2,13,3],[119,126,138,133,121,125,14,9,2],
+      [114,119,133,121,109,116,-4,6,4],[98,90,86,87,76,117,-9,1.86,4],
+      [126,130,141,147,139,107,17,1.17,4],[116,117,123,116,94,152,-5,1.48,3]
+    ];
+    for(const [j,[root,cheek,shoulder,turn,tip,L,z,w,tone]] of tufts.entries()){
+      const a=d*(.913+.0026*root);
+      const bank=[.634,.957,1.205].map((theta,i)=>dome(a,theta,-.005+.0038*i).multiplyScalar(1000).toArray());
+      const pts=[...bank,[root*d,82,-64+z],[d*(root*.49+cheek*.51),46,-65+z],
+        [cheek*d,5,-66+z],[d*lerp(cheek,shoulder,.56),-L*.276,-71+z],
+        [d*shoulder,-L*.558,-86+z*.81],[d*turn,-L*.803,-108+z*.76],
+        [d*lerp(turn,tip,.49),-L*.934,-108+z*.61],[d*tip,-L,-101+z*.52]];
+      const dir=(t,q)=>radial(t,q).lerp(V(d*(.48+.22*sin(t*4.6)),.06,-.94),1-smoothstep(q.y,.072,.114)).normalize();
+      ribbon(pts,[.05,.45*w,.84*w,w,w,.93*w,.85*w,.79*w,.54*w,.28*w,.036],dir,tone,'front',.29);
+    }
+    for(let j=0;j<4;j++){
+      const f=j/3,x=87+10*f,tip=29+13*f+rand()*18;
+      ribbon([[d*55,171,-79],[d*x*.91,126,-90],[d*x,81,-87+14*f],[d*x,46,-82+8*f],
+        [d*x*.97,12,-76-5*f],[d*x*.89,-tip*.59,-77-6*f],[d*x*.78,-tip,-73-9*f]],
+        [.07,7,9.4,8.3,6.1,3.4,.07],[d*.64,.07,-1],2+j%3,'wisp',.24);
+    }
+    // Fine lifted silhouettes, staggered along two very different arcs.
+    for(let j=0;j<5;j++){
+      const f=j/4,w=.98+1.63*rand(),r=rand();
+      ribbon([[d*83,163,-52],[d*108,125,-59+27*f],[d*124,72,-48+31*f],
+        [d*130,27,-38+42*f],[d*(135+8*r),-32,8+52*f],
+        [d*(149+8*r),-86,48+62*f],[d*(154+11*f),-141,92+41*f],
+        [d*(145+11*f),-189,105+47*f],[d*(119+16*f),-215-28*r,131+47*f]],
+        [.05,.62*w,.93*w,w,w,w*.89,w*.61,w*.34,.037],side,2+j%3,'fly',.19);
     }
   }
 }
@@ -149,21 +199,14 @@ function falls(lock,rand){
 export function hairShape(head,surface,lock,rand){
   undercoat(surface);roots(surface,rand);softFringe(surface,lock);falls(lock,rand);
   for(const d of [-1,1]){
-    const p=[[.061,.136,-.079],[.078,.094,-.083],[.079,.054,-.071],[.074,.032,-.065],[.067,.014,-.062],[.056,.003,-.060]];
-    lock(p.map(([x,y,z])=>[d*x,y,z]),[.003,.011,.009,.006,.003,.00005],[d*.42,0,-1],3,'wisp',.26);
-    lock(p.map(([x,y,z])=>[d*(x-.003),y-.005,z-.004]),[.0001,.003,.002,.001,.0006,.00005],[d*.42,0,-1],4,'wisp');
-    lock([[d*.064,.186,-.041],[d*.106,.161,-.046],[d*.127,.099,-.033],[d*.122,.041,-.037],
-      [d*.135,-.015,.002],[d*.143,-.086,.076],[d*.124,-.148,.138]],
-      [.0002,.001,.0014,.001,.0006,.0004,.00003],radial,3,'fly');
+    const p=[[.059,.131,-.079],[.076,.1,-.086],[.08,.068,-.079],[.076,.04,-.072],[.067,.021,-.065],[.054,.007,-.066]];
+    lock(p.map(([x,y,z])=>[d*x,y,z]),[.001,.01,.008,.006,.003,.00005],[d*.42,0,-1],3,'wisp',.25);
+    lock(p.map(([x,y,z])=>[d*(x-.005),y-.004,z-.005]),[.0001,.002,.0018,.0011,.00048,.00005],[d*.42,0,-1],4,'wisp');
+    const fine=[[d*.012,.194,-.043],[d*.047,.198,-.042],[d*.083,.175,-.044],[d*.112,.13,-.043],
+      [d*.124,.072,-.043],[d*.129,.02,-.053],[d*.134,-.021,-.057],[d*.128,-.06,-.052]];
+    lock(fine,[.00005,.00053,.00095,.0011,.00087,.00095,.00064,.00002],radial,3,'wisp');
   }
-  for(const d of [-1,1])for(let j=0;j<12;j++){
-    const row=parting(-.67+j*.125+.043*d),p=rand(),points=[];
-    for(let i=0;i<6;i++){
-      const t=i/5,n=row.clone();n.x+=d*(.51*t-.045);n.z+=t*(.26*p-.097);n.normalize();
-      points.push(scalp(n,.001+.0037*sin(PI*t)).toArray());
-    }
-    lock(points,[.0001,.002,.0026,.0022,.0011,.00004],radial,2+j%4,'fixed',.24);
-  }
+
   part(head,'pearl-hair-slide',({ball,tube})=>{
     const gold=0xdca558;
     tube(gold,.00155,[.078,.1,-.093],[.093,.091,-.077],[.103,.081,-.048]);

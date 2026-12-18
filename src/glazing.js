@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {reflectScene} from './planar.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 
 // One shared planar pass for the most prominent nearby window wall. Project
@@ -10,7 +11,7 @@ export function glazing(scene,mainCamera,light){
   Object.assign(light,{glassPlane:{value:plane},glassProjection:{value:projection},glassAmount:amount,glassMap:map});
   const groups=[],front=new T.Vector3(0,0,1),view=new T.Vector3(),hit=new T.Vector3();
   const lastPos=new T.Vector3(),lastRot=new T.Quaternion();
-  let previous=null,quality=0,next=0,water,skyState='';
+  let previous=null,quality=0,next=0,skyState='';
   function register(sphere,strips){if(strips.length)groups.push({sphere,strips})}
   function update(level){quality=level}
   function choose(eye,limit){
@@ -52,12 +53,8 @@ export function glazing(scene,mainCamera,light){
       mirror.getRenderTarget().setSize(Math.round(size*Math.min(1,aspect)),Math.round(size/Math.max(1,aspect)));
       mirror.quaternion.setFromUnitVectors(front,row.normal);
       mirror.updateMatrixWorld();
-      // Neither the façade nor the lake should recursively render a reflection.
-      water??=scene.children.find(obj=>obj.isReflector);
-      const visible=water?.visible;
-      if(water)water.visible=false;
       map.value=null;
-      try{mirror.onBeforeRender(renderer,world,camera)}finally{if(water)water.visible=visible}
+      reflectScene(mirror,mirror.onBeforeRender,renderer,world,camera);
       map.value=mirror.getRenderTarget().texture;
       projection.copy(mirror.material.uniforms.textureMatrix.value).multiply(inverse.copy(mirror.matrixWorld).invert());
       plane.set(row.normal.x,0,row.normal.z,-row.normal.dot(row.origin));

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {deskPose} from './indoor-pose.js';
-import {notebook,ceramic,laptop,group,guide,chapters} from './indoor-props.js';
+import {notebook,ceramic,laptop,group,guide,chapters,mealTray} from './indoor-props.js';
 import {studyPartner} from './songfeng.js';
 import {origin} from './academy-kit.js';
 import {lessons} from './term-plan.js';
@@ -10,7 +10,7 @@ const V=(...p)=>new T.Vector3(...p),up=V(0,1,0);
 const {smoothstep:ease,lerp,clamp}=T.MathUtils;
 const sin=Math.sin,pi=Math.PI;
 const pulse=(t,a,b,c,d)=>ease(t,a,b)*(1-ease(t,c,d));
-export const seatLabels={reading:'坐下阅读',study:'坐下自习',meeting:'参加小组会',coffee:'坐下喝咖啡'};
+export const seatLabels={reading:'坐下阅读',study:'坐下自习',meeting:'参加小组会',coffee:'坐下喝咖啡',lakeCoffee:'坐下喝咖啡',tea:'坐下品茶',meal:'入座'};
 const subjects=['微积分','电磁学','线性代数','英语'];
 for(const [i,l] of lessons.entries())seatLabels['lesson'+i]='入座 · '+l.name;
 const choices=[['南门','东门'],['带队讲解','拍照记录']];
@@ -111,8 +111,23 @@ function readingScene(parent,sounds){
     }
   };
 }
-function coffeeScene(parent,sounds,standing,machine){
-  const {home,cup,steam}=ceramic(parent,standing);
+function lunch(parent,sounds,state){
+  const tray=mealTray(parent);let elapsed,count;
+  return {
+    reset(){elapsed=2;count=0;tray(state.term.meal)},
+    act(){if(elapsed>1.56&&state.term.meal){elapsed=0;sounds.porcelain();count++}},
+    update(dt,t,hero,w,hud){
+      elapsed+=dt;const bite=pulse(elapsed,0,.6,.93,1.51);
+      hero.posture(w,-.12-.08*bite,-.18+.07*bite,.044*sin(t));
+      hero.left(V(-.227,.81,-.414),.12);
+      hero.right(V(.16,.855,-.398).lerp(hero.lips().add(V(.047,-.036,.046)),bite),.24+.42*bite);
+      hud(state.interior?.id==='hubin'?'湖滨餐厅':'桃园北食堂',state.term.meal||'窗边还有空位。',count?'再吃一口':'吃一口',Math.min(1,elapsed/1.55),!state.term.meal||elapsed<1.56);
+    }
+  };
+}
+function coffeeScene(parent,sounds,standing,machine,kind){
+  const tea=kind==='tea';
+  const {home,cup,steam}=ceramic(parent,standing,tea);
   let timer,count;
   return {
     reset(){timer=0;count=0},
@@ -135,8 +150,8 @@ function coffeeScene(parent,sounds,standing,machine){
       rest.lerp(wrist,grab);rest.y+=sin(grab*pi)*.125;
       hero.right(rest,.25+grab*.721,1.77,standing?-1.08:-.037,0,cup.quaternion,grab);
       hero.left(standing?V(-.207,1.111,-.356):V(-.163,.798,-.348),.14,1.89,-.119);
-      hud(machine?'教一  /  课间咖啡　·　热拿铁':'健雄咖啡厅  /  '+(standing?'吧台':'圆桌')+'　·　热拿铁',
-        timer<.82?'刚做好的咖啡。':timer<3.05?'慢慢喝一口。':timer<4.6?'放回杯碟…':'已经喝了 '+count+' 口，歇一会儿吧。','再喝一口',timer/4.6,timer<4.6);
+      hud(kind==='lakeCoffee'?'湖滨餐厅  /  午后咖啡':tea?'秉文书院  /  茶室　·　雨花茶':machine?'教一  /  课间咖啡　·　热拿铁':'健雄咖啡厅  /  '+(standing?'吧台':'圆桌')+'　·　热拿铁',
+        timer<.82?(tea?'新沏的茶。':'刚做好的咖啡。'):timer<3.05?'慢慢喝一口。':timer<4.6?'放回杯碟…':'已经喝了 '+count+' 口，歇一会儿吧。','再喝一口',timer/4.6,timer<4.6);
     }
   };
 }
@@ -199,6 +214,11 @@ function closeUp(camera,state,seat,cast,w,detail){
   }
   if(lesson){offset.set(.65,.64,1.78);target.set(0,1.218,-.63)}
   if(seat.activity==='study'&&seat.point.x>2750){offset.set(1.11,.413,.056);target.set(0,1.015,-.227)}
+  if(seat.activity==='reading'&&state.interior?.id==='reading'){
+    // Frame the bridge above the book, looking out over the reader's shoulder.
+    target.set(0,1.18,-.64);offset.set(narrow?.73:.94,.55,narrow?2.37:2.04);
+  }
+  if(seat.activity==='lakeCoffee'&&seat.facing===pi/2){target.set(0,1.06,-.53);offset.set(.828,.61,narrow?2.12:1.76)}
   if(detail>0){
     target.lerp(study?V(0,.782,-.458):V(0,.84,-.323),detail);
     const top=study?V(.012,.436,.147):V(0,.272,.243);
@@ -244,8 +264,8 @@ export function indoorLife(actor,sounds,state,paused,school){
     if(!cache.has(key)){
       const root=group(scene);
       const motion=type.startsWith('lesson')?lessonScene(root,sounds,+type.at(-1),school):
-        type==='reading'?readingScene(root,sounds):type==='study'?studyScene(root,sounds,state,school):
-        type==='coffee'?coffeeScene(root,sounds,seat.standing,seat.machine):meetingScene(root,sounds);
+        type==='meal'?lunch(root,sounds,state):type==='reading'?readingScene(root,sounds):type==='study'?studyScene(root,sounds,state,school):
+        ['coffee','tea','lakeCoffee'].includes(type)?coffeeScene(root,sounds,seat.standing,seat.machine,type):meetingScene(root,sounds);
       cache.set(key,{root,motion});
     }
     active=cache.get(key);
@@ -258,7 +278,7 @@ export function indoorLife(actor,sounds,state,paused,school){
   function leave(){
     if(view&&view.zoom!==1){view.zoom=1;view.updateProjectionMatrix()}
     view=null;
-    active.root.visible=false;active=seat=null;bar.classList.remove('engaged','rising','lesson');
+    active.root.visible=false;active.root.removeFromParent();active=seat=null;bar.classList.remove('engaged','rising','lesson');
     info.hidden=action.hidden=alt.hidden=true;
   }
   function act(second=false){

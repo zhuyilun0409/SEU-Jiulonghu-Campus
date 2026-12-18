@@ -1,35 +1,74 @@
-# 九龙湖来信 v1.0 · Letters from Jiulonghu
+# 九龙湖来信 v1.1 · Letters from Jiulonghu
 
-[![九龙湖来信 · 东南大学九龙湖校区 · 点击下载 1 分 24 秒横屏实机预告](docs/jiulonghu.jpg)](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)
+[![九龙湖来信 v1.1 · 李文正图书馆南广场喷泉夜景 · 点击下载 31 秒实机漫游](docs/jiulonghu.jpg)][film]
 
-**[手机 / 电脑在线试玩](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/)　·　[极速飞览](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/quick/)　·　[下载单文件 HTML](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html)　·　[高清版](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip)　·　[横屏实机预告](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)　·　[全部版本](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases)**
+**[在线试玩][play]　·　[极速飞览][quick]　·　[标准版 HTML][standard]　·　[高清版 ZIP][hd]　·　[31 秒实机漫游][film]　·　[版本迭代](#版本迭代)**
 
-一款以**东南大学九龙湖校区**为背景的单机开放世界游戏。
+《九龙湖来信》是我以**东南大学九龙湖校区**为背景制作的单机开放世界游戏。你可以从北门入学，去桃园北食堂吃饭，在图书馆借一本书，或者骑车绕湖一圈。
 
-这是我个人制作的非官方游戏。部分空间布局和故事情节为虚构。
+个人非官方作品。游戏里的空间、人物、课程和故事经过艺术化处理。
+
+## 版本迭代
+
+### [v1.1][release] · 2026 年 12 月 18 日
+
+这次从北门报到开始。第一次班会在哪里开、课间去哪里逛，交给你决定。
+
+| 变化 | 在游戏里试试 |
+| --- | --- |
+| **北门报到与多档案** | 新游戏从北门出发。标准离线版新增标题页，可为不同学生起名、选择院系，分别保存进度和相册。 |
+| **校园手机与班长事务** | 按 **N** 打开手机，查借教室、发班级通知、收回执、主持班会。八项班务贯穿大学四年，决定会写进纪要。 |
+| **新增 9 处可进入的场景** | 走进李文正图书馆、游泳馆、秉文书院、桃园北食堂、九龙湖体育馆、焦廷标馆、纪忠楼、湖滨餐厅和橘园超市。 |
+| **校园外景** | 根据航拍调整月牙湾、中央大草坪、南门圆庭和行政楼庭院。桃园北食堂红字朝向田径场，外楼梯通往二楼。保留南广场喷泉，标准版和网页版也能看到。 |
+| **出行与互动** | 按 **F** 开走路边的汽车或骑走单车，停车位置随进度保存。高处落地有缓冲动作，还可以发射泡泡糖、踩着泡泡弹起。 |
+| **操作与显示** | 加入按场景查询的键盘说明和四种界面字体，改善小屏幕上的水柱显示。切换界面字体不会改变建筑题字。 |
+
+[查看 v1.1 发行说明][release]　·　[对比两版源码](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/compare/v1.0.0...v1.1)
+
+### [v1.0](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/tag/v1.0.0) · 2026 年 12 月 16 日
+
+首版开放校园自由探索、双主角、大学四年剧情、课堂和健雄书院活动，提供标准版与高清版。随后开放手机和电脑在线试玩，加入极速飞览，修复部分内置浏览器卡在「布置校园」的问题。
 
 ## 怎么玩
 
 <a href="https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/"><img src="docs/play-qr.png" width="152" height="152" alt="扫码在线试玩九龙湖来信"></a>
 
-**[扫码或点这里进入校园](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/)**，点击「进入校园」。手机默认省内存模式，支持横竖屏。左手推摇杆移动，右手拖动转向，双指开合调节视角。
+**[扫码或点这里进入校园][play]**，点击「进入校园」。手机默认使用省内存模式，支持横竖屏。左手推摇杆移动，右手拖动转向，双指开合调整视角。
 
-**微信或小红书里加载慢？** 试试[省内存入口](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/?mode=lite&v=mobile2)。若仍停在加载页，可点「极速飞览」，也可以复制链接到 Safari 或 Chrome 打开。换浏览器后存档不会自动同步。
-
-| 版本 | 打开方式 |
+| 入口 | 打开方式 |
 | --- | --- |
-| [网页试玩 · 约 11 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/) | 首次进入请保持联网。默认限制为 30 FPS，可在暂停菜单调整。浏览器保留完整缓存时可离线重开。 |
-| [极速飞览 · 约 3 MB](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/quick/) | 用低配置设备自由飞行，点地名切换机位。只看校园，不读写游戏存档。 |
-| [标准版 · 约 59 MB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html) | 保存 HTML 文件，用支持 WebGL 2 的桌面浏览器打开。下载一次即可离线游玩。 |
-| [高清版 · 约 1.16 GB](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-HD.zip) | 先完整解压，再打开文件夹里的 HTML。请把 `packs` 留在 HTML 旁边。材质细节更多，对内存和图形性能要求也更高。 |
+| [网页试玩 · 游戏资源约 12 MB][play] | 首次进入请保持联网。浏览器保留完整缓存时可离线重开。 |
+| [极速飞览 · 约 3.7 MB][quick] | 点地名切换机位，只看校园，不读写游戏存档。 |
+| [标准版 · 约 64 MB][standard] | 将单个 HTML 文件保存到电脑，用支持 WebGL 2 的桌面浏览器打开，可离线游玩。 |
+| [高清版 · 约 1.16 GB][hd] | 完整解压后打开 `Jiulonghu-HD/Letters-from-Jiulonghu.html`。请保留同级的 `packs` 目录。高清材质对内存和图形性能要求更高。 |
 
-游玩无需账号。进度保存在本机，各版本的存档相互独立。继续游玩时，请使用同一浏览器和原来的网址或文件路径。清理网站数据、使用无痕模式或更换设备都可能让你无法读取原存档。
+微信或小红书里加载慢时，可以试试[省内存入口][lite]，或复制链接到 Safari、Chrome。下载文件可用 [SHA-256 校验值][sums] 核对。[查看所有发行版本](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases)
 
-**想逛校园**，按 **M** 看地图，按 **X** 选择地标、教学楼或地图上的落点。部分室内地点需要先在游戏里解锁。
+### 从 v1.0 继续玩
 
-**想上课或参加书院活动**，按 **J** 打开校园日志。“旅程”显示下一步，“课表”可以选课，“书院”可以预约活动。到达指定位置后按 **E** 互动。课程和活动随学期开放。
+进度保存在本机，无需账号。网页版、标准版和高清版各自存档。更换设备、浏览器或文件路径，可能无法读到之前的记录。
+
+- **标准版**　先备份旧 HTML，再把新版放到相同路径，沿用原文件名和浏览器。在「读取存档」里选「旧版存档」，首次打开会复制为独立的学生档案，保留原记录。
+- **在线试玩与高清版**　沿用单档入口。在线试玩请用原浏览器访问原网址，高清版请保留原来的目录和文件名。继续游戏会回到上次保存的位置。想从北门重新报到，可以在标准版另建档案。
+
+### 第一站
+
+- **去报到**　从北门向前走，在红色迎新棚前按 **E** 和小程交谈。按 **J** 打开校园日志，在「旅程」查看下一步。
+- **找个地方逛逛**　按 **M** 开地图，按 **X** 搜索地标或室内地点。靠近入口按 **E**，触屏则点画面上的互动提示。
+- **去桃园北食堂**　搜索「桃园北食堂外楼梯」。从田径场一侧面对红字，楼梯从右向左上，走到二楼平台按 **E** 进门。一楼入口在左侧。
+- **看喷泉**　按数字键 **5** 直达李文正图书馆南广场。也可以打开暂停菜单，选择「夜景巡游」看第一镜。
+- **开第一次班会**　按 **N** 或点手机图标，在「班长事务」里选教室和时段。[校园手机与班长玩法](docs/handset.md)里有完整流程。消息、预约、购物和校园卡都在游戏里模拟。
 
 ## 校园实机画面
+
+| 北门报到 | 李文正图书馆大厅 | 游泳馆 |
+| :---: | :---: | :---: |
+| ![从北门进入校园](docs/north-gate.jpg) | ![图书馆服务台和借阅区](docs/library-hall.jpg) | ![游泳馆池畔与拱顶](docs/swimming-pool.jpg) |
+| **桃园北食堂二楼** | **秉文书院** | **九龙湖体育馆** |
+| ![桃园北食堂二楼风味餐厅](docs/taobei-upstairs.jpg) | ![秉文书院的月洞窗](docs/bingwen.jpg) | ![体育馆看台上的 SEU 拼字](docs/arena.jpg) |
+
+<details>
+<summary>更多实机画面与场景玩法</summary>
 
 | 南门 · 校名石 | 李文正图书馆 | 桃园北食堂 |
 | :---: | :---: | :---: |
@@ -43,22 +82,40 @@
 | **九曲桥** | **湖畔秋色** | **飞行视角** |
 | ![九曲桥全景](docs/bridge.jpg) | ![金黄的树与倒影](docs/autumn.jpg) | ![校园上空的角色](docs/sky.jpg) |
 
-- **健雄书院**有自习、开会和喝咖啡的互动，还能参加 2 场人文讲座、6 门特色课程和 4 场导师交流。
-- **大学四年**包含军训、英语分级考试、学期和假期。大一至大三每学期选取一个代表周，共 57 门课、76 场课堂互动。大四没有固定课表。
-- **自由探索**可以切换两位角色，骑车、玩滑板、坐接驳车、飞行、拍照，调整时段、季节和天气。
+- **健雄书院**　有自习、开会和喝咖啡的互动，还能参加 2 场人文讲座、6 门特色课程和 4 场导师交流。
+- **李文正图书馆**　在地图搜索「图书馆南门」，到台阶上方的金圈按 **E** 或点「进入李文正图书馆」。二楼可借还校园小辑，正前方的电梯通往三楼 B303。西窗可以坐下阅读，追光剧场可以放映《桥上四时》。
+- **游泳馆**　在地图搜索「游泳馆正门」，进馆后走到池里即可游泳，朝池边游可上岸。水中存档会保留上一次站稳的池畔位置。两馆均可从门口或暂停菜单离开，也可在 **X → 室内** 直接前往。
+- **秉文书院**　从桃七八中庭进入，沿长廊向西可到茶室，沿途有月洞窗卡座、学习区和多功能厅。
+- **桃园北食堂**　从「桃园北食堂正门」进入一楼，靠近窗口选餐，在空位入座，餐后到南侧回收处还盘。楼梯口通往二楼风味餐厅。菜品是游戏示例。
+- **九龙湖体育馆**　从「体育馆主馆南门」进入主赛场。南侧场边有可坐的蓝椅，朝北能看到看台上的 SEU 拼字。
+- **焦廷标馆和纪忠楼**　从剧场入口沿中间过道可抵达舞台，台前开合幕布，右侧控制台调灯。纪忠楼南门通往阶梯教室，可在过道旁自习或到讲台切换投影。
+- **湖滨餐厅和橘园超市**　餐厅开放自选餐、风味窗口和临湖咖啡座。超市可以选购、放回商品并模拟结账，不涉及真实支付。收银台保留最近一次小票。
+- **大学四年**　包含军训、英语分级考试、学期和假期。大一至大三每学期选取一个代表周，共 57 门课、76 场课堂互动。大四没有固定课表。
+- **自由探索**　可以切换两位角色，骑车、玩滑板、坐接驳车、飞行、拍照，调整时段、季节和天气。
 
-宣传片使用高清版实机画面，录制时隐藏了游戏界面，部分镜头使用了单独设置的摄影机。画面表现随设备和画质设置变化。
+</details>
+
+[31 秒实机漫游][film]使用游戏内独立机位逐帧录制，配有校园环境声。影片的播放帧率与设备实时帧率可能不同。[回看 v1.0 实机预告](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Jiulonghu-Trailer.mp4)
 
 ## 操作速查
+
+标题页点「设置」，进入校园后按 **/** 或 **F1**，也可以从暂停菜单打开「键盘概览与设置」。点击键帽或在键盘上按一下，就能查看这个键在当前场景的用法。查看时游戏暂停，按 **Esc** 回到原来的画面。小屏幕自动切换为可滚动的列表。
+
+「界面字体」默认使用霞鹜文楷，可随时切换到圆体、宋体或原版。字体仅影响操作界面、地图文字和对话，不改变校园题字。画质、帧率和音效也可在进入校园前调整。修改过的选项在本机共用，未更改的选项仍会读取原档案里的偏好。
 
 | 按键 | 动作 | 按键 | 动作 |
 | --- | --- | --- | --- |
 | WASD / Shift | 移动 / 加速 | 鼠标拖动 / 滚轮 | 转动视角 / 调整距离 |
-| E | 与附近的人或物品互动、上下车 | J | 校园日志、课表、书院 |
+| E | 与附近的人或物品互动、上下接驳车 | J | 校园日志、课表、书院 |
 | M / X | 地图 / 瞬移 | B / K | 骑车 / 滑板 |
 | G | 开始或结束飞行 | 空格 / Q | 飞行上升 / 下降 |
-| C | 切换主角 | P | 拍照 |
-| I | 校园题字运镜 | Esc | 菜单或返回 |
+| C / L | 切换主角 / 与同伴交谈 | P | 拍照 |
+| N | 校园手机 | H | 骑车响铃，开车鸣笛 |
+| R / T | 入座后的主要操作 / 备选操作 | V | 光影巡游 |
+| 数字键 1 到 8 | 直达地标，5 到南广场喷泉 | F3 | 显示或隐藏帧率 |
+| I | 校园题字运镜 | Esc | 取消瞄准、菜单或返回 |
+| F | 使用路边车辆、抢车或下车 | W / S · A / D | 前进、倒车和转向 |
+| 空格 / H | 开车时刹车 / 鸣笛 | R | 轻按发射泡泡糖，按住瞄准后松开发射 |
 
 ## 从源码构建
 
@@ -73,14 +130,21 @@ npm test
 - `npm run build` 生成 `output/九龙湖来信.html`。标准版所需运行资源已纳入仓库。
 - 网页试玩版另需在项目根目录运行 `npm ci --prefix web` 和 `npm run build:web`。将 `output/web/` 的内容部署到 HTTPS 静态站点即可。运行 `npm run test:web` 可在本机 Chrome 测试多点触控、地图、飞行和离线读档。用 `npm run test:webviews` 复测内置浏览器的缓存超时、贴图卡住、触控及飞览降级。
 - `npm run build:hd` 生成 `output/九龙湖来信高清版/九龙湖来信.html`。从同一版本的高清包中解压 `packs`，放在这个 HTML 旁。可选高清贴图分块单独随 Release 分发。
-- macOS 14 及以上、已安装 Xcode 命令行工具时，可用 `npm run build:mac` 或 `npm run build:mac:hd` 在本地生成应用。高清应用需要和 HTML、`packs` 保持同级。本地构建使用临时签名，应用把存档放在旁边的“九龙湖来信存档”目录。
-- `npm test` 检查课表、学期、活动和存档数据。先构建标准版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
+- macOS 14 及以上、已安装 Xcode 命令行工具时，可用 `npm run build:mac` 或 `npm run build:mac:hd` 在本地生成应用。高清应用需要和 HTML、`packs` 保持同级。本地构建使用临时签名，应用把存档放在旁边的「九龙湖来信存档」目录。
+- `npm run test:settings` 在已构建的标准版中检查键位、暂停状态、字体渲染、存档隔离和场景切换。界面字库已随项目提供，只有增补字形时才需要运行 `tools/subset-ui-fonts.py`，上游字体见 [NOTICE.md](NOTICE.md)。
+- `npm test` 检查课表、学期、活动、存档数据和设置。先构建标准版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
+- `npm run test:arrival` 检查北门报到、桃园北食堂朝向和上下楼路线。`npm run test:court` 检查喷泉、广场通行与游泳。`node tests/venues.mjs` 验证九处新场景，在命令末尾加 `--web` 可测试已构建的手机网页。
+- `npm run test:title` 验证标准离线版的多档案入口。`npm run test:vehicles` 和 `npm run test:gum` 分别检查路边车辆与泡泡糖。
 
 | 想改的内容 | 从这里读起 |
 | --- | --- |
 | 游戏循环、输入和碰撞 | [src/play.js](src/play.js) · [src/world.js](src/world.js) |
 | 课表、课堂和学期 | [src/semester-data.js](src/semester-data.js) · [src/year-courses.js](src/year-courses.js) · [src/year-plan.js](src/year-plan.js) |
 | 健雄书院 | [室内场景](src/academy-interior.js) · [活动脚本](src/year-activities.js) |
+| 图书馆与游泳馆 | [二楼与 B303](src/library.js) · [泳池与交叉拱](src/natatorium.js) · [进出馆与存档测试](tests/venues.mjs) |
+| 书院、餐厅与主赛场 | [秉文书院](src/bingwen.js) · [桃园北食堂两层](src/north-dining.js) · [体育馆主馆](src/arena.js) |
+| 校园手机与学生档案 | [班长玩法](docs/handset.md) · [手机应用](src/handset/) · [存档读写](src/title/storage.js) |
+| 月牙湾与南广场 | [广场布局](src/library-plan.js) · [喷泉](src/fountain.js) · [行政楼](src/administration.js) |
 | 地图与瞬移 | [src/map.js](src/map.js) · [src/blink.js](src/blink.js) · [落地特效](src/blink-arrival.js) |
 | 高清版 | [hd/src/game.js](hd/src/game.js) · [材质加载](hd/src/hd-stream.js) |
 | 网页试玩与触控 | [网页构建](web/build.mjs) · [加载和缓存](web/client/start.mjs) · [触控与画质](web/client/profile.mjs) |
@@ -95,4 +159,13 @@ npm test
 
 项目原创程序采用 [MIT 许可](LICENSE)。场景、地图、第三方贴图、音频、字体等各有许可，详见 [NOTICE.md](NOTICE.md) 和游戏内的素材说明。游戏不代表东南大学，人物和对话为虚构，课表及场地请以学校实际安排为准。
 
-**English** · An unofficial single-player game set at Southeast University's Jiulonghu campus in Nanjing. [Play in your browser](https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/) or download the [standalone HTML](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.0.0/Letters-from-Jiulonghu.html) and open it in a desktop browser with WebGL 2. The interface and dialogue are in Chinese.
+**English** · An unofficial single-player game set at Southeast University's Jiulonghu campus in Nanjing. [Play in your browser][play] or download the [standalone HTML][standard] and open it in a desktop browser with WebGL 2. The interface and dialogue are in Chinese.
+
+[play]: https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/
+[lite]: https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/?mode=lite&v=1.1
+[quick]: https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/quick/
+[release]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/tag/v1.1
+[standard]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.1/Letters-from-Jiulonghu.html
+[hd]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.1/Jiulonghu-HD.zip
+[film]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.1/Jiulonghu-Trailer.mp4
+[sums]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v1.1/SHA256SUMS.txt

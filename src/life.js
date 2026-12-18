@@ -54,12 +54,14 @@ export function contactShadow(scene){
   ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
   const s=new T.Mesh(new T.PlaneGeometry(1.25,1.16),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:new T.CanvasTexture(canvas),polygonOffset:true,polygonOffsetFactor:-1}));
   s.rotation.x=-Math.PI/2;scene.add(s);
-  return (foot,ground,bike,riding)=>{
+  function update(foot,ground,bike,riding){
     if(riding){s.visible=false;return}
     const floor=ground(foot.x,foot.z,foot.y+.16);
     s.visible=floor!=null;
     if(!s.visible)return;
     s.position.set(foot.x,floor+.013,foot.z);
     s.scale.y=bike?1.4:1;s.material.opacity=.87/(1+Math.max(0,foot.y-floor));
-  };
+  }
+  update.dispose=()=>{s.geometry.dispose();s.material.map.dispose();s.material.dispose()};
+  return update;
 }

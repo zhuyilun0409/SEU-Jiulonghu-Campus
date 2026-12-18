@@ -36,7 +36,7 @@ function corridor(k){
   plant(k,9.06,-.59,1.49);plant(k,8.9,.44,.92);return k.finishRoom();
 }
 
-function bunk(k,d,z,i){
+function bunk(k,d,z,i,resident){
   const {box,part,pipe,solid,pool}=k,x=d*1.836;
   const fabric=[0x477f93,0x709576,0x976454,0x586a83][i];
   // Inward-facing steel frame, fold-over blanket and bolted ladder.
@@ -66,14 +66,14 @@ function bunk(k,d,z,i){
     box(0x354052,d*1.933,.884,z+.146,.066,.307,.528);box(0x5d8089,d*1.89,.912,z+.146,.022,.227,.479);
     box(ink,d*1.736,.803,z+.128,.24,.03,.532);
   }else{
-    k.sign('松 风','JH01',-1.335,1.547,z-.885,.301,.137,half,'type','#313738');
+    k.sign(resident,'JH01',-1.335,1.547,z-.885,.301,.137,half,'type','#313738');
     plant(k,-1.824,z+.81,.376,.79);
   }
   pool(x,z,1.16,1.823);pool(d*1.291,z+.17,1.049,.855,true);
   furnitureSeat(k,d*.971,z+.161,-d*half,i===1?'study':null,0x53746e,i!==1);
 }
 
-export function peachC(world,seats,id){
+export function peachC(world,seats,id,resident='松风'){
   const k=studio(world,seats,id);if(id==='corridor')return corridor(k);
   const {box,part,sign,group,pipe,pool}=k;
   box(0xcdbfa5,0,-.117,-.726,5.05,.234,9.51,'floor',true);
@@ -81,7 +81,7 @@ export function peachC(world,seats,id){
   for(const d of [-1,1]){
     box(wall,d*2.479,1.68,-.74,.149,3.36,9.55,'paint',true);
     box(0xafb4a6,d*2.376,.071,0,.042,.142,7.88);
-    bunk(k,d,-1.32,d<0?0:2);bunk(k,d,1.2,d<0?1:3);
+    bunk(k,d,-1.32,d<0?0:2);bunk(k,d,1.2,d<0?1:3,resident);
     box(trim,d*.79,3.266,0,.216,.097,2.03);box(wall,d*.79,3.198,0,.146,.038,1.97,'light');
     pool(.25*d,d*1.7,1.932,2.04,true);
     box(0xbd956e,d*1.865,.827,3.451,.996,1.655,.846,'wood',true);

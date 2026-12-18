@@ -1,4 +1,14 @@
-import {destinations,plans,lessons} from './term-plan.js';
+import {mapFont} from './settings/map-font.js';
+import {namesFor} from './identity.js';
+import {destinations,plans,lessons,publicDoors} from './term-plan.js';
+import {library,libraryActions,libraryLabels,libraryUse,restoreLoan} from './library.js';
+import {natatorium} from './natatorium.js';
+import {bingwen} from './bingwen.js';
+import {northDining,diningAction,diningLabels,orderFood,mealName} from './north-dining.js';
+import {arena} from './arena.js';
+import {auditorium,auditoriumAction,auditoriumUse,hallLabels} from './auditoria.js';
+import {lakeside,hubinAction,hubinLabels} from './lakeside-dining.js';
+import {store,shopAction,shopUse,shopLabels,restoreBasket} from './store.js';
 import {restoreYear} from './year-plan.js';
 import {events} from './year-activities.js';
 import {venue} from './year-courses.js';
@@ -10,14 +20,19 @@ import {peachC} from './peach-c.js';
 export {installJournal} from './term-journal.js';
 
 const $=id=>document.getElementById(id);
-const labels={welcome:'与迎新志愿者交谈',teaching:'进入教一',dorm:'桃八 C · 上三楼',suite:'用钥匙打开 C310',
+const venues={library,reading:library,pool:natatorium,bingwen,canteen:northDining,dining:northDining,arena,
+  theatre:auditorium,lecture:auditorium,store,hubin:lakeside};
+const labels={...libraryLabels,...diningLabels,...hallLabels,...shopLabels,...hubinLabels,bingwen:'进入秉文书院',arena:'进入体育馆主馆',bingwenExit:'离开秉文书院',arenaExit:'离开体育馆',
+  pool:'进入游泳馆',poolExit:'离开游泳馆',welcome:'与迎新志愿者交谈',teaching:'进入教一',dorm:'桃八 C · 上三楼',suite:'用钥匙打开 C310',
   locked:'查看 C310 门牌',corridor:'回到三层走廊',exitDorm:'下楼回中庭',exitClass:'走出教一',exitLecture:'离开教室',up:'上二楼 · 211',down:'下楼 · 103 / 109',
   unpack:'收拾行李',desk:'查看室友便签',machine:'买杯咖啡',lamp:'开关台灯',balcony:'在阳台歇一会儿'};
 export function restoreTerm(saved,current='male'){
   const ids=(values)=>lessons.map((_,i)=>i).filter(i=>Array.isArray(values)&&values.includes(i));
   const notes=ids(saved?.notes);
   const resident=['male','female'].includes(saved?.resident)?saved.resident:current;
-  return {year:restoreYear(saved?.year,events),resident,stage:[0,1,2,3].includes(saved?.stage)?saved.stage:0,selected:[0,1,2].includes(saved?.selected)?saved.selected:0,
+  const mode=n=>[0,1,2].includes(n)?n:0;
+  return {closed:saved?.closed===true,showMode:mode(saved?.showMode),slide:mode(saved?.slide),basket:restoreBasket(saved?.basket),receipt:restoreBasket(saved?.receipt),
+    loan:restoreLoan(saved?.loan),meal:mealName(saved?.meal),year:restoreYear(saved?.year,events),resident,stage:[0,1,2,3].includes(saved?.stage)?saved.stage:0,selected:mode(saved?.selected),
     notes,reviewed:ids(saved?.reviewed).filter(i=>notes.includes(i)),lamp:saved?.lamp!==false};
 }
 function drawRoom(p,id,yaw,lesson){
@@ -25,10 +40,16 @@ function drawRoom(p,id,yaw,lesson){
   $('area').textContent=classroom?(z>4.3?'教学楼走廊':course&&lesson?venue(lesson):up?'211 · 英语':x<0?'103 · 微积分':'109 · 线性代数'):suite?(z< -2.91?'阳台':'四人寝室'):'C 区走廊';
   const c=$('mini').getContext('2d');c.fillStyle='#162f32';c.fillRect(0,0,360,360);
   function rect(a,b,w,h,label,color='#42766c'){
-    c.fillStyle=color;c.fillRect(a,b,w,h);c.fillStyle='#fff4db';c.font='bold 22px system-ui';c.textAlign='center';c.fillText(label,a+w/2,b+h/2+8,w-4);
+    c.fillStyle=color;c.fillRect(a,b,w,h);c.fillStyle='#fff4db';c.font='bold 22px '+mapFont();c.textAlign='center';c.fillText(label,a+w/2,b+h/2+8,w-4);
   }
   let u,v;
-  if(classroom){
+  if(venues[id]){
+    const {area,regions,width,depth}=k.map;
+    $('area').textContent=area(x,z);
+    const scale=Math.min(322/width,250/depth);
+    u=180+x*scale;v=166+z*scale;
+    for(const [a,b,w,d,name,color] of regions)rect(180+(a-w/2)*scale,166+(b-d/2)*scale,w*scale-2,d*scale-2,name,color);
+  }else if(classroom){
     if(up)rect(86,68,188,131,course&&lesson?venue(lesson).slice(-10):'211');else{rect(28,68,149,131,'103');rect(183,68,149,131,'109','#41647c')}
     rect(up?86:28,205,up?188:304,52,course?'出口':up?'下楼':'二楼      出口      咖啡','#885c42');
     u=180+x*(up?11.7:10.8);v=157+z*11.6;
@@ -42,8 +63,8 @@ function drawRoom(p,id,yaw,lesson){
   }
   c.save();c.translate(u,v);c.rotate(-yaw);c.fillStyle='#ffdc8a';c.strokeStyle='#1b363b';c.lineWidth=3;
   c.beginPath();c.moveTo(0,-16);c.lineTo(12,11);c.lineTo(0,6);c.lineTo(-12,11);c.closePath();c.fill();c.stroke();c.restore();
-  c.fillStyle='#f5ead6';c.font='600 19px system-ui';c.textAlign='center';
-  if(!suite)c.fillText(classroom?k.title:'← 下楼     桃八 C',180,281);
+  c.fillStyle='#f5ead6';c.font='600 19px '+mapFont();c.textAlign='center';
+  if(!suite)c.fillText(venues[id]?k.title:classroom?k.title:'← 下楼     桃八 C',180,venues[id]?321:281,324);
 }
 
 export function schoolLife(ctx){
@@ -53,18 +74,28 @@ export function schoolLife(ctx){
   const overlay=$('quest'),name=$('questName'),chapter=$('questChapter'),distance=$('questDistance');
   const year=journal.year,art=chapterStudio(ctx,year);
   let id=null,checkIn;
+  function releaseVenue(next){
+    if(!venues[id]||id===next)return;
+    const room=rooms.get(id);
+    room.shadow.dispose?.();room.dispose();rooms.delete(id);
+  }
   function useScene(on){
+    releaseVenue(null);
     id=null;delete state.interior;delete state.academy;original.useScene(on);leaveText.nodeValue='离开健雄书院';
     if(on&&!checkIn){checkIn=reception(original.room.scene,world);world.step()}
   }
   function load(next){
     if(!rooms.has(next)){
-      const create=['teaching','exam','classroom'].includes(next)?teachingOne:peachC;
-      const room=create(world,seats,next);room.shadow=contactShadow(room.scene);rooms.set(next,room);
+      const create=venues[next]||(['teaching','exam','classroom'].includes(next)?teachingOne:peachC);
+      const room=create===peachC?peachC(world,seats,next,namesFor(state.profile)[state.term.resident])
+        :create(world,seats,next,ctx.waterMotion);room.shadow=contactShadow(room.scene);rooms.set(next,room);
     }
+    // A phone shortcut may transfer directly between two interiors. Only
+    // detach the previous room after the destination is ready.
+    releaseVenue(next);
     id=next;delete state.academy;rooms.get(id).scene.add(actor.root);
     document.body.classList.add('jx-inside');place.textContent=id==='classroom'&&year.lesson()?venue(year.lesson())+' · 课堂':plans[id].title;
-    leaveText.nodeValue=id==='classroom'?'离开教室':['teaching','exam'].includes(id)?'离开教一':'离开桃八 C';
+    leaveText.nodeValue=plans[id].leave||(id==='classroom'?'离开教室':['teaching','exam'].includes(id)?'离开教一':'离开桃八 C');
     for(const key of ['target','mentorTag','academyUse','board'])$(key).hidden=true;
   }
   function action(p){
@@ -72,12 +103,23 @@ export function schoolLife(ctx){
     if(story)return story;
     if(original.active)return original.action(p);
     if(!id){
+      for(const {pin:[,x,z],room,height,radius} of publicDoors){
+        if(Math.abs(p.y-height)<.61&&Math.hypot(p.x-x,p.z-z)<radius)return room;
+      }
       if(p.y<.72)for(const [key,[,x,z]] of Object.entries(destinations)){
         if(Math.hypot(p.x-x,p.z-z)<(key==='welcome'?2.37:3.36))return key;
       }
       return original.action(p);
     }
     const x=p.x-plans[id].x,z=p.z;
+    if(id==='theatre'||id==='lecture')return auditoriumAction(id,x,z);
+    if(id==='store')return shopAction(x,z);
+    if(id==='hubin')return hubinAction(x,z);
+    if(id==='bingwen')return z>5.53&&Math.abs(x-15.5)<2.7?'bingwenExit':'';
+    if(id==='arena')return z>19.35&&Math.abs(x)<3.9?'arenaExit':'';
+    if(id==='canteen'||id==='dining')return diningAction(id,x,z);
+    if(id==='pool')return z>30.7&&Math.abs(x)<4.1?'poolExit':'';
+    if(id==='library'||id==='reading')return libraryActions(id,x,z);
     if(id==='corridor'){
       if(Math.abs(x)<1.52&&z<.91)return progress.stage>=2?'suite':'locked';
       if(x< -8.14)return 'exitDorm';
@@ -96,6 +138,15 @@ export function schoolLife(ctx){
     return '';
   }
   function interact(opt){
+    if(opt==='dining'){enter('dining',[0,11.42,0]);return true}
+    if(venues[opt]){enter(opt);return true}
+    if(['poolExit','bingwenExit','arenaExit','diningExit','exitHubin','exitStore','exitTheatre','exitLectureHall'].includes(opt)){leave();return true}
+    if(hallLabels[opt]){auditoriumUse(opt,ctx);return true}
+    if(shopLabels[opt]){shopUse(opt,ctx,journal);return true}
+    if(opt==='downDining'){enter('canteen',[8,10.8,0]);return true}
+    if(opt==='upDining'){enter('dining');return true}
+    if(diningLabels[opt]||hubinLabels[opt]){orderFood(opt,ctx,journal,hubinLabels[opt]);return true}
+    if(libraryLabels[opt]){libraryUse(opt,ctx,journal);return true}
     if(year.interact(opt))return true;
     if(!labels[opt])return false;
     if(opt==='welcome')journal.welcome();
@@ -132,7 +183,7 @@ export function schoolLife(ctx){
     if(frames%6||overlay.hidden)return;
     const stage=progress.stage;
     let s='开学第一天　/　0'+(stage+1)+' · 03';
-    let title=['找迎新志愿者小程','前往健雄书院报到','入住桃八 C310'][stage];
+    let title=['到北门红棚找小程','前往健雄书院报到','入住桃八 C310'][stage];
     if(original.active&&stage<2)title='到 JH01 班报到席';
     if(id==='corridor'&&stage===2)title='找到中间的 C310';
     if(id==='suite'&&stage===2)title='收好门边的行李';

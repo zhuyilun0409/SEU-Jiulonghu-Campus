@@ -7,11 +7,11 @@ import {portrait,textureSet} from './textures.mjs';
 import assert from 'node:assert/strict';
 export const hash=data=>createHash('sha256').update(data).digest('hex');
 const files=['campus.bin.gz','aerial-forest.gz','lawns.gz','skylight.gz','songfeng.glb.gz',
- 'portrait-male.glb.gz','portrait-female.glb.gz','campus-brush.ttf'];
+ 'portrait-male.glb.gz','portrait-female.glb.gz','portrait-heroine.glb.gz','campus-brush.ttf'];
 const groups={
  materials:['district','surfaces','campus-photos'],
  seasons:['leaf-clusters','clouds','cloud-field','peach-verges','hair-female','hair-male','student-jacket'],
- letters:['duet','field-pulse','field-hall','field-birds','campus','inscriptions']
+ letters:['duet','field-pulse','field-hall','field-birds','campus','inscriptions','vis','seal','axis-letters']
 };
 const signature=hash(['assets.mjs','textures.mjs','../client/mesh-order.mjs'].map(s=>readFileSync(new URL(s,import.meta.url),'utf8')).join(''));
 const cache='.tmp/web-inputs';

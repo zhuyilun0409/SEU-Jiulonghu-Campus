@@ -195,5 +195,5 @@ export function instantTravel(ctx){
     notify('瞬移 · '+selected.label+d);
   };
   $('blink').onclick=$('blinkMenu').onclick=$('blinkInMap').onclick=open;
-  return {open,dialog,read};
+  return {open,dialog,read,redraw:chart.request};
 }

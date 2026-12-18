@@ -1,3 +1,6 @@
+import {createSettings} from '../../src/settings/index.js';
+import {isShortcut} from '../../src/settings/keymap.js';
+
 // The cover is cheap and can be viewed without downloading the game.
 const {pictures,files,buildId,cacheName,total}=__EDITION__;
 const $=id=>document.getElementById(id);
@@ -55,6 +58,8 @@ function tip(touch){
 }
 $('touchTab').onclick=()=>tip(true);$('keyTab').onclick=()=>tip(false);
 tip(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches);
+const settings=createSettings('jiulonghu-letters-v1',{quality:0});
+$('coverSettings').onclick=()=>{if(!busy)settings.open({limited:light})};
 const guide=$('phoneHelp');
 function help(){guide.showModal();guide.scrollTop=0}
 $('how').onclick=help;
@@ -159,7 +164,7 @@ function progress(name,fraction){
 }
 globalThis.__lettersPage={
  get light(){return light},
- progress,fail,help,
+ progress,fail,help,settings,
  ready(){
    if(failed)return;
    try{sessionStorage.removeItem(marker)}catch{}
@@ -223,7 +228,7 @@ async function openCampus(){
  if(busy||started)return;
  busy=true;$('startGame').hidden=true;$('picker').hidden=true;$('loading').hidden=false;
  $('weight').classList.add('inFlight');
- $('modeChoice').hidden=true;
+ $('modeChoice').hidden=true;$('coverSettings').hidden=true;
  $('estimate').textContent=light?'省内存模式':'标准画质';
  $('retry').textContent=light?'重新加载':'省内存重试';
  $('game').addEventListener('webglcontextlost',e=>{
@@ -261,6 +266,7 @@ async function openCampus(){
 $('startGame').onclick=()=>openCampus().catch(fail);
 document.addEventListener('keydown',e=>{
  if(started||busy||guide.open||$('oops').open)return;
+ if(isShortcut(e)){e.preventDefault();if(!e.repeat)$('coverSettings').click();return}
  if(e.key==='ArrowRight')pick(1);
  if(e.key==='ArrowLeft')pick(-1);
  if(e.key==='Enter'&&document.activeElement===document.body)openCampus().catch(fail);

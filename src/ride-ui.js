@@ -1,3 +1,4 @@
+import {mapFont} from './settings/map-font.js';
 import css from './ride.css';
 import {lakeRide as route} from './lake-ride.js';
 
@@ -80,7 +81,7 @@ export function rideSheet(map,draw,notify){
      const tint=chosen?'#a64526':'#113e40';
      marks[s.i]={x,z,ux,w};
      g.beginPath();g.roundRect(ux-w/2,z-42,w,84,15);g.fillStyle=tint;g.fill();
-     g.fillStyle='#fffbed';g.font='600 47px "PingFang SC",sans-serif';g.fillText(s.name,ux,z+2);
+     g.fillStyle='#fffbed';g.font='600 47px '+mapFont('"PingFang SC",sans-serif');g.fillText(s.name,ux,z+2);
      g.beginPath();g.arc(x,z,chosen?52:41,0,Math.PI*2);
      g.fillStyle=tint;g.fill();g.lineWidth=chosen?11:8;g.strokeStyle=chosen?'#ffdc80':'#fffdf2';g.stroke();
      g.fillStyle='#fff9e7';g.font='bold 49px system-ui';g.fillText(s.i+1,x,z+3);

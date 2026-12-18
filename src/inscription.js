@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {marks,ink} from './calligraphy.js';
+import {marks,ink,inscriptionSquares} from './calligraphy.js';
 import {axis,campus} from './taoyuan-plan.js';
 
 // A single extrusion per landmark. The front, bevel and dark return use one
 // draw call. Keep counters and individual baselines even at glancing angles.
-function relief(group,key,label,x,y,z,h,depth,bevel,material){
+export function relief(group,key,label,x,y,z,h,depth,bevel,material){
   const data=marks[key],scale=h/data.h,shapes=[];
   function points(ring){
     const p=[];
@@ -17,7 +17,7 @@ function relief(group,key,label,x,y,z,h,depth,bevel,material){
   const g=new T.ExtrudeGeometry(shapes,{depth,curveSegments:1,bevelSegments:2,bevelSize:bevel,bevelThickness:bevel*1.35});
   g.clearGroups();
   const cast=new T.Mesh(g,material);
-  cast.name=label;cast.position.set(x,y,z);cast.castShadow=true;group.add(cast);
+  cast.name=label;cast.position.set(x,y,z);cast.castShadow=true;group.add(cast);return cast;
 }
 function metal(light,silver=false){
   const m=new T.MeshStandardMaterial({color:silver?0x8b9094:0xf7b95c,roughness:silver?.368:.34,metalness:silver?.47:.45});
@@ -59,26 +59,28 @@ function metal(light,silver=false){
 }
 
 function seal(group){
-  // Fictional mail seal on the wood reveal.
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
-  const g=canvas.getContext('2d'),pi=Math.PI,red='#a2212d',ivory='#ffeadc';
-  g.translate(256,256);
-  function circle(r,color){g.fillStyle=color;g.beginPath();g.arc(0,0,r,0,2*pi);g.fill()}
-  circle(253,red);circle(243,ivory);circle(240,red);circle(181,ivory);circle(173,red);circle(168,ivory);
-  function rim(text,r,da,top,font){
-    g.save();g.fillStyle=ivory;g.font=font;g.textAlign='center';g.textBaseline='middle';
-    [...text].forEach((ch,i)=>{
-      g.save();g.rotate((i-(text.length-1)/2)*da*(top?1:-1));g.fillText(ch,0,r*(top?-1:1));g.restore();
-    });g.restore();
-  }
-  rim('九 龙 湖 来 信',208,.283,true,'500 42px "Songti SC",serif');
-  rim('LETTERS FROM JIULONGHU',209,.134,false,'bold 27px Georgia,serif');
-  g.lineJoin=g.lineCap='round';g.lineWidth=17;g.strokeStyle=red;
-  g.stroke(new Path2D('M-110 -67H110V70H-110Z M-110 -67 0 13 110 -67 M-110 70 -31 -10 M110 70 31 -10'));
-  g.font='bold 26px "Songti SC",serif';g.textAlign='center';g.fillStyle=red;g.fillText('湖 畔 邮 局',0,130);
+  const g=canvas.getContext('2d');g.fillStyle='#a2212d';g.fillRect(0,0,512,512);
+  g.fillStyle='#ffeadc';ink(g,'吴健雄学院院徽',256,256,494,494);
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const disk=new T.Mesh(new T.CircleGeometry(.183,64),new T.MeshBasicMaterial({map,alphaTest:.47}));
   disk.position.set(18.466,2.27,-7.455);group.add(disk);
+}
+function wallNames(scene){
+  const plate=new T.BoxGeometry(1,1,.074),finish=new T.MeshStandardMaterial({color:0x492820,roughness:.53});
+  for(const [name,x,z,y,size,spacing] of [['纪忠楼',-364.05,116.213,14.96,1.69,2.91],['焦廷标馆',682.57,-43.93,14.04,1.42,2.15]]){
+    const group=new T.Group();group.name=name+' · 实拍竖题';group.position.set(x,y,z);group.rotation.y=.063;scene.add(group);
+    if(name==='焦廷标馆'){
+      const brick=new T.Mesh(new T.BoxGeometry(4.42,9.47,2.436),new T.MeshStandardMaterial({color:0x982d28,roughness:.79}));
+      brick.position.set(-.79,-3.66,-1.284);brick.receiveShadow=true;group.add(brick);
+    }
+    inscriptionSquares(name,'#ffdb91').forEach((mask,i)=>{
+      const base=new T.Mesh(plate,finish);base.scale.set(size,size,1);base.position.y=-i*spacing;group.add(base);
+      const map=new T.CanvasTexture(mask);map.colorSpace=T.SRGBColorSpace;
+      const face=new T.Mesh(new T.PlaneGeometry(size*.94,size*.94),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
+      face.position.set(0,base.position.y,.042);group.add(face);
+    });
+  }
 }
 function college(scene,light){
   const gate=new T.Group(),[x,z]=campus(0,0);
@@ -122,5 +124,5 @@ export function inscription(scene,light){
   relief(wall,'en','Southeast University',0,.774,.616,.276,.033,.0018,gold);
   header.rotation.y=.063;header.name='李文正图书馆 · 铜字';scene.add(header);
   relief(header,'lib','李文正圖書館',0,11.969,51.792,1.107,.078,.0039,gold);
-  college(scene,light);
+  college(scene,light);wallNames(scene);
 }

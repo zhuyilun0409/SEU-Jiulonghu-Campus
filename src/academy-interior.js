@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {kit,origin,pi,tau,V} from './academy-kit.js';
 import {sprayTexture} from './planting.js';
+import {pourOver} from './campus-rooms.js';
 
 const ink=0x252629,steel=0x575859,wood=0xa37151,oak=0x85553d,pale=0xeeeae1,
   stone=0xd2cfc8,white=0xf6f5f1,glow=0xfffee9,glass=0xffffff;
@@ -234,7 +235,7 @@ function reading(k){
     const [title,sub]=exhibits[j];
     sign(title,'',x-2.175,1.847,4.836,1.037,.304,0,'letter','#261b18');
     sign(sub,'',x-2.175,2.145,4.836,.949,.175,0,'type','#74291e');
-    for(const [i,t] of ['积学近才','积知启悟','积善成德','积健为雄'].entries()){
+    for(const [i,t] of ['修己安人','学博明辨','存大慎微','积健为雄'].entries()){
       if(j===0)sign(t,'',x+2.26,2.161-.289*i,4.812,.779,.261,0,'letter','#201c18');
     }
     // White modular study desks, mesh-back chairs and a small plant on each.
@@ -285,6 +286,7 @@ function coffee(k){
   box(0xb2b5b3,20.51,1.446,-3.066,.848,.21,.083,'metal');
   for(let i=0;i<7;i++)cylinder(i%3?white:ink,17.27+i*.208,1.157,-3.307,.159,.173);
   fern(k,18.923,-3.337,.648,1.077);
+  pourOver(k);
   for(const x of [15.373,19.235])for(const z of [1.015,5.246]){
     cylinder(oak,x,.727,z,1.163,.059,'wood');cylinder(ink,x,.342,z,.094,.68);
     cylinder(ink,x,.034,z,.641,.056);solid(x,.371,z,1.006,.742,1.006);

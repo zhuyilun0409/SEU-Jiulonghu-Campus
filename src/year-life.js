@@ -1,3 +1,4 @@
+import {courseDay} from './handset/model.js';
 import {origin} from './academy-kit.js';
 import {destinations} from './term-plan.js';
 import {chapters,goal,phaseName,yearName,stem,canJoin,canStudy,termNumber} from './year-plan.js';
@@ -38,19 +39,21 @@ export function yearLife(ctx,ui){
   function goClass(s){
     if(!active()||!canStudy(y,termNumber(s.id)))return;
     const [h,m]=s.time.split('–')[0].split(':').map(Number);
-    const previous=[y.lesson,y.booking];
-    y.lesson=s.id;y.booking='';
+    const previous=y.lesson;
+    // A reserved academy activity stays on the calendar during a class.
+    y.lesson=s.id;
     const target=sports(s)?null:!s.room?'suite':'classroom';
     if(move(home(s),h+m/60,target,null,sports(s)?'体育课集合　·　按 E 练习':!s.room?'C310　·　按 E 自修':'入座上课　·　按 E')){
-      y.enroute='';ctx.social.joinCourse(s);
-    }else [y.lesson,y.booking]=previous;
+      if(state.handset)courseDay(state,s);
+      y.enroute='';ctx.social.joinCourse(s);save();return true;
+    }else y.lesson=previous;
   }
   function goEvent(e){
     if(!active()||!canJoin(y,e))return;
     const previous=[y.lesson,y.booking];
     y.booking=e.id;
     if(move(porch,e.hour,'academy',e.space.spawn,'健雄书院 · '+e.space.name+'　按 E 参加')){
-      y.lesson='';ctx.social.joinEvent(e);
+      y.lesson='';ctx.social.joinEvent(e);save();return true;
     }else [y.lesson,y.booking]=previous;
   }
   function goGoal(){
@@ -61,7 +64,7 @@ export function yearLife(ctx,ui){
     if(which==='holiday'){book.close();actions.holiday();return}
     if(which==='exam')move(destinations.teaching,18.5,'exam',[0,2.7,0],'教一 211　·　按 E 参加考试');
     else if(which==='final'){y.lesson='';move(destinations.dorm,20.7,'suite',null,'桃八 C310　·　按 E 整理笔记')}
-    else {y.booking='';if(sports(selected()))y.lesson='';
+    else {if(sports(selected()))y.lesson='';
       move(nextPlace(),{drill:y.drill===2?17.25:8.25,finish:9.5,field:[16.35,14.4,17.3,15.6,17,15.8][y.index],senior:8.4,done:8.4}[which])}
   }
   const actions=scenes(ctx,{...ui,goGoal});
@@ -148,6 +151,6 @@ export function yearLife(ctx,ui){
     if(y.phase==='holiday'&&document.getElementById('speaker').textContent==='阿禾的来信')actions.holiday();
     if(goal(y)==='field'&&talk.dataset.view==='field')actions.field();
   }
-  return {roleChanged,active,training,booked,near,interact,label,title,goGoal,nextPlace,pages,lesson:selected,
+  return {roleChanged,active,training,booked,near,interact,label,title,goGoal,goClass,goEvent,nextPlace,pages,lesson:selected,
     outside:()=>selected()?home(selected()):destinations.teaching};
 }

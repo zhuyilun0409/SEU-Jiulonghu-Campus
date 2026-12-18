@@ -1,12 +1,14 @@
+import {namesFor} from './identity.js';
 import * as T from 'three';
 import {plans,destinations} from './term-plan.js';
 import {origin} from './academy-kit.js';
 import {academyArrival} from './taoyuan-plan.js';
+import {attending,minute} from './handset/model.js';
 import {events} from './year-activities.js';
 import {byId} from './semester-data.js';
 import {siteFor,sports,venue} from './year-courses.js';
 import {goal,phaseName,canStudy,termNumber,canJoin} from './year-plan.js';
-import {duetUI,names,opposite,addMoment,scenesForTwo} from './duet.js';
+import {duetUI,opposite,addMoment,scenesForTwo} from './duet.js';
 const $=id=>document.getElementById(id);
 const safe=(v,n=70)=>typeof v==='string'?v.slice(0,n):'';
 const fixed=(room,x,z,a,label,extra={})=>({room,x,y:0,z,a,label,...extra});
@@ -40,6 +42,7 @@ function shadow(){
 export function companions(ctx){
   const {state,actor,peer,places,foot,ground,clear,campus,notify,sounds,save,warp,go,paused}=ctx;
   const pair=state.pair,term=state.term,y=term.year,shade=shadow();
+  const names=namesFor(state.profile);
   const name=()=>names[state.gender],other=()=>names[opposite(state.gender)];
   const lookup=n=>places.find(p=>p[0]===n)||destinations.teaching;
   const room=()=>state.academy?'academy':state.interior?.id||'world',inside=()=>room()!=='world';
@@ -91,13 +94,16 @@ export function companions(ctx){
   function desk(id,lesson=''){
     return fixed(id,plans[id].x+2.682,-.229,0,id==='exam'?'教一 211':venue(byId.get(lesson)),{seated:true,lesson,mode:'lesson'});
   }
+  let classKey='',lessonNow=null;
   function scheduled(){
     const g=goal(y),time=state.hour;
-    if(term.stage<2)return positionAt(destinations.welcome);
+    // The other student still waits at the residential court, clear of the north gate queue.
+    if(term.stage<2)return positionAt(lookup('桃七八宿舍区'));
     if(term.stage===2)return positionAt(destinations.dorm);
     if(g==='drill'||g==='finish')return positionAt(lookup('体育馆南广场'));
     if(g==='exam'&&campus()?.active&&state.interior?.id==='exam')return desk('exam');
     if(g==='exam')return positionAt(destinations.teaching);
+    if(lessonNow)return positionAt(siteFor(lessonNow,lookup));
     if(g==='field'||g==='senior')return positionAt(campus().year.nextPlace());
     if(time<7.5||time>=21)return positionAt(lookup('桃七八宿舍区'));
     if(time<11.7)return positionAt(destinations.teaching);
@@ -115,7 +121,11 @@ export function companions(ctx){
       pair.other=null;lastKey='';
     }
     if(pair.other)return pair.other;
-    const key=[term.stage,y.index,goal(y),room(),[7.5,11.7,13.55,17.45,21].filter(n=>state.hour>=n).length].join('-');
+    if(state.handset){
+      const stamp=term.stage+'-'+y.phase+'-'+y.index+'-'+state.handset.day+'-'+minute(state.hour);
+      if(classKey!==stamp){classKey=stamp;lessonNow=attending(state)}
+    }
+    const key=[term.stage,y.index,goal(y),room(),lessonNow?.id,[7.5,11.7,13.55,17.45,21].filter(n=>state.hour>=n).length].join('-');
     if(!target||key!==lastKey){target=scheduled();lastKey=key}
     return target;
   }
@@ -126,7 +136,7 @@ export function companions(ctx){
     const v=current(),q=homeOf(v);
     return ['同行 · '+other(),...(q?q.slice(1):[v.x,v.z,v.a])];
   }
-  const isMarker=p=>p?.[0]==='同行 · 松风'||p?.[0]==='同行 · 南枝';
+  const isMarker=p=>p?.[0]==='同行 · '+names.male||p?.[0]==='同行 · '+names.female;
   function location(){return current().label+(pair.follow?' · 同行中':'')}
   function unobstructed(v){
     if(range<.4)return true;

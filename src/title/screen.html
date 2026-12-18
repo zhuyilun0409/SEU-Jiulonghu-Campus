@@ -1,0 +1,71 @@
+<div class="painting" aria-hidden="true"><img alt="" id="scenery"><div class="veil"></div><div id="breeze"></div></div>
+<main id="desk">
+  <section id="titleHome" aria-label="九龙湖来信主菜单">
+    <div class="brand">
+      <div class="address"><i data-symbol="Mail"></i>东南大学<span></span>九龙湖校区</div>
+      <h1 id="mark" aria-label="九龙湖来信"></h1>
+      <div class="subtitle" lang="en">LETTERS FROM JIULONGHU</div>
+    </div>
+    <nav aria-label="游戏菜单">
+      <button id="resume" hidden><i data-symbol="MailOpen"></i><span>继续游戏<small id="recent"></small></span><i data-symbol="ArrowRight"></i></button>
+      <button id="create"><i data-symbol="Feather"></i><span>创建新游戏</span><i data-symbol="ArrowRight"></i></button>
+      <button id="load"><i data-symbol="FolderOpen"></i><span>读取存档</span><i data-symbol="ArrowRight"></i></button>
+      <button id="guide"><i data-symbol="BookOpen"></i><span>游戏指南</span><i data-symbol="ArrowRight"></i></button>
+      <button id="settings" aria-label="设置" aria-haspopup="dialog" aria-keyshortcuts="/ F1" title="设置 · 键盘概览、界面字体、画面与声音"><i data-symbol="Settings"></i><span>设置</span><kbd>/</kbd><i data-symbol="ArrowRight"></i></button>
+    </nav>
+    <div class="foot"><i data-symbol="Monitor"></i>本地单机<span></span>非官方校园作品</div>
+  </section>
+  <section class="paper" id="createPage" hidden aria-label="创建新游戏">
+    <div class="heading"><button class="back" aria-label="返回标题"><i data-symbol="ArrowLeft"></i></button>
+      <h2>新生登记</h2><span class="stamp" aria-hidden="true">九龙湖<br>入学</span>
+    </div>
+    <form id="enroll" novalidate>
+      <div class="choices" role="group" aria-label="选择初始角色">
+        <button type="button" data-avatar="male" aria-pressed="true"><img alt=""><span>男生</span><i data-symbol="Check"></i></button>
+        <button type="button" data-avatar="female" aria-pressed="false"><img alt=""><span>女生</span><i data-symbol="Check"></i></button>
+      </div>
+      <label for="studentName">角色姓名</label>
+      <div class="entry"><input id="studentName" placeholder="给自己起个名字" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nameHint"><small id="count"></small></div>
+      <div id="nameHint" hidden role="alert"></div>
+      <label id="schoolLabel" for="schoolButton">所属院系</label>
+      <button id="schoolButton" type="button" aria-labelledby="schoolLabel schoolName"><i data-symbol="GraduationCap"></i><span id="schoolName"></span><i data-symbol="ChevronRight"></i></button>
+      <p>院系写入个人资料和报到单。各院系共用当前课表和健雄书院剧情。</p>
+      <button type="submit" class="main" id="begin">进入校园<i data-symbol="ArrowRight"></i></button>
+    </form>
+  </section>
+  <section class="paper" id="schoolsPage" hidden aria-label="选择院系">
+    <div class="heading"><button class="back" aria-label="返回登记"><i data-symbol="ArrowLeft"></i></button>
+      <h2>选择院系</h2><small id="found" aria-live="polite"></small>
+    </div>
+    <div class="entry"><i data-symbol="Search"></i><input id="query" type="search" placeholder="搜索院系或简称，如「吴院」" spellcheck="false" autocomplete="off" aria-label="搜索院系"></div>
+    <div id="schoolList" class="scroll" aria-label="院系列表"></div>
+    <p>院系名称参考东南大学官网，仅作为游戏身份选项。</p>
+  </section>
+  <section class="paper" id="loadPage" hidden aria-label="读取存档">
+    <div class="heading"><button class="back" aria-label="返回标题"><i data-symbol="ArrowLeft"></i></button><h2>读取存档</h2><small id="total"></small></div>
+    <div id="records" class="scroll"></div>
+    <p id="protection">各档案单独保存进度和相册。创建新游戏会另存一份。</p>
+    <button class="main" id="another"><i data-symbol="Feather"></i>创建新游戏</button>
+  </section>
+  <section class="paper" id="guidePage" hidden aria-label="游戏指南">
+    <div class="heading"><button class="back" aria-label="返回标题"><i data-symbol="ArrowLeft"></i></button><h2>游戏指南</h2></div>
+    <div class="scroll">
+      <h3>开学第一天</h3>
+      <p>从北门进校，找红棚下的志愿者小程。到健雄书院一楼报到、领钥匙，再去桃八 C 放行李。</p>
+      <h3>在九龙湖走走</h3>
+      <dl>
+        <div><dt>移动 · 交互</dt><dd>W A S D　/　E</dd></div>
+        <div><dt>校园日志 · 地图</dt><dd>J　/　M</dd></div>
+        <div><dt>校园手机 · 瞬移</dt><dd>N　/　X</dd></div>
+        <div><dt>切换角色 · 交谈</dt><dd>C　/　L</dd></div>
+        <div><dt>暂停 · 返回</dt><dd>Esc</dd></div>
+      </dl>
+      <button id="guideKeys" class="main"><i data-symbol="Keyboard"></i>查看完整键盘概览<i data-symbol="ChevronRight"></i></button>
+      <h3>关于存档</h3>
+      <p>每次登记都会创建独立的本地档案。两位主角共用一份进度，姓名跟随你登记的那位。游戏定期自动保存，也可以在暂停菜单手动保存。</p>
+      <p id="storageTip"></p>
+    </div>
+  </section>
+  <div id="alert" role="alert" hidden></div>
+  <div id="waiting" role="status" hidden><i data-symbol="MailOpen"></i><div><b id="greeting"></b><span>正在准备校园</span></div></div>
+</main>

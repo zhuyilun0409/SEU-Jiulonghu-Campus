@@ -1,3 +1,4 @@
+import {mapFont} from './settings/map-font.js';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const TAU=2*Math.PI;
 // The same offline survey canvas drives both maps. Points are always
@@ -35,7 +36,7 @@ export function blinkChart(canvas,sheet,read,choose){
     const boxes=[[w-55,5,w,161],[0,h-31,122,h],[0,0,39,52]];
     const colors={'运动':'#96512f','校门':'#964728','生活':'#915f13','教学':'#365e78','室内':'#844f70'};
     const size=compact?11:13;
-    c.font='650 '+size+'px -apple-system,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+    c.font='650 '+size+'px '+mapFont('-apple-system,system-ui,sans-serif');c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
     const label=(s,u,v,col)=>{
       const ww=c.measureText(s).width/2+5;
       for(const y of [v-14,v+15,v-29]){

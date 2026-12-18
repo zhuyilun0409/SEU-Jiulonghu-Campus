@@ -1,7 +1,9 @@
-import {academyArrival} from './taoyuan-plan.js';
-import {destinations} from './term-plan.js';
+import {academyArrival,bingwenArrival} from './taoyuan-plan.js';
+import {destinations,libraryDoor,poolDoor,diningDoor,diningUpper,gymDoor,theatreDoor,lectureDoor,hubinDoor,storeDoor} from './term-plan.js';
 import {spaces} from './year-activities.js';
 
+import {pondPin} from './east-bank.js';
+import {courtPin,frameV,fountainPin} from './library-plan.js';
 export const groups=['全部','地标','教学','生活','运动','校门','室内','收藏'];
 export function category(name){
   if(name.endsWith('门'))return '校门';
@@ -13,6 +15,17 @@ const interior=(key,label,door,room,spawn,words,info)=>({
   key:'in-'+key,label,pin:door,room,spawn,group:'室内',words,info
 });
 export const interiors=[
+  interior('theatre','焦廷标馆 · 剧场',theatreDoor,'theatre',null,'礼堂 演出 舞台','主剧场 · 后厅'),
+  interior('lecture','纪忠楼 · 阶梯教室',lectureDoor,'lecture',null,'大教室 自习 讲台','后排 · 阶梯教室'),
+  interior('hubin','湖滨餐厅 · 一楼',hubinDoor,'hubin',null,'湖滨食堂 咖啡 湖景','临湖餐桌 · 甜点'),
+  interior('store','橘园超市',storeDoor,'store',null,'校园超市 教育超市 购物','橘园食堂一楼'),
+  interior('bingwen','秉文书院 · 共享长廊',bingwenArrival,'bingwen',null,'茶室 工作坊 舞蹈房 书画室 桃八B','长廊 · 茶室 · 多功能厅'),
+  interior('canteen','桃园北食堂 · 一楼',diningDoor,'canteen',null,'桃北 一楼 基本大伙 民族餐厅','基本大伙 · 民族餐厅'),
+  interior('dining','桃园北食堂 · 二楼',diningUpper,'dining',[0,11.42,0],'桃北 二楼 自选餐 风味餐厅','风味窗口 · 休闲餐饮吧'),
+  interior('arena','体育馆 · 主馆',gymDoor,'arena',null,'九龙湖体育馆 篮球场 主场 看台','南侧入口 · 主赛场'),
+  interior('library','李文正图书馆 · 二楼中厅',libraryDoor,'library',null,'图书馆 服务台 检索','南门 · 总服务台'),
+  interior('reading','图书馆 · B303 未来学习中心',libraryDoor,'reading',null,'三楼 阅览室 自习 临湖 追光剧场','西窗 · 九曲桥'),
+  interior('pool','游泳馆 · 池畔',poolDoor,'pool',null,'泳池 游泳池 泳道','南侧池畔'),
   interior('welcome','健雄书院 · 报到席',academyArrival,'academy',[-13.934,-.89,0],'林老师 报到 报道 JH01','到林老师面前 · 按 E 交流'),
   interior('hall','健雄书院 · 报告厅',academyArrival,'academy',[...spaces.hall.spawn,0],'江老师 大学十问 人文讲座','讲座请先在日志中预约'),
   interior('tutor','健雄书院 · 导师室',academyArrival,'academy',[...spaces.tutor.spawn,Math.PI/2],'导师交流 午谈','导师交流请先在日志中预约'),
@@ -23,8 +36,23 @@ export const interiors=[
   interior('third','桃八 C · 三层走廊',destinations.dorm,'corridor',[0,.16,Math.PI/2],'桃园八舍 C310 门口 三楼','C310 门口'),
   interior('home','桃八 C310 · 宿舍',destinations.dorm,'suite',null,'桃园八舍 8C 桃8C 寝室 回寝','行李与书桌 · 期末笔记')
 ];
+// Secondary photo stops do not add requirements to the existing campus album.
+export const courtStops=[
+  [courtPin('草坪取景框',.41,frameV+5.35),'大草坪 红框 相框 合影 打卡','向北望图书馆'],
+  [courtPin('月牙湾 · 亲水台阶',7.6,158.36,.178),'图书馆广场 亲水平台','馆前方圆拼花'],
+  [courtPin('月牙湾 · 林荫路',-181,132.08,-Math.PI/2),'图书馆西 树荫 林阴路','向东走到桥头'],
+  [courtPin('南门圆庭',-2,712.3),'东南大学 校标 校徽 为党育人 为国育才 南门广场','校标广场'],
+  [fountainPin,'月华 喷泉 水池 图书馆广场','面向图书馆看水柱与灯光'],
+  [pondPin,'图书馆东侧 长廊 红砖路 小桥','林下回廊与水边座椅']
+];
 export function catalogue(places){
-  return [...places.map(pin=>({key:'out-'+pin[0],label:pin[0],pin,group:category(pin[0])})),...interiors];
+  const outside=pin=>({key:'out-'+pin[0],label:pin[0],pin,group:category(pin[0])});
+  const main=places.map(outside);
+  const lawn=main.find(s=>s.label==='中央大草坪');
+  const office=main.find(s=>s.label==='行政办公楼');
+  if(office){office.words='行政楼 办公楼 柱廊 天井 椭圆广场';office.info='椭圆广场 · 面向蓝顶柱廊'}
+  if(lawn)lawn.words='I LOVE SEU I♥SEU ISEU 我爱东大 爱心';
+  return [...main,...courtStops.map(([pin,words,info])=>({...outside(pin),words,info})),...interiors];
 }
 export function manualPoint(x,z,a=0){
   const loc=[x,z].map(n=>Math.round(n)).join(', ');

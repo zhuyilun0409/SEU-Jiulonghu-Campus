@@ -140,7 +140,37 @@ export function notebook(parent){
   return {nib,write};
 }
 
-export function ceramic(parent,standing){
+export function mealTray(parent){
+  const tray=group(parent,0,.762,-.62);
+  box(tray,0x879998,0,.015,0,.506,.03,.318,.014);
+  const rice=group(tray),soup=group(tray),toppings=[],noodles=group(soup),dumplings=group(soup);
+  for(const d of [-1,1])box(tray,0x603c2b,0,.039,.14+d*.005,.261,.006,.006);
+  disk(soup,0xe9e7dd,.087,.147,.083,.113);disk(soup,0xa46431,.143,.135,.131,.008);
+  for(let j=0;j<12;j++){
+    const a=j*2.4,r=.098*Math.sqrt(j/12),x=Math.sin(a)*r,z=Math.cos(a)*r;
+    const ring=mesh(noodles,new T.TorusGeometry(.033,.004,5,16),0xf7dd95,x,.15+.002*(j%4),z);ring.rotation.x=pi/2+j*.014;
+    if(j%3===0)box(noodles,0x873b24,x,.157,z,.049,.02,.031,.006).rotation.y=a;
+    if(j%2===0)mesh(dumplings,new T.SphereGeometry(.032,10,7),0xffe4b1,x,.153,z).scale.y=.64;
+    box(soup,0x517734,x,.171,z,.009,.009,.014).rotation.y=a;
+  }
+  for(const d of [-1,1]){
+    const plate=group(rice,d*.114,.028,0);
+    disk(plate,0xf0eee4,.031,.114,.077,.064);
+    for(let n=0;n<22;n++){
+      const r=.079*Math.sqrt(n/22),c=d<0?0xfff6dc:[0x649747,0xca5224,0xe3a040,0xb76227][n%4];
+      const bit=mesh(plate,new T.SphereGeometry(.029,7,5),c,r*Math.cos(n*2.4),.082-r*.22,r*Math.sin(n*2.4));
+      bit.scale.y=.68;
+      if(d>0)toppings.push(bit);
+    }
+  }
+  const colours={'鸡排饭':[0xc77632,0xd39437,0xf2a645],'番茄炒蛋':[0xc74328,0xf8cb4a,0xeb6432],'时蔬饭':[0x56852f,0xe3d68a,0x91a937],'红烧肉饭':[0x7e2b19,0xa8421c,0x593121]};
+  return meal=>{
+    tray.visible=!!meal;soup.visible=meal==='牛肉面'||meal==='小馄饨';rice.visible=!soup.visible;
+    noodles.visible=meal==='牛肉面';dumplings.visible=!noodles.visible;
+    if(colours[meal])toppings.forEach((bit,j)=>bit.material.color.set(colours[meal][j%3]));
+  };
+}
+export function ceramic(parent,standing,tea=false){
   const y=standing?1.072:.758;
   const home=V(.097,y+.014,-.485),saucer=group(parent,home.x,y,home.z);
   contact(saucer,0,.0007,0,.272,.264);
@@ -163,8 +193,8 @@ export function ceramic(parent,standing){
     for(let j=-1;j<=1;j++)box(cup,trim,j*.006,.053,sign*.049,.0027,.019-.006*Math.abs(j),.002);
   }
   const foam=group(cup,0,.092,0);
-  disk(foam,0x86431f,0,.046,.046,.002);
-  for(let j=0;j<5;j++)for(const d of [-1,1]){
+  disk(foam,tea?0xbb8e31:0x86431f,0,.046,.046,.002);
+  if(!tea)for(let j=0;j<5;j++)for(const d of [-1,1]){
     const leaf=mesh(foam,new T.SphereGeometry(.01,12,8),china,d*(.01-j*.0016),.001,-.017+j*.009);
     leaf.scale.set(1.42-.19*j,.093,.361);leaf.rotation.y=-d*.48;
   }

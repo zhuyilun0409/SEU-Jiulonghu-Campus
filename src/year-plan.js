@@ -1,3 +1,4 @@
+import {namesFor} from './identity.js';
 import {byId,semesters} from './semester-data.js';
 
 // Semester dates identify chapters. Free time and the day/night cycle never
@@ -156,9 +157,10 @@ export function restoreYear(raw,events){
     last:choice(r.last)};
 }
 export const thought=(y,role)=>y.letters[role]?.inscription||y.letters.male.inscription||y.letters.female.inscription||'下次见面，一起走吧。';
-export function letters(y){
+export function letters(y,profile){
+  const names=namesFor(profile);
   return Object.entries(y.letters).filter(([,p])=>p.inscription).map(([key,p])=>
-    (key==='male'?'松风':'南枝')+'　'+questions[p.question][0]+'\n“'+p.inscription+'”').join('\n');
+    names[key]+'　'+questions[p.question][0]+'\n“'+p.inscription+'”').join('\n');
 }
 export const keepsake=(y,i=y.index)=>chapters[i]?.paths[y.paths[i]]?.[2]||'折起的手绘地图';
 export const mail=(y,i)=>chapters[i]?.gifts[y.gifts[i]]?.[1]||'阿禾的来信';

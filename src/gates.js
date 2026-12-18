@@ -1,22 +1,23 @@
+import {northEntry,northGate} from './north-arrival.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {title,fan,roman} from './lettering.js';
 
-// Facing out from campus. The player arrives inside, on the approach to each entrance.
+// North is the arrival gate. The other three viewpoints face out from campus.
 export const entrances=[
   ['东门',1019.4,66.9,-1.513,'EAST GATE',22],
   ['西门',-690,174.7,1.513,'WEST GATE',23],
-  ['北门',381.1,-639,.245,'NORTH GATE',26],
+  northGate,
   ['东北门',1008,-691,-.68,'NORTHEAST GATE',18]
 ];
-export const gatePlaces=entrances.map(([label,x,z,yaw,,dist])=>[label,x+dist*Math.sin(yaw),z+dist*Math.cos(yaw),yaw]);
+export const gatePlaces=entrances.map(([label,x,z,yaw,,dist])=>label===northGate[0]?northEntry:[label,x+dist*Math.sin(yaw),z+dist*Math.cos(yaw),yaw]);
 
 export function inApproach(x,z,margin=0){
   return entrances.some(([name,u,v,a,,distance])=>{
     const local=(x-u)*Math.cos(a)-(z-v)*Math.sin(a);
     const along=(x-u)*Math.sin(a)+(z-v)*Math.cos(a);
-    return Math.abs(local)<(name==='东北门'?6:5)+margin&&along>=-3&&along<distance+6;
+    return Math.abs(local)<(name==='东北门'?6:5)+margin&&along>=(name==='北门'?-13:-3)&&along<distance+6;
   });
 }
 
@@ -54,6 +55,10 @@ export function buildGates(scene,world){
     const root=new T.Group();root.name='校门 · '+label;
     root.position.set(x,.196,z);root.rotation.y=yaw;scene.add(root);
     const batch=[],lights=[];
+    function solidBox(u,y,v,w,h,d){
+      const p=new T.Vector3(u,y,v).applyQuaternion(root.quaternion).add(root.position);
+      world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(p.x,p.y,p.z).setRotation(root.quaternion));
+    }
     function box(color,u,y,v,w,h,d,solid=false){
       const shape=new T.BoxGeometry(w,h,d).translate(u,y,v);
       if(color===null)lights.push(shape);
@@ -62,10 +67,7 @@ export function buildGates(scene,world){
         for(let j=0;j<colors.length;j+=3)tint.toArray(colors,j);
         shape.setAttribute('color',new T.BufferAttribute(colors,3));batch.push(shape);
       }
-      if(solid){
-        const p=new T.Vector3(u,y,v).applyQuaternion(root.quaternion).add(root.position);
-        world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(p.x,p.y,p.z).setRotation(root.quaternion));
-      }
+      if(solid)solidBox(u,y,v,w,h,d);
     }
     const span=west?7.45:foot?4.9:north?9.25:10.55;
     const high=west?9.4:foot?4.94:north?7.6:6.86;
@@ -80,13 +82,51 @@ export function buildGates(scene,world){
     box(0x696a68,0,-.26,-8,foot?8:15,.15,13);
     for(let j=-6;j<=6;j++)box(0xe8e0d1,j*8,-.273,-21,3.7,.014,.17);
     for(let j=-4;j<=4;j++)box(0xe8e0d1,.88*j,-.272,-18,.46,.016,5.4);
+    if(north){
+      // The source terrain ends diagonally just behind the student's feet.
+      // Carry the two sidewalks through to the crossing rather than leaving
+      // a visible cut in the street when looking back or using a tall phone.
+      box(0x777d62,0,-.31,-10.47,45,.19,8.62,true);
+      box(0x555963,.99,-.142,-21.07,115,.172,14.26);
+      solidBox(.99,-.142,-19.97,22.68,.172,12.06);
+      for(const j of [-6,-5,-4,-3,-2,-1,1,2,3,4,5,6])box(0xe8e0d1,j*8,-.049,-21.08,3.7,.011,.17);
+      for(let j=-4;j<=4;j++)box(0xe8e0d1,.88*j,-.049,-18.415,.46,.011,5.16);
+      box(0x535860,.98,-.065,-12.32,11.71,.182,3.431,true);
+      box(0xdfdbcd,.98,.03,-13.26,11.36,.007,.202);
+      box(0xe9e6d5,.98,.03,-11.698,.095,.007,2.71);
+      for(const side of [-1,1]){
+        const edge=.98+side*5.882,middle=edge+side*1.322;
+        box(0xc2beb5,middle,-.147,-10.584,2.79,.207,7.047,true);
+        box(0xb0b0a9,edge,-.116,-10.57,.152,.201,7.079,true);
+        for(let j=0;j<=10;j++)box(0x939690,middle,-.042,-7.211-.682*j,2.642,.005,.016);
+        box(0xc6a462,edge+side*1.024,-.037,-10.57,.345,.012,6.994);
+        for(let j=-1;j<=1;j++)box(0xd0ad68,edge+side*1.024+j*.094,-.027,-10.59,.036,.012,6.951);
+        box(0xf1ebd9,edge-side*.255,.031,-12.201,.099,.009,3.174);
+        for(let i=0;i<6;i++)box(0xaba79b,edge+side*2.88,-.139,-7.6-i*1.21,.21,.157,1.199);
+      }
+    }
     const sign=gateSign(label,english);
     const plaque=foot?6.5:west?10.8:12;
     const h=plaque/6;
-    box(base,0,high-.12,0,2*span+2,.58,depth+.65,true);
+    box(base,0,high-.12,0,2*span+2,.58,depth+.65,false);
     box(stone,0,high+.26,0,2*span+2.27,.27,depth+.91);
     box(steel,0,high+.444,0,2*span+2.31,.115,depth+.99);
     box(stone,0,high-.86,0,2*span+.64,1.14,depth);
+    // Match the full cap and both projecting sign faces, including their
+    // bottom trim. Rays under the eaves must hit the same surface we draw.
+    solidBox(0,high+.046,0,2*span+2.31,.912,depth+.99);
+    solidBox(0,high-.91,0,2*span+.64,1.05,depth);
+    const lip=high-.581-h;
+    solidBox(0,(lip+high-.39)/2,0,plaque+.32,high-.39-lip,depth+.45);
+    if(north){
+      // Close the soffit between the two back-to-back signs.
+      box(0x273839,0,high-1.974,0,plaque+.31,1.106,depth+.034);
+      for(let j=-5;j<=5;j++)box(steel,j,high-2.532,0,.027,.018,depth);
+      for(const x of [-4.4,-1.47,1.47,4.4]){
+        box(steel,x,high-2.544,0,.51,.051,.33);
+        box(null,x,high-2.573,0,.36,.021,.2);
+      }
+    }
     for(const d of [-1,1]){
       const at=d*span;
       box(stone,at,high*.5,0,1.36,high,depth+.44,true);

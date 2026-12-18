@@ -60,6 +60,14 @@ export const wavesGLSL=`
 export const overheadWaterGLSL=`
       float heightFade=smoothstep(38.,207.,cameraPosition.y)*smoothstep(.105,.71,abs(view.y));
       vec3 column=vec3(.048,.064,.059)*(.765+.318*noise2(p*.037)+.153*noise2(p*.0094));
+      // The shallow campus channels look more olive than the open lake.
+      // Only tint the water column seen above the bank, never the reflected image.
+      vec2 bay=mat2(.998016,.062958,-.062958,.998016)*p;
+      if(bay.y>142.&&bay.y<188.&&abs(bay.x)<201.){
+        float shallow=.86+.19*noise2(p*.09)+.09*wave;
+        column=mix(column,vec3(.226,.251,.139)*shallow,.83);
+        deep=mix(deep,vec3(.106,.193,.139)*shallow,day*.39*abs(view.y));
+      }
       deep=mix(deep,column,heightFade*day);
       mirror=mix(mirror,.029+.073*(1.-abs(view.y)),heightFade*day);
 `;

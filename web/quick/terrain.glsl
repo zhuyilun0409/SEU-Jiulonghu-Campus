@@ -29,7 +29,10 @@ void main(){
  vec3 light=vec3(.729,.801,.896)+warm*(.09+.41*facing);
  light*=mix(vec3(1.),vec3(.71,.787,.868),shade);
  vec3 color=base*light;
- if(kind>4.5){
+ if(kind>5.5){
+   float fleck=sin(26.*wp.y+wp.z*4.-clock*8.+base.r*13.);
+   color=mix(vec3(.53,.745,.819),vec3(.968,.995,1.),.58+.42*fleck);
+ }else if(kind>4.5){
    color=base*1.03;
  }else if(kind>3.5){
    vec3 r=reflect(-ray,N);

@@ -283,3 +283,34 @@ dialog h2,#atlas h2{font:400 30px/1.17 var(--brush);letter-spacing:.045em;color:
 
 #nameReel{grid-column:1/-1;background:linear-gradient(110deg,#6ec6ba2b,#71a9c014);border-color:#98baab78;color:#f9efda}
 #nameReel:hover{background-color:#5095853d}
+
+/* Street pickup and instrument cluster. Both sit clear of the phone and
+   transit prompts. The dashboard doubles as the touch exit control. */
+#vehicleUse,#dashboard{position:absolute;left:50%;transform:translateX(-50%);bottom:max(6.2vh,36px);background:#0a2429ed;color:#fffcf1;border:1px solid #f5d69896;box-shadow:0 4px 24px #0b172d36;align-items:center;white-space:nowrap}
+#vehicleUse{bottom:max(13%,110px);border-radius:25px;padding:0 17px 0 9px;height:49px;gap:10px;font-weight:600}
+#vehicleUse:hover,#leaveCar:hover{background:#194f50}
+#vehicleUse svg{width:16px;color:#ffda90;transform:rotate(90deg)}
+#vehicleUse kbd,#leaveCar kbd{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#ffdb90;color:#173331;font:700 15px system-ui}
+#dashboard{display:flex;bottom:max(30px,env(safe-area-inset-bottom));border-radius:17px;padding:6px 8px 6px 16px;gap:13px;font-variant-numeric:tabular-nums}
+#dashboard[hidden],#vehicleUse[hidden],#controls :is(#horn,#brake)[hidden]{display:none!important}
+.driveMeter{display:flex;align-items:baseline;position:relative;padding:0 3px 6px;gap:7px}
+.driveMeter:after,.driveMeter i{content:"";position:absolute;left:0;bottom:1px;height:3px;border-radius:2px;width:100%;background:#d1e6e124}
+.driveMeter i{width:var(--rpm,0);background:#6aebce;transition:width .12s}
+#gear{align-self:center;display:grid;place-items:center;font:700 14px/1 system-ui;background:#215952;color:#adf8df;width:22px;height:24px;border-radius:5px}
+#gear.reverse{color:#ffcf95;background:#803727}
+#dial{min-width:2ch;text-align:right;font-size:29px;font-weight:620;letter-spacing:-.03em}
+.driveMeter small{font-size:12px;color:#cee2db}
+#leaveCar{height:42px;padding:0 12px 0 8px;border:0;background:#ffffff12;border-radius:12px;font-size:14px}
+#leaveCar kbd{background:#d9ece3;color:#164238;width:24px;height:24px;font-size:13px}
+#controls.driving :is(#flight,#skate,#bike,#jump,#descend,#speed){display:none!important}
+#controls #brake{width:60px;height:60px;background:#ffe0a0;color:#192932;border:1px solid #fdedcd}
+#brake svg{width:28px;height:28px}#brake.pressed{background:#ff9175;color:#621a1a}
+@media(pointer:coarse),(max-width:785px){
+ #vehicleUse kbd,#leaveCar kbd{display:none}
+ #vehicleUse{height:43px;padding:0 14px;bottom:max(150px,19vh)}
+ #leaveCar{padding:0 11px}
+ #dashboard{padding:4px 6px 4px 12px;gap:9px;bottom:max(134px,env(safe-area-inset-bottom))}
+ #dial{font-size:25px}
+}
+@media(max-height:540px){#vehicleUse,#dashboard{bottom:max(16px,env(safe-area-inset-bottom))}}
+@media(max-width:560px) and (max-height:540px){#vehicleUse,#dashboard{bottom:82px}}

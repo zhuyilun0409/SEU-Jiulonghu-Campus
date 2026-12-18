@@ -1,8 +1,9 @@
 import {phone} from './web-bridge.js';
 import {ink,markRatio} from './calligraphy.js';
-// Load before any of the offline canvas atlases are drawn.
+// Retained for the game's own UI. The campus signs use sourced marks or print.
 import brushBytes from '../assets/campus-brush.ttf';
-export const brush='CampusBrush, "Kaiti SC", STKaiti, "Songti SC", serif';
+// Unverified venue labels use type, never an imitation of a campus inscription.
+export const brush='"Songti SC", "STSong", "Noto Serif CJK SC", serif';
 export async function campusType(){
   try{
     const loading=new FontFace('CampusBrush',brushBytes).load();
@@ -15,6 +16,14 @@ export async function campusType(){
 // smaller point size instead of horizontally compressing the characters.
 export function title(g,str,x,y,width,height,spacing=0,family=brush,weight=400){
   if(ink(g,str,x,y,width,height))return;
+  const mixed=/^(东南大学|東南大學|纪忠楼|焦廷标馆|李文正图书馆|吴健雄学院|健雄书院|SOUTHEAST\s+UNIVERSITY)\s*([·/]|\s)\s*(.+)$/i.exec(str);
+  if(mixed){
+    const ratio=markRatio(mixed[1]),em=Math.min(height,width/(ratio+.65+mixed[3].length*.76));
+    const span=ratio*em,left=x-(span+em*(.65+mixed[3].length*.76))/2;
+    ink(g,mixed[1],left+span/2,y,span,em);
+    const more=width/2+x-left-span;
+    title(g,mixed[2]+' '+mixed[3],left+span+more/2,y,more,em*.72,spacing,sans,600);return;
+  }
   const chars=[...str];
   if(!chars.length||width<=0||height<=0)return;
   g.save();g.font=weight+' '+height+'px '+family;

@@ -132,7 +132,7 @@ export function outdoors(ctx,master,state,waterCourt){
     stats.cicadas=buzz;
     const talking=clamp((students?.people||0)/6.9);
     voices.mix(.223*Math.sqrt(talking),.25*Math.cos(x*.13+z*.064),.36);stats.voices=talking;
-    const dx=9.128-x,dz=144.712-z,d=waterCourt?Math.hypot(dx,dz):Infinity;
+    const dx=(waterCourt?.x??x)-x,dz=(waterCourt?.z??z)-z,d=waterCourt?Math.hypot(dx,dz):Infinity;
     const splash=clamp((61-d)/45)**2;
     fountain(.264*splash,pan(dx,dz));stats.fountain=splash;
     if(nextBird===0)nextBird=now+.64;

@@ -5,7 +5,7 @@ import {extname,resolve} from 'node:path';
 const dist=resolve('output/web');
 const prefix='/SEU-Jiulonghu-Campus/';
 const types={'.html':'text/html;charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript',
- '.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png'};
+ '.woff2':'font/woff2','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png'};
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(!path.startsWith(prefix)){res.writeHead(404).end();return}

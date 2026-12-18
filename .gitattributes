@@ -7,5 +7,5 @@ docs/*.webp binary
 docs/*.gif binary
 *.geojson linguist-generated=true
 
-# Preserve upstream font license verbatim.
-references/MaShanZheng-OFL.txt -whitespace
+# Preserve upstream font licenses verbatim.
+references/*-OFL.txt -whitespace

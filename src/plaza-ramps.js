@@ -1,3 +1,4 @@
+import {landingV} from './library-plan.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 
@@ -30,7 +31,7 @@ export function plazaRamps(scene,world){
  const c=Math.cos(.063),s=Math.sin(.063);
  for(const side of [-1,1]){
    const point=(t,k,rise)=>{
-     const u=side*(72.81+9.56*t),v=117.75+k;
+     const u=side*(72.81+9.56*t),v=landingV+k;
      return [u*c+v*s,.842-.701*t+rise,v*c-u*s];
    };
    slab(point,20,1.33,0xd3ccba);

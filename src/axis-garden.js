@@ -1,12 +1,14 @@
 import {compact,lightMode} from './web-bridge.js';
 import * as T from 'three';
+import {pavilionCourt,drawPavilion} from './pavilion-lawn.js';
+import {southRotunda,sealStation} from './south-rotunda.js';
 
 // Dimensions fitted to the two existing roads. The view in image1955 looks south.
 const yaw=.063,origin=-2,stone=0xe4ddcc,bronze=0x866548,slate=0x575a55;
 const main=[402.8,585.1,8],south=[605,694.6,4];
 const ranges=[main,south];
 const centre=([a,b])=>(a+b)*.5;
-const ring=([a,b,n])=>n===8?centre(main):b-13.7;
+const ring=([a,b,n])=>n===8?centre(main):sealStation;
 const c=Math.cos(yaw),s=Math.sin(yaw);
 export function inGarden(x,z){
   const u=x*c-z*s-origin,v=x*s+z*c;
@@ -19,7 +21,7 @@ export function transplant(p,ids,materials){
   for(let k=0;k<ids.length;k+=39){
     if(materials[ids[k]][0]!=='Wood')continue;
     const x=p[3*k],z=p[3*k+2],u=c*x-s*z-origin,v=s*x+c*z;
-    const parterre=inGarden(x,z),north=Math.abs(u)<32&&v< -143&&v> -236;
+    const parterre=inGarden(x,z),north=Math.abs(u)<32&&v< -139&&v> -248;
     if(!parterre&&!north)continue;
     const offset=(u<0?-1:1)*(north?29.6:27.7)-u;
     for(let j=k;j<k+39;j++){
@@ -46,7 +48,7 @@ function paving(small=false){
       arc(r,.504,a+.01/r,a+tau/n-.01/r,(i*23+j*37)%13<5?'#e9e2d4':'#dbd4c7');
     }
   }
-  for(const [r,w] of small?[[12.98,.19],[4.1,1.14],[2.5,.22]]:[[12.97,.19],[11.1,1.38],[8.07,1.45],[5.15,1.28],[2.55,.22]]){
+  for(const [r,w] of small?[[12.98,.19],[4.1,.16]]:[[12.97,.19],[11.1,1.38],[8.07,1.45],[5.15,1.28],[2.55,.22]]){
     for(let i=0;i<8;i++){
       const a=i*tau/8,b=a+tau/8,d=.48/r;
       arc(r,w,a+d,b-d,'#555a57');
@@ -54,7 +56,7 @@ function paving(small=false){
       for(let j=1;j<8;j++){const h=a+(b-a)*j/8;if(h>a+d&&h<b-d)arc(r,w,h,h+.005,'#b6ada0')}
     }
   }
-  for(let i=0;i<16;i++){
+  if(!small)for(let i=0;i<16;i++){
     g.rotate(tau/16);g.fillStyle=i%2?'#b39260':'#474f4f';
     g.beginPath();g.moveTo(0,2.32);g.lineTo(-.265,.65);g.lineTo(0,.25);g.lineTo(.265,.65);g.fill();
   }
@@ -119,11 +121,20 @@ export function axisGarden(ctx,grass,paths){
       const z=a+(i+.5)*l,depth=l-2.02;
       const close=Math.abs(r-z)<13.5,sign=Math.sign(z-r);
       if(i&&Math.abs(r-(z-l/2))>5)route(-30,z-l/2,30,z-l/2);
-      if(!close){
+      if(n===4&&i===3){
+        for(const side of [-1,1]){
+          hedge(side*15.94,670.1,4.38,5.04,.73,0x693441,-.14*side);
+          hedge(side*11.33,669,1.09,3.16,.48,0x698e39,-.1*side);
+          hedge(side*21.58,671.2,1.08,7.38,.78,0x426738);
+        }
+        continue;
+      }
+      if(!close&&!(n===4&&i===2)){
         item('花园草坪',0,.169,z,4.16,.058,depth,0x839745);
         for(const dir of [-1,1])edging(dir*2.1,z,.18,depth);
         hedge(0,z,2.94,depth-1.32,.48,0x658038,0,true);
       }
+      if(n===4&&i===2)hedge(0,655.48,2.94,16.51,.48,0x658038,0,true);
       for(const side of [-1,1]){
         const dx=close?1.9:0;
         item('花园草坪',side*19.14,.17,z,26.2,.058,depth,0x83954a);
@@ -157,31 +168,35 @@ export function axisGarden(ctx,grass,paths){
     for(let j=Math.floor((a+792)*2);j<(b+807)*2;j++)for(let i=1750;i<1990;i++){
       const x=i*.5-899.75,z=j*.5-799.75,u=Math.abs(x*c-z*s-origin),v=x*s+z*c;
       if(u>33.2||v<a||v>b)continue;
+      if(n===4&&v>663.28){grass[j*4096+i]=0;continue}
       const dist=Math.abs(((v-a)%l)-l/2);
       const turf=dist<l*.5-1.35&&Math.hypot(u,v-r)>13.69&&((u>6.38&&u<32&&!(u<9.94&&dist<3.83))||u<1.8&&Math.abs(v-r)>l);
       grass[j*4096+i]=turf?21:0;
     }
   }
   for(const spec of ranges)plaza(spec);
-  // Narrow lawns north of the library, visible between the grove and the pavilion (#1986).
-  for(const side of [-1,1])for(const v of [-168,-205]){
-    hedge(side*19.6,v,3.77,28,.81,0x65333a,.052*side);
-    hedge(side*16.25,v,1.39,28,.55,0x608137,.052*side);
-  }
+  southRotunda(ctx,f,paths);
+  pavilionCourt(ctx,grass,paths,hedge);
 }
 
 export function drawAxis(g){
   g.save();g.rotate(-yaw);g.translate(origin,0);
+  drawPavilion(g);
   for(const spec of ranges){
     const [a,b,n]=spec;
     g.fillStyle='#fffaec';g.fillRect(-33,a,66,b-a);
     for(let j=0;j<n;j++)for(const k of [-1,1]){
       const h=(b-a)/n,v=a+j*h+1;
+      if(n===4&&j===3)continue;
       g.fillStyle='#819b65';g.fillRect(k*19-13,v,26,h-2);
       g.fillStyle='#955659';g.fillRect(k*15-2.2,v+1,4.4,h-4);
       g.fillStyle='#88a060';g.fillRect(-2,v,4,h-2);
     }
-    for(const r of [13,9,5]){
+    if(n===4){
+      g.fillStyle='#819b65';g.beginPath();g.moveTo(-32,664);g.lineTo(32,664);g.lineTo(32,682);
+      g.quadraticCurveTo(0,719,-32,682);g.fill();
+    }
+    for(const r of n===4?[13,4]:[13,9,5]){
       g.beginPath();g.arc(0,ring(spec),r,0,2*Math.PI);g.fillStyle='#fff5df';g.fill();
       g.strokeStyle='#726558';g.lineWidth=1.6;g.stroke();
     }

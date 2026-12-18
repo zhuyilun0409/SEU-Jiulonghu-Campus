@@ -1,14 +1,16 @@
-import {collegeAt,insideOldHall,academyArrival} from './taoyuan-plan.js';
+import {atTaobei,stairRay} from './taobei-plan.js';
+import {collegeAt,insideOldHall,oldHallDoor} from './taoyuan-plan.js';
 import {underDrum} from './autumn-plan.js';
+import {atVenuePorch} from './term-plan.js';
 
 // Resolve without moving the controller. The preview and the actual jump
 // use the same physical capsule, including while the player is indoors.
 export function makeLanding({ground,clear,outdoors,places}){
   function groundSpot(x,z,known=false){
     const covered=collegeAt(x,z);
-    if(insideOldHall(x,z)||!known&&!covered&&!outdoors(x,z))return;
-    const y=ground(x,z,covered||underDrum(x,z)?2.24:11);
-    if(y==null||y<-.045||y>(covered?.38:known?7.8:3.5)||!clear(x,y,z))return;
+    if(insideOldHall(x,z)||!known&&!covered&&!atTaobei(x,z)&&!outdoors(x,z))return;
+    const y=ground(x,z,covered||underDrum(x,z)||atVenuePorch(x,z)?2.24:stairRay(x,z));
+    if(y==null||y<-.045||y>(covered?.38:known||atTaobei(x,z)?7.8:3.5)||!clear(x,y,z))return;
     // Leave space for one step. Avoid balancing on a rail, chair or kerb
     // with no walkable surface beside it.
     if(!known){
@@ -24,7 +26,8 @@ export function makeLanding({ground,clear,outdoors,places}){
   function land(x,z,named=false){
     let point=groundSpot(x,z,named);
     if(point)return point;
-    if(insideOldHall(x,z))return groundSpot(academyArrival[1],academyArrival[2],true);
+    const door=oldHallDoor(x,z);
+    if(door)return groundSpot(door[1],door[2],true);
     // Expanding rings, refined toward the tap once the shore has been
     // located. Only a tap/selection runs this search, never a render frame.
     for(let radius=.87;radius<238;radius+=radius<9?1.14:radius<48?3.37:8.25){

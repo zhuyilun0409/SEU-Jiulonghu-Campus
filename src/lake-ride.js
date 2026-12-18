@@ -1,5 +1,7 @@
 // A single continuous route for the map, minimap and optional bicycle steering.
 // Distances are measured along the ride, never along the camera or in screen space.
+import {diningPoint,diningRideStop} from './taobei-plan.js';
+import {landingV,campusPoint} from './library-plan.js';
 import {campus} from './taoyuan-plan.js';
 import {bridgeWalk,bridgePin} from './lake-bridge.js';
 import {shoreWalks} from './lake-trails.js';
@@ -16,15 +18,16 @@ function route(){
  const east=shoreWalks[0].filter(([x,z])=>z<=99&&z>=-79.5).reverse();
  const north=shoreWalks[2].filter(([x])=>x< -92&&x>=-179);
  const south=shoreWalks[1];
+ const ramp=u=>{const [x,,z]=campusPoint(u,0,landingV);return [x,z]};
  const through=[
-   campus(-.96,7),campus(-.96,52),[669.76,-343.01,3.3],[642.78,-337.23],[588.48,-322.78],
-   [497.2,-296.38],[469.11,-288.64,7.85],[471.24,-279.52],[486.52,-220.62,6.35],[522.61,-225.76,4.04],
-   [525.55,-216.31,4],[539,-215.66],[567,-216.31],[577.34,-214.68,6],
-   [583.8,-209.64,3.3],[584.71,-199.56,4.4],[570.37,-199.43],[529.87,-198,7.2],
+   campus(-.96,7),campus(-.96,52),[669.76,-343.01,3.3],[653.35,-341.96],[647.85,-340.77],[637.45,-335.45],
+   // From the north residences, run south between the bike stands and
+   // garden, then round the south canteen before heading to 教一.
+   [...diningPoint(51.74,20.71),7.2],diningRideStop,diningPoint(-50.3,20.71),
+   [656.54,-196.02],[665.35,-132.35,7.5],[598.71,-124.75],
    [547.23,-126,6.8],[511.84,-124.33],[540.35,-16.1],[543.35,.58],[548.65,92.41,8.54],
-   [487.22,96.58],[351.17,105.97],[290,110.17],[265.95,111.83],[260.87,103.7,3],[252.2,104.67],
-   [194,108.61],[186,109.18],[176,109.89],[111,114.31],[90,112.33],[77,113.13],
-   [-64,122.01],[-75,122.73],[-92,126.49],[-115.61,127.74,4.68],[-116.62,101.36,4],
+   [487.22,96.58],[374.84,104.15],[361.16,102.99],[354.56,103.46],[341.75,106.61],[290,110.17],[265.95,111.83],[260.87,103.7,3],[252.2,104.67],
+   [194,108.61],[186,109.18],[176,109.89],[134,112.84],ramp(99),ramp(85),ramp(-85),ramp(-95),[-99.56,126.96],[-115.61,127.74,4.68],[-116.62,101.36,4],
    [-130.89,102.28,2],...east,[-85.01,-80.93,1.67],[-86.38,-100.3,2.43],...north,
    [-183.07,-76.55,3.1],bridgePin.slice(1,3),...bridgeWalk.map(p=>[...p,4.1]),...south
  ];
@@ -69,9 +72,9 @@ function route(){
  }
  const stops=[
    ['桃园宿舍','Taoyuan Residences',through[0],null,0],
-   ['桃园北食堂','Taoyuan North Dining Hall',[577,-199],[580,-224],.105],
+   ['桃园北食堂','Taoyuan North Dining Hall',diningRideStop,diningPoint(1.55,4.91),.105],
    ['教学楼一','Teaching Building No. 1',[344.45,106.5],[345,73],.151],
-   ['李文正图书馆','Li Wenzheng Library',[7,117.54],[3,46],.139],
+   ['李文正图书馆','Li Wenzheng Library',ramp(0),[3,46],.139],
    ['九曲桥','Nine-Turn Bridge',bridgePin.slice(1,3),null,-.088],
    ['九龙湖畔','Jiulong Lake',south.at(-1),[-200,65],.007]
  ].map(([name,en,[x,z],look,pitch],i)=>({name,en,look,pitch,i,...at(project({x,z}).m)}));

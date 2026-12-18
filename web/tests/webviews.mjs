@@ -105,6 +105,11 @@ try{
  await r.tap('#place');await r.tap('#list button:nth-child(4)');
  await r.waitForTimeout(350);await capture(r,'quick-library');
  assert.equal(await r.innerText('strong'),'图书馆正门');
+ for(const [label,tag] of [['南广场喷泉','jets'],['中央大草坪','heart'],['至善亭','pavilion'],['图书馆东 · 临水廊','garden']]){
+   await r.tap('#place');await r.getByRole('button',{name:label,exact:true}).tap();
+   await r.waitForTimeout(350);await capture(r,'quick-'+tag);
+   assert.equal(await r.innerText('strong'),label);
+ }
  assert.equal(await r.evaluate(()=>flightQA.gl.getError()),0);
  assert.deepEqual(errors,[]);await r.context().close();
  console.log('PASS WebGL 1 flight without Wasm/DecompressionStream, touch, altitude and camera presets');

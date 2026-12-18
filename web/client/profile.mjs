@@ -77,7 +77,7 @@ async function prepareView(renderer,scene,camera){
  await limit(Promise.all(jobs),12000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
 }
 export const phone={
- collision,limit,
+ settings:api.settings,collision,limit,
  async texture(loader,url,color=[173,172,159]){
    try{return await limit(loader.loadAsync(url),6500,'贴图解码超时')}
    catch{
@@ -150,7 +150,7 @@ export const phone={
    b.setAttribute('aria-label',label);
    b.title=state.bike?'按住刹车':label;
  },
- async connect({canvas,state,save,resize,clockwork,paused,resetInput,setDrag}){
+ async connect({canvas,state,save,resize,clockwork,paused,resetInput,setDrag,look}){
    const style=document.createElement('style');style.textContent=css;document.head.append(style);
    // A second pointer on the camera surface controls zoom. The stick and
    // action buttons keep their own captures, also during pinch gestures.
@@ -170,8 +170,7 @@ export const phone={
        touches.set(e.pointerId,e);
        if(gap>15)state.zoom=clamp(state.zoom*gap/Math.max(15,distance()),2.3,10);
      }else{
-       state.yaw-=(e.clientX-old.clientX)*.005;
-       state.pitch=clamp(state.pitch-(e.clientY-old.clientY)*.004,-1.02,.69);
+       look(e.clientX-old.clientX,e.clientY-old.clientY);
        touches.set(e.pointerId,e);
      }
      setDrag(e);

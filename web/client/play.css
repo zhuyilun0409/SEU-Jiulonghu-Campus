@@ -19,7 +19,6 @@
  #hud .tools{gap:6px;flex:none}
  #hud #place{flex:0 1 auto;min-width:0;padding-right:8px}
  #place span,#place b{white-space:nowrap}
- #hud #area:has(.areaInk){font-size:clamp(16px,4.9vmin,23px)}
  #place span{display:block;text-overflow:ellipsis;overflow:hidden}
  #hud #area{font-size:clamp(15px,4.25vmin,21px)}
  #time{padding:0 9px;gap:4px}
@@ -30,6 +29,9 @@
  #hud #stick{display:grid;left:var(--edge-l);bottom:var(--edge-b);width:clamp(100px,28vmin,125px);height:clamp(100px,28vmin,125px)}
  #jump{display:flex}
  #hud #controls{right:var(--edge-r);bottom:var(--edge-b);display:grid;gap:var(--gap);grid-template-columns:repeat(3,var(--button));justify-items:end}
+ /* The extra on-foot tool goes above the rightmost column. Keep the
+    welcome and dining prompts tappable and jump on the lower right. */
+ #hud #controls #bubble{grid-column:3}
  #hud #controls button{position:relative!important;inset:auto!important;width:var(--button);min-width:var(--button);height:var(--button);touch-action:none;-webkit-tap-highlight-color:transparent}
  #hud #controls :is(#speed,#height){position:absolute;bottom:calc(100% + 9px);right:0;background:#0e272cd1;border-radius:18px;white-space:nowrap;padding:5px 11px;line-height:1.1}
  #hud #kmh{font-size:18px}

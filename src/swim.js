@@ -2,7 +2,7 @@ import * as T from 'three';
 import {waterLevel} from './lake.js';
 import {waterSpray} from './splash.js';
 
-export function swimming(scene,overWater,ground,clear,notify,motion){
+export function swimming(scene,overWater,ground,clear,notify,motion,poolLevel=()=>null){
   const spray=waterSpray(scene,motion,waterLevel);
   const hit=motion.impact.value,velocity=motion.impulse.value;
   const centre=motion.wakeOrigin.value,tracks=motion.tracks.value;
@@ -18,7 +18,7 @@ export function swimming(scene,overWater,ground,clear,notify,motion){
     hit.set(next.x,next.z,0,force);
     enterY=next.y;
     delay=.27;
-    notify('落水 · 游泳');
+    notify(poolLevel()==null?'落水 · 游泳':'入水 · 自由泳');
     return force;
   }
   function clearWaves(){
@@ -46,7 +46,7 @@ export function swimming(scene,overWater,ground,clear,notify,motion){
     }
     const depth=T.MathUtils.smoothstep(hit.z,0,.18);
     const dip=Math.sin(Math.PI*T.MathUtils.smoothstep(hit.z,.029,.54));
-    next.y=T.MathUtils.lerp(enterY,waterLevel-1.21,depth)-.39*dip*hit.w;
+    next.y=T.MathUtils.lerp(enterY,(poolLevel()??waterLevel)-1.21,depth)-.39*dip*hit.w;
     delay-=dt;
     if(delay<=0){ripple(next,len?Math.min(1,.6+len*8):.37);delay=len?.267:.81}
   }
@@ -59,5 +59,6 @@ export function swimming(scene,overWater,ground,clear,notify,motion){
     }
   }
   return {get active(){return active},get strength(){return hit.w},get age(){return hit.z},
-    get entering(){return !!hit.w&&hit.z<1.57},enter,stop,move,step,clearWaves,frame:spray};
+    get entering(){return !!hit.w&&hit.z<1.57},enter,stop,move,step,clearWaves,
+    frame(day,parent){spray(day,parent,poolLevel()??waterLevel)}};
 }

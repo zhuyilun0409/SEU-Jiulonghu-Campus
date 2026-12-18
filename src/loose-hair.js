@@ -58,8 +58,10 @@ export function comb(head,style,role,pigment=null){
       previous.copy(side);
       const n=V().crossVectors(side,tangent).normalize();
       const width=Math.max(.00011,widthCurve.getPoint(t).x);
-      const weight=kind==='wisp'?smoothstep(t,.44,1)*(.2+.75*(1-smoothstep(q.y,-.04,.045))):smoothstep(-q.y,-.008,kind==='front'?.175:.296);
-      rows.push({start:vertices.length,end:vertices.length+(N+1)*3,mid:vertices.length+3*Math.floor(N/2),q,weight,move:V()});
+      const tipLength=Math.max(.083,-points.at(-1)[1]);
+      const weight=kind==='wisp'?smoothstep(t,.46,1)*(.15+.65*(1-smoothstep(q.y,-.04,.049))):
+        smoothstep(-q.y,-.012,tipLength*.84+(kind==='front'?.024:.048));
+      rows.push({start:vertices.length,end:vertices.length+(N+1)*3,mid:vertices.length+3*Math.floor(N/2),q,weight,move:V(),soft:V(),follow:V()});
       for(let k=0;k<=N;k++){
         const u=2*k/N-1,b=Math.sqrt(1-u*u);
         const v=q.clone().addScaledVector(side,width*u).addScaledVector(n,width*depth*b);
@@ -72,8 +74,8 @@ export function comb(head,style,role,pigment=null){
     if(kind==='fixed'||kind==='styled')return;
     const front=kind==='front',wisp=kind==='wisp',under=kind==='inner';
     locks.push({kind,rows,phase,side:Math.sign(points.at(-1)[0]),links:[spring(),spring(),spring()],
-      strength:(under?.52:front?.68:wisp?.36:kind==='fly' ?1.31:1)*(.82+.36*rand()),
-      frequency:(under?24:front?18:wisp?28:15.4)*(.82+.45*rand()),drag:.48+.26*rand()});
+      strength:(under?.5:front?.54:wisp?.32:kind==='fly'?1.21:.94)*(.79+.39*rand()),
+      frequency:(under?23.8:front?21:wisp?29:15.1)*(.86+.4*rand()),drag:.61+.17*rand()});
   }
   style(head,surface,lock,rand);
   const rest=pigment?vertices.slice():null;
@@ -118,28 +120,31 @@ export function comb(head,style,role,pigment=null){
   return {hair,position,locks};
 }
 export function looseHair(head,root,pigment){
-  const {position,locks}=comb(head,hairShape,'female',pigment);
+  const {hair,position,locks}=comb(head,hairShape,'female',pigment);
   const start=locks[0].rows[0].start,rest=position.array.slice(),p=position.array;
   const headQ=new T.Quaternion(),rootQ=new T.Quaternion(),delta=V();
   const chest=head.parent.parent.parent,torso=new T.Matrix4(),toHead=new T.Matrix4(),qTorso=V();
-  let lastYaw,previousSpeed=0,turn=0,accel=0,elapsed=0;
+  let lastYaw,previousSpeed=0,turn=0,accel=0,elapsed=0,flow=0;
+  const correction=V();
   function update(dt,pace,run,speed,phase,air,sit){
     if(!dt)return;
     dt=Math.min(.085,dt);elapsed+=dt;
+    const first=lastYaw===undefined;
     const angle=root.rotation.y-(lastYaw??root.rotation.y);lastYaw=root.rotation.y;
+    flow=T.MathUtils.damp(flow,Math.min(1,speed*.18),16,dt);
     const deltaYaw=Math.atan2(sin(angle),cos(angle));
     turn=T.MathUtils.damp(turn,clamp(deltaYaw/dt,-5,5),15,dt);
     accel=T.MathUtils.damp(accel,clamp((speed-previousSpeed)/dt,-8,8),10,dt);previousSpeed=speed;
     root.getWorldQuaternion(rootQ);head.getWorldQuaternion(headQ).invert().multiply(rootQ);
     torso.copy(chest.matrixWorld).invert().multiply(head.matrixWorld);toHead.copy(torso).invert();
-    const steps=Math.ceil(dt*105),h=dt/steps,moving=pace*(1-sit),flow=Math.min(1,speed*.18);
+    const steps=Math.ceil(dt*105),h=dt/steps,moving=pace*(1-sit);
     for(const guide of locks){
       const {links,phase:a,side,kind,strength,frequency,drag,rows}=guide;
       const front=kind==='front',wisp=kind==='wisp';
-      const wind=.0041*sin(elapsed*1.95+a)+.0024*sin(elapsed*3.15+a*.72);
-      const step=moving*(.014+.01*run)*sin(phase+.61*sin(a)+side*.32);
-      const lateral=strength*(wind*.63+step+.006*turn+.004*moving*sin(phase*2+a));
-      const trail=strength*((front?-.012:.038)*flow+.0013*accel+.007*moving*cos(2*phase+a)+.008*air+.37*wind);
+      const wind=.0025*sin(elapsed*1.62+a)+.0016*sin(elapsed*2.39+a*.72);
+      const step=moving*(.012+.007*run)*sin(phase+.88*sin(a)+side*.39);
+      const lateral=strength*(wind*.63+step+.0049*turn+.0037*moving*sin(phase*2+a));
+      const trail=strength*((front?-.009:.034)*flow+.0011*accel+.0056*moving*cos(2*phase+a)+.008*air+.37*wind);
       for(let sub=0;sub<steps;sub++)for(let j=0;j<3;j++){
         const prev=links[j-1],s=links[j],w=frequency*(1.23-.146*j),damp=Math.exp(-2*drag*w*h);
         const x=(prev?.x||0)+lateral*(.19+.196*j),z=(prev?.z||0)+trail*(.17+.17*j);
@@ -153,16 +158,18 @@ export function looseHair(head,root,pigment){
         delta.copy(q).applyQuaternion(headQ).sub(q).multiplyScalar(wisp?0:f*.78);
         delta.x+=x;delta.z+=z;
         if(!wisp){
-          delta.z+=front?-.009*sit*f:.016*flow*f;
-          delta.y+=f*(.007*moving*cos(phase*2+a)+Math.min(.028,(x*x+z*z)*2.9));
+          delta.z+=front?-.009*sit*f:.012*flow*f;
+          delta.y+=f*(.004*moving*cos(phase*2+a)+Math.min(.028,(x*x+z*z)*2.9));
           // Shoulder clearance is measured against the sweatshirt, not the tilted skull.
           qTorso.copy(q).add(delta).applyMatrix4(torso);
           const outer=smoothstep(Math.abs(qTorso.x),.08,.177);
-          const fall=smoothstep(.218-qTorso.y,0,front?.119:.072);
-          const surface=front?-.061-.059*smoothstep(.205-qTorso.y,0,.168)+.023*outer:.159-.056*outer;
+          const fall=smoothstep(.226-qTorso.y,0,front?.134:.096);
+          const surface=front?-.061-.059*smoothstep(.205-qTorso.y,0,.168)+.023*outer:.157-.061*outer;
           const gap=(qTorso.z-surface)*(front?-1:1);
-          if(gap<0){
-            qTorso.z=lerp(qTorso.z,surface,fall);
+          // A rounded contact over the shoulder avoids a crease in the strand.
+          if(gap<.012){
+            const offset=gap<-.012?-gap:(.012-gap)**2/.048;
+            qTorso.z+=(front?-1:1)*offset*fall;
             delta.copy(qTorso.applyMatrix4(toHead)).sub(q);
           }
         }
@@ -171,14 +178,31 @@ export function looseHair(head,root,pigment){
       // Smooth the displacement across the first contact with the hood,
       // keeping the root and the free end pinned to their physical guide.
       for(let j=1;j<rows.length;j++){
+        const row=rows[j],a=rows[j-1].move,c=rows[j+1]?.move;
+        row.soft.copy(row.move);
+        if(c)row.soft.multiplyScalar(.5).addScaledVector(a,.25).addScaledVector(c,.25);
+      }
+      for(let j=1;j<rows.length;j++){
         const row=rows[j];if(!row.weight)continue;
-        const a=rows[j-1].move,b=row.move,c=rows[j+1]?.move;
+        const a=rows[j-1].soft,b=row.soft,c=rows[j+1]?.soft;
         delta.copy(b);
         if(c)delta.multiplyScalar(.5).addScaledVector(a,.25).addScaledVector(c,.25);
-        for(let l=row.start;l<row.end;l+=3){p[l]=rest[l]+delta.x;p[l+1]=rest[l+1]+delta.y;p[l+2]=rest[l+2]+delta.z}
+        // A stop can change the head-to-torso transform in one simulation
+        // tick. Limit only the final displacement correction. Slew rate is in
+        // metres per second so recovery time is independent of frame rate.
+        const follow=row.follow;
+        if(first)follow.copy(delta);
+        else {
+          const blend=1-Math.exp(-dt*(40-22*row.weight));
+          correction.copy(delta).sub(follow).multiplyScalar(blend);
+          const maxDelta=dt*(.34+.175*row.weight);
+          if(correction.lengthSq()>maxDelta*maxDelta)correction.setLength(maxDelta);
+          follow.add(correction);
+        }
+        for(let l=row.start;l<row.end;l+=3){p[l]=rest[l]+follow.x;p[l+1]=rest[l+1]+follow.y;p[l+2]=rest[l+2]+follow.z}
       }
     }
     position.clearUpdateRanges();position.addUpdateRange(start,p.length-start);position.needsUpdate=true;
   }
-  return {update,reset(){lastYaw=undefined;previousSpeed=turn=accel=0;for(const l of locks)for(const s of l.links)Object.assign(s,spring())},count:locks.length};
+  return {update,breeze:hair.material.userData.breeze,reset(){lastYaw=undefined;previousSpeed=turn=accel=flow=0;for(const l of locks)for(const s of l.links)Object.assign(s,spring())},count:locks.length};
 }

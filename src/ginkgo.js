@@ -195,11 +195,11 @@ function canopy(light,atlas){
 export function ginkgoGrove(scene,world,light,planting,water,level,rand){
   const positions=planting.ginkgo;
   const byLake=positions.length;
-  // The outer library parterres already have clipped shrubs. Keep the title,
-  // central stairs, cherry garden and fountain sight line open.
-  for(const side of [-1,1])for(const d of [23.4,36.4,52.8,64.3]){
-    const u=d*side,v=99.31;
-    positions.push([Math.cos(.063)*u+Math.sin(.063)*v,1.56,Math.cos(.063)*v-Math.sin(.063)*u,9.1+1.5*rand(),3.81]);
+  // The aisle between the colonnade and the lawn is open on the drone strip.
+  // Set the eight specimen trees on the outer edges of the planted terraces.
+  for(const side of [-1,1])for(const [d,v,y] of [[59.71,99.31,1.56],[68.45,99.31,1.56],[63.4,110.68,1.03],[70.06,110.68,1.03]]){
+    const u=d*side;
+    positions.push([Math.cos(.063)*u+Math.sin(.063)*v,y,Math.cos(.063)*v-Math.sin(.063)*u,8.9+1.5*rand(),3.71]);
   }
   const palette=[0xffce34,0xf9ae20,0xf9df48,0xe0c026,0xe0ce48,0xe9951b,0xffdb41];
   const branch=new T.MeshLambertMaterial({vertexColors:true});

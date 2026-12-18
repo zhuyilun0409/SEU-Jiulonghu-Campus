@@ -1,8 +1,9 @@
+import {taobeiRoof} from './taobei-plan.js';
 import {drumCentre,drumYaw} from './autumn-plan.js';
 // The same camera moves are available from both offline editions.
 const local=(x,z,a)=>(u,h,v)=>[x+Math.cos(a)*u+Math.sin(a)*v,h,z+Math.cos(a)*v-Math.sin(a)*u];
 const college=local(656,-408,Math.PI/15),hall=local(...drumCentre,drumYaw);
-const library=local(0,0,.063),cafe=local(580.41,-227.11,.249);
+const library=local(0,0,.063),cafe=local(...taobeiRoof);
 export const autumn={
   sky:['九龙湖 · 云影',14.28,[-192,1.73,104.6],[-180,1.95,96.2],[-196,4.16,56],[-186,3.08,50],53,0,14.55],
   leaves:['银杏 · 岸线',11.19,[-219,1.49,56.1],[-226.52,1.66,71.37],[-236.52,2.53,79.1],[-238.64,2.47,89.38],51,0,11.46],

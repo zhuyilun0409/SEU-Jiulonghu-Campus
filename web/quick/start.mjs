@@ -1,3 +1,4 @@
+import {campusPoint,signV,inlay} from '../../src/library-plan.js';
 import {engine} from './render.mjs';
 import {buildMap} from './mesh.mjs';
 const {cacheName,resources,shadow}=__QUICK__;
@@ -12,7 +13,11 @@ const points=[
  ['桃园宿舍',[571,76,-334],[644,9,-439]],
  ['九龙湖体育馆',[575,64,212],[706,12,85]],
  ['人文社科楼',[-130,101,-172],[-251,34,-290]],
- ['校区全景',[138,294,432],[-64,1,-18]]
+ ['校区全景',[138,294,432],[-64,1,-18]],
+ ['南广场喷泉',campusPoint(-4.7,3.9,inlay.v+18.5),campusPoint(.3,1.9,inlay.v)],
+ ['中央大草坪',campusPoint(1.5,2.4,signV+12.83),campusPoint(0,1.54,signV)],
+ ['至善亭',campusPoint(-2.3,4.2,-277),campusPoint(-.57,5,-308.65)],
+ ['图书馆东 · 临水廊',campusPoint(159,12.8,82.71),campusPoint(194.8,1.96,64)]
 ];
 let selected=0,active=false,loaded=false;
 const keys=new Set();

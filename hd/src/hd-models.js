@@ -1,7 +1,8 @@
+import {addVehicle} from '../../src/vehicle-lots.js';
 import {leavesGLSL} from '../../src/season.js';
 import everyday from '../lib/everyday.gz';
 import {eaves} from './eaves.js';
-import {cycleOutline} from '../../src/parked.js';
+import {cycleOutline} from './cycle-outline.js';
 import {libraryCycleRows} from '../../src/survey-gardens.js';
 // Blender collection instances. One draw per finish and prototype within a
 // radius, even when hundreds of repetitions are scattered around a district.
@@ -130,11 +131,13 @@ function material(kind,light){
  return m;
 }
 const toLinear=Array.from({length:256},(_,i)=>Math.round(255*new T.Color().setRGB(i/255,0,0,T.SRGBColorSpace).r));
+const columnTrim=new Set([0x363936,0x6a3f30,0xbe8859,0x8a412f,0x91472b,0xbd7c4a,0xa0afa9]);
 async function decode(source,models){
  const buf=await new Response(new Blob([source]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const size=new Uint32Array(buf,0,1)[0],base=4+((size+3)&~3);
  const header=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,size)));
  for(const [key,parts] of Object.entries(header)){
+   if(key==='cafeSteps')continue; // Superseded by the shared two-run stair.
    const finishes=[];
    for(const [kind,off,n,ni] of parts){
     const start=base+off;
@@ -146,6 +149,14 @@ async function decode(source,models){
       colors[3*i+j]=toLinear[u8[i*20+15+j]];
      }
      const x=xyz[5*i],y=xyz[5*i+1],z=xyz[5*i+2];
+     // The two shop columns were set back for the stair. Select whole
+     // bronze collars and bolts by their baked colours (the overhead
+     // bracket crosses the same volume). Never split the crown triangles.
+     if(key==='portico'&&kind==='metal'&&z>1.75&&z<2.65&&
+        (Math.abs(x-11.52)<.45||Math.abs(x-14.95)<.45)){
+      const j=i*20+15;
+      if(columnTrim.has((u8[j]<<16)|(u8[j+1]<<8)|u8[j+2]))p[3*i+2]-=1.72;
+     }
      const nx=Math.abs(normal[3*i]),ny=Math.abs(normal[3*i+1]),nz=Math.abs(normal[3*i+2]);
      const top=ny>Math.max(nx,nz);
      uv[i*2]=!top&&nx>nz?-z:x;uv[i*2+1]=top?-z:y;
@@ -229,14 +240,21 @@ export async function atelier(scene,world,light,stream,pbr,dorms,rng,seats,stree
  for(const [x,z,side] of libraryCycleRows){
    const angle=side<0?0:Math.PI;
    put('bikeLane',back,x,0,z,angle,183);
-   solid(back,x,.633,z,5.62,.91,1.959);
    for(let i=0;i<8;i++){
      if(cycleRng()<.26)continue;
      const model=cycleRng()<.119?'scooter'+Math.floor(cycleRng()*3):'bike'+Math.floor(cycleRng()*5);
      const xyz=[back,x+(i-3.5)*.672,.183,z+.19*(cycleRng()-.5),angle+(cycleRng()-.5)*.171];
      const size=.936+.058*cycleRng();
-     put(model,...xyz,38,size);
-     put('cycle-outline',...xyz,469,size,i%5===0?0xf5ad8a:0xf5faff).near=38;
+     const close=put(model,...xyz,38,size);
+     const far=put('cycle-outline',...xyz,469,size,i%5===0?0xf5ad8a:0xf5faff);
+     far.near=38;
+     if(model.startsWith('bike')){
+       // Hide both authored LODs as soon as this particular bike leaves.
+       const color=[0x279aaf,0xe8a044,0x4a727f,0xb25b4b,0x3a867c][Number(model.at(-1))];
+       const bay=addVehicle(scene,'bike',close.p,back.a+xyz[4]+Math.PI,color);
+       bay.prefab=true;bay.invalidate=()=>lastQ=-1;
+       far.bay=close.bay=bay;
+     }else solid(back,xyz[1],.64,xyz[3],.47,.94,1.73,xyz[4]);
    }
  }
  // Keep measured crown heights and collision geometry. Root flares and
@@ -277,6 +295,7 @@ export async function atelier(scene,world,light,stream,pbr,dorms,rng,seats,stree
    const scale=[.53,.82,1][q]*moving;
    let n=0;
    for(const o of batch){
+    if(o.bay?.taken||o.bay?.moved)continue;
     const d2=o.p.distanceToSquared(pos);
     if(d2>(o.dist*scale)**2||(o.near&&d2<=(o.near*scale)**2))continue;
     for(const m of layers){m.setMatrixAt(n,o.matrix);m.setColorAt(n,o.color)}

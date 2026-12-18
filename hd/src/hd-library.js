@@ -27,7 +27,7 @@ function readingPoster(g,w,h){
    g.quadraticCurveTo(w*.5+d*(85+i*5),777+i*14,w*.5+d*(121+i*17),721+i*25);g.stroke();
  }
  g.fillStyle=paper;title(g,'李文正图书馆',w*.5,h-151,w*.65,44,8);
- g.font='500 21px '+sans;g.fillText('九 龙 湖 校 区    ·    东 南 大 学',w*.5,h-76);
+ title(g,'东南大学 · 九龙湖校区',w*.5,h-76,w*.75,36,4,sans,500);
 }
 function returns(g,w,h){
  g.fillStyle='#263b38';g.fillRect(0,0,w,h);
