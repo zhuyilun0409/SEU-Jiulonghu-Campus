@@ -1,0 +1,30 @@
+name: 九龙湖场景
+description: 调整校园建筑或环境
+labels:
+- 九龙湖场景
+- enhancement
+body:
+- type: textarea
+  id: goal
+  attributes:
+    label: 玩家会体验到什么？
+    description: 从哪里出发，沿什么路线能看到改动？
+    placeholder: 例：从健雄书院入口走到窗边，为自习区补一排可用座位。
+  validations:
+    required: true
+- type: textarea
+  id: check
+  attributes:
+    label: 怎样算完成？
+    description: 写清白天与夜间的观察位置，以及玩家应能通过或不能穿过的地方。
+    placeholder: 从大厅进出，无穿墙或悬空。附可公开使用的参考资料来源。
+  validations:
+    required: true
+- type: textarea
+  id: scope
+  attributes:
+    label: 要和另一位开发者协调什么？
+    description: 可选。写下会触及的公共文件、存档字段、协议或资源。内容公开，请勿填写个人信息。
+    placeholder: 例如需要一起确认的接口，或者某个已在修改的场景文件。
+  validations:
+    required: false

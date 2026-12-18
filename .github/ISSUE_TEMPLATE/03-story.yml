@@ -1,0 +1,30 @@
+name: 单机剧情
+description: 设计单机剧情或学期活动
+labels:
+- 单机剧情
+- enhancement
+body:
+- type: textarea
+  id: goal
+  attributes:
+    label: 玩家会体验到什么？
+    description: 从哪个学期、哪段剧情开始，玩家要做什么选择？
+    placeholder: 例：第一次听完《大学十问》后，在手机里保留一张活动票根。
+  validations:
+    required: true
+- type: textarea
+  id: check
+  attributes:
+    label: 怎样算完成？
+    description: 写清触发条件、完成标志和重进游戏时的预期。
+    placeholder: 未参加时不显示，完成后显示一张，读旧档或重听不重复。
+  validations:
+    required: true
+- type: textarea
+  id: scope
+  attributes:
+    label: 要和另一位开发者协调什么？
+    description: 可选。写下会触及的公共文件、存档字段、协议或资源。内容公开，请勿填写个人信息。
+    placeholder: 例如需要一起确认的接口，或者某个已在修改的场景文件。
+  validations:
+    required: false

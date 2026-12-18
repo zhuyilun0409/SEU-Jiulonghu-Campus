@@ -1,0 +1,30 @@
+name: 性能优化
+description: 定位卡顿或降低资源开销
+labels:
+- 性能优化
+- enhancement
+body:
+- type: textarea
+  id: goal
+  attributes:
+    label: 玩家会体验到什么？
+    description: 记录设备、画质、分辨率和可重复走的路线。
+    placeholder: 例：固定画质和时间，从图书馆台阶走到九曲桥，记录卡顿位置。
+  validations:
+    required: true
+- type: textarea
+  id: check
+  attributes:
+    label: 怎样算完成？
+    description: 写清要比较的指标、优化前基线和需要保持的画面质量。
+    placeholder: 同一设备、同一路线，对比修改前后的帧时间和内存，保留对照截图。
+  validations:
+    required: true
+- type: textarea
+  id: scope
+  attributes:
+    label: 要和另一位开发者协调什么？
+    description: 可选。写下会触及的公共文件、存档字段、协议或资源。内容公开，请勿填写个人信息。
+    placeholder: 例如需要一起确认的接口，或者某个已在修改的场景文件。
+  validations:
+    required: false

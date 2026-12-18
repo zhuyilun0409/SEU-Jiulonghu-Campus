@@ -1,0 +1,30 @@
+name: 角色与服装
+description: 新增衣物或调整角色动作
+labels:
+- 角色与服装
+- enhancement
+body:
+- type: textarea
+  id: goal
+  attributes:
+    label: 玩家会体验到什么？
+    description: 涉及哪位角色、哪套衣服，什么动作下最容易观察？
+    placeholder: 例：两位主角都能在造型室换上风衣，跑步时衣摆不穿过腿部。
+  validations:
+    required: true
+- type: textarea
+  id: check
+  attributes:
+    label: 怎样算完成？
+    description: 列出要试的角色、动作、视角，以及换装后重新读档应保留的内容。
+    placeholder: 换装 → 试跑 → 切换主角 → 存档后重进。
+  validations:
+    required: true
+- type: textarea
+  id: scope
+  attributes:
+    label: 要和另一位开发者协调什么？
+    description: 可选。写下会触及的公共文件、存档字段、协议或资源。内容公开，请勿填写个人信息。
+    placeholder: 例如需要一起确认的接口，或者某个已在修改的场景文件。
+  validations:
+    required: false
