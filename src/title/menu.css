@@ -31,6 +31,7 @@ h1,h2,h3,dl,dd,p{margin:0}
 #titleHome{width:min(35vw,62vh,665px);animation:arrive .55s ease both;position:relative;padding:3vh 0 8vh}
 .brand{width:100%}
 .address,.subtitle,.foot{display:flex;align-items:center;white-space:nowrap}
+.foot a{color:var(--teal);text-underline-offset:4px}
 .address{gap:.92em;letter-spacing:.16em;font:550 clamp(13px,1.02vw,19px)/1.5 var(--song);margin:0 0 1.15em .35em;color:#2c5556}
 .address svg{width:1.45em;height:1.45em;color:var(--gold)}
 .address span,.foot span{display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.6}
@@ -221,8 +222,25 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
 #roomLooks [aria-pressed=true] svg{visibility:visible}
 #lobby .entry input{min-width:0;width:100%}
 #lobby .entry svg{opacity:.55}
-#lobby #onMac{display:flex;gap:8px;align-items:center;font-weight:500;letter-spacing:0;cursor:pointer}
-#localHost{width:17px;height:17px;accent-color:var(--teal)}
+#onlinePage{width:clamp(460px,35vw,552px);padding:clamp(20px,2.5vh,32px) clamp(23px,2.2vw,36px)}
+#onlinePage .heading{margin-bottom:clamp(12px,1.7vh,20px)}
+#lobby label{margin:12px 0 6px}
+#lobby #roomInfo,#lobby #roomProblem{margin:9px 0 0;line-height:1.55}
+#lobby .main{margin-top:14px}
+#lobby .roomChoice{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:12px 0 0}
+.roomChoice>span{font-size:14px;font-weight:600;letter-spacing:.08em;white-space:nowrap}
+.roomChoice>div{padding:3px;display:flex;gap:3px;background:#1555540a;border-radius:7px;border:1px solid #204e491a}
+.roomChoice button{gap:5px;font:500 14px/1.4 var(--daily,system-ui);justify-content:center;border-radius:5px;min-height:32px;padding:4px 12px;color:var(--muted)}
+.roomChoice button svg{height:15px;width:15px}
+.roomChoice button:hover{background:#f7f5ed;color:var(--teal)}
+.roomChoice button[aria-pressed=true]{box-shadow:0 1px 4px #123e4421,inset 0 0 0 1px #18554c3b;background:#fffefa;color:var(--teal);font-weight:650}
+#roomAccess #protectRoom[aria-pressed=true]{color:#835416;background:#fff7de;box-shadow:0 1px 4px #85562121,inset 0 0 0 1px #b68036b0}
+#passwordNote{margin-left:7px;font-size:12px;font-weight:400;letter-spacing:.04em;color:var(--muted)}
+#lobby #showPassword{border:0;justify-content:center;background:none;padding:8px;margin-right:-8px}
+#lobby #showPassword svg{height:18px;width:18px;opacity:.85}
+#showPassword[aria-pressed=false] svg:last-child,#showPassword[aria-pressed=true] svg:first-child{display:none}
+#passwordBox .entry:has([aria-invalid=true]){border-color:#a33e22}
+#lobby [hidden]{display:none!important}
 #onlinePage .transient{font-size:12px;text-align:center;margin:12px 0 0}
 #onlinePage #roomProblem{color:#a33e22}
 #lobby button:disabled{opacity:.65}
@@ -238,12 +256,27 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
 #roomStyle button{justify-content:center;gap:6px;min-width:0;font-size:14px;height:36px;border:1px solid var(--line);border-radius:6px;padding:0}
 #roomStyle button:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #0001}
 #roomStyle button[aria-pressed=true]{background:#e7f0e9;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);font-weight:600}
-@media(max-height:720px){
+@media(max-height:816px){
  #onlinePage .heading{margin-bottom:10px}
  #lobby label{margin:10px 0 6px}
  #roomLooks{margin-top:10px}
  #roomLooks button{height:57px}
  #lobby p{margin:7px 0;font-size:12px}
  #lobby .main{margin-top:10px}
+ #onlinePage{max-height:calc(100dvh - 22px);padding-block:16px}
+ #lobby .entry{min-height:38px}
+ #lobby input{height:36px}
+ #lobby .roomChoice{margin-top:9px}
+ #lobby .roomTabs button{height:33px}
+ #lobby label{margin:8px 0 4px}
+ #roomStyle{margin:6px 0}
+ #roomStyle button{height:31px}
+ #lobby .transient{margin-top:7px}
 }
-@media(max-width:480px){#roomStyle button{font-size:12px;gap:4px}}
+@media(max-width:480px){
+ #roomStyle button{font-size:12px;gap:4px}
+ #onlinePage{padding-inline:16px}
+ #lobby .roomChoice{gap:4px}
+ .roomChoice button{font-size:13px;padding-inline:6px;gap:4px}
+ .roomChoice>span{font-size:13px;letter-spacing:0}
+}

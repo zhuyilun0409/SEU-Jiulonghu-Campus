@@ -19,6 +19,7 @@
 @property CampusRoom *host;
 @property BOOL roomTest;
 @property BOOL peerTest;
+@property BOOL publicPeer;
 @property BOOL sentInvite;
 @end
 
@@ -186,6 +187,7 @@
     self.texturing=self.benchmarking || [NSProcessInfo.processInfo.arguments containsObject:@"--textures"];
     self.host=CampusRoom.new;
     self.peerTest=[NSProcessInfo.processInfo.arguments containsObject:@"--test-peer"];
+    self.publicPeer=self.peerTest && [NSProcessInfo.processInfo.arguments containsObject:@"--test-public"];
     self.roomTest=self.peerTest || [NSProcessInfo.processInfo.arguments containsObject:@"--test-room"];
     self.testing=self.texturing || self.roomTest || [NSProcessInfo.processInfo.arguments containsObject:@"--smoke"];
     NSURL *base=NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
@@ -202,6 +204,12 @@
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"hdMaterial"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"roomHost"];
     NSString *setup=[NSString stringWithFormat:@"window.roomTest=%@;window.materialPack=%@;window.smokeTest=%@;window.addEventListener('error',e=>window.bootError=e.message);window.addEventListener('unhandledrejection',e=>window.bootError=String(e.reason));",self.roomTest?@"true":@"false",installed?@"true":@"false",self.testing?@"true":@"false"];
+    if (self.peerTest) {
+        if(self.publicPeer) setup=[setup stringByAppendingString:@"window.publicRoomTest=true;"];
+        NSString *pin=NSProcessInfo.processInfo.environment[@"CAMPUS_TEST_PIN"];
+        if(pin.length==4 && [pin rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"].invertedSet].location==NSNotFound)
+            setup=[setup stringByAppendingFormat:@"window.roomPasswordTest='%@';",pin];
+    }
     [cfg.userContentController addUserScript:[[WKUserScript alloc] initWithSource:setup injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
     NSRect area = NSScreen.mainScreen.visibleFrame;
     NSRect frame=NSMakeRect(0,0,MIN(1440,area.size.width*.89),MIN(900,area.size.height*.85));
@@ -245,7 +253,7 @@
         if (self.texturing) probe=@"window.nativeResult || (window.bootError?{error:window.bootError}:{loading:true,step:window.nativeStage||'boot'})";
         [self.view evaluateJavaScript:probe completionHandler:^(id r,NSError *error){
             if (!error && [r[@"loading"] boolValue]) {
-                if(self.peerTest && !self.sentInvite && [r[@"invite"] hasPrefix:@"ws://127.0.0.1:"]){
+                if(self.peerTest && !self.sentInvite && [r[@"invite"] hasPrefix:(self.publicPeer?@"https://":@"ws://127.0.0.1:")]){
                     printf("%s\n",[r[@"invite"] UTF8String]);
                     fflush(stdout);self.sentInvite=YES;
                 }
@@ -254,7 +262,7 @@
                 [self probeGame]; return;
             }
             if(self.roomTest) {
-                BOOL valid=!error && [r[@"connected"] boolValue] && [r[@"ephemeral"] boolValue] && [r[@"local"] boolValue] && [r[@"drawn"] integerValue]>0 && !self.store;
+                BOOL valid=!error && [r[@"connected"] boolValue] && [r[@"ephemeral"] boolValue] && ([r[@"local"] boolValue]!=self.publicPeer) && [r[@"drawn"] integerValue]>0 && !self.store;
                 if (self.peerTest) valid=valid && self.sentInvite;
                 NSLog(@"Room: %@ %@",r,error);
                 [self.host stop];exit(valid?0:2);

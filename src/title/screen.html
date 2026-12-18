@@ -23,6 +23,14 @@
         <button type="button" id="hostRoom" aria-pressed="true">创建房间</button>
         <button type="button" id="joinRoom" aria-pressed="false">加入房间</button>
       </div>
+      <div class="roomChoice" id="roomNetwork" hidden>
+        <span>连接方式</span>
+        <div role="group" aria-label="选择房间服务">
+          <button type="button" id="officialRelay" aria-pressed="true">互联网</button>
+          <button type="button" id="localHost" aria-pressed="false" hidden>局域网</button>
+          <button type="button" id="customRelay" aria-pressed="false">自建服务</button>
+        </div>
+      </div>
       <label for="nickname">房间昵称</label>
       <div class="entry"><input id="nickname" placeholder="输入昵称，最多 12 个字" maxlength="24" spellcheck="false"><i data-symbol="Feather"></i></div>
       <div id="roomLooks" role="group" aria-label="联机形象">
@@ -36,7 +44,20 @@
       <div id="roomPath" hidden><label for="roomAddress">房间服务器</label>
         <div class="entry"><input id="roomAddress" spellcheck="false" inputmode="url" placeholder="wss://… 或局域网地址"></div>
       </div>
-      <label id="onMac" hidden><input type="checkbox" id="localHost" checked>在本机建房，邀请同一局域网的朋友</label>
+      <div class="roomChoice" id="roomAccess">
+        <span>加入方式</span>
+        <div role="group" aria-label="房间密码设置">
+          <button id="openRoom" type="button" aria-pressed="true"><i data-symbol="LockKeyholeOpen"></i>免密码</button>
+          <button id="protectRoom" type="button" aria-pressed="false"><i data-symbol="LockKeyhole"></i>需要密码</button>
+        </div>
+      </div>
+      <div id="passwordBox" hidden>
+        <label for="roomPassword">房间密码 <small id="passwordNote"></small></label>
+        <div class="entry">
+          <input type="password" id="roomPassword" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="4" maxlength="4" pattern="[0-9A-Za-z]{4}" aria-describedby="passwordNote roomProblem">
+          <button id="showPassword" type="button" aria-label="显示密码" aria-pressed="false"><i data-symbol="Eye"></i><i data-symbol="EyeOff"></i></button>
+        </div>
+      </div>
       <p id="roomInfo"></p>
       <p id="roomProblem" role="alert" hidden></p>
       <button class="main" id="roomGo" type="submit"><span>创建房间</span><i data-symbol="ArrowRight"></i></button>
@@ -90,11 +111,11 @@
         <div><dt>暂停 · 返回</dt><dd>Esc</dd></div>
       </dl>
       <button id="guideKeys" class="main"><i data-symbol="Keyboard"></i>查看完整键盘概览<i data-symbol="ChevronRight"></i></button>
-      <h3>联机漫游</h3>
-      <p>从主菜单创建或加入好友房，最多 6 人在室外校园自由活动。按 Enter 聊天、挥手、复制邀请或到朋友身边会合。联机不触发剧情，也不会写入单机档案。</p>
-      <p>Mac 应用可直接邀请同一局域网的朋友。异地联机需要大家都能连接的 WSS 房间服务器。</p>
+      <h3 data-rooms>联机漫游</h3>
+      <p data-rooms>从主菜单创建或加入好友房，最多 6 人在室外校园自由活动。按 Enter 聊天、挥手、复制邀请或到朋友身边会合。联机不触发剧情，也不会写入单机档案。</p>
+      <p data-rooms id="roomsGuide">默认直连互联网好友房。建房可免密，也可设置 4 位数字或英文字母，区分大小写。邀请不含密码，请私下另发。Mac 也能在局域网建房。</p>
       <h3>切换材质</h3>
-      <p>在「设置 → 画面与声音」或游戏中的暂停菜单选择标准或高清材质。高清需要将 packs 目录和游戏放在一起。</p>
+      <p id="textureGuide">在「设置 → 画面与声音」或游戏中的暂停菜单选择标准或高清材质。高清需要将 packs 目录和游戏放在一起。</p>
       <h3>单机存档</h3>
       <p>每次登记都会创建独立的本地档案。两位主角共用校园进度，各自保留姓名、造型和三套收藏。单机游玩时，按 U 或在暂停菜单打开造型室即可修改。游戏定期自动保存，也可以在暂停菜单手动保存。</p>
       <p id="storageTip"></p>
