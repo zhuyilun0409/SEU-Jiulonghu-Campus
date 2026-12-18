@@ -1,0 +1,30 @@
+name: 通用玩法
+description: 调整玩家操作或通用机制
+labels:
+- 通用玩法
+- enhancement
+body:
+- type: textarea
+  id: goal
+  attributes:
+    label: 玩家会体验到什么？
+    description: 玩家用什么操作触发，影响哪些模式和设备？
+    placeholder: 例：骑车经过接驳车站时，只高亮离玩家最近的可交互目标。
+  validations:
+    required: true
+- type: textarea
+  id: check
+  attributes:
+    label: 怎样算完成？
+    description: 写明操作步骤、反馈，以及取消或切换状态后的表现。
+    placeholder: 键盘与触屏分别验证，检查步行、骑行和取消交互能否正常切换。
+  validations:
+    required: true
+- type: textarea
+  id: scope
+  attributes:
+    label: 要和另一位开发者协调什么？
+    description: 可选。写下会触及的公共文件、存档字段、协议或资源。内容公开，请勿填写个人信息。
+    placeholder: 例如需要一起确认的接口，或者某个已在修改的场景文件。
+  validations:
+    required: false

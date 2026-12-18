@@ -1,0 +1,46 @@
+name: 问题反馈
+description: 复现闪退、穿模、存档异常或联机问题
+labels:
+- bug
+body:
+- type: dropdown
+  id: area
+  attributes:
+    label: 影响方向
+    options:
+    - 角色与服装
+    - 九龙湖场景
+    - 单机剧情
+    - 联机玩法
+    - 通用玩法
+    - 性能优化
+    - 不确定
+  validations:
+    required: true
+- type: input
+  id: version
+  attributes:
+    label: 游戏版本和运行环境
+    placeholder: 例如 v1.3，Mac，Chrome，标准材质，单机模式
+  validations:
+    required: true
+- type: textarea
+  id: repro
+  attributes:
+    label: 怎么复现？
+    description: 从哪个地点、任务或菜单开始？
+    placeholder: '1. 从北门进入校园
+
+      2. 打开造型室
+
+      3. 切换角色'
+  validations:
+    required: true
+- type: textarea
+  id: result
+  attributes:
+    label: 预期结果和实际表现
+    description: 可附截图或录屏。请遮住个人信息、好友房地址和邀请码，勿附完整存档。
+    placeholder: 原本应该发生什么？实际看到了什么？
+  validations:
+    required: true

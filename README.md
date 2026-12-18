@@ -10,6 +10,8 @@
 
 个人非官方作品。游戏里的空间、人物、课程和故事经过艺术化处理。
 
+**参与开发**　[协作指南和六个开发方向](CONTRIBUTING.md) · [新建任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues/new/choose) · [待认领任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [待审 PR](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse)
+
 ## 版本迭代
 
 ### [v1.3 · 好友同行](docs/v1.3.md) · 本地预览

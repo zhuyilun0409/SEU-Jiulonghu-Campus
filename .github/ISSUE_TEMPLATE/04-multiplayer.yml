@@ -1,0 +1,30 @@
+name: 联机玩法
+description: 设计好友间的联机互动
+labels:
+- 联机玩法
+- enhancement
+body:
+- type: textarea
+  id: goal
+  attributes:
+    label: 玩家会体验到什么？
+    description: 玩家甲做什么，玩家乙应该看到什么？
+    placeholder: 例：甲发出集合邀请，乙确认后在自己的地图上看到集合点。
+  validations:
+    required: true
+- type: textarea
+  id: check
+  attributes:
+    label: 怎样算完成？
+    description: 分别填写房主、访客的预期，包含离开房间或断线的情况。
+    placeholder: 两位玩家能收到正确状态，离开房间后标记消失，不写入个人剧情档。
+  validations:
+    required: true
+- type: textarea
+  id: scope
+  attributes:
+    label: 要和另一位开发者协调什么？
+    description: 可选。写下会触及的公共文件、存档字段、协议或资源。内容公开，请勿填写个人信息。
+    placeholder: 例如需要一起确认的接口，或者某个已在修改的场景文件。
+  validations:
+    required: false
