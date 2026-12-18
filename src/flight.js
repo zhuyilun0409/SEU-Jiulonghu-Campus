@@ -5,7 +5,20 @@ import {$,onCampus} from './map.js';
 const ceiling=145;
 export function flightControls(state,foot,kcc,ground,notify){
   let active=false,landing=false,lift=0,climb=0;
-  const velocity=v3();
+  const velocity=v3(),previous=v3();
+  let priorAngle=0;
+  // The fixed-step controller still owns collision and ground contact. Keep
+  // its two most recent poses for in-between displays (e.g. 75 Hz WebKit).
+  function remember(){
+    previous.copy(foot);priorAngle=state.angle;
+  }
+  function pose(root,fraction){
+    if(!active||previous.distanceToSquared(foot)>3.24)return;
+    const alpha=clamp(fraction,0,1);
+    root.position.lerpVectors(previous,foot,alpha);
+    const da=state.angle-priorAngle;
+    root.rotation.y=priorAngle+Math.atan2(Math.sin(da),Math.cos(da))*alpha;
+  }
   function sync(){
     const button=$('flight');
     button.title=!active?(state.awakened?'御风起飞':'觉醒 · 御风'):landing?'取消降落':'降落';
@@ -37,7 +50,7 @@ export function flightControls(state,foot,kcc,ground,notify){
       lift=0;landing=true;sync();return;
     }
     if(!onCampus(foot.x,foot.z)){notify('校区外无法起飞');return}
-    active=true;state.awakened=true;
+    remember();active=true;state.awakened=true;
     lift=Math.min(ceiling,foot.y+6.5);
     kcc.disableAutostep();kcc.disableSnapToGround();
     sync();
@@ -76,9 +89,12 @@ export function flightControls(state,foot,kcc,ground,notify){
     }else if(grounded&&climb<0&&landing){
       stop();
     }else if(grounded&&climb<0)climb=0;
-    $('meters').textContent=Math.round(next.y);
+    const label=String(Math.round(next.y));
+    if($('meters').textContent!==label)$('meters').textContent=label;
   }
-  return {get active(){return active},get landing(){return landing},toggle,move,resolve,stop,hover};
+  return {get active(){return active},get landing(){return landing},
+    get horizontal(){return Math.hypot(velocity.x,velocity.z)},get climb(){return climb},
+    remember,pose,toggle,move,resolve,stop,hover};
 }
 
 // Keep the trails in world coordinates so turns leave a short curved wake.

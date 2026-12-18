@@ -1,4 +1,4 @@
-// Run after npm run build. Use --web against the mobile build or GAME=... for HD.
+// Run after npm run build. Use --web against the mobile build or HD=1 for local high resolution textures.
 import {chromium} from 'playwright-core';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -6,10 +6,11 @@ import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {server,testSite} from '../web/tests/server.mjs';
 import {axis,benchV,benchU,landingV,signV,frameV,inlay} from '../src/library-plan.js';
+import {stonePin,stoneY,rows,rise} from '../src/stone-court-plan.js';
 import {courtStops} from '../src/blink-list.js';
 const web=process.argv.includes('--web'),mobile=web||process.argv.includes('--mobile');
 const game=process.env.GAME||'output/九龙湖来信.html';
-const dir=process.env.SHOTS||'.tmp/court-check/'+(web?'web':game.includes('高清')?'hd':'standard');
+const dir=process.env.SHOTS||'.tmp/court-check/'+(web?'web':process.env.HD==='1'?'hd':'standard');
 mkdirSync(dir,{recursive:true});
 const b=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal']});
 const p=await b.newPage({offline:!web,hasTouch:mobile,isMobile:mobile,viewport:mobile?{width:393,height:852}:{width:1432,height:814}});
@@ -23,6 +24,7 @@ const thresholds=[];
 const expect=(condition,label)=>{if(!condition)thresholds.push(label)};
 const url=web?(await testSite())+'?mode=lite':pathToFileURL(resolve(game)).href;
 try{
+  if(process.env.HD==='1')await p.addInitScript(()=>localStorage.setItem('jiulonghu-letters-v1.settings.v1','{"textures":1}'));
   await p.goto(url+'#qa',{waitUntil:'domcontentloaded'});
   if(web){await p.waitForSelector('#startGame',{timeout:60000});await click('#startGame')}
   await p.waitForFunction(w=>window.qa&&(!w||document.getElementById('welcome').hidden),web,{timeout:90000});
@@ -59,7 +61,9 @@ try{
     await p.waitForFunction(()=>!qa.hd||qa.hd.ready,null,{timeout:90000});
     const landed=await p.evaluate(([,x,z])=>[...readUv(),Math.hypot(qa.foot.x-x,qa.foot.z-z)],pin);
     console.log(name,landed);
-    expect(landed[3]<.14&&landed[2]<.89,name+' position');
+    // The new lakeside stop is on the highest tier, above the flat plazas.
+    const heightOK=name===stonePin[0]?Math.abs(landed[2]-(stoneY+rows*rise))<.09:landed[2]<.89;
+    expect(landed[3]<.14&&heightOK,name+' position');
     await p.waitForTimeout(name==='南广场喷泉'?1420:480);
     await capture('stop-'+j);
     if(name==='南广场喷泉'){
@@ -89,7 +93,9 @@ try{
       expect(before.every((v,i)=>Math.abs(v-after[i])<.08),'reel changed clock or location');
     }
     const district=await p.innerText('#area');
-    expect(district.includes(['草坪','草坪','月牙湾','林荫路','南门圆庭','月牙湾','临水廊'][j]),name+' area '+district);
+    const areas={'中央大草坪':'草坪','草坪取景框':'草坪','月牙湾 · 亲水台阶':'月牙湾','月牙湾 · 林荫路':'林荫路',
+      '南门圆庭':'南门圆庭','南广场喷泉':'月牙湾','湖畔石坪':'湖畔石坪','图书馆东 · 临水廊':'临水廊'};
+    expect(areas[name]&&district.includes(areas[name]),name+' area '+district);
   }
   await p.evaluate(()=>qa.blink.open());
   await p.fill('#blinkQuery','行政楼');
@@ -144,7 +150,7 @@ try{
     const fountain=qa.scene.getObjectByName('月华 · 图书馆南广场');
     const marks=qa.scene.getObjectByName('中央大草坪 · I ♥ SEU');
     const plaza=qa.scene.getObjectByName('月牙湾 · 方圆拼花与花岗岩铺地');
-    return {ver,covered,returnToBank,pondExit,seats:stops.length,mark:!!marks,plaza:!!plaza,hd:!!qa.hd,
+    return {ver,covered,returnToBank,pondExit,seats:stops.length,mark:!!marks,plaza:!!plaza,hd:!!qa.hd?.enabled,
       fountain:fountain?fountain.position.x*Math.sin(a)+fountain.position.z*Math.cos(a):null};
   },{benchV,a:axis,signV,frameV,landingV});
   console.log(JSON.stringify(positions,null,0));

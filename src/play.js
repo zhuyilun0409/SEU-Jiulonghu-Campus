@@ -10,6 +10,9 @@ import {transport} from './transport.js';
 import {vehicleHud} from './vehicle-hud.js';
 import {strideGround} from './stride-ground.js';
 import {namesFor} from './identity.js';
+import {restoreWardrobe} from './dressing/catalog.js';
+import {studio} from './dressing/studio.js';
+import {icon as wardrobeIcon} from './dressing/options.js';
 import {installHandset,handset} from './handset/main.js';
 import {restoreHandset,syncWeek,tickClock} from './handset/model.js';
 import {phone,lightMode} from './web-bridge.js';
@@ -39,19 +42,31 @@ import {restorePair,companions} from './companions.js';
 export function play({key,session,campusType,loadMentor,academy,porch,exhibits,flightControls,windWake,
   loadCampus,atmosphere,v3,clamp,daylight,finish,cinema,makeActor,students,contactShadow,conversation,
   explore,campusAudio,shuttle,$,setupMap,places,outdoors}){
+const network=session?.room;
 const profile=session?.saved.profile,names=namesFor(profile);
 const settings=session?.settings??phone?.settings??createSettings(key,{quality:phone?0:1});
 if(session)key=session.key;
 installJournal(profile);installBlink();installRide();installHandset();
+if(network)session.roomUI();
 $('pause').insertAdjacentHTML('beforebegin','<button id="swapPlayer" aria-keyshortcuts="C"><i data-lucide="venus-and-mars"></i></button>');
 $('panel').querySelector('.top').insertAdjacentHTML('afterend',`<div class="row"><span id="roleName">主角</span><div id="playerChoice" role="group" aria-label="切换主角"><button data-gender="male">男生</button><button data-gender="female">女生</button></div></div>`);
 $('pause').insertAdjacentHTML('beforebegin','<button id="quickKeys" title="键盘概览与设置 · /" aria-label="键盘概览与设置" aria-haspopup="dialog" aria-keyshortcuts="/ F1"><i data-lucide="keyboard"></i></button>');
 $('panel').querySelector('.top').insertAdjacentHTML('afterend','<button class="action" id="keyOverview" aria-haspopup="dialog" aria-keyshortcuts="/ F1"><i data-lucide="keyboard"></i>键盘概览与设置<kbd>/</kbd></button>');
+if(!network)$('keyOverview').insertAdjacentHTML('afterend',`<button class="action" id="studioMenu" aria-haspopup="dialog" aria-keyshortcuts="U">${wardrobeIcon('Shirt')}造型室 · 捏脸、换装与改名<kbd>U</kbd></button>`);
 createIcons({icons:{Keyboard,VenusAndMars,MapPin,MapPinOff,Pause,Sun,Moon,Bike,Camera,ArrowUp,Play,Flag,Save,RotateCcw,X,Map,Bus,LogOut,Feather,Wind,ArrowDown,Clapperboard,SkipForward,MessageCircle,Landmark,Search,Armchair,BookOpen,ChevronRight,Navigation,NotebookPen}});
 
+if(!phone){
+ $('time').insertAdjacentHTML('beforebegin','<span id="hdReady" hidden></span>');
+ $('quality').closest('.row').insertAdjacentHTML('afterend','<div class="row"><label for="textures">材质</label><select id="textures"><option value="0">标准</option><option value="1">高清</option></select></div>');
+ if(window.materialPack===false){
+   $('textures').options[1].disabled=true;
+   $('textures').options[1].textContent='高清 · 未安装';
+ }
+}
 const native=window.webkit?.messageHandlers?.campus;
 const state={...arriving(),bike:false,awakened:false,hour:15.5,quality:phone?0:1,cycle:true,pin:null,zoom:6.25,album:[],weather:0,season:0,sound:true,term:restoreTerm()};
 if(profile)state.profile=profile;
+state.names=names;state.wardrobe=restoreWardrobe();
 state.skate=false;
 state.handset=restoreHandset(null,state.term);
 state.gender='male';state.pair=restorePair();state.stars=[];
@@ -61,6 +76,8 @@ let savedRoom=null,savedInterior=null,checkpointY;
 try{
  const saved=session?session.saved:native?window.offlineSave:JSON.parse(localStorage.getItem(key));
  if(Array.isArray(saved?.pos)&&saved.pos.length===2&&saved.pos.every(Number.isFinite)){
+   Object.assign(names,namesFor(profile,saved.names));
+   state.wardrobe=restoreWardrobe(saved.wardrobe);
    for(const k of ['yaw','angle','pitch','zoom','hour','weather','season','quality','record'])if(Number.isFinite(saved[k]))state[k]=saved[k];
    for(const k of ['cycle','bike','sound','awakened','idleSaver'])if(typeof saved[k]==='boolean')state[k]=saved[k];
    if([0,30,60].includes(saved.frameLimit))state.frameLimit=saved.frameLimit;
@@ -108,12 +125,12 @@ const notify=(text)=>{
 let checkpoint=state.pos;
 let leaving=false,readyToSave=!session;
 window.campusSave=()=>{
- if(!readyToSave)return null;
+ if(network||!readyToSave)return null;
  const stamp=session?{savedAt:Date.now(),savedPlace:$('area').textContent.slice(0,34)}:{};
  return JSON.stringify({...state,vehicles:garage?.snapshot()??savedVehicles,pos:checkpoint,terraceY:atTaobei(...checkpoint)?checkpointY:undefined,...stamp});
 };
 function save(manual=false){
- if(leaving||!readyToSave)return;
+ if(network||leaving||!readyToSave)return;
  syncWeek(state.term,state.handset);
  const snapshot=window.campusSave();
  if(native){native.postMessage({type:'save',state:snapshot,manual});return}
@@ -142,17 +159,23 @@ async function main(){
  }
  addEventListener('resize',resize);resize();
  const sky=atmosphere(scene),{update,overWater,waterMotion,seats,footpaths,hd}=await loadCampus(scene,world,camera,renderer);
- if(phone)await phone.stage('接上松风和南枝',.936);
+ if(phone)await phone.stage('准备两位主角',.936);
  const actor=makeActor(scene),peer=makeActor(scene);
  peer.root.visible=false;
  await Promise.all([actor.ready,peer.ready,loadMentor(),loadLecturer()]);
+ actor.dress(state.wardrobe);peer.dress(state.wardrobe);
  if(phone)await phone.stage('调整光线和视角',.962);
  const arrival=pixelArrival(actor);
  const swap=$('swapPlayer'),choices=[...$('playerChoice').children];
  function selectPlayer(value,initial=false){
-   if(!initial&&state.gender===value)return;
+   if(!initial&&(network||state.gender===value))return;
    if(!initial){gum?.cancel();arrival.stop();social.switchTo(value)}
    state.gender=value;actor.setGender(value);peer.setGender(value==='female'?'male':'female');
+   refreshNames();
+   if(!initial){social.afterSwitch();clockwork.redraw();save();notify('正在操控 · '+social.name())}
+ }
+ function refreshNames(){
+   const value=state.gender;
    const female=value==='female',other=names[female?'male':'female'];
    $('roleName').textContent='主角 · '+names[value];
    for(const id of ['episodeSwap','bookSwap']){
@@ -160,12 +183,11 @@ async function main(){
    }
    swap.title='切换到'+other+' · C';swap.setAttribute('aria-label',swap.title);
    for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.gender===value));
-   if(!initial){social.afterSwitch();clockwork.redraw();save();notify('正在操控 · '+social.name())}
  }
  selectPlayer(state.gender,true);
  for(const b of choices)b.onclick=()=>selectPlayer(b.dataset.gender);
  swap.onclick=()=>selectPlayer(state.gender==='female'?'male':'female');
- const original=academy(scene,world,actor,seats,state);
+ const original=network?null:academy(scene,world,actor,seats,state);
  const body=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(0,30,0));
  const shape=world.createCollider(R.ColliderDesc.capsule(.58,.32),body);
  const kcc=world.createCharacterController(.016);
@@ -206,7 +228,7 @@ async function main(){
    for(const place of seats){
      const dx=foot.x-place.point.x,dz=foot.z-place.point.z;
      if(Math.abs(place.point.y-foot.y)>.32||Math.abs(dx)>best||Math.abs(dz)>best)continue;
-     if(social.occupied(place))continue;
+     if(social?.occupied(place))continue;
      if(inClass&&(foot.z>4.24||state.interior.id==='teaching'&&(foot.x-2600)*(place.point.x-2600)<0))continue;
      // The discussion room and the reading nook share a wall.
      if(hall.active&&foot.x<origin+13.7&&foot.x>origin-9&&
@@ -225,7 +247,7 @@ async function main(){
      return;
    }
    const target=closestSeat();if(!target)return;
-   beginSeat(target.activity==='meal'&&!state.term.meal?{...target,activity:undefined}:target);
+   beginSeat(network||target.activity==='meal'&&!state.term.meal?{...target,activity:undefined}:target);
  }
  function beginSeat(target){
    footing.reset();
@@ -233,6 +255,7 @@ async function main(){
    seat={...target,pitch:state.pitch,yawBefore:state.yaw,zoomBefore:state.zoom};
    resetInput();speed=footSpeed=vertical=lean=0;
    if(seat.activity)indoor.start(seat,hall.scene);
+   else if(target.lakeCourt){state.yaw=target.facing;state.pitch=-.113}
    else if(tiers[state.interior?.id]){state.yaw=target.facing??target.yaw;state.pitch=.026}
    else {state.yaw=target.yaw+(hall.active?1.31:.82);state.pitch=.023}
    $('controls').classList.add('resting');
@@ -306,20 +329,20 @@ async function main(){
    sitBlend=1;actor.animate(.05,0,false,false,0,0,false,false,false,1,true);
  }
  $('episode').addEventListener('close',()=>{if(seat?.story&&!$('episode').open)stand()});
- const social=companions({state,actor,peer,scene,places,seats,ground,clear,cast,foot,save,notify,sounds,go:walkTo,warp,
+ const social=network?null:companions({state,actor,peer,scene,places,seats,ground,clear,cast,foot,save,notify,sounds,go:walkTo,warp,
    campus:()=>hall,checkpoint:()=>checkpoint,paused,select:selectPlayer,
    inPlace:()=>paused()||garage?.driving||hall.busy||!!seat||bus.riding||flight.active||swim.active||activities.active||reel.active||state.bike||state.skate||!grounded,
    inputLocked:()=>garage?.driving||hall.busy||!!seat||bus.riding||flight.active||swim.active||reel.active||activities.active||!grounded||state.bike||state.skate});
- const hall=schoolLife({original,scene,world,actor,seats,state,contactShadow,ground,notify,sounds,save,porch,places,waterMotion,
+ const hall=network?{scene,active:false,busy:false}:schoolLife({original,scene,world,actor,seats,state,contactShadow,ground,notify,sounds,save,porch,places,waterMotion,
    social,go:walkTo,warp,sitStory,enter:changeRoom,leave:()=>crossDoor(false),resetInput});
  if(!teleport(['',...state.pos,state.yaw],true)&&!teleport(northEntry)&&!teleport(places[0]))throw Error('找不到可用的地面');
  const activities=explore(scene,state,notify,save,ground);
- const indoor=indoorLife(actor,sounds,state,paused,hall);
+ const indoor=network?null:indoorLife(actor,sounds,state,paused,hall);
  const bus=shuttle(scene,ground);
  const map=setupMap(state,p=>{
    if(bus.riding)ride(true);
    if(bus.riding)return false;
-   if(social.isMarker(p))return social.visit();
+   if(social?.isMarker(p))return social.visit();
    if(p[0]==='自定义标记'&&map.onCampus(p[1],p[2])){
      const q=resolveLanding(p[1],p[2]);
      if(!q)return false;
@@ -355,10 +378,45 @@ async function main(){
    return true;
  }});
  map.bindRide(guide);
- const pocket=handset({state,key,resetInput,save,social,hall,sounds,actor,foot,indoor,places,bus,map,blink,warp,notify,
+ const dressing=network?null:studio(state,makeActor,async(next,wardrobe)=>{
+   // Write one complete snapshot before changing the live actors. A failed
+   // commit leaves the draft open for retry and the old campus state intact.
+   const snapshot=JSON.parse(window.campusSave());
+   snapshot.names=next;snapshot.wardrobe=wardrobe;
+   if(snapshot.profile)snapshot.profile.name=next[profile.gender];
+   if(social.isMarker(state.pin))snapshot.pin[0]='同行 · '+next[state.gender==='male'?'female':'male'];
+   const json=JSON.stringify(snapshot);
+   if(session)await session.commit(json);
+   else if(native)native.postMessage({type:'save',state:json,manual:false});
+   else localStorage.setItem(key,json);
+   if(profile)profile.name=next[profile.gender];
+   if(social.isMarker(state.pin))state.pin=snapshot.pin;
+   Object.assign(names,next);state.wardrobe=wardrobe;
+   actor.dress(wardrobe);peer.dress(wardrobe);
+   refreshNames();clockwork.redraw();notify('已保存两位主角的造型和姓名');
+ });
+ function openStudio(){
+   if(!dressing||hall.busy||reel.active||leaving||dressing.dialog.open)return;
+   if($('panel').open)$('panel').close();
+   if(paused())return;
+   arrival.stop();resetInput();dressing.open();
+ }
+ if(dressing){
+   dialogs.push(dressing.dialog);
+   $('studioMenu').onclick=openStudio;
+   dressing.dialog.addEventListener('close',resetInput);
+ }
+ const pocket=network?null:handset({state,key,resetInput,save,social,hall,sounds,actor,foot,indoor,places,bus,map,blink,warp,notify,openStudio,
    go:walkTo,capture,paused,blocked:()=>hall.busy||reel.active,
    ride(trip){if(bus.riding)ride(true);if(bus.riding)return false;ride(false,trip);return bus.riding}});
- const chat=conversation(state,notify);
+ const chat=network?null:conversation(state,notify);
+ const online=network?session.roomPlayers({
+   room:network,actor,peer,scene,state,ground,makeActor,contactShadow,foot,notify,resetInput,
+   go([x,y,z,yaw]){
+     if(reel.active||bus.riding||garage?.driving)return false;
+     return walkTo(['自定义标记',x+1.7*Math.cos(yaw),z-1.7*Math.sin(yaw),yaw]);
+   }
+ }):null;
  garage=transport({scene,world,shape,ground,clear,overWater,population,actor,peer,state,foot,bus,notify,sounds},savedVehicles);
  roadHud=vehicleHud({garage,$,keys,sounds,toggle:useStreetVehicle});
  gum=bubbleGum({scene,world,shape,population,actor,foot,camera,sounds,overWater,garage,ui:gumPanel($,look),
@@ -420,6 +478,7 @@ async function main(){
    });
  }
  function hallAction(){
+   if(network)return '';
    if(garage?.driving||hall.busy||seat||bus.riding||flight.active||swim.active||activities.active||!grounded||reel.active)return '';
    if(pocket.scene.near())return 'classMeeting';
    if(pocket.forum.near())return 'lostBook';
@@ -453,6 +512,7 @@ async function main(){
  if(savedRoom)enterHall(savedRoom);
  else if(savedInterior)enterRoom(savedInterior.id,savedInterior.point);
  function talk(){
+   if(network)return;
    if($('talk').hidden||!nearby||nearby.root.position.distanceTo(foot)>3.7)return;
    resetInput();speed=0;chat.open(nearby);
  }
@@ -566,6 +626,7 @@ async function main(){
  const seasonInput=seasonMenu(state,()=>clockwork.redraw());
  function syncOptions(){
    $('quality').value=state.quality;
+   if(hd)$('textures').value=Number(hd.enabled);
    $('sound').checked=state.sound;
    $('frameLimit').value=state.frameLimit;$('idleSaver').checked=state.idleSaver;
    $('stats').checked=!$('fps').hidden;
@@ -581,7 +642,11 @@ async function main(){
      return;
    }
    if(patch.quality!==undefined&&patch.quality!==state.quality){
-     state.quality=patch.quality;resize();clockwork.redraw();
+     state.quality=patch.quality;hd?.invalidate();resize();clockwork.redraw();
+   }
+   if(hd&&patch.textures!==undefined){
+     hd.setEnabled(patch.textures&&window.materialPack!==false);
+     settings.materials(hd.astc);
    }
    if(patch.sound!==undefined&&patch.sound!==state.sound)sounds.soundToggle(patch.sound);
    if(patch.frameLimit!==undefined)state.frameLimit=patch.frameLimit;
@@ -672,6 +737,7 @@ async function main(){
  };
  $('weather').onchange=e=>{state.weather=Number(e.target.value);clockwork.redraw()};
  for(const name of ['sound','idleSaver','stats'])$(name).onchange=e=>changeOption({[name]:e.target.checked});
+ if(hd)$('textures').onchange=e=>changeOption({textures:Number(e.target.value)});
  for(const name of ['quality','frameLimit'])$(name).onchange=e=>changeOption({[name]:Number(e.target.value)});
  $('cycle').onchange=e=>state.cycle=e.target.checked;
  $('hour').oninput=e=>{state.hour=Number(e.target.value);lightInput();clockwork.redraw()};
@@ -690,13 +756,15 @@ async function main(){
  $('save').onclick=()=>{$('panel').close();save(true)};
  if(session){
    const home=document.createElement('button');
-   home.id='returnTitle';home.className='action';home.textContent='保存并返回标题';
+   home.id='returnTitle';home.className='action';home.textContent=network?(network.embedded?'关闭房间并返回标题':'离开房间并返回标题'):'保存并返回标题';
    const status=document.createElement('div');status.setAttribute('role','alert');
    status.style.cssText='color:#ffd292;font-size:13px;line-height:1.7';
    $('panel').querySelector('#roleName').closest('.row').after(home,status);
    home.onclick=async()=>{
      if(leaving)return;
-     leaving=true;home.disabled=true;home.textContent='正在保存…';
+     leaving=true;home.disabled=true;
+     if(network){network.close();location.reload();return}
+     home.textContent='正在保存…';
      try{
        syncWeek(state.term,state.handset);
        await session.commit(window.campusSave());
@@ -716,10 +784,10 @@ async function main(){
  function capture(onlyPhone=false){
    sounds.shutter();
    if(!reel.active)activities.stamp(hall.active?v3(hall.outside[1],0,hall.outside[2]):foot);
-   const photoCamera=pocket.scene.view(camera,true)||camera;
+   const photoCamera=pocket?.scene.view(camera,true)||camera;
    render(hall.scene,photoCamera,state.quality,daylight(viewHour),!hall.active&&(reel.active?reel.weather:state.weather)===2&&state.season!==4);
-   const inAlbum=pocket.snapshot(canvas);if(onlyPhone===true)return inAlbum;
-   if(native){native.postMessage({type:'photo',data:canvas.toDataURL('image/jpeg',.94).split(',')[1]});return}
+   const inAlbum=pocket?.snapshot(canvas);if(onlyPhone===true)return inAlbum;
+   if(native){native.postMessage({type:network?'roomPhoto':'photo',data:canvas.toDataURL('image/jpeg',.94).split(',')[1]});return}
    canvas.toBlob(blob=>{
      if(!blob)return;
      const a=document.createElement('a');
@@ -729,13 +797,22 @@ async function main(){
  }
  $('shoot').onclick=capture;
  addEventListener('keydown',e=>{
-   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+   if(dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+   if(online?.dialog.open)return;
+   if(online&&!paused()&&!reel.active&&e.code==='Enter'){
+     e.preventDefault();if(!e.repeat)online.open();return;
+   }
+   if(online&&['KeyJ','KeyL','KeyN','KeyC'].includes(e.code))return;
    if(isShortcut(e)){e.preventDefault();if(!e.repeat)showKeys();return}
-   if(pocket.scene.dialog.open)return;
+   if(pocket?.scene.dialog.open)return;
    if(e.code==='KeyN'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
      if(pocket.dialog.open)pocket.dialog.close();else if(!paused())pocket.open();return;
    }
-   if(pocket.dialog.open)return;
+   if(pocket?.dialog.open)return;
+   if(e.code==='KeyU'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
+     if(!paused()||$('panel').open){e.preventDefault();openStudio()}
+     return;
+   }
    if(e.code==='KeyC'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){swap.click();return}
    if(hall.busy)return;
    if(e.code==='Space'&&!paused())e.preventDefault();
@@ -782,13 +859,14 @@ async function main(){
      if(interact())return;
      if(seat||closestSeat())rest();
      else if(bus.riding||!$('board').hidden)ride(true);
-     else if(!social.chat())talk();
+     else if(social&&!social.chat())talk();
      return;
    }
    if(e.code==='Space'&&!garage.driving)jump=true;
    keys.add(e.code);
  });
  addEventListener('keyup',e=>{
+   if(dressing?.dialog.open)return;
    if(e.code==='KeyR')gum.release();
    keys.delete(e.code);
  });
@@ -1024,7 +1102,7 @@ async function main(){
        return;
      }
    }
-   hall.step(step);
+   hall.step?.(step);
    if(!paused()){
      time+=step;acc+=step;
      let travelled=0,ticks=0;
@@ -1108,25 +1186,25 @@ async function main(){
    if(checkingIn)actor.root.visible=false;
    arrival.frame(step,camera);
    wake(time,Math.max(flightBlend,fall.glide)*arrival.wake,speed);
-   nearby=hall.active?null:population(foot,time,state.hour,paused()?0:step,chat.partner,
+   nearby=hall.active?null:population(foot,time,state.hour,paused()?0:step,chat?.partner,
      garage.driving||((state.bike||state.skate)&&Math.abs(speed)>1.1)?{angle:state.angle,speed,car:garage.driving}:null);
    if(!hall.active)garage.frame(foot,1-daylight(state.hour),paused()?0:step);
    const action=hallAction();
    const prompt=action==='classMeeting'?pocket.scene.label():action==='lostBook'?pocket.forum.near():'';
-   hall.hint(foot,time,prompt?'':action);
+   hall.hint?.(foot,time,prompt?'':action);
    if(prompt){$('academyLabel').textContent=prompt;$('academyUse').hidden=false}
-   if(frames%6===0&&!paused())pocket.tick();
-   hall.frame(foot,time,seat,garage.driving||bus.riding||activities.active,frames);
+   if(frames%6===0&&!paused())pocket?.tick();
+   hall.frame?.(foot,time,seat,garage.driving||bus.riding||activities.active,frames);
    candidate=seat||(!action&&closestSeat());
    if(action)$('board').hidden=true;
    $('rest').hidden=!candidate;
    if(candidate){
-     const label=seat?(seat.standing?'离开':'起身'):(seatLabels[candidate.activity]||'坐下');
+     const label=seat?(seat.standing?'离开':'起身'):(candidate.lakeCourt?'坐下看湖':seatLabels[candidate.activity]||'坐下');
      if($('restLabel').textContent!==label)$('restLabel').textContent=label;
      if($('rest').getAttribute('aria-pressed')!==String(!!seat))$('rest').setAttribute('aria-pressed',String(!!seat));
    }
    roadHud.frame(!gum.aiming&&canTake()&&!action&&!candidate&&$('board').hidden);
-   $('talk').hidden=gum.aiming||garage.driving||!$('vehicleUse').hidden||!!action||!!candidate||!nearby||!grounded||bus.riding||!$('board').hidden||state.skate||state.bike||flight.active||swim.active;
+   $('talk').hidden=!!network||gum.aiming||garage.driving||!$('vehicleUse').hidden||!!action||!!candidate||!nearby||!grounded||bus.riding||!$('board').hidden||state.skate||state.bike||flight.active||swim.active;
    (hall.active?hall.room.shadow:shadow)(foot,ground,state.bike,garage.driving||bus.riding||swim.active||!!seat);
    sounds.frame(step,time,Math.abs(speed),grounded||footing.y!=null,paused(),swim.active,!garage.driving&&actor.landed,fall.glide,garage.driving?garage.current:null);
    const eyeAnchor=flight.active?actor.root.position:foot;
@@ -1139,21 +1217,38 @@ async function main(){
    if(hall.active)hall.room.update(paused()?0:step,state,daylight(viewHour));
    else update(eyeAnchor,time,state.hour,[280,510,815][state.quality]+altitude*400,state.quality,
      flight.active?flight:null,null,{distance:actor.root.visible&&!bus.riding?zoom:0});
-   social.frame(foot,time,camera,paused()?0:step);
-   pocket.scene.frame(now*.001);pocket.forum.frame(time);
-   const view=hall.active&&$('mentorChat').open?hall.room.adviser.portrait:(pocket.scene.view(camera)||social.view(camera)||hall.view(camera)||camera);
+   social?.frame(foot,time,camera,paused()?0:step);
+   pocket?.scene.frame(now*.001);pocket?.forum.frame(time);
+   online?.frame(now,step,camera,1-daylight(viewHour),{
+     car:garage.driving?garage.current:null,bus:bus.riding,speed,lean,flight:flight.active,air:!grounded,
+     swim:swim.active,push:pushing,glide:Math.max(flightBlend,fall.glide),sit:sitBlend,rise:vertical,paused:paused()
+   });
+   const view=hall.active&&$('mentorChat').open?hall.room.adviser.portrait:(pocket?.scene.view(camera)||social?.view(camera)||hall.view?.(camera)||camera);
    render(hall.scene,view,state.quality,daylight(state.hour),!hall.active&&state.weather===2&&state.season!==4);
    if(blink.dialog.open)arrival.prime(renderer,camera,hall.scene,state.quality);
    if(frames%5===0){if(hall.active)hall.draw(foot);else map.update(foot.y);$('clock').textContent=clock(state.hour);$('kmh').textContent=Math.round(Math.abs(speed)*3.6)}
    frames++;
-   if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
+   if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?.enabled?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
  }
- if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
+ if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
  if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,look,
    setDrag(e){drag=e;lastDrag=performance.now()}});
+ if(hd){
+   hd.observe(reason=>{
+     if(reason){
+       settings.preferences.change({textures:0});
+       settings.materials(hd.astc,reason);notify(reason);
+     }
+     syncOptions();
+     if(readyToSave)clockwork.redraw();
+   });
+   settings.materials(hd.astc);
+   hd.setEnabled(device.textures===1&&window.materialPack!==false);
+   syncOptions();
+ }
  clockwork.start();readyToSave=true;$('boot').remove();
  if(phone)phone.ready();
 }
-main().catch(e=>{console.error(e);if(phone){phone.fail(e);return}$('boot').textContent='加载失败：'+e.message;
+main().catch(e=>{network?.close();console.error(e);if(phone){phone.fail(e);return}$('boot').textContent='加载失败：'+e.message;
  if(session){const b=document.createElement('button');b.textContent='返回标题';b.className='action';b.onclick=()=>location.reload();$('boot').append(b)}})
 }

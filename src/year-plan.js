@@ -157,8 +157,7 @@ export function restoreYear(raw,events){
     last:choice(r.last)};
 }
 export const thought=(y,role)=>y.letters[role]?.inscription||y.letters.male.inscription||y.letters.female.inscription||'下次见面，一起走吧。';
-export function letters(y,profile){
-  const names=namesFor(profile);
+export function letters(y,profile,names=namesFor(profile)){
   return Object.entries(y.letters).filter(([,p])=>p.inscription).map(([key,p])=>
     names[key]+'　'+questions[p.question][0]+'\n“'+p.inscription+'”').join('\n');
 }

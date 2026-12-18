@@ -1,3 +1,4 @@
+import {axis,promenade,campusPoint} from './library-plan.js';
 import {diningView} from './taobei-plan.js';
 // The crossing opposite classroom building 1 is skewed relative to the façade.
 export const schoolAxis=[345.56,75.95,-.047];
@@ -15,7 +16,8 @@ export function footwayOffset(x,z){
 export function clearPaving(bytes){
   const [x,z,a]=bikeSheds[1],[u,v,w,d]=shedApron;
   const front=[x+Math.cos(a)*u+Math.sin(a)*v,z-Math.sin(a)*u+Math.cos(a)*v,a,w+.38,d+.42];
-  const boxes=[front,[345,89,-.047,4.75,28.93],...bikeSheds.map(([x,z,a,n])=>[x,z,a,n*2.25+1,4.1])];
+  const [px,,pz]=campusPoint(promenade.u,0,promenade.v);
+  const boxes=[[px,pz,axis,promenade.w+.4,promenade.d+.4],front,[345,89,-.047,4.75,28.93],...bikeSheds.map(([x,z,a,n])=>[x,z,a,n*2.25+1,4.1])];
   for(const [x,z,a,w,d] of boxes){
     const c=Math.cos(a),s=Math.sin(a),r=Math.max(w,d)*.55+1;
     for(let j=Math.floor((z+800-r)*2);j<(z+800+r)*2;j++)for(let i=Math.floor((x+900-r)*2);i<(x+900+r)*2;i++){

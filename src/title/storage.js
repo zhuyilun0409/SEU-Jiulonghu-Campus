@@ -1,7 +1,7 @@
 // A save is identified by a random id, never by the student name, class, or
 // selected character. Legacy games are copied on first play, never rewritten.
 import {arriving} from '../north-arrival.js';
-import {defaults,isSlot,makeProfile,validProfile} from '../identity.js';
+import {isSlot,makeProfile,validProfile,namesFor} from '../identity.js';
 
 const albumSuffix='-handset-photos-v1';
 const fail=()=>{throw Error('这份存档暂时无法读取，原文件已保留')};
@@ -14,7 +14,7 @@ function decode(id,json){
 }
 function oldIdentity(s){
   const gender=s.gender==='female'?'female':'male';
-  return {gender,name:defaults[gender],schoolId:'wjx'};
+  return {gender,name:namesFor(null,s.names)[gender],schoolId:'wjx'};
 }
 export function studentLibrary(base,env=window){
   const files=env.webkit?.messageHandlers?.studentFiles;
@@ -40,7 +40,8 @@ export function studentLibrary(base,env=window){
         const s=decode(id,json),legacy=id==='legacy';
         items.push({id,profile:legacy?oldIdentity(s):s.profile,legacy,
           savedAt:Number.isSafeInteger(s.savedAt)&&Math.abs(s.savedAt)<8.64e15?s.savedAt:0,
-          term:s.term,gender:s.gender,location:typeof s.savedPlace==='string'?s.savedPlace.slice(0,34):''});
+          term:s.term,gender:s.gender,names:namesFor(legacy?null:s.profile,s.names),
+          location:typeof s.savedPlace==='string'?s.savedPlace.slice(0,34):''});
       }catch{broken++}
     }
     const imported=items.some(i=>i.profile.imported===true);

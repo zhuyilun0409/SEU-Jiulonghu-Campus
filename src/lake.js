@@ -1,4 +1,6 @@
-import {reflectScene} from './planar.js';
+import {marginField,waterMargin} from './cove-water.js';
+import {lakeBounds,waterVisibility} from './water-visibility.js';
+import {reflectScene,waterSchedule} from './planar.js';
 import {compact} from './web-bridge.js';
 import {cloudGLSL} from './cloud-layer.js';
 import {surfaceMotion,wavesGLSL,overheadWaterGLSL} from './water-motion.js';
@@ -31,7 +33,7 @@ const shader={
       gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
     }`,
   fragmentShader:`
-    uniform sampler2D tDiffuse;
+    uniform sampler2D tDiffuse,nearShore;
     uniform float day,wet,t,amount,density;
     uniform vec3 haze,solar;
     uniform float golden,sunrise,overcast;
@@ -101,6 +103,7 @@ const shader={
       float mirror=mix(.29+.53*grazing,.59+.344*grazing,calm);
       ${overheadWaterGLSL}
       vec3 c=mix(deep,reflection,mirror*(.974+.044*ripple));
+      ${waterMargin}
       float glint=max(dot(ray,solar),0.);
       vec3 sunlight=mix(vec3(1.,.927,.794),mix(vec3(1.,.46,.139),vec3(1.,.674,.325),sunrise),golden);
       float flash=smoothstep(.008,.132,solar.y)*(1.-overcast);
@@ -125,13 +128,14 @@ const shader={
 };
 
 export const waterLevel=-1.02;
-export function lake(scene,geo,light){
+export function lake(scene,geo,light,desktop){
   // Use the actual triangulated shoreline, including islands, for the reflection budget.
   const triangles=[],position=geo.attributes.position;
   for(let i=0;i<geo.index.count;i+=3){
     const [a,b,c]=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(position,geo.index.getX(i+j)));
     triangles.push(new T.Triangle(a,b,c));
   }
+  const budget=lakeBounds(triangles);
   const level=waterLevel;
   const surface=new Path2D(),test=document.createElement('canvas').getContext('2d');
   for(const {a,b,c} of triangles){
@@ -139,42 +143,40 @@ export function lake(scene,geo,light){
   }
   const contains=(x,z)=>test.isPointInPath(surface,x,z);
   geo.translate(0,-level,0).rotateX(Math.PI/2);
-  const water=new Reflector(geo,{shader,textureWidth:640,textureHeight:384,multisample:0});
+  const water=new Reflector(geo,{shader:desktop?{...shader,fragmentShader:desktop.fragmentShader}:shader,textureWidth:640,textureHeight:384,multisample:0});
   water.name='九龙湖 · 水光';
   water.material.side=T.DoubleSide;
   water.position.y=level;water.rotation.x=-Math.PI/2;
   const uniforms=water.material.uniforms;
   const motion=surfaceMotion();
-  Object.assign(uniforms,light,motion,{amount:{value:0},haze:{value:scene.fog.color},density:{value:0}});
+  Object.assign(uniforms,light,motion,desktop?.uniforms??{nearShore:{value:marginField()}},{amount:{value:0},haze:{value:scene.fog.color},density:{value:0}});
   scene.add(water);
 
-  const render=water.onBeforeRender,probe=new T.Vector3(),last=new T.Vector3(Infinity,0,0);
-  let next=-1,distance=Infinity,interval=0,qualityLevel=0,skyState='';
-  const previousAngle=new T.Quaternion(),previousEye=new T.Vector3();
+  const render=water.onBeforeRender,last=new T.Vector3(Infinity,0,0);
+  const refresh=waterSchedule(water,light);
+  let distance=Infinity,interval=0,qualityLevel=0,travel=0;
   water.onBeforeRender=function(renderer,scene,camera){
     if(uniforms.amount.value===0)return;
-    const target=water.getRenderTarget(),size=compact?(qualityLevel===2?704:416):(qualityLevel===2?1152:704);
+    if(!renderer.extensions.has('EXT_color_buffer_float')){uniforms.amount.value=0;return}
+    const target=water.getRenderTarget(),size=desktop?(qualityLevel===2?1440:832):compact?(qualityLevel===2?704:416):(qualityLevel===2?1152:704);
     const aspect=T.MathUtils.clamp(camera.aspect,.46,2.35);
     const w=Math.round(size*Math.min(aspect,1)),h=Math.round(size/Math.max(1,aspect));
-    if(target.width!==w||target.height!==h){target.setSize(w,h);next=-1}
-    // Refresh immediately on a warp or abrupt camera turn.
-    const sky=[Math.round(light.solar.value.x*196),Math.round(light.solar.value.y*196),light.wet.value,light.overcast.value,camera.fov].join(':');
-    if(light.t.value<next&&sky===skyState&&previousEye.distanceToSquared(camera.position)<9&&Math.abs(previousAngle.dot(camera.quaternion))>.99)return;
-    skyState=sky;
-    previousAngle.copy(camera.quaternion);previousEye.copy(camera.position);
-    next=light.t.value+Math.max(interval,scene.userData.reflectionInterval);
-    reflectScene(this,render,renderer,scene,camera);
+    if(target.width!==w||target.height!==h)target.setSize(w,h);
+    if(!refresh(scene,camera,interval,travel,budget.visible))return;
+    reflectScene(this,render,renderer,scene,camera,budget.crop);
   };
+  waterVisibility(water,()=>uniforms.amount.value>0&&distance>4.5);
   function update(pos,time,quality){
     if(last.distanceToSquared(pos)>9){
-      last.copy(pos);distance=Infinity;
-      for(const tri of triangles)distance=Math.min(distance,tri.closestPointToPoint(pos,probe).distanceTo(pos));
+      last.copy(pos);distance=budget.distance(pos);
     }
     qualityLevel=quality;uniforms.density.value=scene.fog.density;
     const radius=quality===2?155:92;
     uniforms.amount.value=quality?1-T.MathUtils.smoothstep(distance,radius*.56,radius):0;
-    interval=quality===2?1/30:1/18;
-    if(!uniforms.amount.value)next=-1;
+    const high=T.MathUtils.smoothstep(pos.y,10,52);
+    const far=T.MathUtils.smoothstep(distance,12,69);
+    travel=.108+far*2.36+high*4.8;
+    interval=(quality===2?.032:.054)+.076*far+.021*high;
   }
   return {contains,update,motion};
 }

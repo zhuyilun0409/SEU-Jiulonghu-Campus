@@ -14,9 +14,22 @@ export function terraces(side,lower=false){
   const range=(start,end)=>[(start+end)*.5,end-start];
   return [range(lower?22.83:19.42,span-clearance),range(span+clearance,lower?71.37:72.19)];
 }
-export const westTrees=[-96,-103,-110,-117,-130,-137,-144,-151,-158,-165,-172,-179,-186,-193];
+// Paired crowns run from the western end of the plaza to the foot of
+// the service drive in image 1973. Leave the lateral footway at u=-203.
+export const westTrees=[-130,-137,-144,-151,-158,-165,-172,-179,-186,-193,-199,-207,-214,-221];
+export const promenade={u:-157.64,v:132.15,w:130.52,d:18.86,h:.163};
+export const aisleTrees=westTrees.flatMap((x,i)=>[
+  [x,125.51,9.21+Math.sin(11*i)*.95,9.58],
+  [x-.35,138.16,6.89+Math.cos(17*i)*.71,7.91]
+]);
 export function campusPoint(u,h,v){
   return [cos*u+sin*v,h,cos*v-sin*u];
+}
+export function besideTree(x,z){
+  const v=x*sin+z*cos;
+  if(v<124||v>140)return false;
+  const u=x*cos-z*sin;
+  return aisleTrees.some(([p,q])=>(p-u)**2+(q-v)**2<2.15);
 }
 export function courtPin(label,u,v,heading=0){
   const [x,,z]=campusPoint(u,0,v);

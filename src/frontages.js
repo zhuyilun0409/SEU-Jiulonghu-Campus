@@ -247,7 +247,7 @@ export function frontages(ctx,fronts,road){
       }else if(name==='橘园食堂'){
         for(const u of [-24,-18,-8,8,18,24])garden(u,5.5,4.96,Math.abs(u)>20,true);
       }else for(const u of [-26,-20,20,26])garden(u,-1.36,3.56,Math.abs(u)===26,false);
-      for(const s of [-1,1])notice(s*7.51,1.98,.27,4,1.18);
+      if(name==='梅园食堂')for(const s of [-1,1])notice(s*7.51,1.98,.27,4,1.18);
     }else{
       const major=name==='纪忠楼';
       if(major||sports||kind==='foyer'){

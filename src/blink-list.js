@@ -2,6 +2,7 @@ import {academyArrival,bingwenArrival} from './taoyuan-plan.js';
 import {destinations,libraryDoor,poolDoor,diningDoor,diningUpper,gymDoor,theatreDoor,lectureDoor,hubinDoor,storeDoor} from './term-plan.js';
 import {spaces} from './year-activities.js';
 
+import {stonePin} from './stone-court-plan.js';
 import {pondPin} from './east-bank.js';
 import {courtPin,frameV,fountainPin} from './library-plan.js';
 export const groups=['全部','地标','教学','生活','运动','校门','室内','收藏'];
@@ -43,6 +44,7 @@ export const courtStops=[
   [courtPin('月牙湾 · 林荫路',-181,132.08,-Math.PI/2),'图书馆西 树荫 林阴路','向东走到桥头'],
   [courtPin('南门圆庭',-2,712.3),'东南大学 校标 校徽 为党育人 为国育才 南门广场','校标广场'],
   [fountainPin,'月华 喷泉 水池 图书馆广场','面向图书馆看水柱与灯光'],
+  [stonePin,'圆形广场 九曲桥西 露天看台 圆形石坪 湖边座位','沿中间台阶走下去，靠近石阶可以坐下'],
   [pondPin,'图书馆东侧 长廊 红砖路 小桥','林下回廊与水边座椅']
 ];
 export function catalogue(places){

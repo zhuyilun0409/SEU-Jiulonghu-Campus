@@ -1,6 +1,6 @@
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
-import {axis,cos,sin,inlay,bridgeU,terraces,landingV} from './library-plan.js';
+import {axis,cos,sin,inlay,bridgeU,terraces,landingV,promenade,aisleTrees} from './library-plan.js';
 
 // Tile edges and inlay lines are in real metres. Filtering the grout by its
 // projected width keeps the fine pattern stable on the way up to a drone view.
@@ -71,6 +71,18 @@ function stoneMaterial(light){
       if(yard.w>2.5&&yard.w<3.5){
         float chip=step(.48,tile);
         diffuseColor.rgb*=mix(1.,.66+.68*chip,detail);
+      }
+      if(yard.w==5.){
+        dim=vec2(.61,.32);
+        vec2 brick=p/dim;
+        brick.x+=floor(brick.y)*.5;
+        float cell=randTile(floor(brick));
+        vec2 dist=abs(fract(brick+.5)-.5)*dim;
+        float grout=rule(min(dist.x,dist.y),.011,pixel);
+        float wear=texture2D(pavers,p.yx/vec2(12.52,10.46)).r;
+        vec2 area=abs(p-vec2(-175.77,130.84));
+        float runoff=smoothstep(.2,2.88,5.86-area.y);
+        diffuseColor.rgb*=.69+grain*.714+wear*.43+.21*runoff+detail*(.43*(cell-.53)-.46*grout);
       }
       if(yard.w<3.5){
         diffuseColor.rgb*=1.+(.153*(tile-.5)-.39*joint)*detail+grain*.41;
@@ -163,6 +175,26 @@ export function courtStone(group,world,light){
     panel(side*45.3,landingV,55.4,2.28,.873,0xe8e4da);
     panel(side*45.3,landingV,55.4,1.957,.88,0x528989,4);
     panel(side*18.15,landingV,.19,1.94,.889,0xf6ede0,4);
+  }
+  // The dark bays under the two rows are perpendicular to the walk, with
+  // the transverse walkway left intact. A single floor supports all insets.
+  const {u:cx,v:cz,w:width,d:depth,h:floor}=promenade;
+  world.createCollider(R.ColliderDesc.cuboid(width*.5,.083,depth*.5)
+    .setTranslation(cx*cos+cz*sin,floor-.083,cz*cos-cx*sin).setRotation(rotation));
+  panel(cx,cz,width,depth,floor,0xbab4aa);
+  for(const [x,w] of [[-104.11,21.93],[-122.22,10.24]]){
+    panel(x,131.46,w,11.04,floor+.008,0xe5daca);
+    panel(x,131.46,w-.57,10.64,floor+.015,0x807772,5);
+  }
+  for(let i=0;i<9;i++){
+    const u=-135.13-i*10.27;
+    panel(u,130.98,9.81,10.85,floor+.009,0x9f9386);
+    panel(u,130.98,9.34,10.61,floor+.014,i%3===0?0x756866:0x786f68,5);
+  }
+  for(const v of [125.48,136.51])panel(-175.84,v,92.52,.126,floor+.019,0xd9d2cb);
+  for(const [x,v] of aisleTrees){
+    panel(x,v,1.912,1.912,floor+.021,0xb8ac9d);
+    panel(x,v,1.749,1.749,floor+.028,0x453f34);
   }
   // West promenade connects to the path beneath the tree rows.
   panel(-148.06,120.79,130.92,4.05,.152,0xb3a99b,2);

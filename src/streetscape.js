@@ -8,6 +8,7 @@ import {libraryGardens} from './survey-gardens.js';
 import {dining,orangeCourt,gardenDoors} from './dining.js';
 import {boughs} from './boughs.js';
 import {residences} from './residences.js';
+import {landscapeGLSL} from './landscape-light.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {windGLSL} from './wind.js';
@@ -104,7 +105,8 @@ export function streetMaterial(mat,light,wind=0,surface=''){
           transformed+=inverse(mat3(instanceMatrix))*drift;`:''}
       `);
       if(m===depth)return;
-      s.fragmentShader=leavesGLSL+'uniform vec3 solar;uniform float overcast;uniform float day,wet;uniform sampler2D districtMap;varying vec3 streetsPos;varying vec2 uvM;\n'+s.fragmentShader
+      s.uniforms.lampGrid=light.lampGrid;
+      s.fragmentShader=leavesGLSL+landscapeGLSL+'uniform vec3 solar;uniform float overcast;uniform float day,wet;uniform sampler2D districtMap;varying vec3 streetsPos;varying vec2 uvM;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`
         #include <color_fragment>
         vec2 st=(streetsPos.xz+vec2(870.,880.))/2048.;
@@ -207,6 +209,7 @@ export function streetMaterial(mat,light,wind=0,surface=''){
         `:''}
         float low=1.-smoothstep(0.,5.4,streetsPos.y);
         diffuseColor.rgb*=1.-low*(.37*lamp.g+.15*lamp.b)-wet*.13;
+        totalEmissiveRadiance+=accentLight(streetsPos,diffuseColor.rgb,day);
         totalEmissiveRadiance+=vec3(.75,.42,.185)*lamp.r*(1.-day)*(.1+diffuseColor.rgb)*low;
       `);
       if(surface==='net'){
@@ -241,7 +244,7 @@ export async function streetscape(scene,world,light,planting,random,fronts,seats
   type('构件',box,solid,178);
   type('灯',box,bulb,196,0,false);
   type('铺装',box,new T.MeshStandardMaterial({roughness:.81,map:light.libraryPaving.value}),172,0,false,'stone');
-  type('枝',stem,new T.MeshLambertMaterial(),158,2);
+  type('枝',stem,new T.MeshLambertMaterial(),158,2,true,'bark');
   type('冠',new T.PlaneGeometry(),plants(sprayTexture(random)),158,2);
   type('花',plant,plants(perennials(random,true)),86,1);
   type('叶',plant,plants(perennials(random,false)),105,1);
@@ -313,7 +316,7 @@ export async function streetscape(scene,world,light,planting,random,fronts,seats
   orangeCourt(ctx,grass);
   residences(ctx,dorms);
   if(phone)await phone.stage('铺好湖边小径',.898);
-  libraryGardens(ctx);
+  libraryGardens({...ctx,highDetail:!phone});
   peachCourts(ctx,dorms);
   peachVerges(ctx,road,blocksArrival);
   peachIsland(ctx,road);
@@ -362,5 +365,5 @@ export async function streetscape(scene,world,light,planting,random,fronts,seats
       group.visible=any;
     }
   }
-  return {update,road,paths,level};
+  return {update,road,paths,level,lawn,boles:planting.boles};
 }

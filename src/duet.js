@@ -1,4 +1,4 @@
-import {namesFor} from './identity.js';
+import {castNames} from './identity.js';
 import cards from '../assets/duet.json' with {type:'json'};
 // The two protagonists have a shared story clock and a two-sided diary.
 // A remembered moment has one key for both points of view.
@@ -61,7 +61,7 @@ export function topic(term){
 }
 const threshold=45;
 export function duetUI(ctx,partner,ui){
-  const names=namesFor(ctx.state.profile);
+  const names=castNames(ctx.state);
   const {state,save,sounds}=ctx,{name,other,stamp,visit,near,call,meet,location,marker}=partner;
   const {say,open,close,book,point,talk}=ui,pair=state.pair;
   const end=()=>{talk.close();book.close()};

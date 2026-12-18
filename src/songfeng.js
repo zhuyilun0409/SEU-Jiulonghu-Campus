@@ -113,9 +113,14 @@ function rig(avatar,guest=false,extraFaces=[]){
         leg.rotation.set(.04+air*(.7-.54*d)-.117*d*idle,-d*.088*idle,spread);
         knee.rotation.x=-.093-air*(.96+.25*d)-.068*idle;
         foot.rotation.set(-leg.rotation.x-knee.rotation.x-.23*air,-d*.15*idle,-spread);
-        arm.rotation.set(-.15+(.87*d-.13)*air+.016*breath+.066*d*idle,0,-d*(1.17-.129*air));
-        elbow.rotation.y=d*(.238+air*(.55+.37*d));
-        hand.rotation.set(.027,d*.04,-d*.09);
+        // Rest the elbow just off the ribs and return the wrist towards
+        // the hip. Fade out before taking the jump or an IK pose.
+        const rest=guest?0:idle*(1-sit);
+        const relax=rest*(.112+.008*d+.004*breath);
+        arm.rotation.set(-.15+(.87*d-.13)*air+.016*breath+.066*d*idle,0,-d*(1.17-.129*air+relax));
+        elbow.rotation.y=d*(.238+air*(.55+.37*d)+rest*(.043-.03*d));
+        elbow.rotation.z=-d*.078*rest;
+        hand.rotation.set(.027,d*(.04+.09*rest),-d*(.09-.045*rest));
         if(flight){
           const blend=(a,b)=>a+(b-a)*flight;
           arm.rotation.z=blend(arm.rotation.z,-d*(.24-.16*run+.045*breath));
@@ -174,6 +179,7 @@ export function student(scene,bike){
     look?.gaze(.39*Math.sin(time*.73)+.22*Math.sin(time*1.76),-.13+.18*Math.sin(time*.82));
     const mount=riding?cycle.move(dt,speed,lean,turn):undefined;
     const stride=pose?.(time,phase,pace,run,riding,air,lean,flight,skate,swim,push,dt,v,sit,mount,turn,rise,brace);
+    look?.settle();
     // The half-cycle advances exactly once per foot plant. Ignore the
     // free-running idle clock and any poses that don't drive a footstep.
     const walking=v>.36&&!jumping&&!riding&&!skate&&!swim&&flight<.05&&sit<.12;
@@ -198,7 +204,8 @@ export function student(scene,bike){
     look=installLook(avatar,root,variant);
     root.add(avatar);animate(0,0,false,false);
   });
-  return {root,animate,finishHair,ready,repaint:cycle.repaint,setGender(value){look.select(value)},get gender(){return look?.female?'female':'male'},
+  return {root,animate,finishHair,ready,repaint:cycle.repaint,dress(value){look.dress(value)},
+    setGender(value){look.select(value)},get gender(){return look?.female?'female':'male'},
     get landed(){return landed},get hairCount(){return look?.hair.count},get hands(){return ['L','R'].map(side=>root.getObjectByName('J_Bip_'+side+'_Hand'))}};
 }
 

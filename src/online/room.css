@@ -1,0 +1,44 @@
+body.withRoom :is(#quest,#handsetToggle,#handsetMenu,#termMenu,#save,#trial,#pairTalk,#swapPlayer,#academyUse,#academyLeave,#roleName),
+body.withRoom .row:has(#playerChoice),body.withRoom .hintStrip span{display:none!important}
+#roomCorner{position:absolute;top:94px;left:var(--pad);max-width:min(42vw,345px);z-index:4}
+#roomButton,#roomPeek,.roomTag b{color:#fff9ea;background:linear-gradient(135deg,#103839ee,#112f33df);border:1px solid #fff4d640;box-shadow:0 4px 18px #041c2d21;backdrop-filter:blur(12px)}
+#roomButton{min-width:150px;height:41px;padding:0 13px;gap:9px;justify-content:flex-start;border-radius:22px;font-size:14px}
+#roomButton svg{width:18px;color:#98efd0}
+#roomButton kbd{color:#ffebb1;font:12px system-ui}
+#roomButton i{width:7px;height:7px;border-radius:50%;background:#ffbb63}
+#roomPeek{margin-top:9px;max-height:85px;font-size:14px;line-height:1.6;padding:8px 14px;border-radius:4px 13px 13px;overflow:hidden;overflow-wrap:anywhere}
+.roomTag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:5px;z-index:3;pointer-events:none;will-change:transform}
+.roomTag b,.roomTag span{line-height:1.5;border-radius:13px;padding:3px 10px;text-align:center;letter-spacing:.04em;font-size:13px}
+.roomTag b{display:flex;align-items:center;gap:5px;font-weight:550;white-space:nowrap}
+.roomTag b:before{content:"";display:inline-block;width:6px;height:6px;background:var(--badge);border-radius:100%}
+.roomTag span{color:#133638;background:#fffdf3f5;max-width:228px;width:max-content;padding:8px 13px;overflow-wrap:anywhere;box-shadow:0 4px 15px #092c3022}
+#roomChat[open]{display:flex;flex-direction:column;margin:auto auto auto var(--pad);width:min(392px,94vw);height:min(600px,93vh);max-height:94dvh;padding:19px;border:1px solid #e6cea05e;border-radius:16px;background:linear-gradient(145deg,#1b4242f7,#0c242af5);box-shadow:0 12px 46px #0c262848;overflow:hidden}
+#roomChat::backdrop{background:#15252419;backdrop-filter:none}
+#roomChat header{display:flex;position:static;align-items:center;gap:10px;justify-content:space-between;padding:0 0 13px;border-bottom:1px solid #fcffe023}
+#roomChat header>div{flex:1}
+#roomChat h2{font-size:23px;letter-spacing:.08em;margin:4px 0 0}
+#roomChat header small{font:550 12px system-ui;letter-spacing:.11em;color:#efd8a4}
+#roomChat button{gap:6px;min-width:32px;font-size:13px;height:34px;padding:0 10px;border-radius:9px;background:#fff1;border-color:#fff2;color:#fff9eb}
+#roomChat button:hover{background:#387777}
+#roomChat button svg{width:16px;height:16px}
+#roomChat .close{padding:0}
+#roomChat input{user-select:text;-webkit-user-select:text;font:15px/1.4 var(--daily,system-ui);color:white;background:#001c244d;border:1px solid #f4f6db47;border-radius:8px;min-width:0;width:100%;padding:10px 12px}
+#roomChat input::placeholder{color:#ffffff90}
+#roomRoster{display:grid;gap:6px;padding:10px 0;max-height:42%;overflow:auto}
+#roomRoster>div{display:flex;gap:9px;align-items:center}
+#roomRoster b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roomRoster small{font-size:12px;color:#b6d9d6;white-space:nowrap}
+#roomRoster button{height:28px;padding:0 8px;font-size:12px;flex:none}
+#roomRoster button:first-of-type{margin-left:auto}
+#roomHistory{flex:1;min-height:48px;overflow:auto;padding:10px 0;scrollbar-width:thin;border-block:1px solid #fcffe023;user-select:text;-webkit-user-select:text}
+#roomHistory>div{font-size:14px;line-height:1.65;overflow-wrap:anywhere;margin:5px 2px}
+#roomHistory strong{margin-right:10px;color:#f6d895}
+#roomHistory .roomSystem,#roomTip{font-size:12px;color:#b1cbcd;line-height:1.55}
+#roomHistory .roomMine strong{color:#96e7cf}
+#roomSend{display:flex;align-items:center;gap:6px}
+#roomSend button{height:41px;padding:0 11px}
+#roomTip{padding:10px 0}
+#roomSend button[type=submit]{background:#edcf92;color:#162e30}
+#roomChat [hidden],#roomCorner [hidden],.roomTag[hidden],.roomTag span[hidden]{display:none!important}
+@media(max-height:570px){#roomChat[open]{padding:12px}#roomRoster{max-height:23%}#roomCorner{top:68px}}
+@media(max-width:650px){#roomButton{min-width:auto}#roomButton kbd{display:none}#roomCorner{top:71px}#roomChat[open]{margin:auto}}

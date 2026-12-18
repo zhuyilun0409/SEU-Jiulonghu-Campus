@@ -42,11 +42,11 @@ export function installBlink(){
 
 export function instantTravel(ctx){
   const {map,places,foot,hall,state,social,flight,warp,resolve,save,notify,resetInput,sounds}=ctx;
-  const book=catalogue(places),byKey=new Map(book.map(s=>[s.key,s]));
+  const book=catalogue(places).filter(s=>social||!s.room),byKey=new Map(book.map(s=>[s.key,s]));
   const dialog=$('blinkWindow'),tabs=$('blinkTabs'),list=$('blinkPlaces'),query=$('blinkQuery');
   let marks=[],selected,landing,group='全部',air=false,previous,starred=[];
   function read(){
-    return {marks,group,selected,landing,player:state.pos,friend:social.marker()};
+    return {marks,group,selected,landing,player:state.pos,friend:social?.marker()};
   }
   const chart=blinkChart($('blinkChart'),map.sheet,read,(x,z)=>select(manualPoint(x,z,state.yaw),false));
   function favorites(){
@@ -69,8 +69,8 @@ export function instantTravel(ctx){
   }
   function renderList(){
     for(const el of tabs.children)el.setAttribute('aria-pressed',el.textContent===group);
-    const friend={key:'peer',label:social.marker()[0],pin:social.marker(),partner:true,group:'同行',words:'同伴 主角 好友 同学'};
-    const source=group==='收藏'?starred:group==='全部'?[...(previous?[previous]:[]),friend,...book]:book.filter(b=>b.group===group);
+    const friend=social&&{key:'peer',label:social.marker()[0],pin:social.marker(),partner:true,group:'同行',words:'同伴 主角 好友 同学'};
+    const source=group==='收藏'?starred:group==='全部'?[...(previous?[previous]:[]),...(friend?[friend]:[]),...book]:book.filter(b=>b.group===group);
     const q=query.value;
     marks=source.filter(p=>matchSpot(p,q,map.match));
     list.replaceChildren();
@@ -131,6 +131,7 @@ export function instantTravel(ctx){
     group=name;query.value='';renderList();list.scrollTop=0;
   }
   for(const group of groups){
+    if(!social&&group==='室内')continue;
     const b=document.createElement('button');b.textContent=group;b.onclick=()=>setGroup(group);tabs.append(b);
   }
   query.oninput=()=>{renderList();list.scrollTop=0};
@@ -179,7 +180,7 @@ export function instantTravel(ctx){
     air=flight.active;selected=landing=null;
     dialog.showModal();favorites();chart.reset();setGroup('全部');
     const pin=state.pin;
-    if(pin)select(social.isMarker(pin)?marks.find(p=>p.partner):byKey.get('out-'+pin[0])||manualPoint(...pin.slice(1)));
+    if(pin)select(social?.isMarker(pin)?marks.find(p=>p.partner):byKey.get('out-'+pin[0])||manualPoint(...pin.slice(1)));
     else refresh();
   }
   $('blinkGo').onclick=()=>{
@@ -190,7 +191,7 @@ export function instantTravel(ctx){
     const d=landing.offset>.56?' · 已偏移 '+Math.max(1,Math.round(landing.offset))+' m':landing.air?' · 悬停':'';
     state.pin=null;dialog.close();resetInput();
     ctx.materialize();
-    if(!flight.active)social.clearLanding();
+    if(!flight.active)social?.clearLanding();
     sounds.blink();save();
     notify('瞬移 · '+selected.label+d);
   };

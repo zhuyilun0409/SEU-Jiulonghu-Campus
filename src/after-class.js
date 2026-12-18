@@ -1,4 +1,4 @@
-import {namesFor} from './identity.js';
+import {castNames} from './identity.js';
 import {opposite,scenesForTwo} from './duet.js';
 
 // Postcards are captured at the point of replying. A later relationship
@@ -41,13 +41,13 @@ export function messageFrom(state,i){
   const {pair,gender}=state;
   const old=log(pair,'postcard:'+i);
   if(old)return old;
-  const sender=namesFor(state.profile)[opposite(gender)];
+  const sender=castNames(state)[opposite(gender)];
   const related=log(pair,'date:'+scenesForTwo[i].id);
   return sender+(related?'发来一张合照，背面写着“'+related+'”。':'发来消息。')+'\n“'+texts[i][lane(pair)]+'”';
 }
 export const lastPage=pair=>log(pair,'postscript')||parting[lane(pair)];
 export function classEcho(state,i,j){
-  const pair=state.pair,who=namesFor(state.profile)[opposite(state.gender)],moment=log(pair,'date:'+scenesForTwo[i].id);
+  const pair=state.pair,who=castNames(state)[opposite(state.gender)],moment=log(pair,'date:'+scenesForTwo[i].id);
   const note=[
     ['画完星号，把笔别到地图上。','读到第三句，已经能认出那扇门了。'],
     ['在第六把小伞下添了两个人。','把最后一段时间改长了十秒，给后面的人留一点余地。'],

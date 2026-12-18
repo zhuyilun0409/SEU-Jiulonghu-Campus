@@ -121,6 +121,7 @@ export function handset(ctx){
   function profile(){
     return `<div class="h-id">${tile('UserRoundCheck')}<div><strong>${esc(social.name())}</strong>${tag('班长')}<small>${esc(schoolName(state.profile))} · ${className} 班　/　${esc(brief(t))}</small></div></div>`+
       hint('班长由你担任。切换主角后，班务和课表保留，私聊换到对方视角。')+
+      panel(line('studio','主角造型室','捏脸、染发、换装、配饰与改名','UserRound','',2))+
       panel(line('archive','班会纪要',p.minutes.length+' 份记录','ClipboardList'),line('album','校园相册','最近的照片与同行回忆','Images','',2),
         line('card','校园卡','余额 ¥'+p.balance.toFixed(2),'CreditCard','',3),line('journal:4','我的笔记',t.year.attended.length+' 堂课　'+t.year.visits.length+' 场书院活动','BookOpen','',1))+
       title('手机设置')+panel(line('custom','常用应用','调整工作台第一排','LayoutGrid'),
@@ -204,6 +205,7 @@ export function handset(ctx){
     switch(action){
       case 'back':back();return;
       case 'dismiss':leave();return;
+      case 'studio':leave(ctx.openStudio);return;
       case 'quiet':p.quiet=!p.quiet;save();refresh();return;
       case 'theme':p.dark=['auto','light','dark'][+v];save();refresh();return;
       case 'star':p.stars=[...favorites().slice(1),id.slice(5)];save();refresh();toast('已加入常用应用');return;

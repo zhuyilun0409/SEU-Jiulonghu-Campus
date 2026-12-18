@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>帧率曲线 · 九龙湖来信</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153e3b;--ink2:#365c54;--gray:#5c6862;--gold:#925323;--line:#d6d9cc;--page:#f6f5ee;--wash:#e4ece3;--deep:#093834}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.65 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,input,a{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button{border:0;padding:0;background:none}
+a{text-underline-offset:4px;text-decoration-color:#97ae9f}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b25d1a;outline-offset:2px}
+header{color:#f7f4df;background:var(--deep)}
+.top,main{width:min(1160px,92vw);margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;height:68px;gap:24px}
+.top a{font-size:14px}
+.brand{font-family:"Songti SC","STSong",serif;font-weight:650;font-size:24px;letter-spacing:.12em}
+.top span{display:inline-block;color:#e8c992;font-family:Georgia,serif;padding-left:20px;font-size:15px;font-weight:400;letter-spacing:.06em}
+h1,h2,p{margin:0}
+h1,h2{font-family:"Songti SC","STSong",serif;letter-spacing:.028em;font-weight:600}
+h1{font-size:clamp(27px,3.15vw,37px)}
+h2{font-size:25px}
+.intro{margin:26px 0 20px;display:flex;flex-wrap:wrap;gap:13px 30px;align-items:center;justify-content:space-between}
+.intro p,#desc,.caption,footer{color:var(--gray);font-size:14px}
+nav{display:flex;gap:4px;background:#e8e9df;border-radius:8px;padding:4px;flex-shrink:0}
+nav button{padding:8px 20px;border-radius:5px;font-weight:550}
+nav button[aria-pressed=true]{background:var(--deep);color:white}
+.choose{display:flex;overflow-x:auto;gap:25px;border-block:1px solid var(--line);scrollbar-width:thin}
+.choose button{padding:15px 2px 12px;border-bottom:3px solid transparent;white-space:nowrap;color:var(--gray)}
+.choose button[aria-pressed=true]{border-color:var(--ink);font-weight:650;color:var(--ink)}
+#desc{padding:13px 0 16px}
+.panel{display:grid;grid-template-columns:302px minmax(0,1fr);column-gap:30px;align-items:start}
+#routes{display:grid;gap:4px}
+#routes button{display:flex;justify-content:space-between;padding:11px 14px;border-radius:7px;align-items:center;letter-spacing:.02em}
+#routes button span:last-child{font:17px/1.4 ui-monospace,"SFMono-Regular",monospace;letter-spacing:0}
+#routes small{font:12px system-ui;color:var(--gray)}
+#routes button[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 #1f7161;color:var(--deep);font-weight:600}
+button:hover:not([aria-pressed=true]){background-color:#dde5da}
+#focus{background:#fffef9;border:1px solid var(--line);border-radius:12px;padding:20px 26px 19px;box-shadow:0 7px 22px #19332904}
+.head,.under,.info{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
+#duration{color:var(--gray);font-size:13px}
+#values{display:grid;grid-template-columns:repeat(4,1fr);margin-top:15px;gap:10px}
+#values span{color:var(--gray);display:block;font-size:13px}
+#values strong{font:27px/1.6 Georgia,serif}
+#values small{font-size:12px;padding-left:4px;color:var(--gray)}
+.chart{margin-top:12px;position:relative;overflow:hidden;cursor:crosshair;touch-action:pan-y}
+svg{width:100%;height:199px;display:block}
+svg text{font:12px ui-monospace,"SFMono-Regular",monospace;fill:var(--gray)}
+svg .axis{stroke:#d9ded4}
+svg .line{stroke:#136858;stroke-width:1.45;stroke-linejoin:round;fill:none}
+svg .ref{stroke:#b87639;stroke-dasharray:4 5}
+svg .marker{stroke:#ac5722;stroke-width:1.5}
+svg circle{fill:#ad5021;stroke:white;stroke-width:1.35}
+#cursor{width:calc(100% - 58px);margin:0 16px 3px 42px;accent-color:#196758;display:block}
+.under{margin-top:9px;color:var(--ink2);font-size:14px}
+#peak{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.caption{margin-top:13px;border-top:1px solid #e5e6dc;padding-top:12px}
+#summary{margin-top:28px;background:#e9ece3;color:var(--ink2);padding:16px 22px;border-radius:10px}
+footer{border-top:1px solid var(--line);margin:22px 0;padding:15px 0 22px}
+.info{margin-top:7px}
+@media(max-width:920px){
+ .panel{grid-template-columns:1fr;row-gap:15px}
+ #routes{grid-template-columns:repeat(2,1fr);gap:2px 7px}
+ #routes button{padding:7px 12px}
+ .intro{margin:17px 0}
+ #focus{padding:16px 18px}
+}
+@media(max-width:550px){
+ .top{height:55px;gap:6px}
+ .top a{font-size:13px}
+ .brand{font-size:20px}
+ .top span{padding-left:7px;font-size:13px}
+ .intro p,#desc,.caption,footer{font-size:13px}
+ nav{width:100%}
+ nav button{flex:1;padding:6px 3px}
+ .choose{gap:0;justify-content:space-between}
+ .choose button{font-size:clamp(12px,3.45vw,14px);padding:10px 1px 9px}
+ #routes button{padding:7px;font-size:13px}
+ #routes button span:last-child{font-size:14px}
+ #routes small{display:none}
+ #focus{padding:14px}
+ #values{gap:6px;grid-template-columns:repeat(2,1fr);margin-top:10px}
+ #values strong{font-size:23px}
+ #values span{font-size:12px}
+ h2{font-size:22px}
+ #summary{padding:14px;font-size:14px}
+ .under{font-size:13px}
+}
+@media(max-width:365px){
+ .top span{display:none}
+ #routes button{flex-direction:column;align-items:flex-start;padding:4px 9px}
+ #routes small{display:inline}
+}
+</style>
+<header><div class="top"><div class="brand">九龙湖来信<span>v1.2</span></div><a href="实机与航拍对照.html">实机与航拍对照 ↗</a></div></header>
+<main>
+ <div class="intro">
+   <div><h1>帧率与短暂停顿</h1><p id="device"></p></div>
+   <nav aria-label="测试场景"><button id="ground" aria-pressed="true">原地转动镜头</button><button id="fly" aria-pressed="false">连续飞行</button></nav>
+ </div>
+ <div id="modes" class="choose" role="group" aria-label="测试版本"></div>
+ <p id="desc"></p>
+ <div class="panel">
+  <div id="routes" role="group" aria-label="选择一段实测数据"></div>
+  <section id="focus" aria-label="帧间隔实测">
+    <div class="head"><h2 id="place"></h2><p id="duration"></p></div>
+    <div id="values"></div>
+    <div class="chart"><svg id="plot" xmlns="http://www.w3.org/2000/svg" role="img"></svg></div>
+    <input type="range" min="0" id="cursor" aria-label="逐个查看帧间隔">
+    <div class="under"><output for="cursor" id="moment"></output><button id="peak">定位最长间隔</button></div>
+    <p class="caption" id="caption"></p>
+  </section>
+ </div>
+ <p id="summary"></p>
+ <footer>
+  纵轴是相邻两帧之间的毫秒数，越低越好。纵轴刻度按当前片段缩放，虚线标出 30 FPS 对应的 33.3 毫秒。P95 表示约 95% 的帧间隔不超过该值。点击曲线或拖动滑块可查看单帧。
+  <div class="info"><span>本机测量，已排除载入与预热时间。手机性能与机身温度未实测。</span><span><a href="性能实测.txt">测试说明</a>　<a href="帧率记录.json">完整记录</a></span></div>
+ </footer>
+</main>
+<script id="measure" type="application/json">__MEASUREMENTS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {system,mac,flight}=JSON.parse($('measure').textContent);
+const configs=['standard','hdBalanced','hdFine'];
+const options=['标准版 · 均衡','高清版 · 均衡','高清版 · 精细'];
+const flights=Object.entries(flight).map(([key,f])=>({...f.sections.air,
+  title:(key.includes('v12')?'v1.2':'v1.1')+'　第 '+key.slice(-1)+' 次'}));
+const fmt=(n,places=1)=>Number(n).toFixed(places);
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const label=(node,on)=>node.setAttribute('aria-pressed',String(on));
+const times=gaps=>{let t=0;return gaps.map(g=>t+=g)};
+let mode=0,air=false,which=[mac.standard.samples.findIndex(s=>s.title==='南广场喷泉'),1];
+const source=()=>air?flights:mac[configs[mode]].samples;
+const focusRow=()=>source()[which[+air]];
+$('device').textContent=system.chip+'　'+system.memoryGiB+' GB　'+system.os+'　·　'+system.date.replaceAll('-','.');
+function choices(parent,items,selected,run){
+  parent.replaceChildren(...items.map((text,i)=>{
+    const b=document.createElement('button');b.type='button';b.innerHTML=text;
+    b.onclick=()=>{run(i);parent.children[i]?.focus({preventScroll:true})};
+    label(b,selected===i);
+    return b;
+  }));
+}
+function render(){
+  label($('ground'),!air);label($('fly'),air);
+  const list=source(),cfg=mac[configs[mode]];
+  $('modes').style.display=air?'none':'flex';
+  choices($('modes'),options,mode,i=>{mode=i;render()});
+  $('desc').textContent=air?
+    'Chrome · 1280 × 720 · 均衡 · 30 FPS 上限。以约 48 米高度开始，持续加速飞行 16 秒，按实际测试顺序列出四轮。':
+    'Mac 应用 · '+cfg.pixels.join(' × ')+' · '+(cfg.frameLimit?'30 FPS 上限':'不限帧')+'。选择地点查看帧间隔，夜间机位为南广场喷泉和至善亭。';
+  choices($('routes'),list.map(a=>'<span>'+escapeText(a.title)+'</span><span>'+a.fps.toFixed(2)+' <small>FPS</small></span>'),which[+air],i=>{which[+air]=i;render()});
+  const a=focusRow();
+  $('place').textContent=a.title;
+  $('duration').textContent=fmt(times(a.gapsMs).at(-1)/1000,2)+' 秒 · '+a.gapsMs.length+' 个间隔';
+  const values=[['平均帧率',fmt(a.fps,2),'FPS'],['P95 间隔',fmt(a.p95),'ms'],['最长间隔',fmt(a.worst),'ms'],['超过 67 ms',a.gapsMs.filter(x=>x>67).length,'次']];
+  $('values').innerHTML=values.map(([k,v,u])=>'<div><span>'+k+'</span><strong>'+v+'</strong><small>'+u+'</small></div>').join('');
+  $('caption').textContent=air?'飞行位移 '+fmt(a.distanceM)+' 米，每帧平均提交 '+fmt(a.triangles/10000)+' 万个三角形，包括倒影等额外绘制。':
+    '同一地点的三个档位使用同样的转镜轨迹。精细档以 1080p 不限帧测试，均衡档以 30 FPS 为目标。比较时请留意上方的分辨率。';
+  if(air){
+    const total=v=>list.filter(s=>s.title.startsWith(v)).reduce((t,s)=>t+s.triangles,0);
+    const diff=100*(1-total('v1.2')/total('v1.1'));
+    $('summary').textContent='同一条飞行路线，两次取平均，v1.2 比 v1.1 每帧提交的三角形数量'+(diff>=0?'减少':'增加')+'约 '+fmt(Math.abs(diff))+'%。实际卡顿还受资源载入和系统负荷影响。';
+  }else{
+    const gap=list.reduce((a,b)=>a.worst>b.worst?a:b);
+    $('summary').textContent=options[mode]+'的 '+list.length+' 处机位里，最长的一帧出现在'+gap.title+'，间隔 '+fmt(gap.worst)+' 毫秒。想控制发热，建议先用均衡画质、30 FPS 上限，并开启静止时省电。';
+  }
+  $('cursor').max=a.gapsMs.length-1;
+  peak();
+}
+function peak(){
+  const g=focusRow().gapsMs;
+  $('cursor').value=g.indexOf(Math.max(...g));
+  draw();
+}
+let pick;
+function draw(){
+  const svg=$('plot'),w=svg.clientWidth,h=svg.clientHeight,L=42,R=w-16,T=10,B=h-26;
+  const a=focusRow(),g=a.gapsMs,t=times(g),last=t.at(-1),index=+$('cursor').value;
+  const roof=Math.ceil(Math.max(54,...g)/30)*30,step=roof<=90?15:roof<=180?30:60;
+  const x=s=>L+(R-L)*s/last,y=u=>B-u*(B-T)/roof;
+  const path=t.map((s,i)=>(i?'L':'M')+fmt(x(s))+','+fmt(y(g[i]))).join('');
+  let grid='';
+  for(let j=0;j<=roof;j+=step){
+    grid+='<path class="axis" d="M'+L+' '+y(j)+'H'+R+'"/><text text-anchor="end" x="'+(L-8)+'" y="'+(y(j)+4)+'">'+j+'</text>';
+  }
+  for(let j=0;j<=4;j++)grid+='<text x="'+x(last*j/4)+'" text-anchor="'+(!j?'start':j===4?'end':'middle')+'" y="'+(h-5)+'">'+fmt(last*j/4000)+'s</text>';
+  const mid=x(t[index]);
+  svg.setAttribute('aria-label',a.title+'的帧间隔曲线，单位毫秒');
+  svg.innerHTML=grid+'<path class="ref" d="M'+L+' '+y(1000/30)+'H'+R+'"/>'+
+    '<path class="line" d="'+path+'"/><path class="marker" d="M'+mid+' '+T+'V'+B+'"/>'+
+    '<circle cx="'+mid+'" cy="'+y(g[index])+'" r="4.3"/>';
+  const out='第 '+(index+1)+' 个间隔　'+fmt(t[index]/1000,2)+' 秒　'+fmt(g[index],2)+' ms';
+  $('moment').textContent=out;
+  $('cursor').setAttribute('aria-valuetext',out);
+  pick=px=>{
+    const s=(px-L)/(R-L)*last;
+    let i=0;
+    for(let j=1;j<t.length;j++)if(Math.abs(t[j]-s)<Math.abs(t[i]-s))i=j;
+    $('cursor').value=i;
+    draw();
+  };
+}
+$('plot').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);pick(e.clientX-e.currentTarget.getBoundingClientRect().left)};
+$('plot').onpointermove=e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))pick(e.clientX-e.currentTarget.getBoundingClientRect().left)};
+$('cursor').oninput=draw;$('peak').onclick=peak;
+$('ground').onclick=()=>{air=false;render()};$('fly').onclick=()=>{air=true;render()};
+render();
+new ResizeObserver(draw).observe($('plot'));
+</script>
+</html>

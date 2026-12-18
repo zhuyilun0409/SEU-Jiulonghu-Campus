@@ -243,7 +243,7 @@ function arcade(ctx){
 
 function dining(ctx){
   const {box,tube,collide,add}=ctx;
-  northFront(ctx,false);
+  northFront(ctx,!phone);
   const red=0xc25738;
   box(0xd4c9b6,-4,.147,9.5,42,.036,18,'slab');
   box(0x977e67,-4,.152,17.1,42,.041,1.6,'pavers');
@@ -267,7 +267,7 @@ function dining(ctx){
   collide(-27.81,5.33,-2.03,6.45,10.32,2.47);
   for(let i=-2;i<=2;i++)box(0x823c2f,-27.81+i*1.288,5.34,-.781,.019,10.23,.028,'metal',true);
   for(let i=1;i<8;i++)box(0x873d2c,-27.81,.18+i*1.284,-.781,6.44,.018,.027,'metal',true);
-  for(const x of [3.8,11.2]){
+  if(phone)for(const x of [3.8,11.2]){
     for(let i=0;i<9;i++){
       const cx=x+i*.6;
       for(const dz of [-.4,.4])tube(iron,[cx,.17,11+dz],[cx,.79,11+dz],.026,8);

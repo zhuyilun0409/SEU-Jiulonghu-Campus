@@ -6,8 +6,10 @@ import {onIsland} from './peach-roundabout.js';
 import {inBlueCourt} from './peach-sport.js';
 import {onTrail} from './lake-trails.js';
 import {onCrossing} from './lake-bridge.js';
-import {goldenBank} from './shore-planting.js';
+import {openGround,goldenBank} from './shore-planting.js';
+import surveyed from './hd-survey.json';
 import * as T from 'three';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {forecourtTree} from './dining.js';
 import {solarRoofs} from './roof-survey.js';
 import {athletics} from './athletics.js';
@@ -71,18 +73,19 @@ function canopy(ctx,road,data){
   const cp=crown.getAttribute('position');
   for(let i=0;i<cp.count;i++){const q=new T.Vector3().fromBufferAttribute(cp,i).normalize();cp.setXYZ(i,q.x,q.y,q.z)}
   crown.setAttribute('normal',cp.clone());
-  type('林荫',crown,new T.MeshLambertMaterial({map:light.crownMap.value}),655,3,true,'crown');
-  type('行道树干',new T.CylinderGeometry(.55,1,1,6,1,true),new T.MeshLambertMaterial(),530,0,true);
+  // Share the 24 distinct position / normal / UV tuples across all 36 faces.
+  type('林荫',mergeVertices(crown),new T.MeshLambertMaterial({map:light.crownMap.value}),655,3,true,'crown');
+  type('行道树干',new T.CylinderGeometry(.55,1,1,10,1,true),new T.MeshLambertMaterial(),530,0,true,'bark');
   function plant(p,h,r,tone){
     const {x,y,z}=p;
     // Consume the original random sequence even for omitted trees. The rest
     // of the lake and the planted streets should stay in their old locations.
-    if(y>-.8&&(gardenReserve(x,z)||officeArea(x,z)||onPeachLawn(x,z)||onIsland(x,z)||x>882&&x<923&&z>-374&&z<-177||forecourtTree(x,z)||blocksArrival(x,z)||onTrail(x,z)||onCrossing(x,z)||inBlueCourt(x,z))){
+    if(y>-.8&&(gardenReserve(x,z)||officeArea(x,z)||onPeachLawn(x,z)||openGround(x,z)||onIsland(x,z)||x>882&&x<923&&z>-374&&z<-177||forecourtTree(x,z)||blocksArrival(x,z)||onTrail(x,z)||onCrossing(x,z)||inBlueCourt(x,z))){
       for(let j=0;j<33;j++)random();
       trunk.add(x,z);return;
     }
     trunk.add(x,z);stats.trees++;
-    if(y>-.8)planting.trunks.push([x,y,z,h,r,tone]);
+    if(y>-.8)planting.trunks.push([x,y,z,h,r,tone,.022*h]);
     planting.shade(x,z,r*1.31);
     // Consume the 1 + 5*5 + 3 + 4 original random draws so other
     // surveyed trees, props and street furniture don't move.
@@ -139,6 +142,22 @@ function canopy(ctx,road,data){
       const p=pitch.point(.5*i,0,.5*j);
       ctx.grass[Math.floor((p.x+900)*2)+4096*Math.floor((p.z+800)*2)]=0;
     }
+  }
+  // Stereo heights take precedence in the two registered flight strips.
+  // Keep the ground test and path exclusions of the pedestrian mesh.
+  stats.stereo={lake:0,peach:0};
+  for(const key of ['peach','lake']){
+   for(const [x,z,height,confidence,chroma] of surveyed[key]){
+    if(confidence<.21||height<3.5||avoid(x,z)||blocksArrival(x,z))continue;
+    const p=new T.Vector3(x,0,z),h=lawn(p);
+    if(!h||h>11||road(p)||!outdoors(x,z)||trunk.occupied(x,z,5.67))continue;
+    if(!lawn({x:x+1.8,z})||!lawn({x:x-1.8,z})||!lawn({x,z:z+1.8})||!lawn({x,z:z-1.8}))continue;
+    if(key==='lake'&&Math.hypot(x+202,z+49)<14.6)continue;
+    p.y=(h-1)*.01-.04;
+    const scaled=T.MathUtils.clamp(height*.83+1.5,5.25,12.68);
+    plant(p,scaled,Math.min(4.98,scaled*(.31+confidence*.128)),colors[T.MathUtils.clamp(Math.floor((chroma-.217)*11),0,4)]);
+    stats.stereo[key]++;
+   }
   }
   // The survey is a confidence field, not individual GPS-tagged trees.
   // Sample the most reliable cells first. Keep both shoulders and open lawn clear.

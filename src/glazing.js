@@ -1,5 +1,5 @@
+import {reflectScene,reflectionSky} from './planar.js';
 import * as T from 'three';
-import {reflectScene} from './planar.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 
 // One shared planar pass for the most prominent nearby window wall. Project
@@ -44,7 +44,7 @@ export function glazing(scene,mainCamera,light){
     if(!row){previous=null;return}
     const eye=camera.position;
     const depth=hit.subVectors(eye,row.origin).dot(row.normal);
-    const sky=[Math.round(light.solar.value.x*100),light.wet.value,light.overcast.value,camera.aspect].join(':');
+    const sky=reflectionSky(light,camera);
     if(row!==previous||sky!==skyState||light.t.value>=next||eye.distanceToSquared(lastPos)>.15||Math.abs(camera.quaternion.dot(lastRot))<.998){
       // Clip just ahead of the outer pane, including quantization error.
       mirror.position.copy(row.origin).addScaledVector(row.normal,.022);

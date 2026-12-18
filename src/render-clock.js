@@ -2,7 +2,7 @@
 // Simulation keeps its own fixed 60 Hz accumulator in play.js.
 export function renderClock(state,dialogs,canvas,active,draw){
   const chat=document.getElementById('mentorChat'),episode=document.getElementById('episode');
-  const meeting=document.getElementById('classSession');
+  const meeting=document.getElementById('classSession'),room=document.getElementById('roomChat');
   let pending=null,deadline=0,previousRate=-1,last=0,activity=0;
   let yaw,pitch,zoom;
   // WKWebView can be entirely occluded during the standalone pixel test.
@@ -38,7 +38,7 @@ export function renderClock(state,dialogs,canvas,active,draw){
     last=now;
     draw(now,step,idle,fresh);
     // The composed canvas remains visible. Static dialogs need no polling.
-    if(!paused||portrait)schedule();
+    if(!paused||portrait||room?.open)schedule();
   }
   const observer=new MutationObserver(reset);
   for(const d of dialogs)observer.observe(d,{attributes:true,attributeFilter:['open','data-office','data-view','data-angle']});

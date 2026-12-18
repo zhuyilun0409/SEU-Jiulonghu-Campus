@@ -1,14 +1,30 @@
-# 九龙湖来信 v1.1 · Letters from Jiulonghu
+# 九龙湖来信 · Letters from Jiulonghu
+
+**[v1.3 好友同行 · 本地预览](docs/v1.3.md)**　这份源码可以构建新版。下面的公开试玩和发行下载仍对应 v1.1。
 
 [![九龙湖来信 v1.1 · 李文正图书馆南广场喷泉夜景 · 点击下载 31 秒实机漫游](docs/jiulonghu.jpg)][film]
 
 **[在线试玩][play]　·　[极速飞览][quick]　·　[标准版 HTML][standard]　·　[高清版 ZIP][hd]　·　[31 秒实机漫游][film]　·　[版本迭代](#版本迭代)**
 
-《九龙湖来信》是我以**东南大学九龙湖校区**为背景制作的单机开放世界游戏。你可以从北门入学，去桃园北食堂吃饭，在图书馆借一本书，或者骑车绕湖一圈。
+《九龙湖来信》是我以**东南大学九龙湖校区**为背景制作的开放世界游戏。你可以从北门入学，去桃园北食堂吃饭，在图书馆借一本书，或者骑车绕湖一圈。
 
 个人非官方作品。游戏里的空间、人物、课程和故事经过艺术化处理。
 
 ## 版本迭代
+
+### [v1.3 · 好友同行](docs/v1.3.md) · 本地预览
+
+**同一款游戏，两种材质。** 按 **Esc** 切换标准与高清，也可以在标题页「设置 → 画面与声音」里预先选择。角色、位置和剧情进度保持不变。高清材质按距离加载，切回标准会释放额外纹理。
+
+**联机漫游。** 从主菜单进入最多 6 人的好友房，选择临时昵称和服装。和同学在北门会合，一起骑车去图书馆、在九曲桥边游泳。按 **Enter** 打开聊天、挥手或去朋友身边。联机只开放室外校园，单机模式保留大学四年剧情。Mac 应用内置局域网建房，异地联机需要可访问的 WSS 房间服务。[查看邀请、建房和玩法范围](docs/v1.3.md)
+
+| 联机 · 北门会合 | 画面与声音 |
+| --- | --- |
+| ![两位玩家从北门出发](docs/v13-pair.jpg) | ![在主菜单选择高清材质](docs/v13-settings.jpg) |
+
+### [v1.2 · 湖畔漫游](docs/v1.2.md)
+
+按 **5** 去南广场看喷泉，穿过月牙湾西侧的林荫路，到九曲桥边下水。按 **X** 搜索「湖畔石坪」，走到看台的石阶旁按 **E** 坐下看湖。图书馆门廊、石滩、桥灯和至善亭增加了近看可见的细节。标准版、高清版和触屏试玩共用修订后的湖岸，新增 Mac 同一 Wi-Fi 扫码试玩工具。
 
 ### [v1.1][release] · 2026 年 12 月 18 日
 
@@ -32,6 +48,10 @@
 
 ## 怎么玩
 
+**本地 v1.3**　Mac 上打开 `九龙湖来信.app`，电脑浏览器可打开 `九龙湖来信.html`。两者共用同一份游戏程序，分别在应用目录和浏览器内保存数据。将 `packs` 放在游戏旁即可开启高清材质。手机扫码工具继续提供轻量单机试玩。
+
+### 公开试玩与下载 · v1.1
+
 <a href="https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/"><img src="docs/play-qr.png" width="152" height="152" alt="扫码在线试玩九龙湖来信"></a>
 
 **[扫码或点这里进入校园][play]**，点击「进入校园」。手机默认使用省内存模式，支持横竖屏。左手推摇杆移动，右手拖动转向，双指开合调整视角。
@@ -45,7 +65,7 @@
 
 微信或小红书里加载慢时，可以试试[省内存入口][lite]，或复制链接到 Safari、Chrome。下载文件可用 [SHA-256 校验值][sums] 核对。[查看所有发行版本](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases)
 
-### 从 v1.0 继续玩
+### 旧版存档 · v1.0 至 v1.2
 
 进度保存在本机，无需账号。网页版、标准版和高清版各自存档。更换设备、浏览器或文件路径，可能无法读到之前的记录。
 
@@ -119,6 +139,8 @@
 
 ## 操作速查
 
+在好友房按 **Enter** 打开成员和聊天面板。下表的校园手机、剧情、主角切换和室内活动仅适用于单机模式。
+
 标题页点「设置」，进入校园后按 **/** 或 **F1**，也可以从暂停菜单打开「键盘概览与设置」。点击键帽或在键盘上按一下，就能查看这个键在当前场景的用法。查看时游戏暂停，按 **Esc** 回到原来的画面。小屏幕自动切换为可滚动的列表。
 
 「界面字体」默认使用霞鹜文楷，可随时切换到圆体、宋体或原版。字体仅影响操作界面、地图文字和对话，不改变校园题字。画质、帧率和音效也可在进入校园前调整。修改过的选项在本机共用，未更改的选项仍会读取原档案里的偏好。
@@ -131,11 +153,22 @@
 | G | 开始或结束飞行 | 空格 / Q | 飞行上升 / 下降 |
 | C / L | 切换主角 / 与同伴交谈 | P | 拍照 |
 | N | 校园手机 | H | 骑车响铃，开车鸣笛 |
+| U | 主角造型室，改名、捏脸、染发、换装 | 拖动 / 滚轮 | 造型室中旋转 / 缩放 |
 | R / T | 入座后的主要操作 / 备选操作 | V | 光影巡游 |
 | 数字键 1 到 8 | 直达地标，5 到南广场喷泉 | F3 | 显示或隐藏帧率 |
 | I | 校园题字运镜 | Esc | 取消瞄准、菜单或返回 |
 | F | 使用路边车辆、抢车或下车 | W / S · A / D | 前进、倒车和转向 |
 | 空格 / H | 开车时刹车 / 鸣笛 | R | 轻按发射[泡泡糖](#泡泡糖连跳)，按住蓄力瞄准，松开发射 |
+
+### 主角造型室
+
+单机进入校园后，按 **U**，或从暂停菜单、校园手机「我」打开造型室。点男主或女主即可编辑，无需切换正在操作的角色。两人各自保留姓名、造型和三套收藏，收藏不包含姓名。
+
+可以微调脸部轮廓和五官，单独给头发和发梢上色，搭配眼镜、项链、头饰、耳饰和发夹。可选校园卫衣、西装、棒球外套和田径队服，四套都是长袖长裤。旧档和收藏里已下架的款式会换成田径队服，原有配色和配饰保留。拖动人物旋转，滚轮或双指缩放。点脚印试跑，按住对比查看修改前的样子。
+
+在「套装」里选「初始造型」可单独恢复一位角色的原貌，姓名和收藏都会保留。替换或清空收藏后，可以点左下方的箭头撤销。
+
+选「保存造型」会把两人的改动写回当前档案。按 Esc 或取消会放弃本次编辑。旧存档可直接使用，角色名字变化不影响学业进度和相册。联机房间仍使用进房时填写的昵称，不读取个人档案。
 
 ## 从源码构建
 
@@ -147,14 +180,15 @@ npm run build
 npm test
 ```
 
-- `npm run build` 生成 `output/九龙湖来信.html`。标准版所需运行资源已纳入仓库。
+- `npm run build` 生成 `output/九龙湖来信.html`。内置标准材质。高清材质包放在 `output/packs/pbr` 下，原有高清包可直接沿用。
 - 网页试玩版另需在项目根目录运行 `npm ci --prefix web` 和 `npm run build:web`。将 `output/web/` 的内容部署到 HTTPS 静态站点即可。运行 `npm run test:web` 可在本机 Chrome 测试多点触控、地图、飞行和离线读档。用 `npm run test:webviews` 复测内置浏览器的缓存超时、贴图卡住、触控及飞览降级。
-- `npm run build:hd` 生成 `output/九龙湖来信高清版/九龙湖来信.html`。从同一版本的高清包中解压 `packs`，放在这个 HTML 旁。可选高清贴图分块单独随 Release 分发。
-- macOS 14 及以上、已安装 Xcode 命令行工具时，可用 `npm run build:mac` 或 `npm run build:mac:hd` 在本地生成应用。高清应用需要和 HTML、`packs` 保持同级。本地构建使用临时签名，应用把存档放在旁边的「九龙湖来信存档」目录。
-- `npm run test:settings` 在已构建的标准版中检查键位、暂停状态、字体渲染、存档隔离和场景切换。界面字库已随项目提供，只有增补字形时才需要运行 `tools/subset-ui-fonts.py`，上游字体见 [NOTICE.md](NOTICE.md)。
-- `npm test` 检查课表、学期、活动、存档数据和设置。先构建标准版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
+- `npm run build:rooms` 输出 `output/联机服务/room.cjs`，可单独运行在安装了 Node.js 的服务器上。`npm run room` 在本机启动回环测试服务。详见[联机说明](docs/v1.3.md)。
+- macOS 14 及以上，安装 Xcode 命令行工具和包含许可证的独立 Node.js 后，运行 `npm run build:mac` 生成应用。应用使用本地临时签名，内置建房组件。玩家无需单独安装 Node.js。运行 `npm run build:trial` 可生成手机扫码试玩工具。
+- `npm run test:settings` 在已构建的桌面版中检查键位、暂停状态、字体渲染、存档隔离和场景切换。界面字库已随项目提供，只有增补字形时才需要运行 `tools/subset-ui-fonts.py`，上游字体见 [NOTICE.md](NOTICE.md)。
+- `npm run test:quality` 复测高清、兼容贴图、缺包回退和存档隔离。`npm run test:rooms` 在本机检查房间服务和双客户端。`npm run test:peer` 在 Mac 上验证应用建房和 HTML 加入。
+- `npm test` 检查课表、学期、活动、存档数据和设置。先构建桌面版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
 - `npm run test:arrival` 检查北门报到、桃园北食堂朝向和上下楼路线。`npm run test:court` 检查喷泉、广场通行与游泳。`node tests/venues.mjs` 验证九处新场景，在命令末尾加 `--web` 可测试已构建的手机网页。
-- `npm run test:title` 验证标准离线版的多档案入口。`npm run test:vehicles` 和 `npm run test:gum` 分别检查路边车辆与泡泡糖。
+- `npm run test:title` 验证桌面版的多档案入口。`npm run test:vehicles` 和 `npm run test:gum` 分别检查路边车辆与泡泡糖。
 
 | 想改的内容 | 从这里读起 |
 | --- | --- |
@@ -167,7 +201,8 @@ npm test
 | 月牙湾与南广场 | [广场布局](src/library-plan.js) · [喷泉](src/fountain.js) · [行政楼](src/administration.js) |
 | 泡泡糖 | [瞄准与弹跳](src/gum.js) · [准星与触控](src/gum-ui.js) · [泡泡与粒子](src/gum-art.js) · [玩法测试](tests/gum.mjs) |
 | 地图与瞬移 | [src/map.js](src/map.js) · [src/blink.js](src/blink.js) · [落地特效](src/blink-arrival.js) |
-| 高清版 | [hd/src/game.js](hd/src/game.js) · [材质加载](hd/src/hd-stream.js) |
+| 桌面材质 | [共享场景](src/world.js) · [材质加载](src/hd-stream.js) · [设置](src/settings/index.js) |
+| 好友房 | [连接与角色](src/online/) · [房间服务](server/room.mjs) · [Mac 建房](tools/LocalRoom.h) |
 | 网页试玩与触控 | [网页构建](web/build.mjs) · [加载和缓存](web/client/start.mjs) · [触控与画质](web/client/profile.mjs) |
 | 极速飞览 | [画面与触控](web/quick/) · [光照烘焙](web/tools/quick.mjs) |
 | 离线打包 | [tools/build.mjs](tools/build.mjs) |

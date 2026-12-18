@@ -89,4 +89,7 @@ export function boughs({type,put,scene,planting,lawn,level,road}){
     put('分枝2',p,a,r,h,r,0x65513c);put('树梢2',p,a,r,h,r,0x46753c);
     planting.shade(p.x,p.z,r*1.14);stats.pines++;
   }
+  // Carry only nearby root positions forward to the bark and buttress layer.
+  planting.boles=planting.trunks.filter(([x,y,z,h,r,tone,radius])=>y>-.2&&y<.24&&radius>.069&&h>3.25&&(
+    (x>454&&x<906&&z> -408&&z<93)||(x> -417&&x<132&&z> -201&&z<189)));
 }

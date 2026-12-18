@@ -1,4 +1,4 @@
-import {namesFor} from '../identity.js';
+import {castNames} from '../identity.js';
 import {className,dormName,contacts,meetings,rooms,feeds} from './campus.js';
 import {storyId,brief,weekDay,minute,time,openMotion,threadId,today,atTime,receiptCount,classUpdate} from './model.js';
 import {chapters,goal} from '../year-plan.js';
@@ -13,7 +13,7 @@ const subjects=[
 const places=['academy','gym','bridge','dining','teaching','library'];
 const teasers=['书院的讨论室很安静，地图摊开也够大。','去体育馆看看吧，门口那片广场好认。','现在的连桥很好看，记得把湖面也拍进去。','我想吃桃北二楼的鸡排饭。','教一 109 有圆桌，适合大伙儿一起画图。','李文正图书馆三楼，沿窗坐一排吧。'];
 export function inbox(ctx,ui){
-  const names=namesFor(ctx.state.profile);
+  const names=castNames(ctx.state);
   const {state,social,save,sounds}=ctx,t=state.term,y=t.year,p=state.handset;
   function bulletin(){
     const chapter=chapters[y.index],g=goal(y);

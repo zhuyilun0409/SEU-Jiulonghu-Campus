@@ -1,6 +1,6 @@
 {
   "name": "seu-jiulonghu-campus",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "九龙湖来信 · Letters from Jiulonghu",
@@ -11,13 +11,20 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "build:web": "node web/build.mjs",
+    "build:trial": "node tools/local-trial.mjs",
+    "test:shore": "node tests/shore-data.mjs && node tests/reflection-window.mjs && node tests/shore-crossings.mjs && node tests/stone-court.mjs",
+    "bench:shore": "node tests/shore-motion.mjs",
     "test:web": "node web/tests/smoke.mjs",
     "test:webviews": "node web/tests/webviews.mjs",
     "test:inscriptions": "node tests/inscriptions.mjs",
-    "build:hd": "node tools/build.mjs --hd",
+    "textures:previews": "node tools/texture-previews.mjs",
+    "build:rooms": "node tools/rooms.mjs",
+    "room": "node server/start.mjs",
+    "test:peer": "node tests/native-rooms.mjs",
+    "test:quality": "node tests/quality.mjs",
+    "test:rooms": "node tests/rooms.mjs && node tests/online.mjs",
     "build:mac": "node tools/mac.mjs",
-    "build:mac:hd": "node hd/tools/mac.mjs",
-    "test": "node tests/year-data.mjs && node tests/handset.mjs && node tests/student-files.mjs && node tests/settings-data.mjs",
+    "test": "node tests/shore-data.mjs && node tests/reflection-window.mjs && node tests/year-data.mjs && node tests/handset.mjs && node tests/student-files.mjs && node tests/settings-data.mjs",
     "test:settings": "node tests/keys.mjs && node tests/interface-type.mjs",
     "test:title": "node tests/title.mjs",
     "test:vehicles": "node tests/vehicles.mjs",
@@ -27,6 +34,7 @@
     "test:game": "node tests/term.mjs && node tests/blink.mjs && node tests/duet.mjs",
     "test:story": "node tests/year-journey.mjs",
     "test:mobile": "node tests/term.mjs --mobile --direct",
+    "test:wardrobe": "node tests/wardrobe-data.mjs && node tests/wardrobe.mjs",
     "test:pixels": "node tests/blink-pixels.mjs"
   },
   "dependencies": {
@@ -34,6 +42,7 @@
     "esbuild": "0.25.10",
     "lucide": "0.548.0",
     "playwright-core": "1.56.1",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "ws": "8.23.3"
   }
 }

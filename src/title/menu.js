@@ -1,18 +1,19 @@
+import {roomLobby} from '../online/lobby.js';
 import {createSettings} from '../settings/index.js';
 import {isShortcut} from '../settings/keymap.js';
 import {createElement,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,
-  ArrowLeft,ArrowRight,ChevronRight,Clock3} from 'lucide';
+  ArrowLeft,ArrowRight,ChevronRight,Clock3,Users} from 'lucide';
 import image from '../../assets/title/campus-lawn.jpg';
 import male from '../../assets/title/male.jpg';
 import female from '../../assets/title/female.jpg';
 import wordmark from '../../web/art/wordmark.svg';
 import style from './menu.css';
 import screen from './screen.html';
-import {schools,schoolName,defaults,normalizeName,validName,namesFor} from '../identity.js';
+import {schools,schoolName,defaults,normalizeName,validName} from '../identity.js';
 import {studentLibrary} from './storage.js';
 import {brief} from '../handset/model.js';
 
-const icons={Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,ArrowLeft,ArrowRight,ChevronRight,Clock3};
+const icons={Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,ArrowLeft,ArrowRight,ChevronRight,Clock3,Users};
 const portraits={male,female};
 const icon=name=>{
   const svg=createElement(icons[name]);
@@ -60,6 +61,8 @@ export async function title(key,launch){
   let page='titleHome',pending=false,items=[],broken=0,unavailable=false,source='create';
   let gender='male',schoolId='wjx',lastSuggested=defaults.male;
   const input=$('studentName'),avatars=[...root.querySelectorAll('[data-avatar]')];
+  const lobby=roomLobby({$,root,portraits,launch:session=>enter(()=>session)});
+  $('online').onclick=()=>show('onlinePage');
   function alert(text=''){
     $('alert').textContent=text;$('alert').hidden=!text;
   }
@@ -67,6 +70,7 @@ export async function title(key,launch){
   function show(id){
     if(pending)return;
     alert();
+    if(page==='onlinePage')lobby.cancel();
     page=id;
     for(const section of root.querySelectorAll('section'))section.hidden=section.id!==id;
     $('desk').dataset.page=id;$(id).scrollTop=0;
@@ -79,7 +83,8 @@ export async function title(key,launch){
       view.focus({preventScroll:true});
       if(unavailable)alert('无法读取本机存储，请检查浏览器设置或存档目录权限。');
       else if(broken)alert('有 '+broken+' 份存档暂时无法读取，原数据已保留。');
-    }else if(id==='schoolsPage'){
+    }else if(id==='onlinePage')lobby.focus();
+    else if(id==='schoolsPage'){
       $('query').value='';listSchools();focus('query');
       $('schoolList').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
     }else if(id==='loadPage'){
@@ -91,7 +96,7 @@ export async function title(key,launch){
     if(page==='schoolsPage'){show('createPage');focus('schoolButton');return}
     if(page==='titleHome')return;
     if(page==='createPage'&&source==='load'){show('loadPage');focus('another');return}
-    const from=page==='loadPage'?'load':page==='guidePage'?'guide':source;
+    const from=page==='onlinePage'?'online':page==='loadPage'?'load':page==='guidePage'?'guide':source;
     show('titleHome');focus(from);
   }
   for(const b of root.querySelectorAll('.back'))b.onclick=back;
@@ -161,7 +166,7 @@ export async function title(key,launch){
       const title=add(info,'strong',profile.name);
       if(item.legacy||!i)add(title,'em',item.legacy?'旧版存档':'最近');
       add(info,'span',schoolName(profile));
-      const switched=item.gender&&item.gender!==profile.gender?namesFor(profile)[item.gender]:'';
+      const switched=item.gender&&item.gender!==profile.gender?item.names[item.gender]:'';
       add(info,'span',[chapter(item),location,switched&&'当前为'+switched].filter(Boolean).join(' · '));
       const time=add(info,'small',dateStamp(item.savedAt));time.prepend(icon('Clock3'));
       b.append(icon('ChevronRight'));
@@ -184,7 +189,7 @@ export async function title(key,launch){
       return;
     }
     const name=session.saved.profile.name;
-    $('greeting').textContent=name+'，欢迎'+(session.saved.term?'回来':'来到九龙湖');
+    $('greeting').textContent=session.room?name+'，一起去逛校园吧':name+'，欢迎'+(session.saved.term?'回来':'来到九龙湖');
     $(page).hidden=true;$('waiting').hidden=false;
     // A hidden WKWebView can suspend animation frames. Yield for a paint
     // while still allowing the game to start when the window is occluded.
@@ -248,7 +253,9 @@ export async function title(key,launch){
   try{({items,broken}=await library.list())}catch{unavailable=true}
   await settings.preferences.ready;
   view.inert=false;show('titleHome');
-  if(window.smokeTest){
+  if(window.roomTest){
+    $('online').click();$('nickname').value='同学';$('roomGo').click();
+  }else if(window.smokeTest){
     window.testRestore=!!items.length;
     if(items.length)$('resume').click();
     else{$('create').click();avatars[1].click();input.value='南星';$('schoolButton').click();root.querySelector('[data-school="cse"]').click();$('begin').click()}

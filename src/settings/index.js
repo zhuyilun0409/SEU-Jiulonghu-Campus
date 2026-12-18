@@ -1,4 +1,4 @@
-import {createElement,Keyboard,SlidersHorizontal,Mouse,MousePointer2,X,Monitor,Clock3,Volume2,Leaf,Activity,RotateCcw,Settings,Type,Check} from 'lucide';
+import {createElement,Keyboard,SlidersHorizontal,Mouse,MousePointer2,X,Monitor,Clock3,Volume2,Leaf,Activity,RotateCcw,Settings,Type,Check,Layers} from 'lucide';
 import {defaults,deviceOptions,cleanOptions,initialType,typefaces} from './preferences.js';
 import {isShortcut} from './keymap.js';
 import {keyboard} from './keyboard.js';
@@ -14,8 +14,10 @@ const switches=[
   ['stats',Activity,'显示帧率','在画面左上方查看实时帧率，也可按 F3。'],
   ['sound',Volume2,'环境与动作音效','控制风声、脚步、车铃等游戏音效。']
 ];
+const local=typeof __LOCAL_MENU__!=='undefined'&&__LOCAL_MENU__;
 const choices=[
   ['quality',Monitor,'画质',[[0,'轻量'],[1,'均衡'],[2,'精细']],'画面卡顿时，试试轻量画质。'],
+  ...(local?[['textures',Layers,'材质',[[0,'标准'],[1,'高清']],'']]:[]),
   ['frameLimit',Clock3,'帧率上限',[[30,'30 FPS'],[60,'60 FPS'],[0,'不限帧']],'30 FPS 更省电，60 FPS 转动视角更流畅。']
 ];
 const safeStart={quality:0,frameLimit:30,idleSaver:true};
@@ -25,6 +27,9 @@ const safeStart={quality:0,frameLimit:30,idleSaver:true};
 export function createSettings(key,{quality=1}={}){
   const preferences=deviceOptions(key);
   const standard={...defaults,quality};
+  let problem='',astc=null;
+  const absent=local&&window.materialPack===false;
+  if(absent)preferences.ready.then(()=>{if(preferences.values.textures)preferences.change({textures:0})});
   function setType(){
     const font=preferences.values.typeface??initialType;
     if(font==='system')delete document.documentElement.dataset.typeface;
@@ -83,7 +88,7 @@ export function createSettings(key,{quality=1}={}){
             <div role="group" aria-label="${title}">
               <h3>${icon(glyph)}${title}</h3>
               <div class="choices">${items.map(([value,text])=>`<button data-option="${name}" data-value="${value}">${text}</button>`).join('')}</div>
-              <p>${hint}</p>
+              <p data-help="${name}">${hint}</p>
             </div>`).join('')}</div>
           <div class="switchList">${switches.map(([name,glyph,title,hint])=>`
             <button role="switch" aria-label="${title}" data-option="${name}">
@@ -112,7 +117,16 @@ export function createSettings(key,{quality=1}={}){
       const {option,value}=b.dataset;
       if(value===undefined)b.setAttribute('aria-checked',String(options[option]));
       else b.setAttribute('aria-pressed',String(options[option]===Number(value)));
-      b.disabled=limited&&Object.hasOwn(safeStart,option);
+      b.disabled=limited&&Object.hasOwn(safeStart,option)||absent&&option==='textures'&&value==='1';
+    }
+    if(local){
+      const hint=root.querySelector('[data-help="textures"]');
+      const size=['1K','2K','4K'][options.quality];
+      hint.classList.toggle('warn',!!problem||absent);
+      hint.textContent=absent?'未找到高清包。请把 packs 放在游戏旁并重新打开。':problem||
+        (!options.textures?'标准材质已内置，高清材质按距离加载。':
+          astc===false?'当前设备使用兼容贴图，最高 512 px。':
+          astc?'已开启高清材质，当前画质最高 '+size+'。':'按距离加载，支持 ASTC 的设备最高可用 '+size+'。');
     }
     const face=preferences.values.typeface??initialType;
     for(const option of root.querySelectorAll('[data-type]'))option.setAttribute('aria-pressed',String(option.dataset.type===face));
@@ -181,5 +195,9 @@ export function createSettings(key,{quality=1}={}){
     dialog.showModal();
     $('pages').scrollTop=0;
   }
-  return {dialog,open,preferences};
+  function materials(supported,error=''){
+    astc=supported;problem=error;
+    if(dialog.open)sync();
+  }
+  return {dialog,open,preferences,materials};
 }

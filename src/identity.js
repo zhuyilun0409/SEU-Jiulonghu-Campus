@@ -55,18 +55,29 @@ export function validProfile(p){
   return p?.version===1&&isSlot(p.id)&&['male','female'].includes(p.gender)&&labels.has(p.schoolId)
     &&typeof p.name==='string'&&normalizeName(p.name)===p.name&&validName(p.name);
 }
-// The controlled avatar may change at any time. The original student's name,
-// home avatar and school are stable throughout a save.
+// A student's UUID, home avatar and school remain stable even after a rename.
 export function makeProfile({gender,name,schoolId},id=crypto.randomUUID()){
   const p={version:1,id,gender,name:normalizeName(name),schoolId};
   if(!validProfile(p))throw Error('请核对姓名、角色和院系');
   return p;
 }
-export function namesFor(profile){
+export function namesFor(profile,saved){
   const pair={...defaults};
-  if(!profile)return pair;
-  const {gender,name}=profile,other=gender==='female'?'male':'female';
-  if(name===pair[other])pair[other]=other==='female'?'青禾':'林川';
-  pair[gender]=name;
+  if(profile){
+    const {gender,name}=profile,other=gender==='female'?'male':'female';
+    if(name===pair[other])pair[other]=other==='female'?'青禾':'林川';
+    pair[gender]=name;
+  }
+  for(const role of ['male','female']){
+    if(role===profile?.gender)continue;
+    const name=normalizeName(saved?.[role]);
+    if(validName(name))pair[role]=name;
+  }
+  if(pair.male===pair.female){
+    const role=profile?.gender==='female'?'male':'female';
+    pair[role]=pair.male!==defaults[role]?defaults[role]:role==='male'?'林川':'青禾';
+  }
   return pair;
 }
+// Long-lived UIs share this object. Mutate it in place when applying the draft.
+export const castNames=state=>state.names??namesFor(state.profile);

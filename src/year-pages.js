@@ -43,7 +43,7 @@ export function yearPages(ctx,ui){
       senior:'这回换我带路',done:'四年纪念页'}[g]||ch?.name;
     banner(phaseName(y)+'　/　JH01',name,dateTag(y),g==='holiday'?2:i);
     if(g==='done'){
-      text(imprint(y)+'\n'+lastPage(state.pair));heading('大一留下的问题');text(letters(y,state.profile));
+      text(imprint(y)+'\n'+lastPage(state.pair));heading('大一留下的问题');text(letters(y,state.profile,state.names));
       choices(entry,[['去迎新棚重读',goGoal],['看看两人的相册',()=>ctx.social.album()]]);
       for(const [n,c] of chapters.entries())row(semesters[n].label+'　'+c.name,keepsake(y,n)+' · '+mail(y,n),'翻阅',()=>archive(n));
       note('大四没有排课。所有上过的课程、书院的约定，以及还没走完的路都留在这里。');return;
@@ -152,7 +152,7 @@ export function yearPages(ctx,ui){
     banner(e.kind,e.title,'健雄书院 · '+e.space.name,e.type);
     heading(e.subtitle);small(e.time+'　·　'+e.space.tip);
     if(record){
-      if(e.id==='ten')text(letters(y,state.profile));
+      if(e.id==='ten')text(letters(y,state.profile,state.names));
       else text('我的笔记　/　'+eventNote(y,e));
     }else text(e.opening);
     const options=[];

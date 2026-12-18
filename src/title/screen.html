@@ -8,12 +8,40 @@
     </div>
     <nav aria-label="游戏菜单">
       <button id="resume" hidden><i data-symbol="MailOpen"></i><span>继续游戏<small id="recent"></small></span><i data-symbol="ArrowRight"></i></button>
-      <button id="create"><i data-symbol="Feather"></i><span>创建新游戏</span><i data-symbol="ArrowRight"></i></button>
+      <button id="create"><i data-symbol="Feather"></i><span>单机模式</span><i data-symbol="ArrowRight"></i></button>
+      <button id="online"><i data-symbol="Users"></i><span>联机模式</span><i data-symbol="ArrowRight"></i></button>
       <button id="load"><i data-symbol="FolderOpen"></i><span>读取存档</span><i data-symbol="ArrowRight"></i></button>
       <button id="guide"><i data-symbol="BookOpen"></i><span>游戏指南</span><i data-symbol="ArrowRight"></i></button>
       <button id="settings" aria-label="设置" aria-haspopup="dialog" aria-keyshortcuts="/ F1" title="设置 · 键盘概览、界面字体、画面与声音"><i data-symbol="Settings"></i><span>设置</span><kbd>/</kbd><i data-symbol="ArrowRight"></i></button>
     </nav>
-    <div class="foot"><i data-symbol="Monitor"></i>本地单机<span></span>非官方校园作品</div>
+    <div class="foot"><i data-symbol="Monitor"></i>v1.3<span></span>非官方校园作品</div>
+  </section>
+  <section class="paper" id="onlinePage" hidden aria-label="联机模式">
+    <div class="heading"><button class="back" aria-label="返回标题"><i data-symbol="ArrowLeft"></i></button><h2>联机漫游</h2><small>最多 6 人</small></div>
+    <form id="lobby" novalidate autocomplete="off">
+      <div class="roomTabs" role="group" aria-label="联机方式">
+        <button type="button" id="hostRoom" aria-pressed="true">创建房间</button>
+        <button type="button" id="joinRoom" aria-pressed="false">加入房间</button>
+      </div>
+      <label for="nickname">房间昵称</label>
+      <div class="entry"><input id="nickname" placeholder="输入昵称，最多 12 个字" maxlength="24" spellcheck="false"><i data-symbol="Feather"></i></div>
+      <div id="roomLooks" role="group" aria-label="联机形象">
+        <button type="button" data-look="male" aria-pressed="true"><img alt="">男生<i data-symbol="Check"></i></button>
+        <button type="button" data-look="female" aria-pressed="false"><img alt="">女生<i data-symbol="Check"></i></button>
+      </div>
+      <div id="roomStyle" role="group" aria-label="本次联机服装"></div>
+      <div id="roomInvite" hidden><label for="invitation">好友邀请</label>
+        <div class="entry"><input id="invitation" spellcheck="false" placeholder="粘贴完整邀请，或输入 10 位房间码"></div>
+      </div>
+      <div id="roomPath" hidden><label for="roomAddress">房间服务器</label>
+        <div class="entry"><input id="roomAddress" spellcheck="false" inputmode="url" placeholder="wss://… 或局域网地址"></div>
+      </div>
+      <label id="onMac" hidden><input type="checkbox" id="localHost" checked>在本机建房，邀请同一局域网的朋友</label>
+      <p id="roomInfo"></p>
+      <p id="roomProblem" role="alert" hidden></p>
+      <button class="main" id="roomGo" type="submit"><span>创建房间</span><i data-symbol="ArrowRight"></i></button>
+      <p class="transient">从北门出发，自由漫游与聊天。不会读写剧情进度。</p>
+    </form>
   </section>
   <section class="paper" id="createPage" hidden aria-label="创建新游戏">
     <div class="heading"><button class="back" aria-label="返回标题"><i data-symbol="ArrowLeft"></i></button>
@@ -58,11 +86,17 @@
         <div><dt>校园日志 · 地图</dt><dd>J　/　M</dd></div>
         <div><dt>校园手机 · 瞬移</dt><dd>N　/　X</dd></div>
         <div><dt>切换角色 · 交谈</dt><dd>C　/　L</dd></div>
+        <div><dt>造型室 · 改名</dt><dd>U</dd></div>
         <div><dt>暂停 · 返回</dt><dd>Esc</dd></div>
       </dl>
       <button id="guideKeys" class="main"><i data-symbol="Keyboard"></i>查看完整键盘概览<i data-symbol="ChevronRight"></i></button>
-      <h3>关于存档</h3>
-      <p>每次登记都会创建独立的本地档案。两位主角共用一份进度，姓名跟随你登记的那位。游戏定期自动保存，也可以在暂停菜单手动保存。</p>
+      <h3>联机漫游</h3>
+      <p>从主菜单创建或加入好友房，最多 6 人在室外校园自由活动。按 Enter 聊天、挥手、复制邀请或到朋友身边会合。联机不触发剧情，也不会写入单机档案。</p>
+      <p>Mac 应用可直接邀请同一局域网的朋友。异地联机需要大家都能连接的 WSS 房间服务器。</p>
+      <h3>切换材质</h3>
+      <p>在「设置 → 画面与声音」或游戏中的暂停菜单选择标准或高清材质。高清需要将 packs 目录和游戏放在一起。</p>
+      <h3>单机存档</h3>
+      <p>每次登记都会创建独立的本地档案。两位主角共用校园进度，各自保留姓名、造型和三套收藏。单机游玩时，按 U 或在暂停菜单打开造型室即可修改。游戏定期自动保存，也可以在暂停菜单手动保存。</p>
       <p id="storageTip"></p>
     </div>
   </section>

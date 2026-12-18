@@ -1,4 +1,4 @@
-import {namesFor} from './identity.js';
+import {castNames} from './identity.js';
 import * as T from 'three';
 import {plans,destinations} from './term-plan.js';
 import {origin} from './academy-kit.js';
@@ -42,7 +42,7 @@ function shadow(){
 export function companions(ctx){
   const {state,actor,peer,places,foot,ground,clear,campus,notify,sounds,save,warp,go,paused}=ctx;
   const pair=state.pair,term=state.term,y=term.year,shade=shadow();
-  const names=namesFor(state.profile);
+  const names=castNames(state);
   const name=()=>names[state.gender],other=()=>names[opposite(state.gender)];
   const lookup=n=>places.find(p=>p[0]===n)||destinations.teaching;
   const room=()=>state.academy?'academy':state.interior?.id||'world',inside=()=>room()!=='world';

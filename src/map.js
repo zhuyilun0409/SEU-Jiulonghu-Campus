@@ -6,6 +6,7 @@ import {compact} from './web-bridge.js';
 import {diningArea,diningPlaza,diningArcade} from './taobei-plan.js';
 import {rideSheet} from './ride-ui.js';
 import {autumnPlaces,drawAutumn} from './autumn-plan.js';
+import {drawStoneCourt,onStoneCourt} from './stone-court-plan.js';
 import {bridgePin,bridgeWalk} from './lake-bridge.js';
 import {peachPlaces,peachMatch,drawCourt,districtAt} from './taoyuan-plan.js';
 import {drawLab,lab,labFootprints} from './engineering.js';
@@ -100,7 +101,7 @@ function paint(){
  drawPond(c);
  drawOffice(c);
  drawCourt(c);
- drawAutumn(c,bridgeWalk);
+ drawAutumn(c,bridgeWalk);drawStoneCourt(c);
  return map;
 }
 
@@ -285,7 +286,7 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
        const d=Math.hypot(x-a,z-b);
        if(d<best-18 && d<78){best=d;name=poi.properties.name.split(' ·')[0]}
      }
-     name=courtDistrict(x,z)||districtAt(x,z)||name;
+     name=onStoneCourt(x,z)?'湖畔石坪':courtDistrict(x,z)||districtAt(x,z)||name;
      if($('area').textContent!==name)$('area').textContent=name;
      if(state.pin){
        const [label,u,v]=state.pin,d=Math.hypot(u-x,v-z),f=Math.min(1.6,154/Math.max(1,d));

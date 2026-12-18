@@ -5,8 +5,10 @@ import {sportTrees} from './peach-sport.js';
 import {fitTrailTrees} from './lake-trails.js';
 import {oldCrossing} from './lake-bridge.js';
 import {replacementMask,keepOtherTrees,clearedTrunk} from './shore-planting.js';
+import {landscapeGLSL} from './landscape-light.js';
 import * as T from 'three';
 import {lampGrid} from './night.js';
+import {storeLawn} from './lawn-profile.js';
 import {district} from './district.js';
 import {windGLSL} from './wind.js';
 import {sprayTexture} from './planting.js';
@@ -66,7 +68,7 @@ function shapeGrove(p,ids,materials,trunks,styles,reserved){
       r=Math.max(r,Math.hypot(p[j*3]-x,p[j*3+2]-z));
     }
     const tint=new T.Color().fromArray(styles[ids[start+10]].col.map(c=>c/255));
-    if(reserved?.[start]!==clearedTrunk&&top>base+2&&r>.8)trunks.push([x,base,z,top-base,r,tint]);
+    if(reserved?.[start]!==clearedTrunk&&top>base+2&&r>.8)trunks.push([x,base,z,top-base,r,tint,.67*Math.hypot(p[start*3]-x,p[start*3+2]-z)]);
     for(let j=0;j<stride;j++){
       const k=(start+j)*3,phase=x*.74+z*1.33+j*2.4;
       const shrink=j<10?.67:.604+.136*Math.cos(phase);
@@ -81,6 +83,7 @@ export function garden(scene,light,random){
   const streets=district(light);
   const cells=new Map(),lamps=[],posts=[],trunks=[];
   const lit=canvas(1024);
+  storeLawn(lit);
   const glow=new T.CanvasTexture(lit.canvas);
   light.lampMap={value:glow};
   light.crownMap={value:canopyTexture(random)};
@@ -99,7 +102,7 @@ export function garden(scene,light,random){
     lamps.push(x,y,z,bridge?.62:1);
     const radius=bridge?4:12;
     const grad=lit.createRadialGradient(0,0,0,0,0,radius);
-    grad.addColorStop(0,'white');grad.addColorStop(.44,'#666');grad.addColorStop(1,'black');
+    grad.addColorStop(0,'red');grad.addColorStop(.44,'#600');grad.addColorStop(1,'black');
     lit.save();
     lit.translate((x+820)*.98,(z+540)*.98);
     lit.globalCompositeOperation='lighter';
@@ -153,7 +156,16 @@ export function garden(scene,light,random){
             break;
           }
           if(v<.1||v>(big?26:plum?17:12))continue;
-          if(/^教学楼/.test(name)||kind==='public'&&!plum)continue;
+          if(/^教学楼/.test(name)){
+            // Keep the porch and its approach clear. Blossom trees and
+            // the court planting are separate geometry and stay in place.
+            if(Math.abs(u)<4.1&&v<11.5){
+              const shift=(u<0?-1:1)*8.83-u;
+              for(let j=i;j<i+39;j++){p[j*3]+=shift*f.axis.x;p[j*3+2]+=shift*f.axis.z}
+            }
+            continue;
+          }
+          if(kind==='public'&&!plum)continue;
           const alley=Math.abs(u)<(big?5:3.74);
           const bed=big&&Math.abs(u)<11&&v>20||plum&&Math.abs(u)<20&&v<12;
           if(!alley&&!bed)continue;
@@ -210,6 +222,7 @@ export function garden(scene,light,random){
         ${leavesGLSL}
         uniform float t,limit,day,wet,overcast,golden;uniform vec3 solar;
         ${windGLSL}
+        ${landscapeGLSL}
         void main(){
           vec3 p=anchor.xyz;
           float wind=gust(p.xz,t)+sin(p.x*.53+p.y+p.z*.38+t*3.1)*.57;
@@ -223,6 +236,7 @@ export function garden(scene,light,random){
           vec3 leafColor=seasonalLeaf(tint.rgb,groves(p.xz));
           if(season==4.)leafColor=mix(leafColor,vec3(.502,.569,.632),smoothstep(3.,12.,p.y)*snowPack*.53);
           vColor=leafColor*(.48+smoothstep(2.,10.,p.y)*.64)*mix(vec3(.082,.128,.21),vec3(.98,1.04,1.09),day)*(1.-wet*.28);
+          if(day<.999&&fade>.01)vColor+=gardenLux(p)*(tint.rgb+.027)*(.91*(1.-day));
           float intoLight=max(0.,dot(normalize(p-cameraPosition),solar));
           float height=smoothstep(1.1,8.4,p.y);
           float rim=pow(intoLight,5.)*smoothstep(.0,.13,solar.y)*(1.-overcast);
@@ -307,7 +321,7 @@ export function garden(scene,light,random){
       const limit=[0,88,120][quality]*scale;
       leaves.uniforms.limit.value=limit;
       for(const batch of batches)batch.visible=quality>0&&batch.geometry.boundingSphere.distanceToPoint(pos)<limit;
-      roadLights();
+      roadLights(pos,quality);
       glass.emissiveIntensity=(1-light.day.value)*2.25;
       halos.visible=light.day.value<1;
     };

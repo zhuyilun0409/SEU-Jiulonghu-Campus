@@ -88,7 +88,7 @@ export function outdoorAir(scene,light,rng){
       sun.target.position.addScaledVector(axis,Math.round(projected/grid)*grid-projected);
     }
     sun.position.copy(sun.target.position).addScaledVector(dir,160);
-    refreshLight(pos,dir,time,quality,rate);
+    refreshLight(pos,dir,time,quality,rate,e<-.115);
     sun.color.set(0xfff2de).lerp(amber,warm).lerp(sunrise,warm*dawn*.87).lerp(moon,1-d);
     sun.intensity=.43*(1-d)+smooth(e,-.012,.127)*(3.59+.97*warm);
     sun.shadow.intensity=1.-.39*skyCover;

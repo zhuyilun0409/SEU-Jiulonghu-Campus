@@ -13,7 +13,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 def characters():
     used = set()
-    for folder in ['src', 'hd/src', 'web/client']:
+    for folder in ['src', 'web/client']:
         for file in Path(folder).rglob('*'):
             if file.suffix in {'.js', '.mjs', '.html', '.css'}:
                 used.update(re.findall(r'[\u2e80-\u9fff\uf900-\ufaff\uff01-\uff60]', file.read_text('utf-8')))

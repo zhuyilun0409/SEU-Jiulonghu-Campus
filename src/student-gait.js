@@ -205,9 +205,10 @@ export function createGait(hips,spine,chest,neck,head,sides){
       // The elbow opens a little on the return stroke as the hand passes
       // the hip. Keep that clearance in chest space when banking into a turn.
       const arcAngle=lerp(arm.rotation.x,(-.11+.028*jog+pump*swing)*scale,move);
-      const spread=1.06+.035*jog-.036*Math.cos(3.5*(arcAngle+.55));
+      const spread=1.23-.054*jog-.029*Math.cos(3.5*(arcAngle+.55));
       arm.rotation.set(arcAngle,0,lerp(arm.rotation.z,-d*spread,move));
       elbow.rotation.y=lerp(elbow.rotation.y,d*(.322+.955*jog+.036*sprint+(.119+.11*jog)*swing),move);
+      elbow.rotation.z=lerp(elbow.rotation.z,-d*(.071+.04*jog),move);
       hand.rotation.set(.026,d*.035,-d*(.08+.092*jog*move));
     }
     return phase*tau;

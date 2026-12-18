@@ -42,6 +42,11 @@ for(const face of Object.keys(typefaces)){
   assert.deepEqual(b.values,{typeface:face,sound:false,quality:0,frameLimit:0});
 }
 assert.equal(memory.size,2);assert.equal(memory.get('library.student.1'),'do not change');
+await a.change({textures:1});const full=config();await full.ready;
+assert.equal(full.values.textures,1);
+assert.deepEqual(cleanOptions({textures:2}),{});
+await full.change({textures:0});const plain=config();await plain.ready;
+assert.equal(plain.values.textures,0);
 const broken=deviceOptions('bad',{get localStorage(){throw Error('disabled')}});
 await broken.ready;await broken.change({sound:false});
 assert(broken.failed);assert.equal(broken.values.sound,false);

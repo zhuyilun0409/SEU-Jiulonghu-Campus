@@ -110,14 +110,15 @@ export function architecture(scene,light,glass,wallMaterial,shine){
     const text=name.split(' ·')[0];
     const dorm=cat===5;
     const [paint,edge]=finishes[text[0]]||[cat===3?0x263e4b:0x19453f,0x977b52];
-    const size=feature?1.01:dorm?.67:.76;
+    const peach=dorm&&/^桃园[1-8][A-D]$/.test(name)&&!/^桃园8[BD]$/.test(name);
+    const size=peach?.765:feature?1.01:dorm?.67:.76;
     const length=size*Math.min(6.4,Math.max(3.8,text.length*.69));
     const center=y+h*.5;
     s(0,center,.065,width+.09,h+.075,.195,edge);
     s(0,y-.074,.108,width+.14,.078,.27,black);
     s(0,y+h+.072,.036,width+.28,.081,.322,ivory);
     // The projecting canopy here hides the wall from a pedestrian's eye level.
-    const offset=feature?2.33:0,mid=feature?4.95:center;
+    const offset=peach?.368:feature?2.33:0,mid=peach?3.454:feature?4.95:center;
     if(feature)for(const side of [-1,1]){
       s(side*length*.382,4.56,2.34,.085,.36,.18,edge);
       s(side*length*.382,4.74,1.29,.085,.09,2.28,edge);
@@ -133,7 +134,7 @@ export function architecture(scene,light,glass,wallMaterial,shine){
     const count=Math.max(4,Math.round(width/1.8));
     for(let i=0;i<count;i++)lit(width*((i+.5)/count-.5),y-.068,-.44,.59,.045,.117,0xffffff);
     for(let i=0;i<12;i++)d(0,y-.033,-.19-.154*i,width-.54,.052,.067,0x896144);
-    if(!feature){
+    if(!feature&&!peach){
       const front=dorm?-1.35:-2.02;
       doorway(frame,.20,y-.23,front,5.54);
       if(/^教学楼[1-8]$/.test(name))entranceDetails(d,lit,front,y);

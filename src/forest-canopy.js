@@ -1,3 +1,4 @@
+import {campusPoint,aisleTrees} from './library-plan.js';
 import {leavesGLSL} from './season.js';
 import * as T from 'three';
 import {phone} from './web-bridge.js';
@@ -36,7 +37,18 @@ const vertex=`
     vec3 p=centre+surf*scale*mix(.68,1.,detail);
     p.x+=sin(.47*centre.x+.14*centre.z-1.63*t)*(.091+.051*wet)*(1.-detail);
     coord=position.xy*.246+.25+vec2(mod(shape.x,2.),floor(shape.x*.5))*.5;
-    mistRange=d;ray=n;pigment=seasonalLeaf(tint,groves(centre.xz));
+    mistRange=d;ray=n;
+    // Match the near ginkgo meshes through the spring/summer LOD transition.
+    // The original mixed-season palette and the autumn view stay golden.
+    float species=groves(centre.xz);
+    pigment=seasonalLeaf(tint,species);
+    if(shape.w>0.){
+      float tone=clamp(tint.g*3.4,0.,1.);
+      if(season==1.)pigment=mix(vec3(.058,.141,.023),vec3(.155,.281,.038),tone);
+      if(season==2.)pigment=mix(vec3(.024,.079,.018),vec3(.059,.167,.033),tone);
+      if(season==3.)pigment=tint;
+      if(season==4.)nearFade*=.37;
+    }
     if(snowPack>0.)pigment=mix(pigment,vec3(.507,.561,.647),snowPack*smoothstep(-.27,.67,axis.y)*.78);
     if(nearFade<.001)gl_Position=vec4(0.,0.,2.,1.);
     else gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
@@ -76,20 +88,14 @@ export async function outerCrowns(scene,light,planting){
   const loader=new T.TextureLoader();
   const map=await (phone?phone.texture(loader,atlas):loader.loadAsync(atlas));
   map.name='远林 · 叶团透光与枝叶深度';map.flipY=false;
-  const geometry=new T.InstancedBufferGeometry(),vertices=[],index=[];
-  const grid=4;
-  for(let y=0;y<=grid;y++)for(let x=0;x<=grid;x++){
-    const i=vertices.length/3,u=x*2/grid-1,v=y*2/grid-1;
-    vertices.push(u,v,Math.sqrt(Math.max(0,.88-u*u-v*v)));
-    if(x&&y)index.push(i-grid-2,i-grid-1,i,i-grid-2,i,i-1);
-  }
-  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  geometry.setIndex(index);
   const cells=new Map(),tones=[0x4c713e,0x416441,0x425e36,0x638243,0x689143,0x698844,0x395d35,0x51743a,0x496834];
   const autumn=[0xb99739,0xe3ad36,0xd57721,0xdcc244,0xc59c21,0xeeb92f];
   const hill=new T.Color(),areas=[];
   let seed=970376,number=0;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  // Promenade trees have their own solid branches. Add distant crowns
+  // after the survey meshes so other tree species keep their seeded layout.
+  for(const [u,v,h,w] of aisleTrees)planting.trunks.push([...campusPoint(u,.101,v),h,w*.383]);
   for(const [x,y,z,h,r,,,cover=0] of planting.trunks){
     if(h<2||r<.78||!Number.isFinite(h+r))continue;
     const tileX=Math.floor(x/64)*64+32,tileZ=Math.floor(z/64)*64+32;
@@ -112,15 +118,42 @@ export async function outerCrowns(scene,light,planting){
   }
   planting.trunks.length=0;
   for(const {x,z,data} of cells.values())areas.push({x,z,buffer:new Float32Array(data)});
-  const stream=new T.InstancedInterleavedBuffer(new Float32Array(number*11),11,1).setUsage(T.DynamicDrawUsage);
-  for(const [attr,n,k] of [['anchor',4,0],['shape',4,4],['tint',3,8]])
-    geometry.setAttribute(attr,new T.InterleavedBufferAttribute(stream,n,k));
   const falloff={value:0},material=new T.ShaderMaterial({
     uniforms:{...light,twigs:{value:map},haze:{value:scene.fog.color},falloff},
     vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide
   });
-  const mesh=new T.Mesh(geometry,material);
-  mesh.name='校园 · 远林冠层';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
+  // Preserve the full relief close to the player. At street-block distances the
+  // atlas supplies the silhouette, so the shell needs only eight triangles.
+  // Use the same shader, tint and seeded anchors for both distance ranges.
+  function batch(grid){
+    const geometry=new T.InstancedBufferGeometry(),vertices=[],index=[];
+    for(let y=0;y<=grid;y++)for(let x=0;x<=grid;x++){
+      const i=vertices.length/3,u=x*2/grid-1,v=y*2/grid-1;
+      vertices.push(u,v,Math.sqrt(Math.max(0,.88-u*u-v*v)));
+      if(x&&y)index.push(i-grid-2,i-grid-1,i,i-grid-2,i,i-1);
+    }
+    geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    geometry.setIndex(index);
+    const stream=new T.InstancedInterleavedBuffer(new Float32Array(number*11),11,1).setUsage(T.DynamicDrawUsage);
+    for(const [attr,n,k] of [['anchor',4,0],['shape',4,4],['tint',3,8]])
+      geometry.setAttribute(attr,new T.InterleavedBufferAttribute(stream,n,k));
+    const mesh=new T.Mesh(geometry,material);
+    mesh.name=grid===4?'校园 · 远林冠层':'校园 · 远林冠层远景';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
+    let end=0;
+    return {
+      add(buffer){stream.array.set(buffer,end);end+=buffer.length},
+      flush(){
+        mesh.visible=end>0;
+        geometry.instanceCount=end/11;
+        if(end){
+          stream.clearUpdateRanges();stream.addUpdateRange(0,end);stream.needsUpdate=true;
+          end=0;
+        }
+        return geometry.instanceCount;
+      }
+    };
+  }
+  const close=batch(4),far=batch(2);
   const last=new T.Vector3(Infinity,0,0);
   const stats=scene.userData.foliage={number,visible:0};
   let previous=-1;
@@ -131,14 +164,12 @@ export async function outerCrowns(scene,light,planting){
     lastScale=scale;
     previous=quality;last.copy(pos);
     const d=[208,451,640][quality]*scale+Math.min(161,Math.max(0,pos.y-17)*1.12);
-    let n=0;
+    const radius=quality===2?262:quality?215:161;
     for(const {x,z,buffer} of areas){
-      if((x-pos.x)**2+(z-pos.z)**2>d*d)continue;
-      stream.array.set(buffer,n);n+=buffer.length;
+      const dist=(x-pos.x)**2+(z-pos.z)**2;
+      if(dist>d*d)continue;
+      (dist<radius*radius?close:far).add(buffer);
     }
-    mesh.visible=n>0;
-    stats.visible=geometry.instanceCount=n/11;
-    if(!n)return;
-    stream.clearUpdateRanges();stream.addUpdateRange(0,n);stream.needsUpdate=true;
+    stats.far=far.flush();stats.visible=stats.far+close.flush();
   };
 }

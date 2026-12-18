@@ -274,3 +274,6 @@ p{font-size:14px;line-height:1.65;color:var(--muted)}
   .key,.key.wide{gap:6px;padding:0 8px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+.choiceList:has([data-help="textures"]){gap:clamp(16px,2.7vh,28px)}
+.choiceList:has([data-help="textures"]) .choices{margin:8px 0 5px}
+[data-help="textures"].warn{color:#a54e21}

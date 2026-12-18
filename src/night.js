@@ -1,3 +1,5 @@
+import {foodOrigin,foodSpace} from './food-space.js';
+import {landscapeGLSL,landscapeGrid} from './landscape-light.js';
 import * as T from 'three';
 
 // Baked positions, live photometry. Each 8 m cell holds up to four nearby
@@ -5,7 +7,7 @@ import * as T from 'three';
 export function lampGrid(light,lamps,scene){
   outdoorLight.set(scene,light);
   const n=256,size=8,count=4;
-  const cells=new Map(),pixels=new Float32Array(n*n*4*count);
+  const cells=new Map(),pixels=new Float32Array(n*n*4*count*3);
   for(let i=0;i<lamps.length;i+=4){
     const x=lamps[i],y=lamps[i+1],z=lamps[i+2],w=lamps[i+3];
     const u=Math.floor((x+872)/size),v=Math.floor((z+880)/size);
@@ -23,7 +25,9 @@ export function lampGrid(light,lamps,scene){
     entries.sort((a,b)=>a[0]-b[0]);
     entries.slice(0,count).forEach((row,i)=>pixels.set(row.slice(1),4*(key*count+i)));
   }
-  const grid=new T.DataTexture(pixels,n*count,n,T.RGBAFormat,T.FloatType);
+  const accents=landscapeGrid(light,pixels);
+  scene.userData.accents=accents;
+  const grid=new T.DataTexture(pixels,n*count,n*3,T.RGBAFormat,T.FloatType);
   grid.needsUpdate=true;
   Object.defineProperty(light,'emitters',{value:new Float32Array(lamps),configurable:true});
   light.lampGrid={value:grid};
@@ -32,10 +36,10 @@ export function lampGrid(light,lamps,scene){
 // The high-frequency break-up on the pavement is fixed to the receiving
 // surface. A separate, view-dependent lobe traces the bulb on damp stone.
 export const nightGLSL=`
-  uniform sampler2D lampGrid;
+  ${landscapeGLSL}
   uniform float afterHours;
   vec3 pools(vec3 p,vec3 face,vec3 base,float kind,float eye){
-    vec3 result=vec3(0.);
+    vec3 result=gardenLux(p)*(base+.031);
     ivec2 cell=ivec2(floor((p.xz+vec2(872.,880.))*.125));
     vec3 v=normalize(cameraPosition-p);
     for(int i=0;i<4;i++){
@@ -79,6 +83,29 @@ export const nightGLSL=`
     float late=smoothstep(.12,.91,afterHours);
     bool stacks=abs(p.x)<104.&&abs(p.z)<58.;
     bool entry=uv.y>1023.&&p.y<14.;
+    // Stable occupancy in adjacent bays; avoid changing the pattern when the
+    // camera turns. Deeper rows of lamps follow the measured reading floors.
+    if(stacks&&abs(p.z)>.45&&p.y<23.87&&abs(face.y)<.5){
+      vec2 grid=mat2(.998016,.062958,-.062958,.998016)*p.xz;
+      if(abs(grid.y)>44.2&&abs(grid.x)<57.3&&p.y>4.69&&abs(grid.y)<47.43){
+        vec2 floorId=vec2(floor(grid.x/7.28),floor((p.y-4.78)/3.978));
+        float y=fract((p.y-4.78)/3.978);
+        float u=fract((grid.x+.09)/7.28);
+        float occ=hash2(floorId+24.8);
+        float nightUse=smoothstep(.12+.654*late,.25+.654*late,occ);
+        float hue=hash2(floorId+16.5);
+        vec3 lightCol=mix(vec3(1.,.763,.493),vec3(.672,.858,1.),hue);
+        float litCeiling=1.-smoothstep(.026,.054,abs(y-.805-v.y*.091));
+        float trace=1.-smoothstep(.016,.031,abs(y-.73-v.y*.33));
+        float frame=1.-smoothstep(.006,.013,abs(fract(u*4.3)-.48));
+        float ledge=1.-smoothstep(.02,.046,min(y,1.-y));
+        float desk=1.-smoothstep(.168,.224,y+.062*hash2(floor(vec2(grid.x*5.,p.y*.08))));
+        float intensity=.161+.101*y+.086*occ+.61*litCeiling+.19*trace;
+        intensity*=1.-.76*max(max(frame,ledge),desk);
+        vec3 base=vec3(.011,.022,.046)*(.86+.26*y);
+        return base+lightCol*(.083+.917*nightUse)*intensity*(.862+.22*hue);
+      }
+    }
     float busy=entry?1.:stacks?.87:.59;
     float lightOn=smoothstep(.978-busy+late*.42,1.09-busy+late*.42,seed);
     if(entry)lightOn=.85;
@@ -118,6 +145,11 @@ export const nightGLSL=`
     glow*=1.-fade*clamp(curtain+.69*silhouette+.67*dividerMask,0.,.85);
     glow*=shade*(1.-.36*line*fade);
     vec3 result=bulb*(.36+.44*row+.25*pane)*glow*lightOn;
+    if(!entry&&p.y>2.5){
+      vec3 washPanel=mix(vec3(1.,.91,.765),vec3(.68,.854,1.),temp);
+      float second=1.-smoothstep(.015,.038,abs(back.y-.748-slope.y*.11));
+      result+=washPanel*(.12*ceiling+.178*second+.043)*lightOn*shade*edge;
+    }
     return result+mix(vec3(.006,.013,.031),bulb*.058,.42*temp);
   }
 
@@ -127,6 +159,26 @@ export const nightGLSL=`
     vec3 gold=vec3(1.,.586,.246),pearl=vec3(1.,.798,.548);
     vec3 lit=vec3(0.);
     float stone=clamp(.32+dot(base,vec3(.23,.56,.21)),.35,1.);
+    if(wp.x>592.&&wp.x<650.&&wp.z< -224.&&wp.z> -318.){
+      vec2 q=${foodSpace}*(wp.xz-${foodOrigin});
+      float u=q.x,v=q.y;
+      float sill=exp(-.54*abs(y-4.83));
+      float stairX=abs(v-2.43);
+      float stairY=.168+2.3735*(clamp((9.24-u)/4.438,0.,1.)+clamp((3.122-u)/4.438,0.,1.));
+      if(u> -9.8&&u<12.&&stairX<4.&&abs(y-stairY)<2.42){
+       float stepWash=exp(-abs(stairX-1.93)*1.48)*(.7+.3*cos((u-1.12)*2.024));
+       float falloff=(1.-smoothstep(1.95,4.,stairX))*smoothstep(-9.8,-7.,u)*(1.-smoothstep(9.2,12.,u));
+       lit+=gold*(.046+.39*stepWash)*exp(-abs(y-stairY)*1.27)*falloff;
+      }
+      if(v<4.8&&v> -5.1&&abs(u)<24.){
+       float entrance=(1.-smoothstep(13.8,16.7,abs(u)))*(1.-smoothstep(1.65,4.8,v));
+       float flood=exp(-.29*abs(v+1.9))*exp(-.09*abs(y-2.3));
+       lit+=pearl*entrance*(flood*(y<4.84?.29:.032)+sill*.27);
+       if(v>-.38&&v<.61&&y>4.9)lit+=pearl*entrance*(.057+.17*exp(-abs(y-6.13)*.62))*(.69+.31*cos(u*3.35));
+       if(abs(u+27.)<5.)lit+=gold*.24*exp(-abs(y-3.33)*.28);
+      }
+      if(y<1.&&v>2.&&v<19.)lit+=pearl*(.025+.08*exp(-.14*abs(v-5.)))*(.62+.38*cos(u*.73))*smoothstep(2.,4.6,v)*(1.-smoothstep(14.,19.,v))*(1.-smoothstep(19.,25.,abs(u)));
+    }
     if(x<69.&&z>45.&&z<80.5){
       float h=max(0.,y-.9);
       float col=abs(mod(x,7.28)-3.64);

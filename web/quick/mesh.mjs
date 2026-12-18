@@ -6,6 +6,7 @@ import {groups,materials} from '../../assets/campus.json';
 import {office} from '../../src/office-plan.js';
 import {galleryFootprint} from '../../src/east-bank.js';
 import {axisScene,adjustAxis} from './court.mjs';
+import {cutCove} from '../../src/cove-line.js';
 import {marks} from '../../src/calligraphy.js';
 
 const {bridgeWalk,inlayWidth,faces}=__QUICK__;
@@ -44,12 +45,26 @@ export async function buildMap(engine,terrain,exposure,progress){
    const bridge=name==='桥面'||name.includes('跨水桥梁');
    if(bridge||name.includes('正门金匾'))index=clean(index,ids,raw,origin,scale,bridge);
    const altered=adjustAxis(name,raw,ids,index,materials,origin,scale);
-   const tint=new Uint8Array(count*4);
+   let tint=new Uint8Array(count*4);
    const lake=name.includes(' | 水面');
    for(let i=0;i<count;i++){
      const p=palette[ids[i]],access=light[sky+i]/255,q=.58+.42*Math.sqrt(access);
      tint[4*i]=p[0]*q;tint[4*i+1]=p[1]*q;tint[4*i+2]=p[2]*q;
      tint[4*i+3]=lake?1:category===1&&p[3]===3?2:p[3];
+   }
+   if(name==='校园绿地 | 岸线'||name==='九龙湖 · 月牙湾 | 水面'){
+     // Reuse the same edge as the full game without a second download.
+     const next=cutCove(lake,altered.index,altered.xyz,ids,
+       new Uint8Array(light.subarray(sky,sky+count)),new Uint8Array(count*3),new Uint8Array(count));
+     const colors=new Uint8Array(next.ids.length*4);
+     colors.set(tint);
+     for(let i=count;i<next.ids.length;i++){
+       const slope=next.surface[i]===23,h=next.p[i*3+1];
+       const rgb=slope?(h<-.33?[80,69,55]:[78,104,49]):palette[next.ids[i]];
+       const q=.58+.42*Math.sqrt(next.sky[i]/255);
+       colors.set([q*rgb[0],q*rgb[1],q*rgb[2],lake?1:slope?0:rgb[3]],i*4);
+     }
+     altered.xyz=next.p;altered.index=next.indices;tint=colors;
    }
    const center=origin.map((v,i)=>v+32768*scale[i]);
    engine.add(altered?.xyz||raw,tint,altered?.index||index,altered?[0,0,0]:origin,altered?[1,1,1]:scale,center,32768*Math.hypot(...scale)+(altered?92:0),

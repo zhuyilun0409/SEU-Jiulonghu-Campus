@@ -1,3 +1,5 @@
+import {besideTree} from './library-plan.js';
+import {roadLamps} from './road-lamps.js';
 import {compact,lightMode} from './web-bridge.js';
 import {onCrossing} from './lake-bridge.js';
 import {onTrail} from './lake-trails.js';
@@ -63,7 +65,7 @@ export function district(light){
           let px,pz,clear=false;
           for(const offset of [6.45,7.45,8.45,9.45,10.45,11.45,4.37,5.38]){
             px=u+side*dz*offset;pz=v-side*dx*offset;
-            if(![0,.41,-.41].some(r=>roadTest({x:px+r*dz,z:pz-r*dx}))){
+            if(!besideTree(px,pz)&&![0,.41,-.41].some(r=>roadTest({x:px+r*dz,z:pz-r*dx}))){
               clear=true;break;
             }
           }
@@ -85,33 +87,7 @@ export function district(light){
         next-=len;
       }
     }
-    const metal=new T.MeshStandardMaterial({color:0x344754,metalness:.28});
-    const bulb=new T.MeshStandardMaterial({color:0xffefc8,emissive:0xffd383});
-    const trim=new T.MeshStandardMaterial({color:0xb78549,metalness:.46,roughness:.38});
-    const transform=new T.Object3D();
-    for(const [geometry,material,local,height] of [
-      [new T.CylinderGeometry(.065,.114,6.8,10),metal,0,3.4],
-      [new T.CylinderGeometry(.149,.188,.78,10),metal,0,.39],
-      [new T.CylinderGeometry(.202,.227,.132,12),metal,0,.066],
-      [new T.CylinderGeometry(.125,.164,.109,10),trim,0,.814],
-      [new T.CylinderGeometry(.099,.099,.061,10),trim,0,5.99],
-      [new T.CylinderGeometry(.126,.126,.094,10),metal,0,6.803],
-      [new T.BoxGeometry(1.63,.128,.23),metal,.72,6.8],
-      [new T.BoxGeometry(1.02,.137,.118).rotateZ(.714),metal,.388,6.431],
-      [new T.BoxGeometry(.986,.089,.357),metal,1.147,6.735],
-      [new T.BoxGeometry(.926,.037,.331),trim,1.147,6.683],
-      [new T.BoxGeometry(.804,.047,.284),bulb,1.147,6.64]
-    ]){
-      const mesh=new T.InstancedMesh(geometry,material,poles.length);
-      mesh.name='校园道路 · 路灯';
-      poles.forEach(({x,y,z,angle},i)=>{
-        transform.position.set(x+local*Math.cos(angle),y+height,z+local*Math.sin(angle));
-        transform.rotation.y=-angle;transform.updateMatrix();
-        mesh.setMatrixAt(i,transform.matrix);
-      });
-      mesh.castShadow=material!==bulb;scene.add(mesh);
-    }
-    return ()=>{bulb.emissiveIntensity=(1-light.day.value)*2.8};
+    return roadLamps(scene,light,poles);
   }
   return {shade,shine,finish};
 }

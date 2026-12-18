@@ -1,15 +1,19 @@
+import {stoneCourtMesh,courtCenter} from '../../src/stone-court-plan.js';
 import {ShapeUtils} from 'three/src/extras/ShapeUtils.js';
 import {Vector2} from 'three/src/math/Vector2.js';
 import {wings,arcadePosts,arcadeU,arcadeV,treeWells,oval,officeTrees} from '../../src/office-plan.js';
 import {sprays} from '../../src/fountain-plan.js';
-import {inlay,signV,frameV,campusPoint,reshapeCourt,terraces} from '../../src/library-plan.js';
+import {inlay,signV,frameV,campusPoint,reshapeCourt,terraces,promenade,aisleTrees} from '../../src/library-plan.js';
+import {replacementMask,keepOtherTrees,clearedTrunk} from '../../src/shore-planting.js';
 import {gardenPath,promenadeRows,adjustPond,pondTrees} from '../../src/east-bank.js';
 import {pavilionPaths,restorePavilion} from '../../src/pavilion-lawn.js';
 
 // A handful of terrain groups have geometry changes. Decode only those and
 // keep the original download, shader and 16-bit triangle index path.
 export function adjustAxis(name,raw,ids,index,materials,origin,scale){
- if(name!=='图书馆 · 南广场与横向绿篱'&&name!=='步道与自行车道'&&
+ const west=name.startsWith('林带 ')&&origin[0]<-58&&origin[2]<127&&
+    origin[0]+scale[0]*65535>-370&&origin[2]+scale[2]*65535>-323;
+ if(!west&&name!=='图书馆 · 南广场与横向绿篱'&&name!=='步道与自行车道'&&
     name!=='至善亭 · 林荫中轴'&&name!=='至善亭 · 花岗岩台基与踏步'&&
     name!=='楼前铺地'&&!name.endsWith(' | 水面')&&name!=='校园绿地 | 岸线'&&
     name!=='林带 05 · 05'&&name!=='林带 06 · 05'&&name!=='林带 04 · 02')return;
@@ -19,6 +23,12 @@ export function adjustAxis(name,raw,ids,index,materials,origin,scale){
  index=adjustPond(name,xyz,index);
  if(name==='林带 04 · 02')officeTrees(xyz,ids,materials);
  else if(name.startsWith('林带 '))pondTrees(xyz,ids,materials);
+ if(west){
+   // The quick renderer has no separate near tree meshes. Keep ginkgo
+   // trunks, but release those now occupying an inlet or an open glade.
+   const mask=replacementMask(xyz,ids,materials);
+   if(mask)index=keepOtherTrees(index,mask.map(m=>m===clearedTrunk?1:0));
+ }
  if(name==='步道与自行车道')index=pavilionPaths(xyz,index);
  index=restorePavilion(name,xyz,ids,materials,index);
  return {xyz,index};
@@ -27,6 +37,10 @@ export function adjustAxis(name,raw,ids,index,materials,origin,scale){
 // Compact WebGL 1 rendition. All static paving, landscape and the water arcs
 // fit in a handful of 16-bit batches, with no new requests or texture loads.
 export function axisScene(engine,faces){
+ const court=stoneCourtMesh(),tints=new Uint8Array(court.kind.length*4);
+ const stoneTones=[[204,199,186],[183,181,168],[139,137,127],[203,195,182],[185,161,143],[132,130,119],[185,177,169],[102,132,65]];
+ for(let i=0;i<court.kind.length;i++)tints.set(stoneTones[court.kind[i]],i*4);
+ engine.add(court.p,tints,court.indices,[0,0,0],[1,1,1],[courtCenter[0],1,courtCenter[1]],46,0);
  const stone=[202,201,194,0],gold=[189,146,93,0],green=[84,127,55,3],red=[195,16,43,0];
  const p=[],t=[],indices=[];
  function vertex(x,y,z,tone){
@@ -90,6 +104,23 @@ export function axisScene(engine,faces){
    }
  }
  draw(117,92,461);
+ rect(promenade.u,promenade.h,promenade.v,promenade.w,promenade.d,[186,180,169,0]);
+ for(let i=0;i<9;i++)rect(-135.13-i*10.27,.183,130.98,9.34,10.61,[117,106,98,0]);
+ for(const [u,w] of [[-104.11,21.93],[-122.22,10.24]])rect(u,.183,131.46,w-.57,10.64,[128,119,114,0]);
+ for(const [x,z,h,w] of aisleTrees){
+   block(x,.14,z,.25,h*.52,.25,[89,67,52,0]);
+   const points=[],leaf=[64,103+Math.round(14*Math.cos(6.7*x)),51,3];
+   const low=vertex(x,h*.37,z,leaf),high=vertex(x,h,z,leaf);
+   for(let i=0;i<8;i++){
+     const a=i*Math.PI/4+.53*x;
+     points.push(vertex(x+Math.sin(a)*w*.46,h*(.57+.027*(i%3)),z+Math.cos(a)*w*.46,leaf));
+   }
+   for(let i=0;i<8;i++){
+     const a=points[i],b=points[(i+1)%8];
+     indices.push(low,b,a,high,a,b);
+   }
+ }
+ draw(132,76,453,-157.64);
  block(0,.13,signV,7.3,.67,.77,red);
  for(const [tone,contour] of faces){
    const points=contour.map(([x,y])=>new Vector2(x,y));

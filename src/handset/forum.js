@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {plans} from '../term-plan.js';
 import {clean,weekDay,time,minute} from './model.js';
-import {namesFor} from '../identity.js';
+import {castNames} from '../identity.js';
 import {tag,title,act,panel,line,hint,btn,icon,chat,when} from './ui.js';
 
 const threads=[
@@ -36,7 +36,7 @@ function sketchbook(){
   return {group,mark};
 }
 export function bulletinBoard(ctx,ui){
-  const names=namesFor(ctx.state.profile);
+  const names=castNames(ctx.state);
   const {state,save,foot,warp,notify,sounds}=ctx,p=state.handset;
   let prop;
   function frame(t){

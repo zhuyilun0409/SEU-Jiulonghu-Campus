@@ -1,6 +1,6 @@
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
-import {axis,benchU,benchV,terraces,campusPoint,westTrees,inlay} from './library-plan.js';
+import {axis,benchU,benchV,terraces,campusPoint,aisleTrees,inlay} from './library-plan.js';
 import {bayWalk} from './bay-walk.js';
 import {courtStone} from './court-stone.js';
 import {lawnSigns} from './lawn-sign.js';
@@ -22,10 +22,7 @@ export function plantCourt(bed,tree){
   }
   for(const x of planters)bed(x,144.32,(Math.abs(x)>74?.14:.39)+.446,1.64,1.63,.906,0x416529);
   // Leave the transverse paths and the bridge mouths clear.
-  for(const [i,x] of westTrees.entries()){
-    tree(x,126.33,8.5+Math.sin(11*i)*.95,8.76);
-    tree(x-.35,137.86,5.31+Math.cos(17*i)*.71,5.96);
-  }
+  for(const row of aisleTrees)tree(...row);
 }
 
 export function librarySquare(scene,world,light,planting,seats){

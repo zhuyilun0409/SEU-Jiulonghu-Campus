@@ -1,5 +1,7 @@
 import {leavesGLSL} from './season.js';
+import {landscapeGLSL} from './landscape-light.js';
 import * as T from 'three';
+import {swardGLSL,clearWetRoots} from './lawn-profile.js';
 
 // One travelling front shared by stems, canopy silhouettes, leaf sprays and shadows.
 export const windGLSL=`
@@ -47,6 +49,7 @@ export function canopyDepth(light,instanced){
 export function meadow(scene,light,bytes,random){
   const size=4096;
   if(bytes.byteLength!==size*size)throw Error('草地数据与模型不匹配');
+  clearWetRoots(bytes);
   const heights=new T.DataTexture(bytes,size,size,T.RedFormat,T.UnsignedByteType);
   heights.needsUpdate=true;
   const geom=new T.InstancedBufferGeometry();
@@ -78,21 +81,24 @@ export function meadow(scene,light,bytes,random){
     seeds[i*4+2]=random();
     seeds[i*4+3]=random();
   }
-  geom.setAttribute('seed',new T.InstancedBufferAttribute(seeds,4));
+  const roots=new T.InstancedBufferAttribute(new Float32Array(seeds.length),4).setUsage(T.DynamicDrawUsage);
+  geom.setAttribute('seed',roots);
   const radius={value:16},origin={value:new T.Vector3()};
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   mat.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{t:light.t,wet:light.wet,heights:{value:heights},radius,origin,season:light.season,snowPack:light.snowPack});
+    Object.assign(shader.uniforms,{t:light.t,wet:light.wet,day:light.day,lampGrid:light.lampGrid,lampMap:light.lampMap,heights:{value:heights},radius,origin,season:light.season,snowPack:light.snowPack});
     shader.vertexShader=`
+      varying vec3 patchPos;
       attribute vec4 seed;
-      uniform sampler2D heights;
+      uniform sampler2D heights,lampMap;
+      ${swardGLSL}
       uniform float radius,t,wet;
       ${leavesGLSL}
       uniform vec3 origin;
       ${windGLSL}
     `+shader.vertexShader.replace('#include <begin_vertex>',`
       // Wrap at the faded edge so roots stay fixed as the camera moves.
-      float wider=float(gl_InstanceID%2);
+      float wider=step(1.5,seed.w);float growth=seed.w-2.*wider;
       float span=radius*mix(.49,1.,wider);
       vec2 offset=mod(seed.xy*span*2.-origin.xz+span,span*2.)-span;
       vec2 base=origin.xz+offset;
@@ -115,28 +121,57 @@ export function meadow(scene,light,bytes,random){
       float a=seed.z*6.283;
       float wave=gust(base,t);
       float patchHeight=.83+.13*sin(base.x*2.4+sin(base.y*3.1))+.07*cos(base.y*.95);
-      vec3 transformed=position*(.62+seed.w*.68+wider*.19)*fade*patchHeight;
+      vec3 transformed=position*(.62+growth*.68+wider*.19)*fade*patchHeight;
       transformed.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*transformed.xz;
       float tip=position.y*6.8;
       float sway=wave*.72+.25+.18*sin(a+t*4.5);
       transformed.xz+=vec2(.082,.044)*tip*tip*sway*(1.+wet*.6)*fade;
       transformed.y*=(1.-.135*abs(sway))*(1.-snowPack*.55);
       transformed+=vec3(base.x,(h-1.)*.01-.009,base.y);
+      patchPos=transformed;
       vColor.rgb*=(.76+.38*seed.z+.13*wave)*(.91+.09*tip);
       vColor.rgb*=mix(vec3(1.39,1.05,.81),vec3(.74,.99,.93),smoothstep(.65,.96,patchHeight));
+      if(crossing.y>157.&&length((crossing-vec2(-2.5,153.))/vec2(254.,229.))<.978){
+        vColor.rgb*=turfTint(dryness(crossing)+.057*(patchHeight-.87));
+      }
       vColor.rgb=seasonalGrass(vColor.rgb);
       vColor.rgb=mix(vColor.rgb,vec3(.59,.635,.672),snowPack*smoothstep(.04,.78,tip)*.92);
     `);
-    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',
+    shader.fragmentShader='uniform float day;varying vec3 patchPos;\n'+landscapeGLSL+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+      #include <emissivemap_fragment>
+      totalEmissiveRadiance+=accentLight(patchPos,diffuseColor.rgb,day);
+    `).replace('#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\nnormal*=faceDirection;');
   };
   const grass=new T.Mesh(geom,mat);
+  grass.userData.mirrorSkip=true;
   grass.frustumCulled=false;grass.receiveShadow=true;grass.name='草坪 · 风动草叶';
   scene.add(grass);
+  let lastX=Infinity,lastZ=Infinity,lastQuality=-1;
   return (pos,quality)=>{
     radius.value=[9,16,20][quality];
     origin.value.copy(pos);
-    geom.instanceCount=[2540,13312,count][quality];
-    grass.visible=pos.y<10;
+    if(pos.y>=10){grass.visible=false;return}
+    // The GPU still wraps the tufts and animates wind at full cadence.
+    // Avoid submitting clusters that are guaranteed to be under paving.
+    if(lastQuality!==quality||(pos.x-lastX)**2+(pos.z-lastZ)**2>1.44){
+      lastQuality=quality;lastX=pos.x;lastZ=pos.z;
+      let n=0;
+      const max=[2540,13312,count][quality],out=roots.array;
+      for(let i=0;i<max;i++){
+        const j=i*4,wider=i%2,span=radius.value*(wider?1:.49),w=span*2;
+        const x=(seeds[j]+Math.round(pos.x/w-seeds[j]))*w;
+        const z=(seeds[j+1]+Math.round(pos.z/w-seeds[j+1]))*w;
+        const edge=span-1.3;
+        if(Math.abs(x-pos.x)<edge&&Math.abs(z-pos.z)<edge){
+          const u=(x+900)*2,v=(z+800)*2,ix=Math.floor(u),iz=Math.floor(v);
+          if(ix>=0&&ix<size&&iz>=0&&iz<size&&!bytes[iz*size+ix]&&
+             u-ix>.001&&ix+1-u>.001&&v-iz>.001&&iz+1-v>.001)continue;
+        }
+        out[n++]=seeds[j];out[n++]=seeds[j+1];out[n++]=seeds[j+2];out[n++]=seeds[j+3]+wider*2;
+      }
+      geom.instanceCount=n/4;roots.clearUpdateRanges();roots.addUpdateRange(0,n);roots.needsUpdate=true;
+    }
+    grass.visible=geom.instanceCount>0;
   };
 }

@@ -1,6 +1,7 @@
 // The flight view needs no physics, character models, WebGL 2 or native
 // decompression. Reuse the two immutable blobs from the full game.
 import {readFileSync,mkdirSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {build} from 'esbuild';
 import sharp from 'sharp';
@@ -64,6 +65,9 @@ export async function quick({stage,write,files,cacheName,icon,wordmark}){
  const spec={cacheName,resources,bridgeWalk,inlayWidth,shadow,faces};
  const result=await build({
    entryPoints:[source+'start.mjs'],bundle:true,write:false,minify:true,legalComments:'inline',
+   plugins:[{name:'quick-geometry',setup(b){
+     b.onResolve({filter:/^three$/},()=>({path:resolve(source+'geometry.mjs')}));
+   }}],
    format:'iife',target:'es2018',loader:{'.glsl':'text'},define:{__QUICK__:JSON.stringify(spec)}
  });
  const js=result.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script');

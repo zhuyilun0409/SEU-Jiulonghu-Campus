@@ -38,6 +38,7 @@ export async function replay(viewport,fn){
         document.getElementById('blinkGo').click()
       }
     });
+    if(process.env.HD==='1')await p.addInitScript(()=>localStorage.setItem('jiulonghu-letters-v1.settings.v1','{"textures":1}'));
     await p.goto(pathToFileURL(resolve(app)).href+'#qa',{timeout:85000});
     await p.waitForFunction(()=>window.qa,null,{timeout:85000});
     await p.evaluate(()=>{

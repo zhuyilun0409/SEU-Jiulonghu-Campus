@@ -1,6 +1,7 @@
 import {compact,lightMode,phone} from './web-bridge.js';
 import * as T from 'three';
 import {preparePlayers} from './character-preload.js';
+import {contact,contactGrade} from './hd-occlusion.js';
 import {skyGrade,airPass} from './sunlight.js';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 
@@ -18,11 +19,12 @@ export function finish(renderer){
   const opts={type:T.HalfFloatType,depthBuffer:false};
   const target=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:compact?0:Math.min(samples[0],4),depthTexture:new T.DepthTexture(1,1)});
   const small=new T.WebGLRenderTarget(1,1,opts),temp=new T.WebGLRenderTarget(1,1,opts);
+  const softened=new T.WebGLRenderTarget(1,1,opts);
   const size=new T.Vector2();
   const uniforms={
-    image:{value:target.texture},zMap:{value:target.depthTexture},bloom:{value:small.texture},
+    satin:{value:softened.texture},image:{value:target.texture},zMap:{value:target.depthTexture},bloom:{value:small.texture},
     inputMap:{value:null},pixel:{value:new T.Vector2()},axis:{value:new T.Vector2()},
-    portrait:{value:false},rain:{value:false},viewUp:{value:new T.Vector3()},lens:{value:new T.Vector2()},
+    portrait:{value:false},polished:{value:false},rain:{value:false},viewUp:{value:new T.Vector3()},lens:{value:new T.Vector2()},
     clip:{value:new T.Vector2()},start:{value:false},day:{value:1}
   };
   function pass(code){
@@ -32,6 +34,7 @@ export function finish(renderer){
       fragmentShader:'varying vec2 st;uniform float day;uniform vec2 pixel;\n'+code
     }));
   }
+  const occlude=contact(renderer,uniforms,pass);
   const volume=airPass(renderer,uniforms,pass,opts);
   const blur=pass(`
     uniform sampler2D inputMap;
@@ -60,17 +63,26 @@ export function finish(renderer){
       }
       gl_FragColor=vec4(c,1.);
     }`);
+  const smoothStone=pass(`
+    uniform sampler2D image;
+    void main(){
+      vec2 k=pixel*1.24;
+      vec3 a=texture2D(image,st+k).rgb+texture2D(image,st-k).rgb;
+      vec3 b=texture2D(image,st+k*vec2(1.,-1.)).rgb+texture2D(image,st-k*vec2(1.,-1.)).rgb;
+      gl_FragColor=vec4((a+b)*.195+texture2D(image,st).rgb*.22,1.);
+    }`);
   const grade=pass(`
-    uniform sampler2D image,bloom,zMap;
+    uniform sampler2D image,bloom,zMap,satin;
     uniform vec2 clip,lens;
-    uniform bool rain,portrait;
+    uniform bool rain,portrait,polished;
     uniform vec3 viewUp;
     ${skyGrade}
+    ${contactGrade}
     float depth(vec2 uv){
       float z=texture2D(zMap,uv).r;
       return clip.x*clip.y/(clip.y-z*(clip.y-clip.x));
     }
-    // Trace a short view-space reflection only for rain-soaked pavement.
+    // Trace reflected rays on stone, asphalt and wood. Dry surfaces use a broader lobe.
     // Reject off-screen samples and fade unreliable silhouettes at depth jumps.
     vec3 reflection(float z,vec3 incoming,float amount){
       vec3 at=vec3((st*2.-1.)/lens,-1.)*z;
@@ -80,7 +92,7 @@ export function finish(renderer){
       incoming+=vec3(.75,.895,1.)*abs(wave.z)*(.091+.18*day);
       incoming*=1.-.19*max(0.,-wave.z);
       float grazing=pow(1.-abs(dot(normalize(at),viewUp)),3.);
-      float shift=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+      float shift=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))));
       float previous=.085;
       float r=.137;
       for(int i=0;i<19;i++){
@@ -98,12 +110,20 @@ export function finish(renderer){
             delta=-q.z-depth(uv);
             if(delta>0.)r=t;else previous=t;
           }
-          float confidence=(1.-smoothstep(.26,1.32,abs(delta)))*(1.-smoothstep(23.,48.,r));
-          vec2 edge=smoothstep(vec2(.0),vec2(.1),min(uv,1.-uv));
-          vec2 jitter=pixel*vec2(shift-.5,fract(shift*11.)-.5)*(1.3+r*.18);
-          vec3 reflected=texture2D(image,uv+jitter).rgb;
-          reflected=mix(reflected,texture2D(bloom,uv+jitter).rgb,.28);
-          return mix(incoming,min(reflected,vec3(2.6)),amount*confidence*edge.x*edge.y*(.21+.52*grazing));
+          float confidence=(1.-smoothstep(.17,1.51,abs(delta)))*(1.-smoothstep(32.,66.,r))*smoothstep(.24,.86,r);
+          vec2 edge=smoothstep(vec2(.01),vec2(.085),min(uv,1.-uv));
+          float rough=rain?.45:1.03;
+          vec2 axis=pixel*vec2(1.,1.86)*rough*clamp(1.31+r*.188,1.,6.7);
+          vec2 jitter=axis*vec2(shift-.5,fract(shift*11.)-.5);
+          uv+=jitter*.355;
+          vec3 reflected=texture2D(satin,uv).rgb*.25;
+          for(int k=0;k<8;k++){
+            float a=float(k)*.785398;
+            reflected+=texture2D(satin,uv+axis*vec2(cos(a),sin(a))).rgb*.09375;
+          }
+          reflected=mix(reflected,texture2D(bloom,uv).rgb,rain?.125:.256);
+          float weight=amount*confidence*edge.x*edge.y*(.191+.577*grazing);
+          return mix(incoming,min(reflected,vec3(1.46)),weight);
         }
         previous=r;
       }
@@ -114,11 +134,13 @@ export function finish(renderer){
       vec4 pixelColor=texture2D(image,st);
       vec3 c=pixelColor.rgb;
       if(any(isnan(c))||any(isinf(c)))c=vec3(.021,.023,.037);
-      if(rain&&pixelColor.a<.98&&z<58.){
-        c=reflection(z,c,(1.-pixelColor.a)*(1.-smoothstep(32.,58.,z)));
+      if(polished&&pixelColor.a<.98&&z<62.){
+        c=reflection(z,c,(1.-pixelColor.a)*(1.-smoothstep(35.,62.,z)));
       }
-      // Mesh AO and contact shadows stay attached to the subject. Sampling
-      // neighbouring depth here projected a second outline onto the floor.
+      if(aoDetails&&z<170.){
+        float ao=access(z);
+        c*=max(vec3(.36),vec3(1.)-ao*vec3(.82,.88,.91));
+      }
       if(showAir)c=scatter(c,z);
       if(hasLamps)c+=texture2D(lampHaze,st).rgb;
       if(portrait&&z>1.91){
@@ -148,6 +170,29 @@ export function finish(renderer){
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`);
+  // Compile the remaining high-detail shader variants at the release's
+  // first outdoor draw, with the correct light list and HDR target bound.
+  // No meshes or textures need uploading to prepare a distant material.
+  const primed=new WeakSet();
+  function prepareDistricts(scene,camera){
+    if(primed.has(scene)||!scene.userData.hydro)return;
+    primed.add(scene);
+    const batch=new T.Group(),seen=new Set();
+    scene.traverse(obj=>{
+      const m=obj.material;
+      if(!obj.isMesh||!m||Array.isArray(m)||seen.has(m))return;
+      if(!obj.isInstancedMesh&&!m.isShaderMaterial&&!m.isMeshStandardMaterial)return;
+      if(!m.isShaderMaterial&&!m.isMeshStandardMaterial&&m.onBeforeCompile===T.Material.prototype.onBeforeCompile)return;
+      seen.add(m);
+      if(renderer.properties.get(m).currentProgram)return;
+      // A read-only list for compile(): don't reparent anything in the scene.
+      batch.children.push(obj);
+    });
+    if(!batch.children.length)return;
+    if(renderer.extensions.has('KHR_parallel_shader_compile')){
+      renderer.compileAsync(batch,camera,scene).catch(e=>console.warn('预载材质',e));
+    }else renderer.compile(batch,camera,scene);
+  }
   renderer.info.autoReset=false;
   return (scene,camera,quality,day,wet=false)=>{
     renderer.info.reset();
@@ -159,10 +204,17 @@ export function finish(renderer){
     uniforms.day.value=day;
     uniforms.clip.value.set(camera.near,camera.far);
     renderer.setRenderTarget(target);direct(scene,camera);
+    if(!phone)prepareDistricts(scene,camera);
     uniforms.portrait.value=!!camera.userData.portrait;
     uniforms.rain.value=wet&&quality===2;
+    uniforms.polished.value=quality===2&&(wet||day<.998)&&!uniforms.portrait.value;
     uniforms.viewUp.value.set(0,1,0).transformDirection(camera.matrixWorldInverse);
     uniforms.lens.value.set(camera.projectionMatrix.elements[0],camera.projectionMatrix.elements[5]);
+    if(uniforms.polished.value){
+      softened.setSize(Math.ceil(size.x/3),Math.ceil(size.y/3));
+      renderer.setRenderTarget(softened);smoothStone.render(renderer);
+    }
+    occlude(size,!compact&&quality===2&&!uniforms.portrait.value);
     volume(scene,camera,size,quality);
     function filter(from,to,x,y,start=false){
       uniforms.start.value=start;

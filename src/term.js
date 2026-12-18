@@ -1,5 +1,5 @@
 import {mapFont} from './settings/map-font.js';
-import {namesFor} from './identity.js';
+import {castNames} from './identity.js';
 import {destinations,plans,lessons,publicDoors} from './term-plan.js';
 import {library,libraryActions,libraryLabels,libraryUse,restoreLoan} from './library.js';
 import {natatorium} from './natatorium.js';
@@ -87,7 +87,7 @@ export function schoolLife(ctx){
   function load(next){
     if(!rooms.has(next)){
       const create=venues[next]||(['teaching','exam','classroom'].includes(next)?teachingOne:peachC);
-      const room=create===peachC?peachC(world,seats,next,namesFor(state.profile)[state.term.resident])
+      const room=create===peachC?peachC(world,seats,next,castNames(state)[state.term.resident])
         :create(world,seats,next,ctx.waterMotion);room.shadow=contactShadow(room.scene);rooms.set(next,room);
     }
     // A phone shortcut may transfer directly between two interiors. Only

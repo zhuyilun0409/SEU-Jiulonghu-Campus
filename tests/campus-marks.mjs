@@ -11,7 +11,7 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--us
 try{
   const p=await browser.newPage({viewport:{width:1152,height:648},offline:true});
   const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
-  await p.goto(pathToFileURL(resolve(process.env.GAME||'output/九龙湖来信高清版/九龙湖来信.html')).href+'#qa');
+  await p.goto(pathToFileURL(resolve(process.env.GAME||'output/九龙湖来信.html')).href+'#qa');
   await p.waitForFunction(()=>window.qa,null,{timeout:80000});
   const views=[['seu',0],['lib',1],['jx',2],['jxDoor',3],['jz',4],['jtb',5]];
   for(const [key,i] of views){

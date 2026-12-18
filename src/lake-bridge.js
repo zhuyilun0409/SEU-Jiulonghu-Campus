@@ -66,7 +66,13 @@ function paving(light){
       float variation=.909+.113*flake(tile)+.051*flake(floor(tile/5.))+.32*pores;
       float grit=dot(texture2D(sand,local*.317).rgb,vec3(.24,.63,.13));
       float darker=.71+.371*clamp(grit,.05,.89);
-      diffuseColor.rgb*=hue*variation*darker*(1.-.435*grout)*(.97-.18*wet);
+      float pigment=flake(floor(local*59.));
+      float shale=flake(floor(local*13.));
+      float dampEdge=smoothstep(2.56,3.56,abs(inset));
+      float trim=(1.-smoothstep(.007,.018+min(aa,.051),abs(band)))*(1.-smoothstep(.008,.16,width));
+      hue*=mix(vec3(1.),vec3(.902,.882,.823),dampEdge*(.34+.56*wet));
+      hue*=1.+(.139*(pigment-.5)+.062*(shale-.5))*(1.-smoothstep(.013,.064,width));
+      diffuseColor.rgb*=hue*variation*darker*(1.-.435*grout)*(.97-.18*wet)*(1.-.237*trim);
       totalEmissiveRadiance+=diffuseColor.rgb*vec3(.064,.044,.032)*(1.-day);
     `).replace('#include <opaque_fragment>',`
       #include <opaque_fragment>
@@ -103,7 +109,7 @@ function landingBand(group){
 // Keep the stone, the copper rails, the low lights and the Rapier solids
 // on the very same offset lines, even at the twelve inner and outer mitres.
 export function buildCrossing(scene,world,light,planting,fixtures){
-  const group=new T.Group(),stone=[],postBases=[],spans=[];
+  const group=new T.Group(),stone=[],postBases=[],posts=[],spans=[];
   const v=new T.Object3D(),up=new T.Vector3(0,1,0);
   group.name='九曲桥 · 七段折桥';
   group.position.set(x0,0,z0);group.rotation.y=a;scene.add(group);
@@ -177,15 +183,35 @@ export function buildCrossing(scene,world,light,planting,fixtures){
           piece(X,y,Z,r*scale,h,r*scale,color);
         const [wx,wz]=abs([X,Z]);
         postBases.push([wx,top,wz]);
-        if(corner||i%4===0&&i<n-1)planting.lamp(wx,1.747,wz,true);
+        const lantern=corner||i%4===0&&i<n-1;
+        posts.push({x:wx,z:wz,scale,lantern,angle:a});
+        if(lantern)planting.lamp(wx,1.747,wz,true);
       }
     }
   }
   const blocks=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.877}),stone.length);
+  blocks.material.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,{day:light.day,wet:light.wet});
+    s.vertexShader='varying vec3 railPos;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nrailPos=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;');
+    s.fragmentShader='varying vec3 railPos;uniform float day,wet;\n'+s.fragmentShader
+      .replace('#include <color_fragment>',`
+        #include <color_fragment>
+        float h=railPos.y;
+        vec3 point=railPos;
+        float pore=fract(52.982*fract(dot(floor((point.xz+point.y*.648)*243.),vec2(.06711,.00584))));
+        float near=1.-smoothstep(3.2,36.,distance(cameraPosition,point));
+        float base=smoothstep(-.97,-.238,h+.036*sin(point.x*2.+point.z));
+        float streak=.045*sin(9.*point.x+5.*point.z+.459*sin(14.*h));
+        diffuseColor.rgb*=(.97+.26*near*(pore-.5)+streak)*(.544+.456*base)*(1.-.29*wet);
+        float glow=(1.-day)*exp(-abs(h-1.324)*4.16);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.48,.297,.12)*glow;
+      `);
+  };
   stone.forEach(([matrix,color],i)=>{blocks.setMatrixAt(i,matrix);blocks.setColorAt(i,color)});
   blocks.name='九曲桥 · 石栏与望柱';blocks.receiveShadow=blocks.castShadow=true;group.add(blocks);
   fixtures.bridge(spans);
-  scene.userData.jiuqu={postBases,walk:bridgeWalk,width:half*2,inlayWidth,approaches:[abs([0,-43.8]),abs([-56.55,96.3])]};
+  scene.userData.jiuqu={postBases,posts,walk:bridgeWalk,width:half*2,inlayWidth,approaches:[abs([0,-43.8]),abs([-56.55,96.3])]};
 }
 
 export function onCrossing(x,z){

@@ -48,6 +48,18 @@ function gallery({box,collide},n,width,accent){
     box(iron,x,20.12,3.46,width-open+.94,.092,.122,'metal');
     box(accent,sign*open,5.18,3.02,.48,1.89,.15,'metal');
     box(brass,sign*open,4.31,3.12,.43,.056,.043,'metal');
+    // Thin returns under the landings, with a downpipe on the last pier.
+    const end=sign*(width-.32);
+    box(0x87918d,end,10.05,2.39,.117,19.53,.113,'metal');
+    for(let k=1;k<=5;k++){
+      box(iron,end,k*3.92-.55,2.39,.168,.073,.164,'metal',true);
+      box(0x716e63,x,k*3.92-.256,2.764,width-open-.3,.052,.093,'metal',true);
+    }
+    for(const u of [open+.39,width-.47]){
+      box(iron,sign*u,2.21,2.992,.213,.831,.117,'metal');
+      box(0xffdfb4,sign*u,2.21,3.061,.126,.654,.063,'lamp');
+    }
+    for(let j=0;j<9;j++)box(0x99816d,sign*(1.97+.251*j),3.62,1.32,.109,.091,2.57,'metal',true);
   }
 }
 

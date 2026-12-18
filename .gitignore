@@ -15,9 +15,7 @@ progress.json
 九龙湖来信存档/
 tests/**/*
 !tests/*.mjs
-!hd/tests/native.js
 /output/
-/hd/output/
 *.partial
 *.mov
 *.mp4

@@ -16,8 +16,7 @@ import {$,setupMap,places,outdoors} from './map.js';
 const options={key:'jiulonghu-letters-v1',campusType,loadMentor,academy,porch,exhibits,flightControls,windWake,
   loadCampus,atmosphere,v3,clamp,daylight,finish,cinema,makeActor,students,contactShadow,conversation,
   explore,campusAudio,shuttle,$,setupMap,places,outdoors};
-// Online Pages has its own launcher. Keep the deterministic scene-test entry
-// and the optional HD release independent of the personal offline menu.
+// Online Pages has its own launcher. Local games share the same student library at every quality.
 if(typeof __LOCAL_MENU__!=='undefined'&&__LOCAL_MENU__&&location.hash!=='#qa'){
   import('./title/menu.js').then(({title})=>title(options.key,session=>play({...options,session})))
     .catch(e=>{console.error(e);document.getElementById('boot').textContent='标题页加载失败，请重新打开游戏'});

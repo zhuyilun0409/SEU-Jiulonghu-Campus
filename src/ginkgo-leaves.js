@@ -129,6 +129,7 @@ export function driftingLeaves(scene,trees,number,light,level,water,rand){
     geom.setAttribute('variation',new T.InterleavedBufferAttribute(stream,4,4));geom.instanceCount=count;
     const mat=new T.ShaderMaterial({uniforms:{...light,...motion},vertexShader:vert,fragmentShader:frag,defines:{[kind]:1},side:T.DoubleSide});
     const mesh=new T.Mesh(geom,mat);
+    mesh.userData.mirrorSkip=true;
     mesh.name='银杏 · '+({FLOOR:'落叶',AIR:'随风',LAKE:'浮叶'})[kind];
     mesh.frustumCulled=false;scene.add(mesh);mesh.visible=false;
     batches.push({mesh,kind,cells,count,stream});

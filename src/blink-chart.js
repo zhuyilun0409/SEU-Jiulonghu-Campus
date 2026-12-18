@@ -32,7 +32,7 @@ export function blinkChart(canvas,sheet,read,choose){
     for(let u=left%Math.max(50,scale*200);u<w;u+=Math.max(50,scale*200)){c.beginPath();c.moveTo(u,0);c.lineTo(u,h);c.stroke()}
     for(let v=top%Math.max(50,scale*200);v<h;v+=Math.max(50,scale*200)){c.beginPath();c.moveTo(0,v);c.lineTo(w,v);c.stroke()}
     const compact=w<480||h<365;
-    const [px,py]=project(...player),[fx,fy]=project(friend[1],friend[2]);
+    const [px,py]=project(...player),[fx,fy]=friend?project(friend[1],friend[2]):[0,0];
     const boxes=[[w-55,5,w,161],[0,h-31,122,h],[0,0,39,52]];
     const colors={'运动':'#96512f','校门':'#964728','生活':'#915f13','教学':'#365e78','室内':'#844f70'};
     const size=compact?11:13;
@@ -55,7 +55,7 @@ export function blinkChart(canvas,sheet,read,choose){
     }
     const anchors=selected&&project(selected.pin[1],selected.pin[2]);
     if(anchors)boxes.push([anchors[0]-36,anchors[1]-38,anchors[0]+36,anchors[1]+20]);
-    if(on(fx,fy)){dot(fx,fy,5.5,'#a03458','#fff');label(friend[0].split(' · ').at(-1),fx,fy,'#962944')}
+    if(friend&&on(fx,fy)){dot(fx,fy,5.5,'#a03458','#fff');label(friend[0].split(' · ').at(-1),fx,fy,'#962944')}
     if(on(px,py)){
       dot(px,py,12,'#295fa224');dot(px,py,5.4,'#225d9d','#fff');
       label('我',px,py,'#1c4f88');

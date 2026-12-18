@@ -1,3 +1,5 @@
+import {landscapeGLSL,accent} from './landscape-light.js';
+import {openGround} from './shore-planting.js';
 import {parterre,libraryUplight} from './library-facade.js';
 import {treeWells,oval} from './office-plan.js';
 import {promenadeRows,shoreTrees} from './east-bank.js';
@@ -69,6 +71,17 @@ function instancer(scene,light,geometry,material,name){
     m.onBeforeCompile=s=>{
       windShader(s,light,true);
       if(m===material)libraryUplight(s,light);
+      if(m===material){
+        Object.assign(s.uniforms,{lampGrid:light.lampGrid,day:light.day});
+        s.vertexShader='varying vec3 accentPos;\n'+s.vertexShader.replace('#include <project_vertex>',`
+          accentPos=anchor;
+          #include <project_vertex>
+        `);
+        s.fragmentShader='uniform float day;varying vec3 accentPos;\n'+landscapeGLSL+s.fragmentShader.replace('#include <emissivemap_fragment>',`
+          #include <emissivemap_fragment>
+          totalEmissiveRadiance+=accentLight(accentPos,diffuseColor.rgb,day);
+        `);
+      }
       if(map&&m===material)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',
         '#include <normal_fragment_begin>\nnormal=normalize(normal*.36+mat3(viewMatrix)*vec3(0.,.72,0.));');
     };
@@ -187,12 +200,18 @@ export function landscape(scene,world,light,planting,random,trees){
         const mid=local(x*side+du,3.24+random()*.52,57+random()*.6);
         tuft(front,mid,1.34,1.45,1.4,116,0x35582b);
       }
+      accent(light,local(x*side,1.96,67),x===28||x===59?2:3);
+      accent(light,local(x*side,1.82,58),1);
       tree(front,local(x*side,1.85,67),4.65+random()*1.39,5.41+random()*1.36,true);
     }
+    for(const u of [21,41,52,69])for(const v of [99.34,126.68])accent(light,local(u*side,v<110?1.78:1.17,v+.87),u>50?3:1);
   }
+  // Advance the same seeded branch sequence for trees omitted in the glades.
+  const discard={wood:{put(){}},leaves:{put(){}}};
   for(const [x,z,h,w] of trees){
     const u=Math.abs(x*cs-z*sn),v=x*sn+z*cs;
     if(u<74&&v>51&&v<134)continue;
+    if(openGround(x,z)){tree(discard,new T.Vector3(x,0,z),h,w,false,true);continue}
     tree(block(Math.floor(x/145)+':'+Math.floor(z/145)),new T.Vector3(x,0,z),h,w);
   }
   const gate=block('南门');
@@ -213,7 +232,7 @@ export function landscape(scene,world,light,planting,random,trees){
     }
   }
   const walk=block('月牙湾西 · 林下步道');
-  plantCourt(bed,(x,v,h,w)=>tree(walk,local(x,-.035,v),h,w));
+  plantCourt(bed,(x,v,h,w)=>tree(walk,local(x,.104,v),h,w));
   const eastWalk=block('月牙湾东 · 林下步道');
   for(const [i,x] of promenadeRows.entries()){
     for(const v of [124.88,138.46]){

@@ -1,7 +1,7 @@
-import {fountainShot} from './library-plan.js';
 import {diningFrame as food} from './taobei-plan.js';
 import {inscriptionShots,inscriptionFov} from './inscription-shots.js';
 import {autumnShots} from './autumn-shots.mjs';
+import {waterside,taoyuan} from './water-shots.mjs';
 import {Vector3} from 'three';
 import {$} from './map.js';
 
@@ -47,9 +47,10 @@ const sunShots=[
   ['暮色 · 南门',17.94,[45.82,2.19,749.66],[41.91,1.79,747.75],[41.5,1.79,735.3],[41.5,1.71,735.3],35,0,18.51]
 ];
 const nightShots=[
-  fountainShot,
+  ...waterside,
   ['掌灯 · 图书馆',18.04,[-21,5.7,146],[12,3.2,121],[2,11,46],[3,11,51],45,0,18.96],
   ['灯下 · 中央大道',19.03,[63.72,2.06,421],[65.3,2.25,438],[66.3,4.2,503],[69,4.7,517],51,0,19.38],
+  ...taoyuan,
   ['月上 · 九曲桥',19.47,[-160,1.98,-34],[-169,2.16,-34],[-186,1.52,-27],[-188,1.55,-29],44,0,19.62],
   ['金石 · 至善亭',19.72,[-11.2,1.88,-290],[-17.4,2.7,-294],[-20,5.92,-307.8],[-20,6.08,-308],52],
   ['仰观 · 八角藻井',19.82,[-20,2,-304.9],[-20,1.98,-307.98],[-20,9,-310.34],[-20,12,-308.14],77],
@@ -61,12 +62,14 @@ const nightShots=[
 ];
 const gardenShots=[
   ['桃园 · 宿舍围合',14.26,[677,57,-72],[702,47,-87],[793,8,-166],[791,9,-172],53],
-  ['桃园 · 楼间连廊',15.54,[713,9.3,-172],[715,8,-166.4],[739,11,-185],[740,10,-187],57],
-  ['桃园食堂',14.26,[614,2.25,-128.13],[609,2.41,-127.21],[606,4.25,-137],[605,4,-137],55],
+  ['桃园 · 一舍门厅',15.12,[793,3.48,-80.61],[801,2.75,-80],[798.2,7,-99],[799,6.8,-99],57],
+  ['桃园 · 九、十舍',16.13,[603,8.2,-317],[609,6.2,-317],[570,11,-349],[568,9,-345],54],
+  ['桃园食堂',14.26,[601,2.25,-125.3],[607,2.41,-125.7],[606,4.25,-137],[605,4,-137],55],
   ['桃园北食堂 · 红柱',15.29,food(-24,2.36,19),food(-12,2.63,21),food(-12,4,1),food(-1.4,4.76,1),56],
   ['橘园 · 绿岛与弧廊',10.76,[-496,2.56,535],[-499,2.34,530],[-521,5,528],[-523,4.37,523],58],
   ['橘园食堂',15.53,[-562,2.56,569],[-556.38,2.25,568],[-559,5,551],[-557,4.33,551],54],
-  ['林荫道 · 风过树梢',16.68,[-212,2.34,-102],[-222,2.19,-102],[-286,8,-80],[-289,9,-81],54,0,17.21],
+  ['橘园 · 二舍',15.11,[-522,4.26,701],[-515,3.45,701],[-517,7,684],[-516,6,684],56],
+  ['梅园 · 青瓦门廊',16.17,[805,4.2,563],[799,3.28,562],[800,8,539],[801,6.44,539],54,0,17.21],
   ['梅园食堂 · 入夜',17.82,[661,2.3,449],[665.3,2.21,448],[664,4,428],[664,3.84,428],52,0,19.26]
 ];
 const length=7;
@@ -78,6 +81,7 @@ export function cinema(camera,resetInput,resize){
     if(!active)shots=playlist;
     resetInput();
     active=!active;elapsed=0;
+    camera.userData.signView=null;
     $('hud').hidden=active;
     $('reel').hidden=!active;
     if(!active)resize();
@@ -100,6 +104,7 @@ export function cinema(camera,resetInput,resize){
     const index=Math.floor(elapsed/length),u=elapsed/length-index;
     const [name,start,from,to,a,b,fov,sky=0,finish=start]=shots[index];
     const hour=start+(finish-start)*u;
+    camera.userData.signView=shots===inscriptionShots?['gate','library','college','college','library','gate'][index]:null;
     weather=sky;
     const t=.42*u+.58*u*u*(3-2*u);
     camera.position.fromArray(from).lerp(end.fromArray(to),t);
@@ -114,5 +119,10 @@ export function cinema(camera,resetInput,resize){
     $('shotTime').style.transform='scaleX('+elapsed/(length*shots.length)+')';
     return hour;
   }
-  return {get active(){return active},get weather(){return weather},toggle,skip,frame};
+  // Keep a stable reference to the next starting position. No extra copy
+  // or rebuilding of material priorities on stationary frames.
+  function nextEye(){
+    return active?shots[Math.floor(elapsed/length)+1]?.[2]??null:null;
+  }
+  return {get active(){return active},get weather(){return weather},nextEye,toggle,skip,frame};
 }

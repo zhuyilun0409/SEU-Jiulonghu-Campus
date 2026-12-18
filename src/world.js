@@ -2,6 +2,7 @@ import {diningLinkShell} from './taobei-link.js';
 import {surveyCars} from './vehicle-lots.js';
 import {phone,lightMode} from './web-bridge.js';
 import {travelDetail} from './travel-detail.js';
+import {libraryOcclusion} from './library-occlusion.js';
 import {reshapeCourt} from './library-plan.js';
 import {office,officeTrees} from './office-plan.js';
 import {administration} from './administration.js';
@@ -9,6 +10,11 @@ import {galleryFootprint,adjustPond,pondTrees} from './east-bank.js';
 import {restorePavilion,pavilionPaths} from './pavilion-lawn.js';
 import {fountain} from './fountain.js';
 import {librarySquare} from './library-square.js';
+import {addDetails} from './detail-atlas.js';
+import {swardGLSL,surveyedGrass} from './lawn-profile.js';
+import {cutCove,bankFinish} from './cove-line.js';
+import {libraryHall,entranceLight} from './library-foyer.js';
+import {pavilionFinish,pavilionSurfaces} from './pavilion-finish.js';
 import {libraryFinish} from './library-facade.js';
 import {plazaRamps} from './plaza-ramps.js';
 import {leavesGLSL,coatGLSL} from './season.js';
@@ -17,13 +23,14 @@ import {clearPaving} from './footway-plan.js';
 import {westSlopes} from './peach-west.js';
 import {libraryRoof,libraryStructure} from './library-roof.js';
 import {outerCrowns} from './forest-canopy.js';
+import {stoneCourt} from './stone-court.js';
 import {buildTrails,keepPaths} from './lake-trails.js';
 import {buildCrossing,keepOtherBridges} from './lake-bridge.js';
 import {ginkgoGrove} from './ginkgo.js';
 import {openArcade} from './taoyuan-plan.js';
 import {taoyuan} from './taoyuan.js';
 import {diningSurfaces} from './dining.js';
-import {residence} from './residences.js';
+import {residence,gateTrees,gateSites} from './residences.js';
 import * as T from 'three';
 import {daylight,outdoorAir} from './atmosphere.js';
 export {daylight};
@@ -73,6 +80,7 @@ function sceneryMaterial() {
       uniform float t,day,wet;
       uniform sampler2D lampMap,districtMap;
       uniform sampler2D campusLawn,peachLawn,libraryPaving;
+      ${swardGLSL}
       ${noiseGLSL}
       ${leavesGLSL}
       ${coatGLSL}
@@ -82,6 +90,7 @@ function sceneryMaterial() {
       ${surfacesGLSL}
       ${glassGLSL}
       ${nightGLSL}
+      ${libraryHall}
     `+shader.fragmentShader.replace('#include <color_fragment>',`
         #include <color_fragment>
         vec2 p=wp.xz;
@@ -129,6 +138,7 @@ function sceneryMaterial() {
           float central=1.-smoothstep(76.,136.,abs(axis.x));
           vec3 campusGrass=mix(fresh,dry,clamp(.09+central*.26+.37*turf,0.,1.));
           diffuseColor.rgb*=clamp(.64+.36*campusGrass/vec3(.27,.34,.106),.72,1.52);
+          ${surveyedGrass}
           diffuseColor.rgb=seasonalGrass(diffuseColor.rgb);
         }${sportsGLSL}else if(kind==4.){
           vec3 view=normalize(cameraPosition-wp);
@@ -204,6 +214,10 @@ function sceneryMaterial() {
         }else if(kind==12.){
           float seam=abs(fract(axis.x*1.66)-.5);
           diffuseColor.rgb*=.93+.082*noise2(axis*vec2(1.2,.4))-.23*smoothstep(.462,.495,seam);
+        }else if(kind>=24.&&kind<=27.){
+          ${pavilionFinish}
+        }else if(kind==23.){
+          ${bankFinish}
         }else if(kind==13.){
           float bark=noise2(vec2(p.x+p.y,wp.y*.092)*9.)+noise2(vec2(p.x-p.y,wp.y*.15)*24.)*.53;
           diffuseColor.rgb*=.48+.54*bark;
@@ -215,7 +229,7 @@ function sceneryMaterial() {
           diffuseColor.rgb=powder(diffuseColor.rgb,wp,face.y,kind,exposureSky);
         if(day<.999){
           if(wp.y<37.)totalEmissiveRadiance+=(1.-day)*masonry(axis,wp,face,kind,diffuseColor.rgb);
-          if(wp.y<9.&&eye<217.)totalEmissiveRadiance+=pools(wp,face,diffuseColor.rgb,kind,eye)*
+          if(wp.y<11.&&eye<217.)totalEmissiveRadiance+=pools(wp,face,diffuseColor.rgb,kind,eye)*
              (1.-day)*(1.-smoothstep(155.,217.,eye));
         }
         if(wp.y<4.&&kind!=6.){
@@ -235,6 +249,7 @@ function sceneryMaterial() {
             totalEmissiveRadiance+=mix(vec3(.013,.02,.04),vec3(.079,.117,.159),day)*puddle;
           }
         }
+        ${entranceLight}
     `).replace('#include <normal_fragment_begin>',`
        #include <normal_fragment_begin>
        if(finishRoughness>0.)normal=claddingNormal(face,finishSlope,roofBlend);
@@ -243,6 +258,10 @@ function sceneryMaterial() {
        }
     `).replace('#include <roughnessmap_fragment>',`
        #include <roughnessmap_fragment>
+       if(kind==23.)roughnessFactor=mix(.39,.912,smoothstep(-.99,-.627,wp.y))-.11*wet;
+       if(kind==24.)roughnessFactor=.648-.29*wet;
+       if(kind==25.)roughnessFactor=.354-.127*wet;
+       if(kind==26.)roughnessFactor=.62;
        if(kind==4.)roughnessFactor=.19;
        if(kind==10.)roughnessFactor=.35;
        if(kind==11.)roughnessFactor=.255;
@@ -251,6 +270,7 @@ function sceneryMaterial() {
        if(finishRoughness>0.)roughnessFactor=finishRoughness;
     `).replace('#include <metalnessmap_fragment>',`
        #include <metalnessmap_fragment>
+       if(kind==25.)metalnessFactor=.49;
        if(kind==10.)metalnessFactor=.46;
        if(kind==11.)metalnessFactor=.27;
     `).replace('#include <aomap_fragment>',`
@@ -266,10 +286,11 @@ function sceneryMaterial() {
        reflectedLight.directDiffuse*=.78+.22*access;
     `).replace('#include <opaque_fragment>',`
        #include <opaque_fragment>
-       // Carry the pavement mask through the HDR buffer for wet reflections.
-       if(wet>.5&&face.y>.95&&wp.y<1.6&&(kind==8.||kind==1.)){
+       if((day<.998||wet>.5)&&face.y>.95&&wp.y<1.6&&eye<65.&&(kind==8.||kind==1.)){
          float patchiness=noise2(p*.46)+.25*noise2(p*3.6);
-         gl_FragColor.a=1.-(.29+.68*smoothstep(.39,.81,patchiness))*(kind==8.?1.:.68);
+         float dry=(kind==8.?.081:.34)*(1.-day)*(.61+.52*patchiness);
+         float puddle=(.29+.68*smoothstep(.39,.81,patchiness))*(kind==8.?1.:.82);
+         gl_FragColor.a=1.-mix(dry,puddle,wet);
        }
     `);
   };
@@ -303,6 +324,12 @@ export async function loadCampus(scene,world,camera,renderer) {
   const depth=canopyDepth(light,false);
   const styles=data.materials.map(style), mat=sceneryMaterial(),chunks=[];
   const dorms=[];
+  let courtyards;
+  // Keep the local pack reader and baked models out of the mobile download.
+  const desktop=typeof __LOCAL_MENU__!=='undefined'&&__LOCAL_MENU__?await import('./desktop-surfaces.js'):null;
+  const hd=desktop?.stream(renderer);
+  await hd?.prepare();
+  const pbr=desktop?.physical(light,hd),shells=desktop?.faces(scene,hd,pbr);
   const trimLights=fixtures(scene,light);
   const planting=garden(scene,light,rng(981));
   const glass=glazing(scene,camera,light);
@@ -316,7 +343,7 @@ export async function loadCampus(scene,world,camera,renderer) {
       lastYield=performance.now();
     }
     group++;
-    const sky=new Uint8Array(skyBytes,vertex,count);
+    let sky=new Uint8Array(skyBytes,vertex,count);
     vertex+=count;
     if(name.endsWith(' | 金属字')||name===galleryFootprint||name===office||name==='环岛花坛'||diningLinkShell(name,lo))continue;
     if(name===lab){
@@ -327,10 +354,11 @@ export async function loadCampus(scene,world,camera,renderer) {
       world.createCollider(R.ColliderDesc.trimesh(geo.attributes.position.array,collider));
       continue;
     }
-    const raw=new Uint16Array(bytes,offset,count*3),ids=new Uint8Array(bytes,(offset+6*count+3)&~3,count);
+    const raw=new Uint16Array(bytes,offset,count*3);
+    let ids=new Uint8Array(bytes,(offset+6*count+3)&~3,count);
     const Index=count<65536?Uint16Array:Uint32Array;
     let original=new Index(bytes,(ids.byteOffset+count+3)&~3,n);
-    const p=new Float32Array(count*3),color=new Uint8Array(count*3),surface=new Uint8Array(count);
+    let p=new Float32Array(count*3),color=new Uint8Array(count*3),surface=new Uint8Array(count);
     for(let i=0;i<count;i++){
       const s=styles[ids[i]];
       for(let a=0;a<3;a++) {
@@ -362,9 +390,10 @@ export async function loadCampus(scene,world,camera,renderer) {
       surveyCars(scene,p,ids,data.materials);
       continue;
     }
-    if(category===5||category===6)residence(dorms,name,p,ids,data.materials,color,surface);
-    if(category===6)original=diningSurfaces(name,p,ids,data.materials,surface,original);
+    if(category===5||category===6)original=residence(dorms,name,p,ids,data.materials,color,surface,original);
+    if(category===6)original=diningSurfaces(name,p,ids,data.materials,surface,original,color);
     if(category===5||category===6)original=westSlopes(name,p,ids,data.materials,color,surface,original);
+    pavilionSurfaces(name,ids,data.materials,surface);
     if(category===7)sportFinish(name,ids,data.materials,p,color,surface);
     if(name.includes('正门金匾')){
       let j=0;
@@ -377,9 +406,15 @@ export async function loadCampus(scene,world,camera,renderer) {
     let indices=openArcade(name,p,plazaIndices(name,fieldIndex(name,original,ids,data.materials,p),surface));
     indices=reshapeCourt(name,p,indices);
     indices=adjustPond(name,p,indices);
+    if(name==='校园绿地 | 岸线'||name==='九龙湖 · 月牙湾 | 水面'){
+      ({indices,p,ids,sky,color,surface}=cutCove(name.includes('水面'),indices,p,ids,sky,color,surface));
+    }
     if(category===9)pondTrees(p,ids,data.materials);
     if(name==='林带 04 · 02')officeTrees(p,ids,data.materials);
-    if(category===9)transplant(p,ids,data.materials);
+    if(category===9){
+      transplant(p,ids,data.materials);
+      gateTrees(courtyards??=gateSites(dorms),p,ids,data.materials);
+    }
     if(name==="游泳馆")trimLights.pool(p,ids,data.materials);
     if(name==="图书馆 · 双庭屋面及金属阵列")indices=libraryStructure(indices,p,ids);
     if(name==="步道与自行车道")indices=pavilionPaths(p,keepPaths(p,indices));
@@ -395,13 +430,15 @@ export async function loadCampus(scene,world,camera,renderer) {
     // handful of small index ranges. The decoder can retire it after import.
     geo.setIndex(new T.BufferAttribute(phone&&indices.buffer===bytes?indices.slice():indices,1));
     if(name.includes('水面')){
-      water=lake(scene,geo,light);
+      water=lake(scene,geo,light,await desktop?.waterSurface(hd));
       continue;
     }
     // The flat surface shader still needs vertex normals for the shadow bias.
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    cladding.add(name,category,geo);
+    const block=dorms.at(-1)?.name===name?dorms.at(-1):null;
+    cladding.add(name,category,geo,block);
+    shells?.take(name,geo,ids,block);
     const mesh=new T.Mesh(geo,mat);
     if(category===9||category===12)mesh.customDepthMaterial=depth;
     mesh.name=name;
@@ -424,6 +461,7 @@ export async function loadCampus(scene,world,camera,renderer) {
     }
     if(faces.length)world.createCollider(R.ColliderDesc.trimesh(p,new Uint32Array(faces)));
   }
+  shells?.finish();
   if(phone)await phone.stage('连接九曲桥和湖岸',.855);
   libraryRoof(scene,world,light,planting);
   const updateOffice=administration(scene,world,light,planting,new Uint8Array(grassBytes));
@@ -436,7 +474,7 @@ export async function loadCampus(scene,world,camera,renderer) {
   const seats=[];
   if(phone)await phone.stage('布置图书馆和湖岸',.873);
   const updateSites=await photoSites(scene,world,light,seats);
-  const updateFountain=fountain(scene,world,light,null,rng(1902));
+  const updateFountain=fountain(scene,world,light,hd,rng(1902));
   const updateCourt=librarySquare(scene,world,light,planting,seats);
   if(phone)await phone.stage('挂起校名和馆名',.884);
   const updateSpring=spring(scene,world,light,rng(3207));
@@ -450,15 +488,23 @@ export async function loadCampus(scene,world,camera,renderer) {
   const updatePeach=taoyuan(scene,world,light,seats,planting,rng(708));
   world.step();
   if(phone)await phone.stage('种下银杏和樱花',.908);
+  const artifacts=await desktop?.atelier(scene,world,light,hd,pbr,dorms,rng,seats,streets);
+  if(artifacts)world.step();
+  const updateDetails=await addDetails(scene,world,light,planting,water,rng(19781253),!!artifacts);
   const updateAutumn=ginkgoGrove(scene,world,light,planting,water,streets.level,rng(1107));
   if(phone)await phone.stage('整理湖边树木',.916);
+  const updateStoneCourt=stoneCourt(scene,world,light,seats);
   const updateForest=lightMode?()=>{}:await outerCrowns(scene,light,planting);
   if(phone)await phone.stage('点亮校园路灯',.922);
   const updateGarden=planting.finish(world,streets.road);
   if(phone){await phone.stage('准备画面',.929);phone.optimize(scene)}
+  libraryOcclusion(scene,chunks);
   const travel=travelDetail(scene,mat,renderer);
   function update(position,time,hour,range,quality=1,air=null,nextEye=null,motion=null){
     const factor=travel(position,time,quality,range,motion);
+    hd?.update(position,quality,air,nextEye,camera.userData.signView);
+    shells?.update(position,range*factor);
+    artifacts?.(position,time,quality,factor);
     light.t.value=time;
     light.day.value=daylight(hour);
     light.afterHours.value=T.MathUtils.smoothstep(hour<8?hour+24:hour,21.4,25.1);
@@ -466,13 +512,14 @@ export async function loadCampus(scene,world,camera,renderer) {
     updateForest(position,quality,factor);
     updateGarden(position,quality,factor);
     updateAutumn(position,quality,factor);
+    updateDetails(position,quality,factor);
     updatePeach(position,quality);
     updateTrees(position,quality);
     streets.update(position,quality,factor);
     grass(position,quality);
     cladding.update(position,quality,factor);
     updateSites(position,quality);
-    updateCourt(position,quality);
+    updateCourt(position,quality);updateStoneCourt(position);
     updateOffice(position,quality,range);
     updateFountain(position,quality);
     updateSpring(position,quality);
@@ -483,7 +530,8 @@ export async function loadCampus(scene,world,camera,renderer) {
       if(category>=3)mesh.castShadow=d<95;
     }
   }
-  return {update,waterMotion:water.motion,overWater:water.contains,seats,footpaths:streets.paths};
+  const overWater=desktop?(x,z)=>!desktop.onLanding(x,z)&&water.contains(x,z):water.contains;
+  return {update,hd,waterMotion:water.motion,overWater,seats,footpaths:streets.paths};
 }
 
 export const atmosphere=scene=>outdoorAir(scene,light,rng);

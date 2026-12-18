@@ -1,5 +1,5 @@
 // The public packaging step once rebuilt the entrance signs from the UI
-// typeface. All three editions must use the same measured contours, spacing
+// typeface. All quality settings use the same measured contours, spacing
 // and counters. When editing the artwork, review the four casts in game
 // and update the corresponding fingerprint here.
 import {readFileSync} from 'node:fs';

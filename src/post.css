@@ -55,6 +55,12 @@
 #panel #keyOverview:hover{background:#ffdf8a22}
 #keyOverview svg{color:#ffdc8e}
 #keyOverview kbd{margin-left:auto;color:#ffedbe;border:1px solid #ffedbe70;border-radius:4px;padding:1px 7px;font:550 13px/18px system-ui}
+#panel #studioMenu{justify-content:flex-start;gap:9px;color:#fff8e6;background:#f6d7890c;border-color:#ffe09752}
+#panel #studioMenu:hover{background:#ffdf8a22}
+#studioMenu svg{color:#ffdc8e;flex:none}
+#studioMenu kbd{margin-left:auto;color:#ffedbe;border:1px solid #ffedbe70;border-radius:4px;padding:1px 6px;font:550 13px/18px system-ui}
+#roleName{overflow-wrap:anywhere;min-width:0;margin-right:8px}
+#playerChoice{flex:none}
 @media(max-width:830px),(pointer:coarse){#hud #quickKeys{display:none}}
 #panel .seasonRow>span{white-space:nowrap}
 #panel #seasons button{padding-inline:clamp(4px,1.55vw,8px)}

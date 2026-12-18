@@ -39,6 +39,28 @@ export function libraryDetails(box){
 // Keep the small high windows legible at dusk without flooding the recess
 // between the paired fins. The arcade stays under the shadow of the canopy.
 export const libraryFinish=`
+  if(abs(axis.x)<19.83&&axis.y>74.&&axis.y<126.&&roofBlend>.96&&wp.y<2.69&&kind!=6.){
+    // Aggregate stone tone from frame 1973. Keep rain and sun independent
+    // from the survey. The long joints run straight from the entrance.
+    vec2 localYard=mat2(.998016,.062958,-.062958,.998016)*p;
+    vec2 uv=(vec2(288.,1008.)+(localYard-vec2(-20.,74.))*vec2(1.,-1.))/1024.;
+    float wash=texture2D(lampMap,uv).g;
+    float water=1.-smoothstep(.15,.82,wash);
+    vec2 tile=localYard/vec2(1.23,.724);
+    vec2 turn=abs(fract(tile+.5)-.5)*vec2(1.23,.724);
+    float edge=min(turn.x,turn.y);
+    float pixel=length(fwidth(localYard));
+    float mortar=(1.-smoothstep(.002,.01+pixel*.46,edge))*min(1.,.027/max(.001,pixel));
+    float seams=abs(fract(localYard.x/9.84+.5)-.5);
+    float seam=1.-smoothstep(.002,.007+pixel*.073,seams);
+    float scatter=hash2(floor(tile));
+    float grit=noise2(localYard*2.085);
+    float end=smoothstep(.0,1.9,min(19.82-abs(localYard.x),min(localYard.y-74.,126.-localYard.y)));
+    float stone=.737+wash*.51+.221*(scatter-.491)+.147*(grit-.5);
+    stone*=1.-.46*mortar-.23*seam-.28*wet*water;
+    diffuseColor.rgb*=mix(vec3(1.),vec3(stone)*vec3(1.01,1.,1.+.057*water),end);
+    if(finishRoughness>.01)finishRoughness=max(.18,finishRoughness-.154*wet*water);
+  }
   if(axis.y>46.12&&axis.y<56.25&&abs(axis.x)<66.44&&wp.y>1.28&&wp.y<30.8){
     float u=abs(axis.x),z=axis.y,h=wp.y;
     bool portal=u<13.64&&h<14.18;
@@ -72,6 +94,25 @@ export const libraryFinish=`
         totalEmissiveRadiance+=fade*ivory*(.128*rim+.048*front*pilaster);
       }
     }
+  }
+  // The vertical, previously olive terrain face is exposed below the
+  // crescent steps. Align courses around the curve and down both channels.
+  if(axis.y>145.68&&axis.y<182.4&&abs(axis.x)<199.&&wp.y<.037&&wp.y> -1.29&&abs(face.y)<.52){
+    vec2 delta=axis-vec2(0.,145.);
+    float jointU=length(delta)<22.23?atan(delta.x,delta.y)*19.:axis.x+.18*axis.y;
+    vec2 bond=vec2(jointU/1.228,(wp.y-.038)*2.683);
+    bond.x+=.5*mod(floor(bond.y),2.);
+    vec2 st=abs(fract(bond+.5)-.5);
+    float seam=1.-smoothstep(.007,.017+min(.098,length(fwidth(bond))*.48),min(st.x,st.y));
+    float fleck=noise2(vec2(jointU*3.1,wp.y*11.746));
+    float n=noise2(p*.913+wp.y*1.76);
+    float tide=.069*(n-.38)+.115*fleck+.03*sin(.823*t+jointU*3.);
+    float damp=smoothstep(-.922,-.627,wp.y-tide);
+    float lip=smoothstep(.008,.118,-wp.y);
+    vec3 granite=vec3(.396,.38,.341)*(.722+.174*hash2(floor(bond))+.161*fleck+.23*grain);
+    vec3 silt=mix(vec3(.062,.078,.039),vec3(.132,.127,.096),n);
+    diffuseColor.rgb=mix(silt,granite,damp)*(.81+.19*lip)*(1.-.424*seam)*(1.-wet*.25);
+    totalEmissiveRadiance+=vec3(.028,.017,.007)*(1.-day)*damp;
   }
   // Pale sawn blocks on the descending fan of steps, including the wet lip.
   if(wp.y<.46&&wp.y>-.45&&axis.y>144.9&&axis.y<166.22&&abs(axis.x)<21.2){

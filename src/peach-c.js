@@ -66,7 +66,19 @@ function bunk(k,d,z,i,resident){
     box(0x354052,d*1.933,.884,z+.146,.066,.307,.528);box(0x5d8089,d*1.89,.912,z+.146,.022,.227,.479);
     box(ink,d*1.736,.803,z+.128,.24,.03,.532);
   }else{
-    k.sign(resident,'JH01',-1.335,1.547,z-.885,.301,.137,half,'type','#313738');
+    // Unlike the other room signs the bed card can change while in the room.
+    const card=print(k.group,-1.335,1.547,z-.885,.301,.137,half,()=>{},512);
+    let printed;
+    const update=name=>{
+      if(printed===name)return;
+      printed=name;card.draw((c,h)=>{
+        c.fillStyle='#fff0d2';c.fillRect(0,0,1000,h);c.fillStyle='#286155';c.fillRect(0,0,1000,34);
+        c.textAlign='center';text(c,name,500,246,174,'#243e39','system-ui',914);
+        text(c,'JH01',500,389,94,'#46746d');
+      });
+    };
+    update(resident);
+    k.anim.push((_,state)=>update(state.names?.[state.term.resident]??resident));
     plant(k,-1.824,z+.81,.376,.79);
   }
   pool(x,z,1.16,1.823);pool(d*1.291,z+.17,1.049,.855,true);

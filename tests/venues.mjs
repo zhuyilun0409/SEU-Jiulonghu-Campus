@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {server,testSite} from '../web/tests/server.mjs';
 const web=process.argv.includes('--web');
 const mobile=web||process.argv.includes('--mobile'),game=process.env.GAME||'output/九龙湖来信.html';
-const base=process.env.SHOTS||'tests/venues/'+(mobile?'phone':game.includes('高清')?'hd':'desktop');
+const base=process.env.SHOTS||'tests/venues/'+(mobile?'phone':process.env.HD==='1'?'hd':'desktop');
 mkdirSync(base,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal']});
 const p=await browser.newPage({offline:!web,isMobile:mobile,hasTouch:mobile,viewport:mobile?{width:393,height:852}:{width:1536,height:864}});
@@ -171,6 +171,7 @@ async function fourthWalk(){
 }
 try{
   const url=web?(await testSite())+'?mode=lite':pathToFileURL(resolve(game)).href;
+  if(process.env.HD==='1')await p.addInitScript(()=>localStorage.setItem('jiulonghu-letters-v1.settings.v1','{"textures":1}'));
   await p.goto(url+'#qa');await ready();
   if(!process.argv.includes('--new')&&!process.argv.includes('--four')){
     if(!process.argv.includes('--pool'))await library();

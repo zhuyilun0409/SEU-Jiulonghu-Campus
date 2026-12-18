@@ -1,4 +1,17 @@
+import {clearStoneTrees} from './stone-court-plan.js';
+import {inletWater} from './cove-line.js';
 import {onPeachLawn} from './peach-lawn.js';
+
+// The cross street separates two breaks in the woods west of the pavilion.
+// The clearings in frame 1987 have different bearings and an irregular fringe.
+export function openGround(x,z){
+  if(inletWater(x,z)||clearStoneTrees(x,z))return true;
+  if(x< -161||x> -58||z> -128||z< -318)return false;
+  const r=1+.158*Math.sin(.32*x+.08*z)+.099*Math.cos(.561*z-.115*x);
+  return ((x+93)/29.7)**2+((z+156-.18*(x+93))/20.3)**2<r ||
+    ((x+111)/40.6)**2+((z+289-.207*(x+111))/16.48)**2<r ||
+    ((x+79)/10.6)**2+((z+272)/14.9)**2<r;
+}
 
 // Treat stands, not individual random leaves, as turning colour. Reuse
 // survey positions. None of the cherry, maple or willow plantings pass here.
@@ -27,7 +40,7 @@ export function replacementMask(p,ids,materials){
     if(materials[ids[j]][0]!=='Wood'||materials[ids[j+9]][0]!=='Wood')continue;
     let x=0,z=0;
     for(let i=j;i<j+5;i++){x+=p[i*3]/5;z+=p[i*3+2]/5}
-    const mode=onPeachLawn(x,z)?clearedTrunk:goldenBank(x,z)?1:0;
+    const mode=onPeachLawn(x,z)||openGround(x,z)?clearedTrunk:goldenBank(x,z)?1:0;
     if(!mode)continue;
     mask??=new Uint8Array(ids.length);
     mask.fill(mode,j,j+39);

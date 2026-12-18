@@ -222,7 +222,7 @@ export function scenes(ctx,ui){
       ['查看四年纪念页',()=>menu()],['和同学们继续逛逛',close]
     ],where,'field');
     if(y.phase==='done'){end();return}
-    const text='行李箱的轮子一路咔嗒响。三年前传到手里的那张纸，现在从地图里掉了出来。\n'+letters(y,state.profile)+'\n棚外的同学探头问：“请问，健雄书院怎么走？”';
+    const text='行李箱的轮子一路咔嗒响。三年前传到手里的那张纸，现在从地图里掉了出来。\n'+letters(y,state.profile,state.names)+'\n棚外的同学探头问：“请问，健雄书院怎么走？”';
     say('又见面了，JH01',text,['带新同学走一遍','递一张纸，请他画下自己的路'].map((a,k)=>[a,()=>{
       if(!graduate(y,k))return;
       remember('postscript',lastPage(state.pair));remember('graduate','在迎新棚翻开大一的便笺',5);commit();end()
