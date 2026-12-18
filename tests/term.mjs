@@ -1,4 +1,4 @@
-import {walkSpeed} from '../src/on-foot.js';
+import {runSpeed} from '../src/on-foot.js';
 import {chromium} from 'playwright-core';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -54,7 +54,7 @@ async function walk(a,m){
   await p.evaluate(([a,ticks])=>{
     qa.state.yaw=a;qa.keys.add('KeyW');for(let i=0;i<ticks;i++)qa.tick();
     qa.keys.clear();for(let i=0;i<15;i++)qa.tick();
-  },[a,Math.round(m*60/walkSpeed)]);await next();
+  },[a,Math.round(m*60/runSpeed)]);await next();
 }
 async function use(act){
   await p.waitForFunction(()=>!qa.hall.busy&&!academyUse.hidden);assert.equal((await status())[3],act);

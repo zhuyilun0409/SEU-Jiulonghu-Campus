@@ -1,4 +1,4 @@
-import {walkSpeed} from '../src/on-foot.js';
+import {runSpeed} from '../src/on-foot.js';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
@@ -74,7 +74,7 @@ try{
   await p.evaluate(ticks=>{
     qa.state.yaw=-Math.PI/2;qa.keys.add('KeyW');for(let i=0;i<ticks;i++)qa.tick();
     qa.keys.clear();for(let i=0;i<15;i++)qa.tick();
-  },Math.round(3.51*60/walkSpeed));
+  },Math.round(3.51*60/runSpeed));
   await p.waitForFunction(()=>qa.hall.action(qa.foot)==='mentor');
   await press('e');await click('#checkin');
   assert.match(await p.innerText('#message'),/林知夏[\s\S]*计算机科学与工程学院/);

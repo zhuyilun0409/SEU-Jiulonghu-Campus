@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import R from '@dimforge/rapier3d-compat';
 import {tagFloor,tagTerrain,groundSound,roomSound} from '../src/step-ground.js';
-import {walkSpeed,runSpeed,footTarget,stickRun} from '../src/on-foot.js';
+import {walkSpeed,runSpeed,sprintSpeed,footTarget,stickGait} from '../src/on-foot.js';
 import {stepSample} from '../src/footsteps.js';
 
 await R.init();
@@ -26,14 +26,17 @@ assert.equal(roomSound('reading',-15,0),'wood');
 assert.equal(roomSound('theatre',0,-13),'wood');
 assert.equal(roomSound('library',0,0),'stone');
 
-assert.equal(footTarget(0,true),0);
-assert.equal(footTarget(1,false),walkSpeed);
-assert.equal(footTarget(1,true),runSpeed);
-assert(footTarget(.35,false)>0&&footTarget(.35,false)<walkSpeed);
-let running=false;
-for(const [radius,expected] of [[.8,false],[.87,true],[.8,true],[.74,false],[0,false]]){
-  running=stickRun(radius,running);
-  assert.equal(running,expected);
+assert.equal(footTarget(0,false,true),0);
+for(const walk of [false,true]){
+  assert.equal(footTarget(1,walk,true),sprintSpeed);
+  assert.equal(footTarget(1,walk,false),walk?walkSpeed:runSpeed);
+}
+assert(footTarget(.35,false,false,'walk')<walkSpeed);
+let gait='walk';
+for(const [radius,expected] of [[.4,'walk'],[.7,'run'],[.52,'run'],[.95,'sprint'],[.86,'sprint'],[.8,'run'],[.43,'walk']]){
+  gait=stickGait(radius,gait);
+  assert.equal(gait,expected);
+  assert.equal(footTarget(radius,false,false,gait),{walk:walkSpeed*Math.min(1,radius/.42),run:runSpeed,sprint:sprintSpeed}[gait]);
 }
 
 const fingerprints=new Set();
@@ -42,13 +45,15 @@ for(const kind of ['stone','asphalt','grass','rubber','wood','sand','snow']){
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const wave=stepSample(kind,random);
   seed=1073;
-  const fast=stepSample(kind,random,true);
+  const run=stepSample(kind,random,'run');
+  seed=1073;
+  const fast=stepSample(kind,random,'sprint');
   const energy=signal=>signal.reduce((sum,v)=>sum+v*v,0);
-  assert(energy(fast)>energy(wave),kind+' running impact');
+  assert(energy(fast)>energy(run)&&energy(run)>energy(wave),kind+' running impact');
   assert(Math.max(...fast.map(Math.abs))<.6,kind+' running peak');
   const peak=Math.max(...wave.map(Math.abs));
   assert(peak>.04&&peak<.6&&Math.abs(wave.at(-1))<.001,kind);
   fingerprints.add(Buffer.from(wave.buffer).toString('base64'));
 }
 assert.equal(fingerprints.size,7);
-console.log('PASS ground faces, overlay, room floors and seven surfaces, walk/run inputs and impacts');
+console.log('PASS ground faces, overlay, room floors and seven surfaces, walk/run/sprint inputs and impacts');

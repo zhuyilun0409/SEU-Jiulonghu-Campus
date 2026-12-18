@@ -1,9 +1,9 @@
-import {walkSpeed,runSpeed} from './on-foot.js';
+import {walkSpeed,runSpeed,sprintSpeed} from './on-foot.js';
 
 // Short mono samples made locally. Layer a damped heel impact, the sole
 // rolling forward, and small irregular contacts for loose surfaces.
 const rate=24000;
-export function stepSample(kind,random,running=false){
+export function stepSample(kind,random,pace='walk'){
   const samples=new Float32Array(rate*.3);
   function knock(start,hz,level,decay,drop){
     const first=Math.round(start*rate);
@@ -28,13 +28,14 @@ export function stepSample(kind,random,running=false){
   }
   // Walking rolls from heel to toe. A running shoe contacts the ground
   // faster and carries a heavier low-frequency impact.
-  const toe=(running?.026:.073)+.014*random();
+  const running=pace!=='walk',sprinting=pace==='sprint';
+  const toe=(sprinting?.026:running?.044:.073)+.014*random();
   const soft=kind==='grass'||kind==='sand'||kind==='snow';
   knock(0,77+random()*9,soft?.046:.086,.019,.82);
   brush(0,65,870,soft?.16:.28,.004,.021);
   if(running){
-    knock(.003,65,soft?.048:.078,.026,.58);
-    brush(.002,90,1350,soft?.12:.17,.003,.015);
+    knock(.003,65,(soft?.048:.078)*(sprinting?1:.65),.026,.58);
+    brush(.002,90,1350,(soft?.12:.17)*(sprinting?1:.7),.003,.015);
   }
   if(kind==='wood'){
     knock(.001,172,.085,.036,.045);
@@ -47,7 +48,7 @@ export function stepSample(kind,random,running=false){
     for(let i=0;i<12;i++)brush(random()*.068,900,5600,.078,.0007,.002);
   }else if(kind==='rubber'){
     knock(.004,103,.055,.023,.67);
-    brush(.003,95,1170,.204,.009,.017);
+    brush(.003,95,1170,running?.245:.204,.009,.017);
     brush(toe,240,1550,.079,.006,.013);
   }else if(soft){
     const grass=kind==='grass',snow=kind==='snow';
@@ -70,12 +71,12 @@ export function footsteps(ctx,master,random){
   const cache=new Map();
   let stride=0;
   return (kind,speed)=>{
-    const effort=Math.max(0,Math.min(1,(speed-walkSpeed)/(runSpeed-walkSpeed)));
-    const running=effort>.35;
+    const effort=Math.max(0,Math.min(1,(speed-walkSpeed)/(sprintSpeed-walkSpeed)));
+    const pace=speed<(walkSpeed+runSpeed)/2?'walk':speed<(runSpeed+sprintSpeed)/2?'run':'sprint';
     const variant=stride++%4;
-    const key=kind+(running?4:0)+variant;
+    const key=kind+pace+variant;
     if(!cache.has(key)){
-      const data=stepSample(kind,random,running);
+      const data=stepSample(kind,random,pace);
       const buffer=ctx.createBuffer(1,data.length,rate);
       buffer.copyToChannel(data,0);cache.set(key,buffer);
     }

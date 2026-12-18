@@ -3,7 +3,7 @@ import {createSettings} from './settings/index.js';
 import {isShortcut,stops as stopNames} from './settings/keymap.js';
 import {atTaobei,stairRay,stairView,restoreTerrace,diningPlaza} from './taobei-plan.js';
 import {arriving,northEntry,welcomeStop} from './north-arrival.js';
-import {footTarget,stickRun} from './on-foot.js';
+import {footTarget,stickGait,dashDuration} from './on-foot.js';
 import {groundSound,roomSound} from './step-ground.js';
 import {descent} from './descent.js';
 import {bubbleGum} from './gum.js';
@@ -365,7 +365,8 @@ async function main(){
    if(bus.riding)return false;
    ride(false,trip);return true;
  },social),population=students(scene,ground,footpaths),shadow=contactShadow(scene);
- const keys=new Set(),stick={x:0,y:0,running:false};
+ const keys=new Set(),stick={x:0,y:0,gait:'walk'};
+ let walkMode=false,ctrlTap=false,dash=0;
  const reel=cinema(camera,resetInput,resize);
  let insideBlend=0,stairPitch=0;
  const blink=instantTravel({map,places,foot,hall,state,social,flight,warp,resolve:resolveLanding,save,notify,resetInput,sounds,
@@ -530,7 +531,7 @@ async function main(){
  function resetInput(){
    gum?.cancel();
    if(phone)phone.release?.();
-   keys.clear();stick.x=stick.y=0;stick.running=false;drag=null;jump=false;$('stick').firstChild.style.transform='';
+   keys.clear();ctrlTap=false;dash=0;stick.x=stick.y=0;stick.gait='walk';drag=null;jump=false;$('stick').firstChild.style.transform='';
  }
  function leaveForTravel(){
    if(!garage?.current)return;
@@ -806,7 +807,19 @@ async function main(){
    },'image/jpeg',.94);
  }
  $('shoot').onclick=capture;
+ const canPace=()=>!paused()&&!reel.active&&!hall.busy&&!seat&&!bus.riding&&!garage.driving&&
+   !state.bike&&!state.skate&&!swim.active&&!flight.active;
+ const typing=e=>e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]');
+ function startDash(){
+   if(grounded&&canPace())dash=dashDuration;
+ }
  addEventListener('keydown',e=>{
+   // Toggle on release only for a bare left Ctrl tap. Never consume browser shortcuts.
+   if(e.code==='ControlLeft'){
+     if(!e.repeat)ctrlTap=!e.metaKey&&!e.altKey&&!e.shiftKey&&!e.isComposing&&!typing(e)&&canPace();
+     return;
+   }
+   if(!e.repeat)ctrlTap=false;
    if(dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
    if(online?.dialog.open)return;
    if(online&&!paused()&&!reel.active&&e.code==='Enter'){
@@ -872,10 +885,18 @@ async function main(){
      else if(social&&!social.chat())talk();
      return;
    }
+   if(e.code==='ShiftLeft'||e.code==='ShiftRight')startDash();
    if(e.code==='Space'&&!garage.driving)jump=true;
    keys.add(e.code);
  });
  addEventListener('keyup',e=>{
+   if(e.code==='ControlLeft'){
+     if(ctrlTap&&!e.isComposing&&!typing(e)&&canPace()){
+       walkMode=!walkMode;
+       notify(walkMode?'已切换为行走':'已切换为跑步');
+     }
+     ctrlTap=false;return;
+   }
    if(dressing?.dialog.open)return;
    if(e.code==='KeyR')gum.release();
    keys.delete(e.code);
@@ -892,10 +913,11 @@ async function main(){
    lastDrag=performance.now();
  }
  const contextPrompt='#pairTalk,#talk,#academyUse,#vehicleUse,#rest,#board';
- // A nearby character's floating "talk" button can sit exactly under the
- // cursor. Keep ordinary clicks on it, and route right-clicks to the sight.
+ // Mouse buttons also work over a floating interaction prompt.
  addEventListener('pointerdown',e=>{
-   const sight=e.pointerType==='mouse'&&e.button===2;
+   ctrlTap=false;
+   const sight=e.pointerType==='mouse'&&e.button===1;
+   if(e.button===2&&e.pointerType==='mouse')return;
    if(phone&&!sight||paused()||reel.active)return;
    if(e.target!==canvas&&(!sight||!e.target.closest?.(contextPrompt)))return;
    if(sight)gum.start(true);
@@ -904,10 +926,20 @@ async function main(){
  },true);
  addEventListener('contextmenu',e=>{if(e.target.closest?.(contextPrompt))e.preventDefault()});
  // A second button on the same mouse doesn't generate another pointerdown.
- canvas.onmousedown=e=>{if(gum.sighted&&e.button===0){gum.shoot();e.preventDefault()}};
- addEventListener('mouseup',e=>{if(e.button===2&&gum.sighted)gum.stopSight()});
- canvas.addEventListener('pointercancel',()=>{drag=null;if(gum.aiming)gum.cancel()});
- canvas.addEventListener('lostpointercapture',e=>{if(e.pointerType==='mouse'&&gum.sighted&&!(e.buttons&2))gum.stopSight()});
+ addEventListener('mousedown',e=>{
+   if(e.target!==canvas&&!e.target.closest?.(contextPrompt))return;
+   if(e.button===2&&canPace()&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+     keys.add('MouseRight');startDash();e.preventDefault();
+   }
+   if(e.button===1)e.preventDefault();
+   if(gum.sighted&&e.button===0){gum.shoot();e.preventDefault()}
+ },true);
+ addEventListener('mouseup',e=>{
+   if(e.button===2)keys.delete('MouseRight');
+   if(e.button===1&&gum.sighted)gum.stopSight();
+ },true);
+ canvas.addEventListener('pointercancel',()=>{keys.delete('MouseRight');dash=0;drag=null;if(gum.aiming)gum.cancel()});
+ canvas.addEventListener('lostpointercapture',e=>{if(e.pointerType==='mouse'&&gum.sighted&&!(e.buttons&4))gum.stopSight()});
  canvas.addEventListener('pointermove',e=>{
    if(e.pointerType==='mouse'&&gum.aiming&&!e.buttons)look(e.movementX,e.movementY);
  });
@@ -924,14 +956,15 @@ async function main(){
    if(!handle.hasPointerCapture(e.pointerId))return;
    const b=handle.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
    const l=Math.max(40,Math.hypot(x,y));stick.x=x/l;stick.y=-y/l;
-   stick.running=stickRun(Math.hypot(stick.x,stick.y),stick.running);
+   stick.gait=stickGait(Math.hypot(stick.x,stick.y),stick.gait);
    handle.firstChild.style.transform='translate('+stick.x*35+'px,'+(-stick.y*35)+'px)';
  };
- handle.onlostpointercapture=()=>{stick.x=stick.y=0;stick.running=false;handle.firstChild.style.transform=''};
+ handle.onlostpointercapture=()=>{stick.x=stick.y=0;stick.gait='walk';handle.firstChild.style.transform=''};
  const pressed=(...c)=>Number(c.some(k=>keys.has(k)));
  const dt=1/60;
  function tick(){
    if(hall.busy)return;
+   dash=Math.max(0,dash-dt);
    swim.step(dt);
    if(!hall.active){
      garage.tick(dt);gum.tick(dt);
@@ -1005,9 +1038,10 @@ async function main(){
    }else{
      const amount=Math.min(1,Math.hypot(x,y));
      const boost=pressed('ShiftLeft','ShiftRight');
+     if(!amount||swim.active)dash=0;
      const target=swim.active?amount*(boost||Math.hypot(stick.x,stick.y)>.85?3.35:1.94)
-       :footTarget(amount,boost||stick.running);
-     speed=approach(speed,target,dt*21);
+       :footTarget(amount,walkMode,boost||dash>0||keys.has('MouseRight'),stick.x||stick.y?stick.gait:null);
+     speed=approach(speed,target,dt*(dash>0?42:21));
      direction=amount?state.yaw-Math.atan2(x,y):state.angle;
      state.angle+=diff(state.angle,gum.aiming?state.yaw:direction)*(gum.aiming?.46:.24);
      if(grounded&&jump)vertical=6.6;

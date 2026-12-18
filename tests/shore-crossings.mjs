@@ -30,6 +30,7 @@ try{
   await page.goto(url+'#qa',{waitUntil:'domcontentloaded'});
   if(web)await page.tap('#startGame');
   await page.waitForFunction(w=>window.qa&&(!w||document.getElementById('welcome').hidden),web,{timeout:95000});
+  await page.keyboard.press('ControlLeft');
   const result=await page.evaluate(({gaps,full,line,promenade})=>{
     const {ground,overWater,teleport,tick,foot,swim,keys,scene,renderer}=qa;
     const step=n=>{for(let i=0;i<n;i++)tick()};

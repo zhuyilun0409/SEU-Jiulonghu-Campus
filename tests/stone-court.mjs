@@ -28,6 +28,7 @@ try{
   if(web)await p.tap('#startGame');
   await p.waitForFunction(w=>window.qa&&(!w||document.getElementById('welcome').hidden),web,{timeout:93000});
   const stations=stoneSeats();
+  await p.keyboard.press('ControlLeft');
   const a=await p.evaluate(({pin,c,road,top,stations,floor,unit})=>{
     const {tick,teleport,ground,foot,keys,state,scene,overWater}=qa;
     const rad=()=>Math.hypot(foot.x-c[0],foot.z-c[1]);

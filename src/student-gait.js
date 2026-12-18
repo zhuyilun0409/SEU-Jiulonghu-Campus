@@ -1,4 +1,4 @@
-import {walkSpeed,runSpeed} from './on-foot.js';
+import {walkSpeed,runSpeed,sprintSpeed} from './on-foot.js';
 import {MathUtils,Quaternion,Vector3} from 'three';
 
 const {lerp,smoothstep,clamp}=MathUtils;
@@ -108,18 +108,18 @@ export function createGait(hips,spine,chest,neck,head,sides){
     swerve=MathUtils.damp(swerve,clamp(turn,-2.8,2.8)*move,11,dt);
     brake=MathUtils.damp(brake,clamp((speed-velocity)*.14,-.1,.146),8.9,dt);
     speed=MathUtils.damp(speed,Math.min(velocity,8.5),17,dt);
-    jog=MathUtils.damp(jog,smoothstep(speed,walkSpeed+.12,3.1),17,dt);
+    jog=MathUtils.damp(jog,smoothstep(speed,walkSpeed+.12,runSpeed),17,dt);
     if(move<.001){
       // The right foot rests behind the left. Resume with a push from it.
       if(velocity<.04)phase=.45;
       lastDistance=0;
       return;
     }
-    const sprint=clamp((speed-3.05)/(runSpeed-3.05),0,1);
+    const sprint=clamp((speed-runSpeed)/(sprintSpeed-runSpeed),0,1);
     const scale=clamp(.48+.52*speed/walkSpeed,.5,1);
     // One cycle is two ground contacts. Advance by the distance the
     // controller actually travelled, including when it grazes a wall.
-    const cadence=1.436+.096*(speed-3.05);
+    const cadence=1.436+.096*(speed-runSpeed);
     const distance=lerp(1.56*scale,Math.max(1.56,speed/cadence),jog);
     const support=Math.min(.89+.052*sprint,lerp(.57*distance,.779+.163*sprint,jog));
     const contact=support/distance;

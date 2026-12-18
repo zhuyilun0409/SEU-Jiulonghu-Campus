@@ -172,7 +172,7 @@ export function createSettings(key,{quality=1}={}){
   function input(e){
     if(!dialog.open)return;
     e.stopImmediatePropagation();
-    if(e.type!=='keydown'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+    if(e.type!=='keydown'||(e.ctrlKey&&e.code!=='ControlLeft')||e.metaKey||e.altKey||e.isComposing)return;
     if(e.code==='Escape'||isShortcut(e)){
       e.preventDefault();
       if(!e.repeat)close();

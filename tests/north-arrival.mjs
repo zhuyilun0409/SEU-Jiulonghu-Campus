@@ -71,6 +71,7 @@ async function ready(){
      q.keys.clear();return {high,glide,brace};
    };
  });
+ await p.keyboard.press('ControlLeft'); // Walk the route at the slower pace, including after reload.
  await wait();
 }
 async function reload(){

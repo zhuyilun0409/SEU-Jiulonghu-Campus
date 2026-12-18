@@ -160,7 +160,7 @@ export const phone={
      return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
    };
    canvas.onpointerdown=e=>{
-     if(touches.size>=2||paused())return;
+     if(touches.size>=2||paused()||e.pointerType==='mouse'&&e.button===2)return;
      touches.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId);setDrag(e);
    };
    canvas.onpointermove=e=>{
