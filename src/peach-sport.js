@@ -63,7 +63,7 @@ function deck(ctx,f,w,d,name,draw){
   const plane=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),m);
   plane.name=name;plane.receiveShadow=true;plane.position.copy(f.point(0,.282,0));
   plane.rotation.y=f.yaw;ctx.scene.add(plane);
-  ctx.solidBox(f,0,.188,0,w,.19,d);
+  ctx.solidBox(f,0,.188,0,w,.19,d,name.includes('沙排')?'sand':'rubber');
 }
 
 export function peachFields(ctx){

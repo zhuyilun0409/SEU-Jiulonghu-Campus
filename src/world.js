@@ -1,3 +1,4 @@
+import {tagTerrain} from './step-ground.js';
 import {diningLinkShell} from './taobei-link.js';
 import {surveyCars} from './vehicle-lots.js';
 import {phone,lightMode} from './web-bridge.js';
@@ -447,9 +448,22 @@ export async function loadCampus(scene,world,camera,renderer) {
     scene.add(mesh);
     chunks.push({mesh,category,sphere:geo.boundingSphere});
     if(category===9 || /道路标线/.test(name))continue;
+    // Keep floor materials aligned with the collision triangles on both builds.
+    let floor=[1,2,12].includes(category)?surface:null;
+    if(category===7){
+      // The survey puts lane stripes at 27–28 cm, pitch lines at 31–33 cm.
+      const track=name.endsWith('田径场');
+      floor=surface.map((kind,i)=>{
+        if(data.materials[ids[i]][0]!=='Stripe')return kind;
+        return track&&p[3*i+1]>.30?20:19;
+      });
+    }
     if(lightMode){
-      const part=phone.collision(p,indices,ids,styles,category);
-      if(part)world.createCollider(R.ColliderDesc.trimesh(part.positions,part.indices));
+      const part=phone.collision(p,indices,ids,styles,category,floor);
+      if(part){
+        const collider=world.createCollider(R.ColliderDesc.trimesh(part.positions,part.indices));
+        tagTerrain(collider,part.indices,part.floor);
+      }
       continue;
     }
     const faces=[];
@@ -459,7 +473,10 @@ export async function loadCampus(scene,world,camera,renderer) {
       if(Math.max(p[a*3+1],p[b*3+1],p[c*3+1])<-.3)continue;
       faces.push(a,b,c);
     }
-    if(faces.length)world.createCollider(R.ColliderDesc.trimesh(p,new Uint32Array(faces)));
+    if(faces.length){
+      const collider=world.createCollider(R.ColliderDesc.trimesh(p,new Uint32Array(faces)));
+      tagTerrain(collider,faces,floor);
+    }
   }
   shells?.finish();
   if(phone)await phone.stage('连接九曲桥和湖岸',.855);

@@ -66,7 +66,12 @@ await replay({width:1120,height:700},async p=>{
   await mouse.up(right);await step(1);assert(!(await read()).aim);
   await p.evaluate(()=>lawn(-.46));await key.press('r');await step(13);
   a=await read();assert.equal(a.pads,1);
-  await key.down('w');await step(54);await key.up('w');b=await read();
+  await key.down('w');
+  // Keep the height check relative to contact, independent of approach speed.
+  await p.evaluate(async()=>{
+    for(let i=0;i<130&&!qa.gum.read().lastBounce;i++)await advance(1000/30);
+  });
+  await key.up('w');await step(6);b=await read();
   assert(b.bounced&&!b.pads&&b.y>a.y+.48,JSON.stringify(b));
   console.log('PASS mouse aiming, re-fire, cooldown, tap, bounce, both playable characters');
 

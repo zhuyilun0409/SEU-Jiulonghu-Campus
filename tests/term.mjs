@@ -1,3 +1,4 @@
+import {walkSpeed} from '../src/on-foot.js';
 import {chromium} from 'playwright-core';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -50,10 +51,10 @@ async function room(id){
   await next();
 }
 async function walk(a,m){
-  await p.evaluate(([a,m])=>{
-    qa.state.yaw=a;qa.keys.add('KeyW');for(let i=0;i<Math.round(m*60/3.05);i++)qa.tick();
+  await p.evaluate(([a,ticks])=>{
+    qa.state.yaw=a;qa.keys.add('KeyW');for(let i=0;i<ticks;i++)qa.tick();
     qa.keys.clear();for(let i=0;i<15;i++)qa.tick();
-  },[a,m]);await next();
+  },[a,Math.round(m*60/walkSpeed)]);await next();
 }
 async function use(act){
   await p.waitForFunction(()=>!qa.hall.busy&&!academyUse.hidden);assert.equal((await status())[3],act);

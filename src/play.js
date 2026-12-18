@@ -3,6 +3,8 @@ import {createSettings} from './settings/index.js';
 import {isShortcut,stops as stopNames} from './settings/keymap.js';
 import {atTaobei,stairRay,stairView,restoreTerrace,diningPlaza} from './taobei-plan.js';
 import {arriving,northEntry,welcomeStop} from './north-arrival.js';
+import {footTarget,stickRun} from './on-foot.js';
+import {groundSound,roomSound} from './step-ground.js';
 import {descent} from './descent.js';
 import {bubbleGum} from './gum.js';
 import {gumPanel} from './gum-ui.js';
@@ -196,8 +198,8 @@ async function main(){
  function cast(p,v,l){
     return world.castRay(new R.Ray(p,v),l,true,undefined,undefined,shape)?.timeOfImpact;
  }
- function ground(x,z,top=11){
-   const t=cast(v3(x,top,z),down,top+.2);
+ function ground(x,z,top=11,bottom=-.2){
+   const t=cast(v3(x,top,z),down,top-bottom);
    return t==null?null:top-t;
  }
  const foot=v3(),safe=v3();
@@ -302,7 +304,15 @@ async function main(){
    }
    return false;
  }
- const sounds=campusAudio(state,foot,scene);
+ // Called only on audible foot plants. Ignore the player's own capsule.
+ function stepGround(){
+   const id=state.interior?.id;
+   if(id)return roomSound(id,foot.x-plans[id].x,foot.z);
+   if(state.academy)return 'stone';
+   const ray=new R.Ray(v3(foot.x,foot.y+.25,foot.z),down);
+   return groundSound(world.castRayAndGetNormal(ray,.65,true,undefined,undefined,shape));
+ }
+ const sounds=campusAudio(state,foot,scene,stepGround);
  function walkTo(p){
    if(bus.riding)ride(true);if(bus.riding)return false;
    activities.end();resetInput();if(!teleport(p))return false;
@@ -355,7 +365,7 @@ async function main(){
    if(bus.riding)return false;
    ride(false,trip);return true;
  },social),population=students(scene,ground,footpaths),shadow=contactShadow(scene);
- const keys=new Set(),stick={x:0,y:0};
+ const keys=new Set(),stick={x:0,y:0,running:false};
  const reel=cinema(camera,resetInput,resize);
  let insideBlend=0,stairPitch=0;
  const blink=instantTravel({map,places,foot,hall,state,social,flight,warp,resolve:resolveLanding,save,notify,resetInput,sounds,
@@ -520,7 +530,7 @@ async function main(){
  function resetInput(){
    gum?.cancel();
    if(phone)phone.release?.();
-   keys.clear();stick.x=stick.y=0;drag=null;jump=false;$('stick').firstChild.style.transform='';
+   keys.clear();stick.x=stick.y=0;stick.running=false;drag=null;jump=false;$('stick').firstChild.style.transform='';
  }
  function leaveForTravel(){
    if(!garage?.current)return;
@@ -914,9 +924,10 @@ async function main(){
    if(!handle.hasPointerCapture(e.pointerId))return;
    const b=handle.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
    const l=Math.max(40,Math.hypot(x,y));stick.x=x/l;stick.y=-y/l;
+   stick.running=stickRun(Math.hypot(stick.x,stick.y),stick.running);
    handle.firstChild.style.transform='translate('+stick.x*35+'px,'+(-stick.y*35)+'px)';
  };
- handle.onlostpointercapture=()=>{stick.x=stick.y=0;handle.firstChild.style.transform=''};
+ handle.onlostpointercapture=()=>{stick.x=stick.y=0;stick.running=false;handle.firstChild.style.transform=''};
  const pressed=(...c)=>Number(c.some(k=>keys.has(k)));
  const dt=1/60;
  function tick(){
@@ -993,8 +1004,10 @@ async function main(){
      direction=state.angle;
    }else{
      const amount=Math.min(1,Math.hypot(x,y));
-     const quick=pressed('ShiftLeft','ShiftRight')||Math.hypot(stick.x,stick.y)>.85;
-     speed=approach(speed,amount*(swim.active?(quick?3.35:1.94):quick?6.6:3.05),dt*21);
+     const boost=pressed('ShiftLeft','ShiftRight');
+     const target=swim.active?amount*(boost||Math.hypot(stick.x,stick.y)>.85?3.35:1.94)
+       :footTarget(amount,boost||stick.running);
+     speed=approach(speed,target,dt*21);
      direction=amount?state.yaw-Math.atan2(x,y):state.angle;
      state.angle+=diff(state.angle,gum.aiming?state.yaw:direction)*(gum.aiming?.46:.24);
      if(grounded&&jump)vertical=6.6;
@@ -1011,7 +1024,10 @@ async function main(){
    if(!motion){
      vertical=Math.max(-22,vertical-dt*18);
      if(onFoot)vertical=fall.speed(vertical,foot,ground);
-     motion=v3(-Math.sin(direction)*speed*dt,vertical*dt,-Math.cos(direction)*speed*dt);
+     // At walking speed a full downward bias can wedge the capsule against
+     // a shallow riser. Keep ground adhesion proportional to forward travel.
+     const vy=onFoot&&grounded&&speed>0?Math.max(vertical,-.25*speed):vertical;
+     motion=v3(-Math.sin(direction)*speed*dt,vy*dt,-Math.cos(direction)*speed*dt);
    }
    const next=foot.clone();
    if(swim.active){
@@ -1030,7 +1046,9 @@ async function main(){
        flight.resolve(next,grounded,delta.y);
        if(flight.active)grounded=false;
        else speed=vertical=lean=0;
-     }else if(next.y<(atPool()?basin.level:-.32)||grounded&&ground(next.x,next.z,next.y+.5)==null){
+     // A sloping beach can support the capsule just below the usual -20 cm
+     // cutoff for a few steps before its centre crosses the water boundary.
+     }else if(next.y<(atPool()?basin.level:-.32)||grounded&&ground(next.x,next.z,next.y+.5,onFoot&&next.y<0?-.45:-.2)==null){
        if(wet(next.x,next.z)){
          // The capsule can still be touching the bank after its centre
          // clears the edge. Keep the free fall until the surface is reached.
@@ -1103,6 +1121,7 @@ async function main(){
      }
    }
    hall.step?.(step);
+   let stepSpeed=0;
    if(!paused()){
      time+=step;acc+=step;
      let travelled=0,ticks=0;
@@ -1113,6 +1132,7 @@ async function main(){
      else footing.reset();
      const supported=grounded||footing.y!=null;
      const strideSpeed=walking&&supported?Math.min(ticks?travelled/ticks:footSpeed,Math.abs(speed)):speed;
+     if(walking&&supported)stepSpeed=strideSpeed;
      if(seat?.rising){
        const rise=seat.rising;rise.elapsed+=step;
        sitBlend=rise.from*(1-T.MathUtils.smoothstep(rise.elapsed,0,.445));
@@ -1206,7 +1226,7 @@ async function main(){
    roadHud.frame(!gum.aiming&&canTake()&&!action&&!candidate&&$('board').hidden);
    $('talk').hidden=!!network||gum.aiming||garage.driving||!$('vehicleUse').hidden||!!action||!!candidate||!nearby||!grounded||bus.riding||!$('board').hidden||state.skate||state.bike||flight.active||swim.active;
    (hall.active?hall.room.shadow:shadow)(foot,ground,state.bike,garage.driving||bus.riding||swim.active||!!seat);
-   sounds.frame(step,time,Math.abs(speed),grounded||footing.y!=null,paused(),swim.active,!garage.driving&&actor.landed,fall.glide,garage.driving?garage.current:null);
+   sounds.frame(step,time,Math.abs(speed),grounded||footing.y!=null,paused(),swim.active,stepSpeed>0&&actor.landed,fall.glide,garage.driving?garage.current:null,stepSpeed);
    const eyeAnchor=flight.active?actor.root.position:foot;
    if(!hall.active)sky(camera,eyeAnchor,state.hour,state.weather,time,state.quality,idle?15:state.frameLimit,state.season);
    printSnow(foot,time,state,grounded&&!garage.driving&&!hall.active&&!seat&&!bus.riding&&!swim.active&&!flight.active,daylight(state.hour));
@@ -1230,7 +1250,7 @@ async function main(){
    frames++;
    if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?.enabled?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
  }
- if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
+ if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,stepGround,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
  if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,look,
    setDrag(e){drag=e;lastDrag=performance.now()}});
  if(hd){

@@ -1,3 +1,4 @@
+import {walkSpeed,runSpeed} from './on-foot.js';
 import {MathUtils,Quaternion,Vector3} from 'three';
 
 const {lerp,smoothstep,clamp}=MathUtils;
@@ -107,15 +108,15 @@ export function createGait(hips,spine,chest,neck,head,sides){
     swerve=MathUtils.damp(swerve,clamp(turn,-2.8,2.8)*move,11,dt);
     brake=MathUtils.damp(brake,clamp((speed-velocity)*.14,-.1,.146),8.9,dt);
     speed=MathUtils.damp(speed,Math.min(velocity,8.5),17,dt);
-    jog=MathUtils.damp(jog,smoothstep(speed,1.66,2.93),17,dt);
+    jog=MathUtils.damp(jog,smoothstep(speed,walkSpeed+.12,3.1),17,dt);
     if(move<.001){
       // The right foot rests behind the left. Resume with a push from it.
       if(velocity<.04)phase=.45;
       lastDistance=0;
       return;
     }
-    const sprint=clamp((speed-3.05)/3.55,0,1);
-    const scale=clamp(.48+speed*.31,.5,1);
+    const sprint=clamp((speed-3.05)/(runSpeed-3.05),0,1);
+    const scale=clamp(.48+.52*speed/walkSpeed,.5,1);
     // One cycle is two ground contacts. Advance by the distance the
     // controller actually travelled, including when it grazes a wall.
     const cadence=1.436+.096*(speed-3.05);
@@ -138,7 +139,7 @@ export function createGait(hips,spine,chest,neck,head,sides){
     // Counter-rotate the shoulders as the opposite thigh travels forward.
     // At higher speeds the knee leads the toe by more of the swing.
     const drive=wave(phase+.029+.086*jog+.049*sprint),balance=wave(phase-contact*.47);
-    const walkY=.957-.026*wave(2*(phase-.043));
+    const walkY=.957-.021*wave(2*(phase-.043));
     const runY=.945+.001*sprint-(.022+.009*sprint)*wave(2*(phase-.431*contact));
     hips.position.set(lerp(hips.position.x,(.032-.018*jog)*balance,move),
       lerp(hips.position.y,lerp(walkY,runY,jog),weight),lerp(hips.position.z,0,move));
@@ -148,7 +149,7 @@ export function createGait(hips,spine,chest,neck,head,sides){
     hips.position.x-=bank*.213;
     hips.rotation.z+=bank*.57;
     hips.position.y-=bank*bank*.43;
-    const lean=-.068-.065*jog-.086*sprint+.008*breath+brake;
+    const lean=-.045-.088*jog-.086*sprint+.008*breath+brake;
     spine.rotation.x=lerp(spine.rotation.x,lean*.61,move);
     chest.rotation.x=lerp(chest.rotation.x,lean*.39,move);
     spine.rotation.z=lerp(spine.rotation.z,-(.06-.026*jog)*balance+bank*.47,move);
@@ -201,13 +202,13 @@ export function createGait(hips,spine,chest,neck,head,sides){
       legs[i](hips,.068-.015*jog,height,forward,pitch,move);
 
       const swing=-d*drive;
-      const pump=.365+.153*jog+.157*sprint;
+      const pump=.29+.228*jog+.157*sprint;
       // The elbow opens a little on the return stroke as the hand passes
       // the hip. Keep that clearance in chest space when banking into a turn.
       const arcAngle=lerp(arm.rotation.x,(-.11+.028*jog+pump*swing)*scale,move);
       const spread=1.23-.054*jog-.029*Math.cos(3.5*(arcAngle+.55));
       arm.rotation.set(arcAngle,0,lerp(arm.rotation.z,-d*spread,move));
-      elbow.rotation.y=lerp(elbow.rotation.y,d*(.322+.955*jog+.036*sprint+(.119+.11*jog)*swing),move);
+      elbow.rotation.y=lerp(elbow.rotation.y,d*(.29+.987*jog+.036*sprint+(.085+.144*jog)*swing),move);
       elbow.rotation.z=lerp(elbow.rotation.z,-d*(.071+.04*jog),move);
       hand.rotation.set(.026,d*.035,-d*(.08+.092*jog*move));
     }

@@ -1,3 +1,4 @@
+import {tagFloor} from './step-ground.js';
 import {leavesGLSL} from './season.js';
 import {phone,lightMode} from './web-bridge.js';
 import {commons} from './commons.js';
@@ -264,8 +265,9 @@ export async function streetscape(scene,world,light,planting,random,fronts,seats
     transform.scale.set(w,h,d);transform.updateMatrix();
     list.push(...transform.matrix.elements,...temp.set(hex).toArray());
   }
-  function solidBox(f,x,y,z,w,h,d){
-    world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(...f.point(x,y,z).toArray()).setRotation(f.rot));
+  function solidBox(f,x,y,z,w,h,d,floor){
+    const collider=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(...f.point(x,y,z).toArray()).setRotation(f.rot));
+    if(floor)tagFloor(collider,floor);
   }
   const ray=new R.Ray({x:0,y:2.36,z:0},{x:0,y:-1,z:0});
   function level(p){

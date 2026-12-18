@@ -10,7 +10,7 @@ const walk='walk',street='walk bike skate',free='walk air car bike skate desk';
 const info=(group,label,help,modes=free,changes={})=>({group,label,help,modes:modes.split(' '),changes});
 const menu=(label,help)=>info('system',label,help,free+' reel');
 const settings=menu('键位','按 / 或 F1 打开或收起设置。Mac 的功能键被系统占用时，可直接用 /。');
-const sprint=info('move','加速','按住左或右 Shift 奔跑、加快游泳、飞行或滑板速度。开车时配合前进键加速。','walk air car skate',{walk:'奔跑'});
+const sprint=info('move','加速','移动时按住左或右 Shift 快跑，松开恢复行走。游泳、飞行或滑板时按住加速。开车时配合前进键加速。','walk air car skate',{walk:'奔跑'});
 const movement={
   KeyW:info('move','前进','向前走、游泳或飞行。开车时踩油门，骑车时蹬车，滑板上向前蹬地。',free,{car:'油门',bike:'蹬车',skate:'蹬地'}),
   KeyS:info('move','后退','向后移动。开车或骑车时先减速，再倒车。滑板上按住减速。',free,{car:'倒车',bike:'倒车',skate:'减速'}),

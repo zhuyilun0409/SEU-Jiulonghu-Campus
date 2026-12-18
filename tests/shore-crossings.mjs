@@ -65,7 +65,9 @@ try{
       const ok=teleport(['石滩',x+nx*3,z+nz*3,Math.atan2(nx,nz)]);
       step(6);
       if(!ok||Math.hypot(foot.x-x-nx*3,foot.z-z-nz*3)>.18)failures.push(['spawn',d]);
-      keys.add('KeyW');step(119);keys.clear();
+      keys.add('KeyW');
+      for(let i=0;i<235&&(!swim.active||foot.y> -1.4);i++)tick();
+      keys.clear();
       if(!swim.active||foot.y> -1.4||!overWater(foot.x,foot.z))failures.push(['swim',d,foot.toArray()]);
       keys.add('KeyS');step(126);keys.clear();
       if(swim.active||foot.y<-.06||overWater(foot.x,foot.z))failures.push(['climb',d,foot.toArray()]);
