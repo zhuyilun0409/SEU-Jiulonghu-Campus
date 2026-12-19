@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import R from '@dimforge/rapier3d-compat';
 import {tagFloor,tagTerrain,groundSound,roomSound} from '../src/step-ground.js';
 import {walkSpeed,runSpeed,sprintSpeed,footTarget,stickGait} from '../src/on-foot.js';
-import {stepSample} from '../src/footsteps.js';
+import {stepSample,footsteps} from '../src/footsteps.js';
 
 await R.init();
 const world=new R.World({x:0,y:-9.81,z:0});
@@ -40,7 +40,24 @@ for(const [radius,expected] of [[.4,'walk'],[.7,'run'],[.52,'run'],[.95,'sprint'
 }
 
 const fingerprints=new Set();
+// Include per-contact gain as well as the synthesized waveform.
+function stepPower(kind,speed){
+  let power=0,seed=1073;
+  const ctx={
+    createBuffer:()=>({copyToChannel(data){this.data=data}}),
+    createGain:()=>({gain:{},connect(){}}),
+    createBufferSource:()=>({
+      playbackRate:{},connect(node){this.output=node;return node},
+      start(){power+=this.buffer.data.reduce((sum,v)=>sum+v*v,0)*this.output.gain.value**2}
+    })
+  };
+  const step=footsteps(ctx,null,()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296));
+  for(let i=0;i<4;i++)step(kind,speed);
+  return power;
+}
 for(const kind of ['stone','asphalt','grass','rubber','wood','sand','snow']){
+  const walkPower=stepPower(kind,walkSpeed),runPower=stepPower(kind,runSpeed);
+  assert(walkPower>0&&walkPower<.4*runPower&&runPower<stepPower(kind,sprintSpeed),kind+' step dynamics');
   let seed=1073;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const wave=stepSample(kind,random);
