@@ -80,11 +80,12 @@ function sole(pitch){
   return .121*Math.cos(pitch)-(pitch>0?-.041:.21)*Math.sin(pitch);
 }
 
-// Lower the hips, keeping both shoes planted with the same two-bone solver
-// used for walking. Release into a running stride as soon as movement resumes.
-export function landingPose(hips,spine,chest,neck,head,sides){
+// Follow the actual vertical velocity, including boosted jumps.
+// Only the rig is displaced. Input, collision and airtime stay on the physics clock.
+export function createJump(hips,spine,chest,neck,head,sides){
   const legs=sides.map(legSolver);
-  return (brace,pace)=>{
+  let lead=1,drive=0,elapsed=0,downSpeed=0,settle=0,impact=0,launched=false;
+  function land(brace,pace,side){
     const w=brace*(1-.42*pace);
     hips.position.y-=.232*w;
     hips.position.z+=.092*w;
@@ -94,17 +95,81 @@ export function landingPose(hips,spine,chest,neck,head,sides){
     head.rotation.x+=.132*w;
     for(const [i,{d,arm,elbow}] of sides.entries()){
       arm.rotation.z=lerp(arm.rotation.z,-d*.9,w);
-      arm.rotation.x=lerp(arm.rotation.x,.47-.17*d,w);
+      arm.rotation.x=lerp(arm.rotation.x,.47-.17*d*side,w);
       elbow.rotation.y=lerp(elbow.rotation.y,d*.69,w);
-      legs[i](hips,.154,.123,d*.115,0,w);
+      legs[i](hips,.154,.123,d*side*.115,0,w);
     }
+  }
+  return (dt,enabled,airborne,rise,speed,air,flight,brace,move)=>{
+    if(!enabled||flight>.5){
+      elapsed=impact=downSpeed=0;
+      if(enabled&&brace>0)land(brace,move,1);
+      return 0;
+    }
+    if(airborne){
+      if(!elapsed){
+        // Continue with the knee that was already leading at takeoff.
+        lead=sides[1].leg.rotation.x>sides[0].leg.rotation.x?1:-1;
+        drive=smoothstep(speed,0,sprintSpeed);
+        launched=rise>0;
+      }
+      elapsed+=dt;
+      downSpeed=-rise;
+      impact=0;
+    }else if(elapsed){
+      // Short losses of ground contact on curbs must not trigger a crouch.
+      impact=smoothstep(elapsed,.1,.24)*smoothstep(downSpeed,2.2,5.9);
+      elapsed=downSpeed=settle=0;
+    }
+    const w=air*(1-flight);
+    if(w>.001&&(elapsed||impact)){
+      // Stepping off a ledge skips the push and knee drive.
+      const v=airborne&&launched?rise:-6.6;
+      const push=smoothstep(v,.5,6.6),reach=smoothstep(-v,.3,6.1);
+      const tuck=1-push-reach;
+      const lift=1-smoothstep(Math.abs(v-1.45),.1,5.65);
+      const lean=.09+.13*drive+.13*push+.1*tuck;
+      hips.position.y=lerp(hips.position.y,.973-.05*push-.034*tuck,w);
+      hips.rotation.y=lerp(hips.rotation.y,lead*(.03+.11*drive)*tuck,w);
+      spine.rotation.x=lerp(spine.rotation.x,-lean*.63,w);
+      chest.rotation.x=lerp(chest.rotation.x,-lean*.37,w);
+      chest.rotation.y=lerp(chest.rotation.y,-lead*(.07+.19*drive)*lift,w);
+      neck.rotation.x=lerp(neck.rotation.x,lean*.55-.075*reach,w);
+      head.rotation.x=lerp(head.rotation.x,lean*.29+.066*push-.07*reach,w);
+      for(const [i,{d,arm,elbow,hand}] of sides.entries()){
+        const front=d===lead;
+        const pitch=front?-.37*push-.28*tuck+.045*reach:-.52*push-.68*tuck-.075*reach;
+        const height=sole(pitch)+tuck*(front?.19+.105*drive:.15+.062*drive)
+          +(front?0:.07*reach*drive);
+        const forward=front?.08+(.07+.19*drive)*tuck+.076*drive*reach:
+          -.1-(.13+.16*drive)*tuck-.12*push;
+        legs[i](hips,.106,height,forward,pitch,w);
+        // Swing up off the ground, then open the arms for balance on descent.
+        const swing=(front?-1:1)*(.28+.59*drive);
+        arm.rotation.x=lerp(arm.rotation.x,-.33*push+(.47+swing)*lift+(.09+.34*swing)*reach,w);
+        arm.rotation.z=lerp(arm.rotation.z,-d*(1.18-.17*lift-.33*reach),w);
+        elbow.rotation.y=lerp(elbow.rotation.y,d*(.44+(.39+.36*drive)*lift+.21*swing),w);
+        hand.rotation.z=lerp(hand.rotation.z,-d*(.12+.1*lift),w);
+      }
+    }
+    if(impact){
+      settle+=dt;
+      const recovery=lerp(.31,.21,drive);
+      const compress=smoothstep(settle,0,.083)*(1-smoothstep(settle,.083,recovery));
+      if(settle>=recovery||brace>0)impact=0;
+      else land(.56*impact*compress,move,lead);
+    }
+    if(brace>0)land(brace,move,1);
+    return elapsed>.1?lead:0;
   };
 }
 
 export function createGait(hips,spine,chest,neck,head,sides){
   const legs=sides.map(legSolver);
   let phase=.45,speed=0,swerve=0,brake=0,jog=0,lastDistance=0;
-  return (dt,velocity,move,breath,turn=0)=>{
+  return (dt,velocity,move,breath,turn=0,plant=0)=>{
+    // Start the next stride on the shoe that reached forward in the air.
+    if(plant){phase=plant>0?0:.5;lastDistance=0}
     swerve=MathUtils.damp(swerve,clamp(turn,-2.8,2.8)*move,11,dt);
     brake=MathUtils.damp(brake,clamp((speed-velocity)*.14,-.1,.146),8.9,dt);
     speed=MathUtils.damp(speed,Math.min(velocity,8.5),17,dt);

@@ -108,6 +108,23 @@ try{
    return walk(80);
  });
  assert(jump.high>1&&jump.glide===0&&jump.brace===0,'jump '+JSON.stringify(jump));
+ // Sample the actual rig separately from the fixed-step collision test.
+ const poses=await p.evaluate(()=>{
+   const {actor}=qa;
+   const joint=name=>actor.root.getObjectByName('J_Bip_'+name);
+   const hips=joint('C_Hips'),knees=[joint('R_LowerLeg'),joint('L_LowerLeg')];
+   const samples=[];
+   for(let frame=0;frame<=68;frame++){
+     const air=frame>0&&frame<43;
+     actor.animate(1/60,0,false,air,0,0,false,false,false,0,false,0,air?6.6-.3*frame:-1);
+     if([0,22,42,48,68].includes(frame)){
+       samples.push({y:hips.position.y,bend:Math.max(...knees.map(k=>Math.abs(k.rotation.x)))});
+     }
+   }
+   return samples;
+ });
+ const [rest,apex,reach,crouch,recovered]=poses;
+ assert(apex.bend>reach.bend+.45&&crouch.y<rest.y-.09&&Math.abs(recovered.y-rest.y)<.01,JSON.stringify(poses));
  for(const leap of [false,true]){
    const result=await p.evaluate(([[,x,z,a],leap,jumpAt])=>{
      const q=qa,yaw=a-Math.PI;
