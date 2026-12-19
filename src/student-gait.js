@@ -20,14 +20,16 @@ function legSolver({leg,knee,foot,d}){
   const target=new Vector3(),bend=new Vector3(),upper=new Vector3(),lower=new Vector3();
   const a=new Quaternion(),b=new Quaternion(),q=new Quaternion();
   const start=new Vector3(),axis=new Vector3(),shoe=new Quaternion();
-  return (hips,x,y,forward,pitch,weight,extension=0,angle=0)=>{
+  return (hips,x,y,forward,pitch,weight,stride=0,thighAngle=0,shinAngle=0)=>{
     upper.copy(leg.position).applyQuaternion(hips.quaternion).add(hips.position);
     target.set(x*d,y,-forward);
-    if(extension>0){
-      // Sweep the ankle about its own hip, leaving a soft knee at full reach.
-      const radius=u+l-.004;
-      target.y=lerp(y,upper.y-radius*Math.cos(angle),extension);
-      target.z=lerp(-forward,upper.z-radius*Math.sin(angle),extension);
+    if(stride>0){
+      // Use the rig's segment lengths. Both angles are measured from vertical
+      // so the knee can drive forward while the lower leg trails behind it.
+      const dy=u*Math.cos(thighAngle)+l*Math.cos(shinAngle);
+      const dz=u*Math.sin(thighAngle)+l*Math.sin(shinAngle);
+      target.y=lerp(y,upper.y-dy,stride);
+      target.z=lerp(-forward,upper.z-dz,stride);
     }
     q.setFromAxisAngle(down,d*.048).multiply(a.setFromAxisAngle(transverse,pitch));
     bend.set(.06*d,0,-1);
@@ -91,11 +93,11 @@ function sole(pitch){
 export function createJump(hips,spine,chest,neck,head,sides){
   const legs=sides.map(legSolver);
   let lead=1,drive=0,elapsed=0,downSpeed=0,settle=0,impact=0,launched=false;
-  let stride=0;
-  function land(brace,pace,side){
+  let stride=0,travel=0;
+  function land(brace,pace,side,single=0){
     const w=brace*(1-.42*pace);
     hips.position.y-=.232*w;
-    hips.position.z+=.092*w;
+    hips.position.z+=.092*w*(1-single);
     spine.rotation.x-=.34*w;
     chest.rotation.x-=.186*w;
     neck.rotation.x+=.238*w;
@@ -104,7 +106,7 @@ export function createJump(hips,spine,chest,neck,head,sides){
       arm.rotation.z=lerp(arm.rotation.z,-d*.9,w);
       arm.rotation.x=lerp(arm.rotation.x,.47-.17*d*side,w);
       elbow.rotation.y=lerp(elbow.rotation.y,d*.69,w);
-      legs[i](hips,.154,.123,d*side*.115,0,w);
+      if(single<1)legs[i](hips,.154,.123,d*side*.115,0,w*(1-single));
     }
   }
   return (dt,enabled,airborne,rise,speed,air,flight,brace,move)=>{
@@ -130,7 +132,7 @@ export function createJump(hips,spine,chest,neck,head,sides){
     }else if(elapsed){
       // Short losses of ground contact on curbs must not trigger a crouch.
       impact=smoothstep(elapsed,.1,.24)*smoothstep(downSpeed,2.2,5.9);
-      elapsed=downSpeed=settle=0;
+      elapsed=downSpeed=settle=travel=0;
     }
     const w=air*(1-flight);
     if(w>.001&&(elapsed||impact)){
@@ -155,17 +157,24 @@ export function createJump(hips,spine,chest,neck,head,sides){
           +(front?0:.07*reach*drive);
         const forward=front?.08+(.07+.19*drive)*tuck+.076*drive*reach:
           -.1-(.13+.16*drive)*tuck-.12*push;
-        if(stride){
-          // Push off behind first, then reach ahead with the opposite heel.
-          // Keep the feet separated as the leading shoe sweeps down to land.
-          const open=front?1-smoothstep(v,1.7,6):1-smoothstep(v,3.4,6.6);
-          const close=smoothstep(-v,front?3.2:2.1,6.4);
-          const extend=stride*open*(1-close);
-          const angle=front?.34+.67*(1-smoothstep(Math.abs(v+.55),0,5.8)):
-            -.29-.46*(1-smoothstep(Math.abs(v-1.05),0,6.3));
-          const toe=lerp(pitch,front?.34:-.94,extend);
-          const step=forward+stride*reach*(front?.105:-.16);
-          legs[i](hips,.106,height,step,toe,w,extend,angle);
+        if(stride&&front){
+          // Drive the knee first. The shin swings through only as we descend.
+          const knee=1-smoothstep(v,1.2,6.6);
+          const swing=smoothstep(-v,-1.1,3.5);
+          const plant=smoothstep(-v,3.5,6.4);
+          const thigh=.68+.73*knee-.89*reach;
+          const shin=-.39+.23*knee+.71*swing-.49*plant;
+          const toe=lerp(pitch,-.28+.17*knee+.29*swing-.16*plant,stride);
+          legs[i](hips,.09,height,forward,toe,w,stride,thigh,shin);
+        }else if(stride){
+          // Keep the push-off leg long on the way up, then let the heel
+          // recover behind the thigh instead of reaching for the ground.
+          const pushOff=1-smoothstep(v,3.7,6.6);
+          const fold=smoothstep(-v,-1.3,5.7);
+          const thigh=-.4-.25*pushOff+.64*fold;
+          const shin=thigh-.09-1.19*fold;
+          const weight=w+w*(1-w)*stride*pushOff*(1-fold);
+          legs[i](hips,.09,height,forward,lerp(pitch,-.9-.16*fold,stride),weight,stride,thigh,shin);
         }else legs[i](hips,.106,height,forward,pitch,w);
         // Swing up off the ground, then open the arms for balance on descent.
         const swing=(front?-1:1)*(.28+.59*drive);
@@ -176,11 +185,28 @@ export function createJump(hips,spine,chest,neck,head,sides){
       }
     }
     if(impact){
+      const age=settle;
       settle+=dt;
       const recovery=lerp(.31,.21,drive);
-      const compress=smoothstep(settle,0,.083)*(1-smoothstep(settle,.083,recovery));
-      if(settle>=recovery||brace>0)impact=0;
-      else land(.56*impact*compress,move,lead);
+      // Start single-foot compression at contact, on the same clock as
+      // the planted shoe. Counting the whole first frame over-flexes at 30 Hz.
+      const loadTime=lerp(settle,age,stride);
+      const compress=smoothstep(loadTime,0,.083)*(1-smoothstep(loadTime,.083,recovery));
+      if(loadTime>=recovery||brace>0)impact=0;
+      else{
+        land((.56+.13*stride)*impact*compress,move,lead,stride);
+        if(stride&&age<.16){
+          // Only the leading shoe takes the load. Move its contact point
+          // back by the distance travelled, then release into the next stride.
+          if(age>0)travel+=speed*dt;
+          const hold=stride*impact*(1-smoothstep(age,.065,.16));
+          const rollOff=-.65*smoothstep(travel,.52,.84);
+          for(const [i,{d}] of sides.entries()){
+            if(d===lead)legs[i](hips,.077,sole(rollOff),.22-travel+roll(rollOff),rollOff,hold);
+            else legs[i](hips,.09,.42+.06*compress,-.46+.22*smoothstep(age,0,.16),-1.06,hold);
+          }
+        }
+      }
     }
     if(brace>0)land(brace,move,1);
     return elapsed>.1?lead:0;

@@ -125,26 +125,38 @@ try{
  });
  const [rest,apex,reach,crouch,recovered]=poses;
  assert(apex.bend>reach.bend+.45&&crouch.y<rest.y-.09&&Math.abs(recovered.y-rest.y)<.01,JSON.stringify(poses));
- // Measure the stride in avatar space, independent of camera and travel direction.
+ // Follow the same lead foot from knee drive through weight acceptance.
  const leapSamples=await p.evaluate(speed=>{
    const {actor}=qa;
    const bones=part=>['L','R'].map(side=>actor.root.getObjectByName('J_Bip_'+side+'_'+part));
    const knees=bones('LowerLeg'),feet=bones('Foot'),samples=[];
    for(const fps of [30,60]){
+     const frames=[.23,.36,.56,.73,.8].map(t=>Math.round(t*fps));
+     const poses=[];
+     let lead;
      for(let i=-fps;i<=fps;i++){
        const t=i/fps,air=t>0&&t<.72;
        actor.animate(1/fps,speed,false,air,0,0,false,false,false,0,false,0,air?6.6-18*t:-1);
-       if(i!==Math.round(.36*fps)&&i!==Math.round(.65*fps))continue;
-       const z=feet.map(f=>actor.root.worldToLocal(f.getWorldPosition(f.position.clone())).z);
-       samples.push({span:Math.abs(z[1]-z[0]),bend:Math.max(...knees.map(k=>Math.abs(k.rotation.x)))});
+       if(!frames.includes(i))continue;
+       const pos=feet.map(f=>actor.root.worldToLocal(f.getWorldPosition(f.position.clone())));
+       lead??=pos[0].z<pos[1].z?0:1;
+       const back=1-lead;
+       poses.push({front:Math.abs(knees[lead].rotation.x),rear:Math.abs(knees[back].rotation.x),
+         span:pos[back].z-pos[lead].z,frontY:pos[lead].y,rearY:pos[back].y,forward:-pos[lead].z});
      }
+     samples.push(poses);
    }
    for(let i=0;i<40;i++)actor.animate(1/60,0,false,false);
    return samples;
  },sprintSpeed);
- for(const [i,sample] of leapSamples.entries()){
-   assert(i%2?sample.span>.4:sample.span>1.15&&sample.bend<.35,JSON.stringify(leapSamples));
+ for(const [rise,top,extend,contact,load] of leapSamples){
+   for(const pose of [rise,top])assert(pose.front>1&&pose.rear<.42&&pose.span>.7,JSON.stringify(pose));
+   assert(extend.front<top.front-.5&&extend.forward>top.forward,JSON.stringify(extend));
+   assert(contact.frontY<.14&&contact.rearY>.28&&contact.span>.55,JSON.stringify(contact));
+   assert(load.front>contact.front+.45&&load.frontY<.14&&load.rearY>.28,JSON.stringify(load));
+   assert(Math.abs(contact.forward-load.forward-sprintSpeed/15)<.035,'landing shoe slid');
  }
+ assert(Math.abs(leapSamples[0][3].front-leapSamples[1][3].front)<.16,'frame-dependent landing posture');
  for(const leap of [false,true]){
    const result=await p.evaluate(([[,x,z,a],leap,jumpAt])=>{
      const q=qa,yaw=a-Math.PI;
