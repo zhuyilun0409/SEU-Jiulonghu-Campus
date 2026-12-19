@@ -75,7 +75,9 @@ async function prepareView(renderer,scene,camera){
    jobs.push(job.catch(()=>null));
    await phone.stage('准备第一帧画面',.972+.02*(i+part.children.length)/items.length);
  }
- await limit(Promise.all(jobs),12000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
+ // A cold shader compile can exceed 12 s. Let the cover offer its 18 s
+ // slow-load prompt (wait or retry) before treating the GPU as unresponsive.
+ await limit(Promise.all(jobs),30000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
 }
 export const phone={
  settings:api.settings,collision,limit,
