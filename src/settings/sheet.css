@@ -127,8 +127,8 @@ p{font-size:14px;line-height:1.65;color:var(--muted)}
 .sampleCopy strong{font-size:clamp(23px,2.07vw,31px);line-height:1.45;letter-spacing:.03em;font-weight:650}
 .sampleCopy>span{font-size:clamp(15px,1.25vw,18px);line-height:1.7;color:#344f54}
 #typeHint{text-align:center;line-height:1.6}
-.options{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,68px);padding:clamp(24px,4.1vh,44px) 0}
-.choiceList{display:grid;gap:clamp(22px,4vh,42px)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,68px);padding:clamp(16px,3vh,32px) 0}
+.choiceList{display:grid;gap:clamp(14px,2.7vh,26px)}
 .choiceList h3{font-size:17px}
 .choices{display:flex;margin:14px 0 8px;border-radius:8px;background:#1748490a;padding:4px;gap:4px}
 .choices button{flex:1;min-height:42px;border-radius:6px;font-size:15px;font-weight:550}
@@ -136,7 +136,7 @@ p{font-size:14px;line-height:1.65;color:var(--muted)}
 .choices [aria-pressed=true],.choices [aria-pressed=true]:hover:not(:disabled){background:var(--teal);color:#fff}
 .options svg{color:var(--gold);width:22px;height:22px}
 .switchList{display:grid;align-content:space-between}
-.switchList button{gap:14px;text-align:left;white-space:normal;padding:18px 0;justify-content:start;line-height:1.6}
+.switchList button{gap:14px;text-align:left;white-space:normal;padding:10px 0;justify-content:start;line-height:1.6}
 .switchList button+button{border-top:1px solid var(--rule)}
 .switchList strong{font-size:16px;display:block}
 .switchList span span,.choiceList p{font-size:13px;color:var(--muted)}
@@ -144,6 +144,16 @@ p{font-size:14px;line-height:1.65;color:var(--muted)}
 .switchList i:before{position:absolute;top:3px;left:3px;content:"";height:19px;width:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #25434238;transition:.18s}
 .switchList [aria-checked=true] i{background:var(--teal)}
 .switchList [aria-checked=true] i:before{transform:translateX(19px)}
+#mixer{display:grid;align-content:space-between;min-width:0;gap:12px}
+#mixer .switchList{border-bottom:1px solid var(--rule)}
+#mixer .switchList button{padding:0 0 14px}
+.level{display:grid;align-items:baseline;grid-template-columns:auto 1fr auto;column-gap:12px}
+.level label{font-weight:600;font-size:16px}
+.level p{font-size:13px;grid-area:1/2}
+.level output{color:var(--teal);font:600 15px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.level input{grid-column:1/-1;width:100%;min-width:0;margin:0;height:32px;accent-color:var(--teal);cursor:pointer;touch-action:pan-y}
+.level input:focus-visible{outline:2px solid var(--gold);outline-offset:1px;border-radius:4px}
+#mixer .switchList+.level{color:var(--teal)}
 .apply{gap:18px;justify-content:space-between;border-top:1px solid var(--rule);padding-top:20px}
 .apply button{font-weight:550;font-size:14px;color:var(--teal);border-radius:7px;border:1px solid var(--rule);padding:9px 16px}
 .apply button:hover{background:#1655520a}
@@ -229,6 +239,11 @@ p{font-size:14px;line-height:1.65;color:var(--muted)}
   #inspect h3,#mouse h3{font-size:14px;margin-bottom:3px}
   #inspect p,#mouse p{font-size:12px}
   .options{grid-template-columns:1fr;gap:18px;padding:18px 0}
+  #mixer{order:-1;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+  .level{column-gap:8px}
+  .level label{font-size:15px}
+  .level p{font-size:12px}
+  .level input{height:36px}
   #fontChoices{gap:10px;padding:12px 0}
   .sample{padding:12px}
   .sampleCopy{margin-top:10px;gap:3px}

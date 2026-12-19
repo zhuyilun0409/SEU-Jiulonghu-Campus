@@ -312,7 +312,7 @@ async function main(){
    const ray=new R.Ray(v3(foot.x,foot.y+.25,foot.z),down);
    return groundSound(world.castRayAndGetNormal(ray,.65,true,undefined,undefined,shape));
  }
- const sounds=campusAudio(state,foot,scene,stepGround);
+ const sounds=campusAudio(state,foot,scene,stepGround,device);
  function walkTo(p){
    if(bus.riding)ride(true);if(bus.riding)return false;
    activities.end();resetInput();if(!teleport(p))return false;
@@ -659,6 +659,7 @@ async function main(){
      hd.setEnabled(patch.textures&&window.materialPack!==false);
      settings.materials(hd.astc);
    }
+   sounds.setVolumes(patch);
    if(patch.sound!==undefined&&patch.sound!==state.sound)sounds.soundToggle(patch.sound);
    if(patch.frameLimit!==undefined)state.frameLimit=patch.frameLimit;
    if(patch.idleSaver!==undefined)state.idleSaver=patch.idleSaver;
@@ -671,7 +672,7 @@ async function main(){
      if(settings.preferences.failed)notify('本机设置未能保存');
    });
  }
- function showKeys(){
+ function showKeys(event){
    if(hall.busy||leaving||settings.dialog.open)return;
    const scene=reel.active?'reel':garage.driving?'car':flight.active?'air':state.bike?'bike':
      state.skate?'skate':seat?.activity||hall.active?'desk':'all';
@@ -681,9 +682,9 @@ async function main(){
      KeyR:$('deskVerb').textContent,
      KeyT:$('deskAlt').hidden?'':$('deskOther').textContent
    }:null;
-   settings.open({scene,state,desk,apply:applyOptions});
+   settings.open({scene,state,desk,apply:applyOptions,setVolumes:sounds.setVolumes,audio:event?.currentTarget===$('audioSettings')});
  }
- $('keyOverview').onclick=$('quickKeys').onclick=showKeys;
+ $('audioSettings').onclick=$('keyOverview').onclick=$('quickKeys').onclick=showKeys;
  function panel(){
    seasonInput();
    activities.menu();

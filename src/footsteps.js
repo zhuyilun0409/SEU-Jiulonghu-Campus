@@ -84,7 +84,7 @@ export function footsteps(ctx,master,random){
     source.buffer=cache.get(key);
     const side=variant%2?1:-1;
     source.playbackRate.value=.965+.064*random()+.018*side+.055*effort;
-    volume.gain.value=.65*(.86+.09*random()+.18*effort)*Math.min(1,.52+.48*speed/walkSpeed);
+    volume.gain.value=(.86+.09*random()+.18*effort)*Math.min(1,.52+.48*speed/walkSpeed);
     source.connect(volume).connect(master);source.start();
   };
 }

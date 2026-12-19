@@ -2,7 +2,8 @@
 // every value the player hasn't explicitly changed on this device.
 export const typefaces={kai:'文楷',round:'圆体',serif:'宋体',system:'原版'};
 export const initialType='kai';
-export const defaults={quality:1,textures:0,frameLimit:30,idleSaver:true,stats:false,sound:true};
+export const volumes={masterVolume:100,ambientVolume:100,stepVolume:65,effectVolume:100,noticeVolume:100};
+export const defaults={quality:1,textures:0,frameLimit:30,idleSaver:true,stats:false,sound:true,...volumes};
 const valid={
   typeface:Object.keys(typefaces),
   quality:[0,1,2],textures:[0,1],frameLimit:[0,30,60],
@@ -12,6 +13,10 @@ export function cleanOptions(input){
   const out={};
   for(const [key,values] of Object.entries(valid)){
     if(values.includes(input?.[key]))out[key]=input[key];
+  }
+  for(const key of Object.keys(volumes)){
+    const value=input?.[key];
+    if(Number.isInteger(value)&&value>=0&&value<=100)out[key]=value;
   }
   return out;
 }

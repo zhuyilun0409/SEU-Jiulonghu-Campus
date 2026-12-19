@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {bindings,groups,rows,scenes,stops,explain} from '../src/settings/keymap.js';
-import {cleanOptions,deviceOptions,initialType,typefaces} from '../src/settings/preferences.js';
+import {cleanOptions,deviceOptions,initialType,typefaces,volumes} from '../src/settings/preferences.js';
 
 const keys=rows.flat().map(([code])=>code);
 assert.equal(new Set(keys).size,keys.length);
@@ -47,6 +47,14 @@ assert.equal(full.values.textures,1);
 assert.deepEqual(cleanOptions({textures:2}),{});
 await full.change({textures:0});const plain=config();await plain.ready;
 assert.equal(plain.values.textures,0);
+assert.equal(volumes.stepVolume,65);
+assert.deepEqual(cleanOptions({masterVolume:-1,stepVolume:101,noticeVolume:null,ambientVolume:1.5,effectVolume:'50'}),{});
+const levels={masterVolume:78,ambientVolume:100,stepVolume:0,effectVolume:44,noticeVolume:9};
+await plain.change(levels);
+await plain.change({sound:false});
+const muted=config();await muted.ready;
+for(const [name,value] of Object.entries(levels))assert.equal(muted.values[name],value);
+assert.equal(muted.values.sound,false);
 const broken=deviceOptions('bad',{get localStorage(){throw Error('disabled')}});
 await broken.ready;await broken.change({sound:false});
 assert(broken.failed);assert.equal(broken.values.sound,false);

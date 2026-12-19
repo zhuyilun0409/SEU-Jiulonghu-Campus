@@ -1,13 +1,23 @@
 import {footsteps} from './footsteps.js';
 import {outdoors} from './outdoor-sound.js';
+import {volumes} from './settings/preferences.js';
 const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-export function campusAudio(state,foot,space,stepGround=()=>'stone'){
+export function campusAudio(state,foot,space,stepGround=()=>'stone',options={}){
   const waterCourt=space?.getObjectByName('月华 · 图书馆南广场')?.position;
   let landscape,step;
-  let ctx,master,wind,rain,rolling,rumble,engine;
-  function noise(low,high,short=false){
+  let ctx,mix,wind,rain,rolling,rumble,engine;
+  const levels={...volumes},channels={};
+  function setVolumes(patch){
+    for(const name of Object.keys(levels)){
+      if(patch[name]===undefined)continue;
+      levels[name]=patch[name];
+      if(ctx)channels[name].gain.setTargetAtTime(levels[name]/100,ctx.currentTime,.012);
+    }
+  }
+  setVolumes(options);
+  function noise(low,high,short=false,out=channels.effectVolume){
     const node=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),vol=ctx.createGain();
     const buffer=ctx.createBuffer(1,(typeof short==='number'?short:short?.38:3)*ctx.sampleRate,ctx.sampleRate);
     const random=rng(low*157);
@@ -15,7 +25,7 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
     for(let i=0;i<samples.length;i++)samples[i]=random()*2-1;
     hp.type='highpass';hp.frequency.value=low;lp.frequency.value=high;
     vol.gain.value=0;
-    node.buffer=buffer;node.loop=!short;node.connect(hp).connect(lp).connect(vol).connect(master);node.start();
+    node.buffer=buffer;node.loop=!short;node.connect(hp).connect(lp).connect(vol).connect(out);node.start();
     return vol.gain;
   }
   const resume=()=>{
@@ -23,22 +33,32 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
     if(!ctx){
       if(!window.AudioContext)return;
       ctx=new AudioContext();
-      master=ctx.createGain();master.gain.value=.4;master.connect(ctx.destination);
-      wind=noise(70,370);rain=noise(700,7600);rolling=noise(265,1850);rumble=noise(80,920);
-      step=footsteps(ctx,master,rng(1073));landscape=outdoors(ctx,master,state,waterCourt);
+      // Pause attenuation belongs to the mix, independent of the user's master level.
+      mix=ctx.createGain();mix.gain.value=.4;
+      for(const [name,level] of Object.entries(levels)){
+        const channel=channels[name]=ctx.createGain();
+        channel.gain.value=level/100;
+        channel.connect(name==='masterVolume'?ctx.destination:mix);
+      }
+      mix.connect(channels.masterVolume);
+      wind=noise(70,370,false,channels.ambientVolume);rain=noise(700,7600,false,channels.ambientVolume);
+      rolling=noise(265,1850);rumble=noise(80,920);
+      step=footsteps(ctx,channels.stepVolume,rng(1073));
+      landscape=outdoors(ctx,channels.ambientVolume,state,waterCourt);
     }
     if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   };
   for(const event of ['pointerdown','keydown'])window.addEventListener(event,resume,{capture:true});
-  function note(frequency,level,duration,delay=0,end=frequency){
+  function note(frequency,level,duration,delay=0,end=frequency,out=channels.effectVolume){
     if(!ctx||!state.sound)return;
     const osc=ctx.createOscillator(),env=ctx.createGain(),t=ctx.currentTime+delay;
     osc.frequency.setValueAtTime(frequency,t);
     osc.frequency.exponentialRampToValueAtTime(end,t+duration);
     env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(level,t+.004);
     env.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    osc.connect(env).connect(master);osc.start(t);osc.stop(t+duration+.02);
+    osc.connect(env).connect(out);osc.start(t);osc.stop(t+duration+.02);
   }
+  const chime=(pitch,level,duration,delay)=>note(pitch,level,duration,delay,pitch,channels.noticeVolume);
   function bell(){
     resume();
     for(const offset of [0,.115]){
@@ -57,7 +77,7 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
     else if(ctx)resume();
   });
   return {
-    bell,soundToggle,
+    bell,soundToggle,setVolumes,
     ignition(stop=false){
       resume();note(92,.206,.19,0,38);note(347,.062,.087,.048,110);
       if(!stop)note(287,.037,.41,.16,561);
@@ -81,8 +101,8 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
     capture(){
       if(location.hash!=='#qa'||!ctx||!ctx.createMediaStreamDestination)return;
       const destination=ctx.createMediaStreamDestination();
-      master.connect(destination);
-      return {stream:destination.stream,close(){master.disconnect(destination)}};
+      channels.masterVolume.connect(destination);
+      return {stream:destination.stream,close(){channels.masterVolume.disconnect(destination)}};
     },
     blink(){
       resume();note(156,.068,.21,0,523);note(660,.064,.46,.061);note(988,.055,.78,.104);
@@ -91,7 +111,7 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
       g.linearRampToValueAtTime(.065,t+.085);g.exponentialRampToValueAtTime(.0001,t+.53);
     },
     porcelain(){note(1420,.054,.29);note(2250,.027,.21,.016);note(412,.036,.087)},
-    confirm(){note(587,.048,.18);note(880,.054,.24,.11)},
+    confirm(){chime(587,.048,.18);chime(880,.054,.24,.11)},
     paper(){
       if(!ctx||!state.sound)return;
       const gain=noise(1450,5400,true),t=ctx.currentTime;
@@ -101,13 +121,13 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
     awaken(first){
       resume();
       const tones=first?[329.63,493.88,659.25,987.77]:[493.88,659.25];
-      tones.forEach((pitch,i)=>note(pitch,.085,1.25,i*.115));
+      tones.forEach((pitch,i)=>chime(pitch,.085,1.25,i*.115));
     },
     door(enter){
       resume();note(enter?659:523,.064,.36);note(enter?988:392,.044,.51,.12);
     },
     shutter(){note(320,.16,.068,0,76);note(700,.083,.034,.066,110)},
-    success(){note(659,.13,.4);note(988,.1,.65,.103)},
+    success(){chime(659,.13,.4);chime(988,.1,.65,.103)},
     splash(force=1){
       if(!ctx||!state.sound)return;
       const t=ctx.currentTime;
@@ -135,7 +155,7 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
     frame(dt,time,speed,grounded,paused,swim=false,landed=false,glide=0,car=null,stepSpeed=speed){
       if(!ctx||!state.sound||ctx.state!=='running')return;
       const now=ctx.currentTime;
-      master.gain.setTargetAtTime(paused?.1:.48,now,.096);
+      mix.gain.setTargetAtTime(paused?.1:.48,now,.096);
       const inside=state.academy||state.interior;
       const ice=state.season===4&&!inside;
       landscape.frame(time,paused,swim,foot,space?.userData.students);
@@ -143,7 +163,7 @@ export function campusAudio(state,foot,space,stepGround=()=>'stone'){
       rain.setTargetAtTime(state.weather===2&&state.season!==4?(inside?.014:.098):0,now,.22);
       if(car&&!engine){
         const osc=ctx.createOscillator(),gain=ctx.createGain();
-        osc.type='triangle';gain.gain.value=0;osc.connect(gain).connect(master);osc.start();
+        osc.type='triangle';gain.gain.value=0;osc.connect(gain).connect(channels.effectVolume);osc.start();
         engine={pitch:osc.frequency,volume:gain.gain};
       }
       if(engine){
