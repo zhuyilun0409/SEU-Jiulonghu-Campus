@@ -313,12 +313,12 @@ function style([name,r,g,b]){
   return {col:[r,g,b].map(v=>Math.round(clamp(v,0,1)*255)),k:/灯/.test(name)?5:k,skip:/树干|青叶|嫩叶|黄杨|深叶|红花|Grove|Fir|Leaf|水面/.test(name)};
 }
 
-export async function loadCampus(scene,world,camera,renderer) {
+export async function loadCampus(scene,world,camera,renderer,stage) {
   const unzip=source=>new Response(new Blob([source]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([phone?phone.terrain(packed,data.groups):unzip(packed),unzip(visibility),unzip(lawns),lightMode?null:unzip(survey),loadSurfaces()]);
   Object.assign(light,maps);
   if(skyBytes.byteLength!==data.groups.reduce((n,g)=>n+g[2],0))throw Error('请重新烘焙校园光照');
-  if(phone)await phone.stage('铺开校园地图',.828);
+  await stage('铺开校园地图',.828);
   let vertex=0;
   clearPaving(new Uint8Array(grassBytes));
   const grass=lightMode?()=>{}:meadow(scene,light,new Uint8Array(grassBytes),rng(3015));
@@ -339,8 +339,8 @@ export async function loadCampus(scene,world,camera,renderer) {
   for(const [name,category,count,n,offset,lo,scale] of data.groups){
     // Let the WebView paint between batches instead of making it allocate
     // every collision mesh, facade and tree crown in a single JS task.
-    if(phone&&performance.now()-lastYield>23){
-      await phone.stage('铺开校园地图',.828+.025*group/data.groups.length);
+    if(performance.now()-lastYield>(phone?23:45)){
+      await stage('铺开校园地图',.828+.025*group/data.groups.length);
       lastYield=performance.now();
     }
     group++;
@@ -479,40 +479,40 @@ export async function loadCampus(scene,world,camera,renderer) {
     }
   }
   shells?.finish();
-  if(phone)await phone.stage('连接九曲桥和湖岸',.855);
+  await stage('连接九曲桥和湖岸',.855);
   libraryRoof(scene,world,light,planting);
   const updateOffice=administration(scene,world,light,planting,new Uint8Array(grassBytes));
   buildCrossing(scene,world,light,planting,trimLights);
   buildTrails(scene,world,light);
-  if(phone)await phone.stage('布置图书馆广场',.864);
+  await stage('布置图书馆广场',.864);
   const updateTrees=landscape(scene,world,light,planting,rng(165),data.trees);
   forecourts(scene,world);plazaRamps(scene,world);
   cladding.finish();
   const seats=[];
-  if(phone)await phone.stage('布置图书馆和湖岸',.873);
+  await stage('布置图书馆和湖岸',.873);
   const updateSites=await photoSites(scene,world,light,seats);
   const updateFountain=fountain(scene,world,light,hd,rng(1902));
   const updateCourt=librarySquare(scene,world,light,planting,seats);
-  if(phone)await phone.stage('挂起校名和馆名',.884);
+  await stage('挂起校名和馆名',.884);
   const updateSpring=spring(scene,world,light,rng(3207));
   inscription(scene,light);
   buildGates(scene,world);
   world.step();
-  if(phone)await phone.stage('铺设校园道路',.889);
+  await stage('铺设校园道路',.889);
   const streets=await streetscape(scene,world,light,planting,rng(1902),cladding.fronts,seats,new Uint8Array(grassBytes),new Uint16Array(treeBytes),dorms);
   world.step();
-  if(phone)await phone.stage('布置桃园和健雄书院',.904);
+  await stage('布置桃园和健雄书院',.904);
   const updatePeach=taoyuan(scene,world,light,seats,planting,rng(708));
   world.step();
-  if(phone)await phone.stage('种下银杏和樱花',.908);
+  await stage('种下银杏和樱花',.908);
   const artifacts=await desktop?.atelier(scene,world,light,hd,pbr,dorms,rng,seats,streets);
   if(artifacts)world.step();
   const updateDetails=await addDetails(scene,world,light,planting,water,rng(19781253),!!artifacts);
   const updateAutumn=ginkgoGrove(scene,world,light,planting,water,streets.level,rng(1107));
-  if(phone)await phone.stage('整理湖边树木',.916);
+  await stage('整理湖边树木',.916);
   const updateStoneCourt=stoneCourt(scene,world,light,seats);
   const updateForest=lightMode?()=>{}:await outerCrowns(scene,light,planting);
-  if(phone)await phone.stage('点亮校园路灯',.922);
+  await stage('点亮校园路灯',.922);
   const updateGarden=planting.finish(world,streets.road);
   if(phone){await phone.stage('准备画面',.929);phone.optimize(scene)}
   libraryOcclusion(scene,chunks);

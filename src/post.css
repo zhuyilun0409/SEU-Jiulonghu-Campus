@@ -10,7 +10,32 @@
 #boot:after{opacity:.46;background:repeating-radial-gradient(ellipse at 50% -15%,transparent 0 18px,#f8f1c629 19px,transparent 21px);transform:scaleX(6)}
 #boot .dispatch{transform:translateY(-12%);width:min(88vw,680px);margin:auto}
 #boot h1{font:400 clamp(42px,11vw,90px)/1.15 var(--brush);margin:.18em 0 .12em .1em;letter-spacing:.1em;text-shadow:0 4px 22px #14435360}
-#boot .emblem{display:block;margin:auto;width:3em;height:2.4em;stroke:currentColor;fill:none}
+/* Animate the HTML layers, so the compositor can keep the letter moving
+   during a long scene build without a JS animation loop. */
+#lakeMail{position:relative;width:min(208px,35vw,28vh);aspect-ratio:200/156;margin:0 auto;pointer-events:none;flex:none}
+#boot[inert] #lakeMail,html.cover #boot #lakeMail{display:none}
+#lakeMail .envelope,#lakeMail .letterLeaf,#lakeMail svg{position:absolute;inset:0;width:100%;height:100%}
+#lakeMail .envelope{height:92%;animation:mailFloat 2.7s ease-in-out infinite}
+#lakeMail .letterLeaf{animation:mailRead 2.7s ease-in-out infinite;transform-origin:50% 70%}
+#lakeMail svg,#welcome #lakeMail svg{fill:none;stroke:none;overflow:visible}
+#lakeMail .mailShadow{position:absolute;bottom:2%;left:25%;width:50%;height:5%;border-radius:50%;background:#092f37;opacity:.2;animation:mailShade 2.7s ease-in-out infinite}
+#lakeMail i{position:absolute;top:26%;left:9%;width:9%;aspect-ratio:1;clip-path:polygon(50% 0,63% 36%,100% 50%,64% 62%,50% 100%,36% 63%,0 50%,36% 36%);background:#f4ab38;animation:mailSpark 1.8s ease-in-out infinite}
+#lakeMail i:nth-of-type(2){left:81%;top:17%;width:7%;animation-delay:-.6s}
+#lakeMail i:nth-of-type(3){left:88%;top:52%;width:5%;animation-delay:-1.2s}
+@keyframes mailFloat{
+  0%,100%{transform:translateY(3%) rotate(-4deg)}
+  50%{transform:translateY(-4%) rotate(3deg)}
+}
+@keyframes mailRead{
+  0%,100%{transform:translateY(20%) rotate(2deg)}
+  43%,58%{transform:translateY(-2%) rotate(-5deg)}
+}
+@keyframes mailShade{50%{transform:scaleX(.66);opacity:.1}}
+@keyframes mailSpark{
+  0%,100%{transform:translateY(25%) scale(.35);opacity:.24}
+  50%{transform:translateY(-35%) scale(1.12) rotate(15deg);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){#lakeMail *{animation:none!important}}
 #boot .foreign{font:italic clamp(16px,3vw,25px) Georgia,serif;letter-spacing:.065em}
 #boot .mail{position:absolute;inset:auto 0 max(6%,16px);display:grid;justify-items:center;gap:.75em;font:400 clamp(12px,1.7vw,16px) system-ui,sans-serif;letter-spacing:.12em}
 #boot .mail small{font-size:.75em;letter-spacing:.14em;color:#e4f3e1ba}
@@ -18,7 +43,7 @@
 #boot .mail i:after{content:"";position:absolute;inset:0 50% 0 0;background:linear-gradient(90deg,transparent,#ffe4ac,transparent);animation:posting 1.8s infinite ease-in-out}
 @keyframes posting{from{transform:translateX(-100%)}to{transform:translateX(200%)}}
 @media(prefers-reduced-motion: reduce){#boot .mail i:after{animation:none;left:15%;right:15%}}
-@media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot .emblem{height:12vh}}
+@media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot #lakeMail{width:23vh}}
 #journal #entry .fromLake{font:500 16px/1.8 "Songti SC",Songti,serif;white-space:pre-line;margin:0 0 14px;color:inherit}
 #boot .inkTitle{display:block;margin:auto;width:min(5.1em,80vw);height:auto;filter:drop-shadow(0 3px 7px #193d4c6b)}
 #area,#reel strong{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:0}

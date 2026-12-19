@@ -190,7 +190,9 @@ export async function title(key,launch){
     }
     const name=session.saved.profile.name;
     $('greeting').textContent=session.room?name+'，一起去逛校园吧':name+'，欢迎'+(session.saved.term?'回来':'来到九龙湖');
-    $(page).hidden=true;$('waiting').hidden=false;
+    // Reuse the first paint artwork across the shadow boundary.
+    host.append(document.getElementById('lakeMail'));
+    $(page).hidden=true;$('desk').dataset.page='waiting';$('waiting').hidden=false;
     // A hidden WKWebView can suspend animation frames. Yield for a paint
     // while still allowing the game to start when the window is occluded.
     await new Promise(done=>{
@@ -209,7 +211,7 @@ export async function title(key,launch){
     observer.observe(document.body,{childList:true});
     observer.observe(boot,{childList:true,subtree:true});
     root.activeElement?.blur();
-    try{launch({...session,settings})}catch(e){
+    try{launch({...session,settings},$('arrivalStage'))}catch(e){
       observer.disconnect();host.remove();window.bootError=e.message;
       boot.textContent='加载失败，已保留档案。';
       const retry=add(boot,'button','返回标题','action');retry.onclick=()=>location.reload();

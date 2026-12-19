@@ -113,8 +113,37 @@
 </div></div>
 </dialog>
 <div id="boot" role="status" aria-live="polite">
-<div class="dispatch"><svg class="emblem" viewBox="0 0 90 72" aria-hidden="true"><circle cx="46" cy="27" r="17.6" fill="#ffdc91" stroke="none"/><g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 31H82M12 31l34 23 31-23M13 40l14 10-9 6M78 40 64 50l8 6M6 59H82M23 66h41"/><path d="M3 22h15m51-3h11"/></g></svg>
+<div class="dispatch">
+<div id="lakeMail" slot="letter" aria-hidden="true">
+  <div class="mailShadow"></div>
+  <div class="envelope">
+    <svg viewBox="0 0 200 144">
+      <path d="M40 63 94 24Q100 19 106 24L160 63V128H40Z" fill="#d39a53" stroke="#9b6633" stroke-width="2"/>
+      <path d="m42 64 58 40 58-40-58-41z" fill="#ac713e"/>
+    </svg>
+    <div class="letterLeaf">
+      <svg viewBox="0 0 200 144">
+        <rect x="49" y="10" width="102" height="87" rx="4" fill="#fffdf1" stroke="#c79251" stroke-width="1.8"/>
+        <path d="M54 94V16H146V94" fill="none" stroke="#ebd6ad"/>
+        <circle cx="120" cy="37" r="12" fill="#f6b653"/>
+        <g stroke="#376668" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M69 62H131M74 57H126M70 43H130M76 39H124M81 39A19 14 0 0 1 119 39M100 25V21M79 47V56M87 47V56M95 47V56M105 47V56M113 47V56M121 47V56"/>
+          <path d="M72 69H96M102 69H118M90 75H111" stroke-width="1.6" stroke="#74a4a0"/>
+        </g>
+      </svg>
+    </div>
+    <svg viewBox="0 0 200 144">
+      <path d="M40 63 100 101 160 63V126Q160 131 155 131H45Q40 131 40 126Z" fill="#f6cc83" stroke="#a4703d" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m41 65 56 36-56 25zm118 0-56 36 56 25z" fill="#ffe7af"/>
+      <path d="M42 128 94 92Q100 88 106 92L158 128Q157 130 154 130H46Q43 130 42 128Z" fill="#ffefc9" stroke="#c28a49" stroke-width="1.6"/>
+      <circle cx="100" cy="96" r="12.5" fill="#ae4835" stroke="#903a32" stroke-width="1.5"/>
+      <circle cx="100" cy="96" r="9" fill="none" stroke="#f6ae68"/>
+      <path d="M100 99C96 96 93 96 94 93Q96 90 99 92L100 95 101 92Q105 90 106 94C106 96 102 97 100 99V102" fill="#ffdfa2"/>
+    </svg>
+  </div>
+  <i></i><i></i><i></i>
+</div>
 <h1>九龙湖来信</h1><div class="foreign">Letters from Jiulonghu</div></div>
-<div class="mail"><i></i>正在拆开一封信<small>南京 · 东南大学九龙湖校区　 /　 单机版　·　非官方作品</small></div>
+<div class="mail"><i></i><span id="bootStage">正在拆开一封信</span><small>南京 · 东南大学九龙湖校区　 /　 单机版　·　非官方作品</small></div>
 </div><output id="fps" hidden></output>
 <script>/*script*/</script></body></html>

@@ -149,6 +149,7 @@ $('oops').oncancel=e=>e.preventDefault();
 function fail(e){
  if(failed)return;
  disarm();failed=true;console.warn('Campus could not start',e?.message||e);
+ $('loading').hidden=true;
  const msg=typeof e?.reason==='string'?e.reason:((navigator.onLine===false||e?.network)?
    '校园资源还没下载完。恢复网络后再试，已经缓存的部分会继续使用。':
    '请关闭其他占内存的页面，再用较新的 Safari 或 Chrome 打开。游戏需要 WebGL 2 和浏览器压缩支持。');
@@ -226,7 +227,8 @@ async function fetchOne(f){
 const expanded=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));
 async function openCampus(){
  if(busy||started)return;
- busy=true;$('startGame').hidden=true;$('picker').hidden=true;$('loading').hidden=false;
+ busy=true;$('startGame').hidden=true;$('picker').hidden=true;
+ $('loading').prepend($('lakeMail'));$('loading').hidden=false;
  $('weight').classList.add('inFlight');
  $('modeChoice').hidden=true;$('coverSettings').hidden=true;
  $('estimate').textContent=light?'省内存模式':'标准画质';

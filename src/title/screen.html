@@ -101,5 +101,9 @@
     </div>
   </section>
   <div id="alert" role="alert" hidden></div>
-  <div id="waiting" role="status" hidden><i data-symbol="MailOpen"></i><div><b id="greeting"></b><span>正在准备校园</span></div></div>
+  <div id="waiting" role="status" hidden>
+    <slot name="letter"></slot>
+    <b id="greeting"></b>
+    <span id="arrivalStage">正在打开来信</span>
+  </div>
 </main>

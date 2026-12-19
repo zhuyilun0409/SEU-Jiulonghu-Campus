@@ -43,7 +43,7 @@ import {loadLecturer} from './lecturer.js';
 import {restorePair,companions} from './companions.js';
 export function play({key,session,campusType,loadMentor,academy,porch,exhibits,flightControls,windWake,
   loadCampus,atmosphere,v3,clamp,daylight,finish,cinema,makeActor,students,contactShadow,conversation,
-  explore,campusAudio,shuttle,$,setupMap,places,outdoors}){
+  explore,campusAudio,shuttle,$,setupMap,places,outdoors},arrivalStage){
 const network=session?.room;
 const profile=session?.saved.profile,names=namesFor(profile);
 const settings=session?.settings??phone?.settings??createSettings(key,{quality:phone?0:1});
@@ -146,8 +146,19 @@ const paused=()=>dialogs.some(dialog=>dialog.open);
 const approach=(a,b,t)=>a+clamp(b-a,-t,t);
 const diff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 async function main(){
+ // Let the browser paint between CPU-heavy batches, even in the offline game.
+ // A hidden WebView may not deliver animation frames during startup.
+ const label=arrivalStage??$('bootStage');
+ let lastLabel=-Infinity;
+ const stage=phone?.stage??(name=>{
+   const now=performance.now();
+   if(name!==label.textContent&&now-lastLabel>350){
+     label.textContent=name;lastLabel=now;
+   }
+   return new Promise(done=>setTimeout(done,0));
+ });
  await Promise.all([R.init(),campusType()]);
- if(phone)await phone.stage("准备校园场景",.785);
+ await stage('准备校园场景',.785);
  const world=new R.World({x:0,y:-20,z:0}),scene=new T.Scene(),canvas=$('game');
  const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode,powerPreference:phone?'default':'high-performance'});
  const render=finish(renderer);
@@ -160,13 +171,13 @@ async function main(){
    renderer.shadowMap.enabled=state.quality>0;
  }
  addEventListener('resize',resize);resize();
- const sky=atmosphere(scene),{update,overWater,waterMotion,seats,footpaths,hd}=await loadCampus(scene,world,camera,renderer);
- if(phone)await phone.stage('准备两位主角',.936);
+ const sky=atmosphere(scene),{update,overWater,waterMotion,seats,footpaths,hd}=await loadCampus(scene,world,camera,renderer,stage);
+ await stage('准备两位主角',.936);
  const actor=makeActor(scene),peer=makeActor(scene);
  peer.root.visible=false;
  await Promise.all([actor.ready,peer.ready,loadMentor(),loadLecturer()]);
  actor.dress(state.wardrobe);peer.dress(state.wardrobe);
- if(phone)await phone.stage('调整光线和视角',.962);
+ await stage('调整光线和视角',.962);
  const arrival=pixelArrival(actor);
  const swap=$('swapPlayer'),choices=[...$('playerChoice').children];
  function selectPlayer(value,initial=false){
@@ -1284,6 +1295,10 @@ async function main(){
    if(frames%5===0){if(hall.active)hall.draw(foot);else map.update(foot.y);$('clock').textContent=clock(state.hour);$('kmh').textContent=Math.round(Math.abs(speed)*3.6)}
    frames++;
    if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?.enabled?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
+ }
+ if(!phone){
+   label.textContent='正在绘制校园';
+   await new Promise(done=>setTimeout(done,0));
  }
  if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,stepGround,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
  if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,look,
