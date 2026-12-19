@@ -1,5 +1,5 @@
 import {fountainPin} from './library-plan.js';
-import {runProgress} from './loading.js';
+import {runProgress,showRunner} from './loading.js';
 import {createSettings} from './settings/index.js';
 import {isShortcut,stops as stopNames} from './settings/keymap.js';
 import {atTaobei,stairRay,stairView,restoreTerrace,diningPlaza} from './taobei-plan.js';
@@ -149,10 +149,8 @@ const diff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 async function main(){
  // Let the browser paint between CPU-heavy batches, even in the offline game.
  // A hidden WebView may not deliver animation frames during startup.
- if(!phone){
-   $('bootStage').hidden=true;
-   $('campusRun').hidden=false;
- }
+ if(!phone)$('bootStage').hidden=true;
+ if(!session)showRunner(state.gender);
  const stage=phone?.stage??((name,fraction)=>{
    // The desktop bundle already contains the download portion of the web scale.
    runProgress(name,(fraction-.77)/(1-.77));

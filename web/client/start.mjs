@@ -1,5 +1,5 @@
 import {createSettings} from '../../src/settings/index.js';
-import {runProgress} from '../../src/loading.js';
+import {runProgress,showRunner} from '../../src/loading.js';
 import {isShortcut} from '../../src/settings/keymap.js';
 
 // The cover is cheap and can be viewed without downloading the game.
@@ -65,9 +65,13 @@ const guide=$('phoneHelp');
 function help(){guide.showModal();guide.scrollTop=0}
 $('how').onclick=help;
 $('helpExit').onclick=$('gotIt').onclick=()=>guide.close();
-try{
- if(JSON.parse(localStorage.getItem('jiulonghu-letters-v1'))?.pos)$('label').textContent='继续漫游';
-}catch{}
+function currentSave(){
+ try{
+  const save=JSON.parse(localStorage.getItem('jiulonghu-letters-v1'));
+  if(Array.isArray(save?.pos)&&save.pos.length===2&&save.pos.every(Number.isFinite))return save;
+ }catch{}
+}
+if(currentSave())$('label').textContent='继续漫游';
 const base=new URL('./',location.href);
 const safeTask=p=>p.catch(()=>null);
 // A blocked or read-only CacheStorage is a cache miss. Stop attempting
@@ -226,7 +230,7 @@ const expanded=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new De
 async function openCampus(){
  if(busy||started)return;
  busy=true;$('startGame').hidden=true;$('picker').hidden=true;
- $('loading').append($('campusRun'));$('campusRun').hidden=false;$('loading').hidden=false;
+ showRunner(currentSave()?.gender,$('loading'));$('loading').hidden=false;
  $('weight').classList.add('inFlight');
  $('modeChoice').hidden=true;$('coverSettings').hidden=true;
  $('estimate').textContent=light?'省内存模式':'标准画质';

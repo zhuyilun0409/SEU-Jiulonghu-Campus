@@ -1,4 +1,5 @@
 import {roomLobby} from '../online/lobby.js';
+import {showRunner} from '../loading.js';
 import {createSettings} from '../settings/index.js';
 import {isShortcut} from '../settings/keymap.js';
 import {createElement,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,
@@ -190,8 +191,7 @@ export async function title(key,launch){
     }
     const name=session.saved.profile.name;
     $('greeting').textContent=session.room?name+'，一起去逛校园吧':name+'，欢迎'+(session.saved.term?'回来':'来到九龙湖');
-    const run=document.getElementById('campusRun');
-    host.append(run);run.hidden=false;
+    showRunner(session.saved.gender,host);
     $(page).hidden=true;$('desk').dataset.page='waiting';$('waiting').hidden=false;
     // A hidden WKWebView can suspend animation frames. Yield for a paint
     // while still allowing the game to start when the window is occluded.

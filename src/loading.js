@@ -1,3 +1,12 @@
+// Select the active character before the first visible frame, including when
+// the player has switched away from the original student profile.
+export function showRunner(gender,parent){
+  const run=document.getElementById('campusRun');
+  run.dataset.gender=gender==='female'?'female':'male';
+  if(parent)parent.append(run);
+  run.hidden=false;
+}
+
 // Downloads can retry and some mobile shader passes report overlapping ranges.
 // Keep one high-water mark and reserve the finish line for the ready signal.
 export function runProgress(stage,fraction){
