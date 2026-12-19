@@ -20,9 +20,15 @@ function legSolver({leg,knee,foot,d}){
   const target=new Vector3(),bend=new Vector3(),upper=new Vector3(),lower=new Vector3();
   const a=new Quaternion(),b=new Quaternion(),q=new Quaternion();
   const start=new Vector3(),axis=new Vector3(),shoe=new Quaternion();
-  return (hips,x,y,forward,pitch,weight)=>{
+  return (hips,x,y,forward,pitch,weight,extension=0,angle=0)=>{
     upper.copy(leg.position).applyQuaternion(hips.quaternion).add(hips.position);
     target.set(x*d,y,-forward);
+    if(extension>0){
+      // Sweep the ankle about its own hip, leaving a soft knee at full reach.
+      const radius=u+l-.004;
+      target.y=lerp(y,upper.y-radius*Math.cos(angle),extension);
+      target.z=lerp(-forward,upper.z-radius*Math.sin(angle),extension);
+    }
     q.setFromAxisAngle(down,d*.048).multiply(a.setFromAxisAngle(transverse,pitch));
     bend.set(.06*d,0,-1);
     // During a start or stop, blend the ankle path first. Interpolating
@@ -85,6 +91,7 @@ function sole(pitch){
 export function createJump(hips,spine,chest,neck,head,sides){
   const legs=sides.map(legSolver);
   let lead=1,drive=0,elapsed=0,downSpeed=0,settle=0,impact=0,launched=false;
+  let stride=0;
   function land(brace,pace,side){
     const w=brace*(1-.42*pace);
     hips.position.y-=.232*w;
@@ -112,7 +119,11 @@ export function createJump(hips,spine,chest,neck,head,sides){
         lead=sides[1].leg.rotation.x>sides[0].leg.rotation.x?1:-1;
         drive=smoothstep(speed,0,sprintSpeed);
         launched=rise>0;
+        stride=0;
       }
+      // Shift and jump can start on the same frame. Let acceleration finish
+      // during push-off, then keep the chosen pose even if Shift is released.
+      if(launched&&elapsed<.16)stride=Math.max(stride,smoothstep(speed,runSpeed,sprintSpeed));
       elapsed+=dt;
       downSpeed=-rise;
       impact=0;
@@ -128,9 +139,10 @@ export function createJump(hips,spine,chest,neck,head,sides){
       const push=smoothstep(v,.5,6.6),reach=smoothstep(-v,.3,6.1);
       const tuck=1-push-reach;
       const lift=1-smoothstep(Math.abs(v-1.45),.1,5.65);
-      const lean=.09+.13*drive+.13*push+.1*tuck;
+      const split=stride*tuck;
+      const lean=.09+.13*drive+.13*push+.1*tuck-.09*split+.08*stride*reach;
       hips.position.y=lerp(hips.position.y,.973-.05*push-.034*tuck,w);
-      hips.rotation.y=lerp(hips.rotation.y,lead*(.03+.11*drive)*tuck,w);
+      hips.rotation.y=lerp(hips.rotation.y,lead*((.03+.11*drive)*tuck+.1*split),w);
       spine.rotation.x=lerp(spine.rotation.x,-lean*.63,w);
       chest.rotation.x=lerp(chest.rotation.x,-lean*.37,w);
       chest.rotation.y=lerp(chest.rotation.y,-lead*(.07+.19*drive)*lift,w);
@@ -143,12 +155,23 @@ export function createJump(hips,spine,chest,neck,head,sides){
           +(front?0:.07*reach*drive);
         const forward=front?.08+(.07+.19*drive)*tuck+.076*drive*reach:
           -.1-(.13+.16*drive)*tuck-.12*push;
-        legs[i](hips,.106,height,forward,pitch,w);
+        if(stride){
+          // Push off behind first, then reach ahead with the opposite heel.
+          // Keep the feet separated as the leading shoe sweeps down to land.
+          const open=front?1-smoothstep(v,1.7,6):1-smoothstep(v,3.4,6.6);
+          const close=smoothstep(-v,front?3.2:2.1,6.4);
+          const extend=stride*open*(1-close);
+          const angle=front?.34+.67*(1-smoothstep(Math.abs(v+.55),0,5.8)):
+            -.29-.46*(1-smoothstep(Math.abs(v-1.05),0,6.3));
+          const toe=lerp(pitch,front?.34:-.94,extend);
+          const step=forward+stride*reach*(front?.105:-.16);
+          legs[i](hips,.106,height,step,toe,w,extend,angle);
+        }else legs[i](hips,.106,height,forward,pitch,w);
         // Swing up off the ground, then open the arms for balance on descent.
         const swing=(front?-1:1)*(.28+.59*drive);
-        arm.rotation.x=lerp(arm.rotation.x,-.33*push+(.47+swing)*lift+(.09+.34*swing)*reach,w);
+        arm.rotation.x=lerp(arm.rotation.x,-.33*push+(.47+swing)*lift+(.09+.34*swing)*reach-(front?.32:.09)*split,w);
         arm.rotation.z=lerp(arm.rotation.z,-d*(1.18-.17*lift-.33*reach),w);
-        elbow.rotation.y=lerp(elbow.rotation.y,d*(.44+(.39+.36*drive)*lift+.21*swing),w);
+        elbow.rotation.y=lerp(elbow.rotation.y,d*(.44+(.39+.36*drive)*lift+.21*swing-(front?.33:0)*split),w);
         hand.rotation.z=lerp(hand.rotation.z,-d*(.12+.1*lift),w);
       }
     }

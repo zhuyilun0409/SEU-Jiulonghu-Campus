@@ -1,7 +1,7 @@
 // node tests/north-arrival.mjs [--web]     GAME=... for another offline edition.
 // Exercise the actual Rapier controller. The rooftop is reached using flight,
 // and the following drop is strictly on foot. No pose or physics flags are set.
-import {walkSpeed} from '../src/on-foot.js';
+import {walkSpeed,sprintSpeed} from '../src/on-foot.js';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -125,6 +125,26 @@ try{
  });
  const [rest,apex,reach,crouch,recovered]=poses;
  assert(apex.bend>reach.bend+.45&&crouch.y<rest.y-.09&&Math.abs(recovered.y-rest.y)<.01,JSON.stringify(poses));
+ // Measure the stride in avatar space, independent of camera and travel direction.
+ const leapSamples=await p.evaluate(speed=>{
+   const {actor}=qa;
+   const bones=part=>['L','R'].map(side=>actor.root.getObjectByName('J_Bip_'+side+'_'+part));
+   const knees=bones('LowerLeg'),feet=bones('Foot'),samples=[];
+   for(const fps of [30,60]){
+     for(let i=-fps;i<=fps;i++){
+       const t=i/fps,air=t>0&&t<.72;
+       actor.animate(1/fps,speed,false,air,0,0,false,false,false,0,false,0,air?6.6-18*t:-1);
+       if(i!==Math.round(.36*fps)&&i!==Math.round(.65*fps))continue;
+       const z=feet.map(f=>actor.root.worldToLocal(f.getWorldPosition(f.position.clone())).z);
+       samples.push({span:Math.abs(z[1]-z[0]),bend:Math.max(...knees.map(k=>Math.abs(k.rotation.x)))});
+     }
+   }
+   for(let i=0;i<40;i++)actor.animate(1/60,0,false,false);
+   return samples;
+ },sprintSpeed);
+ for(const [i,sample] of leapSamples.entries()){
+   assert(i%2?sample.span>.4:sample.span>1.15&&sample.bend<.35,JSON.stringify(leapSamples));
+ }
  for(const leap of [false,true]){
    const result=await p.evaluate(([[,x,z,a],leap,jumpAt])=>{
      const q=qa,yaw=a-Math.PI;
