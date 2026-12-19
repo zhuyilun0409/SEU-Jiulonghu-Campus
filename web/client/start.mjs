@@ -1,4 +1,5 @@
 import {createSettings} from '../../src/settings/index.js';
+import {runProgress} from '../../src/loading.js';
 import {isShortcut} from '../../src/settings/keymap.js';
 
 // The cover is cheap and can be viewed without downloading the game.
@@ -137,7 +138,7 @@ function watch(){
  watcher=setTimeout(()=>{
    if(started||failed||document.hidden)return;
    slow=true;
-   const stage=$('stage').textContent;
+   const stage=$('meter').getAttribute('aria-valuetext');
    openError('这一步比平常久一些','卡在「'+stage+'」时，可以稍等片刻，也可以重试或先飞览校园。进度保留在本机。');
  },18000);
 }
@@ -158,10 +159,7 @@ function fail(e){
 function progress(name,fraction){
  if(failed)return;
  watch();
- const n=Math.round(fraction*100);
- $('meter').setAttribute('aria-valuenow',String(n));
- $('meter').firstElementChild.style.transform='scaleX('+fraction+')';
- $('stage').textContent=name;$('percent').textContent=n+'%';
+ runProgress(name,fraction);
 }
 globalThis.__lettersPage={
  get light(){return light},
@@ -228,7 +226,7 @@ const expanded=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new De
 async function openCampus(){
  if(busy||started)return;
  busy=true;$('startGame').hidden=true;$('picker').hidden=true;
- $('loading').prepend($('lakeMail'));$('loading').hidden=false;
+ $('loading').append($('campusRun'));$('campusRun').hidden=false;$('loading').hidden=false;
  $('weight').classList.add('inFlight');
  $('modeChoice').hidden=true;$('coverSettings').hidden=true;
  $('estimate').textContent=light?'省内存模式':'标准画质';

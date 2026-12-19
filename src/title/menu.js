@@ -190,8 +190,8 @@ export async function title(key,launch){
     }
     const name=session.saved.profile.name;
     $('greeting').textContent=session.room?name+'，一起去逛校园吧':name+'，欢迎'+(session.saved.term?'回来':'来到九龙湖');
-    // Reuse the first paint artwork across the shadow boundary.
-    host.append(document.getElementById('lakeMail'));
+    const run=document.getElementById('campusRun');
+    host.append(run);run.hidden=false;
     $(page).hidden=true;$('desk').dataset.page='waiting';$('waiting').hidden=false;
     // A hidden WKWebView can suspend animation frames. Yield for a paint
     // while still allowing the game to start when the window is occluded.
@@ -205,13 +205,17 @@ export async function title(key,launch){
     const boot=document.getElementById('boot');
     const observer=new MutationObserver(()=>{
       if(!boot.isConnected||boot.innerText.includes('加载失败')){
-        observer.disconnect();host.remove();
+        observer.disconnect();
+        if(boot.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches){host.remove();return}
+        // Let the last stride finish over the live scene without blocking input.
+        host.inert=true;
+        host.animate([{opacity:1,offset:.5},{opacity:0}],420).finished.finally(()=>host.remove());
       }
     });
     observer.observe(document.body,{childList:true});
     observer.observe(boot,{childList:true,subtree:true});
     root.activeElement?.blur();
-    try{launch({...session,settings},$('arrivalStage'))}catch(e){
+    try{launch({...session,settings})}catch(e){
       observer.disconnect();host.remove();window.bootError=e.message;
       boot.textContent='加载失败，已保留档案。';
       const retry=add(boot,'button','返回标题','action');retry.onclick=()=>location.reload();

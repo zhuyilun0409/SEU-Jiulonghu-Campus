@@ -1,4 +1,5 @@
 import {fountainPin} from './library-plan.js';
+import {runProgress} from './loading.js';
 import {createSettings} from './settings/index.js';
 import {isShortcut,stops as stopNames} from './settings/keymap.js';
 import {atTaobei,stairRay,stairView,restoreTerrace,diningPlaza} from './taobei-plan.js';
@@ -43,7 +44,7 @@ import {loadLecturer} from './lecturer.js';
 import {restorePair,companions} from './companions.js';
 export function play({key,session,campusType,loadMentor,academy,porch,exhibits,flightControls,windWake,
   loadCampus,atmosphere,v3,clamp,daylight,finish,cinema,makeActor,students,contactShadow,conversation,
-  explore,campusAudio,shuttle,$,setupMap,places,outdoors},arrivalStage){
+  explore,campusAudio,shuttle,$,setupMap,places,outdoors}){
 const network=session?.room;
 const profile=session?.saved.profile,names=namesFor(profile);
 const settings=session?.settings??phone?.settings??createSettings(key,{quality:phone?0:1});
@@ -148,13 +149,13 @@ const diff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 async function main(){
  // Let the browser paint between CPU-heavy batches, even in the offline game.
  // A hidden WebView may not deliver animation frames during startup.
- const label=arrivalStage??$('bootStage');
- let lastLabel=-Infinity;
- const stage=phone?.stage??(name=>{
-   const now=performance.now();
-   if(name!==label.textContent&&now-lastLabel>350){
-     label.textContent=name;lastLabel=now;
-   }
+ if(!phone){
+   $('bootStage').hidden=true;
+   $('campusRun').hidden=false;
+ }
+ const stage=phone?.stage??((name,fraction)=>{
+   // The desktop bundle already contains the download portion of the web scale.
+   runProgress(name,(fraction-.77)/(1-.77));
    return new Promise(done=>setTimeout(done,0));
  });
  await Promise.all([R.init(),campusType()]);
@@ -1296,10 +1297,7 @@ async function main(){
    frames++;
    if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?.enabled?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
  }
- if(!phone){
-   label.textContent='正在绘制校园';
-   await new Promise(done=>setTimeout(done,0));
- }
+ if(!phone)await stage('正在绘制校园',.985);
  if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,stepGround,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
  if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,look,
    setDrag(e){drag=e;lastDrag=performance.now()}});
@@ -1316,7 +1314,9 @@ async function main(){
    hd.setEnabled(device.textures===1&&window.materialPack!==false);
    syncOptions();
  }
- clockwork.start();readyToSave=true;$('boot').remove();
+ clockwork.start();readyToSave=true;
+ if(!phone)runProgress('欢迎来到九龙湖',1);
+ $('boot').remove();
  if(phone)phone.ready();
 }
 main().catch(e=>{network?.close();console.error(e);if(phone){phone.fail(e);return}$('boot').textContent='加载失败：'+e.message;

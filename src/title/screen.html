@@ -101,9 +101,8 @@
     </div>
   </section>
   <div id="alert" role="alert" hidden></div>
-  <div id="waiting" role="status" hidden>
-    <slot name="letter"></slot>
+  <div id="waiting" hidden>
     <b id="greeting"></b>
-    <span id="arrivalStage">正在打开来信</span>
+    <slot name="run"></slot>
   </div>
 </main>

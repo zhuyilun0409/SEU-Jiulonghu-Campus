@@ -122,9 +122,6 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
   font:650 clamp(21px,2vw,32px)/1.45 var(--song);animation:arrive .3s both;overflow-wrap:anywhere;
   text-shadow:0 1px 6px #fff9e8,0 0 18px #fff9e8}
 #greeting{margin-top:10px;text-wrap:balance}
-#arrivalStage{display:flex;align-items:center;gap:12px;font:500 15px/1.6 var(--song);letter-spacing:.1em;color:#375c5e}
-#arrivalStage:before,#arrivalStage:after{content:"";width:clamp(20px,4vw,60px);height:1px;background:linear-gradient(90deg,transparent,#ab793e)}
-#arrivalStage:after{transform:rotate(180deg)}
 [aria-busy=true] button{pointer-events:none}
 @media(max-aspect-ratio:3/2){
  .painting img{object-position:72% center}

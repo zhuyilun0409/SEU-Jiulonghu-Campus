@@ -114,7 +114,7 @@
 </dialog>
 <div id="boot" role="status" aria-live="polite">
 <div class="dispatch">
-<div id="lakeMail" slot="letter" aria-hidden="true">
+<div id="lakeMail" aria-hidden="true">
   <div class="mailShadow"></div>
   <div class="envelope">
     <svg viewBox="0 0 200 144">
@@ -144,6 +144,37 @@
   <i></i><i></i><i></i>
 </div>
 <h1>九龙湖来信</h1><div class="foreign">Letters from Jiulonghu</div></div>
-<div class="mail"><i></i><span id="bootStage">正在拆开一封信</span><small>南京 · 东南大学九龙湖校区　 /　 单机版　·　非官方作品</small></div>
+<div class="mail">
+  <span id="bootStage">正在拆开一封信</span>
+  <div id="campusRun" slot="run" hidden>
+    <div id="meter" role="progressbar" aria-label="载入校园" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="distance"></div>
+      <div class="stride" aria-hidden="true">
+        <div class="runner">
+          <div class="arm far"></div>
+          <div class="thigh far"><div class="shin"></div></div>
+          <div class="thigh"><div class="shin"></div></div>
+          <svg viewBox="0 0 100 100">
+            <g stroke="#163744" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#183c50" d="M37 54l21 3-1 9-22-2z"/>
+              <path fill="#1c8c88" d="M48 34q-10 4-15 22l24 5 7-20z"/>
+              <path fill="#fcf4d9" d="M60 41l-7 18 5 1 6-17z" stroke="none"/>
+              <path d="M34 53l22 5" stroke="#ffcf68" stroke-width="3"/>
+              <path fill="#f4a433" d="M45 33l17 3-3 9-18-6z"/>
+              <path fill="#ffdbab" d="M43 16q3-12 27-6l5 16 3 3-4 2c0 10-21 10-26 3q-9 0-9-7z"/>
+              <path fill="#183948" d="M48 33q-9 0-12-10l-6-3 6-3-5-7 10 1q1-8 14-6l-3-4 13 4q11-1 14 11l-11-3 2 6-10-4q0 7-7 11l-2-5q-9-2-3 12z"/>
+              <path d="M43 14l9-4m4 0 4 1" stroke="#477183" stroke-width="3"/>
+              <path d="M69 22v4" stroke-width="3.6"/>
+              <path d="M61 30h4" stroke="#ed9974" stroke-width="3"/>
+            </g>
+          </svg>
+          <div class="arm"></div>
+        </div>
+      </div>
+    </div>
+    <div class="runCaption"><span id="stage">正在跑操</span><span id="percent" aria-hidden="true">0%</span></div>
+  </div>
+  <small>南京 · 东南大学九龙湖校区　 /　 单机版　·　非官方作品</small>
+</div>
 </div><output id="fps" hidden></output>
 <script>/*script*/</script></body></html>

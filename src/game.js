@@ -18,6 +18,6 @@ const options={key:'jiulonghu-letters-v1',campusType,loadMentor,academy,porch,ex
   explore,campusAudio,shuttle,$,setupMap,places,outdoors};
 // Online Pages has its own launcher. Local games share the same student library at every quality.
 if(typeof __LOCAL_MENU__!=='undefined'&&__LOCAL_MENU__&&location.hash!=='#qa'){
-  import('./title/menu.js').then(({title})=>title(options.key,(session,arrivalStage)=>play({...options,session},arrivalStage)))
+  import('./title/menu.js').then(({title})=>title(options.key,session=>play({...options,session})))
     .catch(e=>{console.error(e);document.getElementById('boot').textContent='标题页加载失败，请重新打开游戏'});
 }else play(options);
