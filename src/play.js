@@ -1,3 +1,4 @@
+import {bindFullscreen} from './fullscreen.js';
 import {fountainPin} from './library-plan.js';
 import {createSettings} from './settings/index.js';
 import {isShortcut,stops as stopNames} from './settings/keymap.js';
@@ -63,6 +64,8 @@ if(network)session.roomUI();
 $('pause').insertAdjacentHTML('beforebegin','<button id="swapPlayer" aria-keyshortcuts="C"><i data-lucide="venus-and-mars"></i></button>');
 $('panel').querySelector('.top').insertAdjacentHTML('afterend',`<div class="row"><span id="roleName">主角</span><div id="playerChoice" role="group" aria-label="切换主角"><button data-gender="male">男生</button><button data-gender="female">女生</button></div></div>`);
 $('pause').insertAdjacentHTML('beforebegin','<button id="quickKeys" title="键盘概览与设置 · /" aria-label="键盘概览与设置" aria-haspopup="dialog" aria-keyshortcuts="/ F1"><i data-lucide="keyboard"></i></button>');
+$('pause').insertAdjacentHTML('beforebegin','<button id="quickWide" type="button" hidden></button>');
+bindFullscreen($('quickWide'),$('panelWide'));
 $('panel').querySelector('.top').insertAdjacentHTML('afterend','<button class="action" id="keyOverview" aria-haspopup="dialog" aria-keyshortcuts="/ F1"><i data-lucide="keyboard"></i>键盘概览与设置<kbd>/</kbd></button>');
 if(!network)$('keyOverview').insertAdjacentHTML('afterend',`<button class="action" id="studioMenu" aria-haspopup="dialog" aria-keyshortcuts="U">${wardrobeIcon('Shirt')}造型室 · 捏脸、换装与改名<kbd>U</kbd></button>`);
 createIcons({icons:{Keyboard,VenusAndMars,MapPin,MapPinOff,Pause,Sun,Moon,Bike,Camera,ArrowUp,Play,Flag,Save,RotateCcw,X,Map,Bus,LogOut,Feather,Wind,ArrowDown,Clapperboard,SkipForward,MessageCircle,Landmark,Search,Armchair,BookOpen,ChevronRight,Navigation,NotebookPen}});
@@ -885,6 +888,13 @@ async function main(){
    if(party.active)return;
    if(study.dialog.open||dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
    if(online?.dialog.open)return;
+   if(isShortcut(e)){e.preventDefault();if(!e.repeat)showKeys();return}
+   // WKWebView can forward unclaimed printable keys to AppKit. Consume
+   // movement and shortcuts before the repeat filter, even during a hold.
+   const source=e.composedPath()[0];
+   if(source?.isContentEditable||source?.matches?.('input,textarea,select'))return;
+   if(/^(Key[A-Z]|Digit[1-8])$/.test(e.code)||
+      (!paused()&&(e.code==='Space'||e.code.startsWith('Arrow'))))e.preventDefault();
    if(e.code==='KeyO'&&!e.repeat&&(!paused()||$('panel').open)){
      e.preventDefault();party.open();return;
    }
@@ -892,24 +902,22 @@ async function main(){
      e.preventDefault();if(!e.repeat)online.open();return;
    }
    if(online&&['KeyJ','KeyL','KeyN','KeyC'].includes(e.code))return;
-   if(isShortcut(e)){e.preventDefault();if(!e.repeat)showKeys();return}
    if(pocket?.scene.dialog.open)return;
-   if(e.code==='KeyN'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
+   if(e.code==='KeyN'&&!e.repeat){
      if(pocket.dialog.open)pocket.dialog.close();else if(!paused())pocket.open();return;
    }
    if(pocket?.dialog.open)return;
-   if(e.code==='KeyZ'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
+   if(e.code==='KeyZ'&&!e.repeat){
      e.preventDefault();openDuel();return;
    }
-   if(e.code==='KeyU'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
+   if(e.code==='KeyU'&&!e.repeat){
      if(!paused()||$('panel').open){e.preventDefault();openStudio()}
      return;
    }
-   if(e.code==='KeyC'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){swap.click();return}
+   if(e.code==='KeyC'&&!e.repeat){swap.click();return}
    if(hall.busy)return;
-   if(e.code==='Space'&&!paused())e.preventDefault();
    if(e.repeat)return;
-   if(e.code==='KeyX'&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
+   if(e.code==='KeyX'){
      if(blink.dialog.open)blink.dialog.close();
      else if(!paused()||$('atlas').open||$('panel').open)blink.open();
      return;
@@ -933,7 +941,7 @@ async function main(){
    }
    if(e.code==='Escape'){e.preventDefault();if(gum.aiming)gum.cancel();else panel();return}
    if(e.code==='KeyJ'){hall.journal();return}
-   if(e.code==='KeyY'&&!e.target.matches?.('input,textarea,[contenteditable=true]')){study.open();return}
+   if(e.code==='KeyY'){study.open();return}
    if(e.code==='KeyL'){if(!social.chat())hall.journal(3);return}
    if(e.code==='KeyM'){map.open();resetInput();return}
    if(e.code==='KeyR'&&!seat?.activity){gum.start();return}

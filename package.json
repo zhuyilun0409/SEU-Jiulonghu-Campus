@@ -32,6 +32,7 @@
     "test:settings": "node tests/keys.mjs && node tests/interface-type.mjs",
     "test:motion": "node tests/interface-motion.mjs && node tests/interface-motion.mjs --mobile",
     "test:title": "node tests/title.mjs",
+    "test:fullscreen": "node tests/fullscreen.mjs",
     "test:vehicles": "node tests/vehicles.mjs",
     "test:gum": "node tests/gum.mjs",
     "test:range": "node tests/range-data.mjs && node tests/range-bow.mjs && node tests/range.mjs && node tests/range.mjs --mobile",

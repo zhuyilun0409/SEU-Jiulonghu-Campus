@@ -1,3 +1,4 @@
+import {bindFullscreen} from '../fullscreen.js';
 import {roomLobby} from '../online/lobby.js';
 import {createSettings} from '../settings/index.js';
 import {isShortcut} from '../settings/keymap.js';
@@ -46,6 +47,7 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
   const view=add(root,'div');view.innerHTML=screen;view.tabIndex=-1;view.inert=true;
   const $=id=>root.getElementById(id);
   for(const el of root.querySelectorAll('[data-symbol]'))el.replaceWith(icon(el.dataset.symbol));
+  bindFullscreen($('titleWide'));
   $('scenery').src=image;
   $('mark').innerHTML=wordmark.replace('#fff9e8','currentColor');
   $('storageTip').textContent=window.webkit?.messageHandlers?.studentFiles?'档案存放在应用旁的存档文件夹中。移动游戏时，请把文件夹一起带走。':'档案仅保存在本机当前浏览器。清理网站数据、移动文件或更换浏览器，可能会使进度不可用。';
