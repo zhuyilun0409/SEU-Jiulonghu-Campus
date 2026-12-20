@@ -5,6 +5,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {strict as assert} from 'node:assert';
+import {checkJizhong} from './jizhong-signs.mjs';
 import {inscriptionShots} from '../src/inscription-shots.js';
 const folder='tests/venues/signs';mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--use-angle=metal']});
@@ -13,6 +14,7 @@ try{
   const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   await p.goto(pathToFileURL(resolve(process.env.GAME||'output/九龙湖来信.html')).href+'#qa');
   await p.waitForFunction(()=>window.qa,null,{timeout:80000});
+  await checkJizhong(p);
   const views=[['seu',0],['lib',1],['jx',2],['jxDoor',3],['jz',4],['jtb',5]];
   for(const [key,i] of views){
     const [name,h,a,b,c,d,f]=inscriptionShots[i];
