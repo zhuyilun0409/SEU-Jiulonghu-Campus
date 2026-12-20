@@ -42,18 +42,24 @@ function closest(x,z,limit){
   return r;
 }
 export const onTrail=(x,z,pad=1.65)=>!!closest(x,z,pad);
+// Survey meshes and procedural trunks must use the same side of the path.
+export function trailTreeOffset(x,z,pad=1.65){
+  const q=closest(x,z,pad);
+  if(!q)return null;
+  const nx=q.tangent.z,nz=-q.tangent.x;
+  const side=(x-q.x)*nx+(z-q.z)*nz;
+  const shift=(side<0?-2.33:2.33)-side;
+  return {x:nx*shift,z:nz*shift};
+}
 export function fitTrailTrees(p,ids,materials){
   if(ids.length%39)return;
   for(let i=0;i<ids.length;i+=39){
     if(materials[ids[i]][0]!=='Wood'||materials[ids[i+9]][0]!=='Wood')continue;
     let x=0,z=0;
     for(let j=i;j<i+5;j++){x+=p[3*j]*.2;z+=p[3*j+2]*.2}
-    const q=closest(x,z,1.92);
-    if(!q)continue;
-    const nx=q.tangent.z,nz=-q.tangent.x;
-    const side=(x-q.x)*nx+(z-q.z)*nz;
-    const shift=(side<0?-2.33:2.33)-side;
-    for(let j=i;j<i+39;j++){p[3*j]+=nx*shift;p[3*j+2]+=nz*shift}
+    const offset=trailTreeOffset(x,z,1.92);
+    if(!offset)continue;
+    for(let j=i;j<i+39;j++){p[3*j]+=offset.x;p[3*j+2]+=offset.z}
   }
 }
 
