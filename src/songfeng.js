@@ -204,7 +204,7 @@ export function student(scene,bike){
     look=installLook(avatar,root,variant);
     root.add(avatar);animate(0,0,false,false);
   });
-  return {root,animate,finishHair,ready,repaint:cycle.repaint,dress(value){look.dress(value)},
+  return {root,animate,finishHair,ready,repaint:cycle.repaint,dress(value){look.dress(value)},settle(){look?.settle()},
     setGender(value){look.select(value)},get gender(){return look?.female?'female':'male'},
     get landed(){return landed},get hairCount(){return look?.hair.count},get hands(){return ['L','R'].map(side=>root.getObjectByName('J_Bip_'+side+'_Hand'))}};
 }

@@ -57,6 +57,35 @@ export function campusAudio(state,foot,space){
   });
   return {
     bell,soundToggle,
+    duel(e){
+      if(!ctx||!state.sound)return;
+      const voice={volt:617,ember:196,frost:987,veil:307,tide:131,flare:392}[e.id]||347;
+      const power=e.slot===3?1.27:e.slot===0?.63:1;
+      const burst=(lo,hi,duration,volume)=>{
+        const a=noise(lo,hi,duration+.01),t=ctx.currentTime;
+        a.setValueAtTime(volume,t);a.exponentialRampToValueAtTime(.0001,t+duration);
+      };
+      if(e.tag==='cast'&&e.slot){
+        note(voice*.37,.065,.36,0,voice);note(voice*.74,.031,.27,.063,voice*2);
+      }
+      if(e.tag==='release'){
+        burst(voice*.68,3900,.241,.19*power);
+        note(voice*1.47,.096*power,.227,0,voice*.33);
+        if(e.slot)note(voice*2.94,.053,.165,.032,voice*.86);
+      }
+      if(e.tag==='impact'){
+        burst(190,3900,.196*power,.314*power);
+        note(172,.27*power,.238*power,0,43);
+        if(e.absorbed)note(1362,.083,.36,0,1857);
+        if(e.interrupted){note(1500,.11,.21,0,321);note(934,.092,.16,.036,251)}
+        if(e.combo>1)note(e.combo===3?1174:880,.047,.23,.043);
+      }
+      if(e.tag==='trait')for(let i=0;i<3;i++)note(voice*(1+i*.5),.088,.33,.052*i);
+      if(e.tag==='step'||e.tag==='repel')burst(296,5600,.266,.21);
+      if(e.tag==='evade')note(834,.054,.22,0,1631);
+      if(e.tag==='begin')note(660,.128,.45);
+      if(e.tag==='round')(e.n?[493,440,330]:[523,659,784,1046]).forEach((n,i)=>note(n,.13,.63,i*.119));
+    },
     range(event,n){
       if(!state.sound||!ctx)return;
       function burst(lo,hi,duration,volume){

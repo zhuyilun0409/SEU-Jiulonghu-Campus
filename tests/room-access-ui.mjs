@@ -9,6 +9,7 @@ import {pathToFileURL} from 'node:url';
 import {roomService} from '../server/room.mjs';
 import {sameSite,staticFiles} from '../server/static.mjs';
 import {validCode,normalizeCode,publicOrigin} from '../src/online/protocol.js';
+import {courtCenter} from '../src/stone-court-plan.js';
 
 const mode=process.argv[2]||'web';
 const local=mode==='local',cross=mode==='cross';
@@ -126,6 +127,17 @@ async function play(){
       !location.href.includes(pass)&&!document.documentElement.innerText.includes(pass),key));
   }
   console.log('PASS 2 players, 3D positions, message round trip, no plain password in network or storage');
+  if(local){
+    for(const p of [a,b]){
+      assert(await p.evaluate(([x,z])=>!!qa.teleport(['湖畔石坪',x,z+2.5,0]),courtCenter));
+      await p.waitForFunction(([x,z])=>Math.hypot(qa.foot.x-x,qa.foot.z-z)<4, courtCenter);
+      await p.keyboard.press('e');await p.keyboard.press('z');
+      assert(await p.evaluate(()=>qa.online.room.connected&&qa.duel===null&&window.campusSave()===null&&
+        !document.querySelector('#duelSession,#duelMenu')&&!qa.scene.getObjectByName('湖畔石坪 · 异能对决')&&
+        document.getElementById('academyUse').hidden));
+    }
+    console.log('PASS online stone court stays in the room with solo duel disabled');
+  }
   await b.close();
   await a.waitForFunction(()=>qa.online.room.players.size===0&&qa.online.tracks.size===0);
   await a.close();

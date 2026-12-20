@@ -3,13 +3,13 @@ import {destinations,libraryDoor,poolDoor,diningDoor,diningUpper,gymDoor,theatre
 import {spaces} from './year-activities.js';
 import {teachingName} from './academics.js';
 
-import {stonePin} from './stone-court-plan.js';
+import {stonePin,courtCenter} from './stone-court-plan.js';
 import {pondPin} from './east-bank.js';
 import {courtPin,frameV,fountainPin} from './library-plan.js';
 export const groups=['全部','地标','教学','生活','运动','校门','室内','收藏'];
 export function category(name){
   if(name.endsWith('门'))return '校门';
-  if(/体育|田径|球场|游泳|射箭场/.test(name))return '运动';
+  if(/体育|田径|球场|游泳|射箭场|异能对决/.test(name))return '运动';
   if(/宿舍|食堂|快递|宾馆|[园][0-9]|^[梅桃橘兰]园$|迎新/.test(name))return '生活';
   return /书院|教学|计算机|实验楼|软件楼|科研楼|田家炳|纪忠楼/.test(name)?'教学':'地标';
 }
@@ -46,6 +46,7 @@ export const courtStops=[
   [courtPin('南门圆庭',-2,712.3),'东南大学 校标 校徽 为党育人 为国育才 南门广场','校标广场'],
   [fountainPin,'月华 喷泉 水池 图书馆广场','面向图书馆看水柱与灯光'],
   [stonePin,'圆形广场 九曲桥西 露天看台 圆形石坪 湖边座位','沿中间台阶走下去，靠近石阶可以坐下'],
+  [['异能对决 · 湖畔石坪',courtCenter[0],courtCenter[1]+2.5,0],'人机 对战 单机 异能 擂台 挑战','单机 · 到石坪中央按 E 开始对决',true],
   [pondPin,'图书馆东侧 长廊 红砖路 小桥','林下回廊与水边座椅']
 ];
 export function catalogue(places){
@@ -59,7 +60,7 @@ export function catalogue(places){
   const office=main.find(s=>s.label==='行政办公楼');
   if(office){office.words='行政楼 办公楼 柱廊 天井 椭圆广场';office.info='椭圆广场 · 面向蓝顶柱廊'}
   if(lawn)lawn.words='I LOVE SEU I♥SEU ISEU 我爱东大 爱心';
-  return [...main,...courtStops.map(([pin,words,info])=>({...outside(pin),words,info})),...interiors];
+  return [...main,...courtStops.map(([pin,words,info,singlePlayer])=>({...outside(pin),words,info,singlePlayer})),...interiors];
 }
 export function manualPoint(x,z,a=0){
   const loc=[x,z].map(n=>Math.round(n)).join(', ');

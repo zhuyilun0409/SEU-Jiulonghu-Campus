@@ -70,7 +70,8 @@ try{
   await press('r');assert.match(await text('#inspectHint'),/准心/);await shot('bubble');
   await press('y');assert.equal(await text('#inspectLabel'),'云课堂');assert.match(await text('#inspectHint'),/自由上课/);
   await press('o');assert.equal(await text('#inspectLabel'),'大乱斗');assert.match(await text('#inspectHint'),/躲猫猫/);
-  await press('z');assert.equal(await text('#inspectLabel'),'未分配');
+  await press('z');assert.equal(await text('#inspectLabel'),'异能对决');assert.match(await text('#inspectHint'),/打断蓄力/);
+  await press('9');assert.equal(await text('#inspectLabel'),'未分配');
   await press('F3');assert.equal(await text('#inspectLabel'),'帧率');
   await click('#typeTab');await shot('typefaces');
   assert(await visible('[data-type=kai][aria-pressed=true]'));
