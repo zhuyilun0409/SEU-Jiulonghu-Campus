@@ -3,6 +3,9 @@ import {collegeAt,insideOldHall,oldHallDoor} from './taoyuan-plan.js';
 import {underDrum} from './autumn-plan.js';
 import {atVenuePorch} from './term-plan.js';
 
+export const flightCeiling=145;
+export const roofHeight=y=>Number.isFinite(y)&&y>=8&&y<=flightCeiling;
+
 // Resolve without moving the controller. The preview and the actual jump
 // use the same physical capsule, including while the player is indoors.
 export function makeLanding({ground,clear,outdoors,places}){
@@ -58,7 +61,7 @@ export function makeLanding({ground,clear,outdoors,places}){
     // Keep an independent ground checkpoint for loading a save over water.
     const roof=ground(x,z,160)??0;
     const height=Math.max(12,Math.min(139,air),roof+9.5);
-    if(height>144||!clear(x,height,z))return;
+    if(height>flightCeiling-1||!clear(x,height,z))return;
     return {x,y:height,z,offset:0,air:true,checkpoint:[floor.x,floor.z]};
   };
 }
