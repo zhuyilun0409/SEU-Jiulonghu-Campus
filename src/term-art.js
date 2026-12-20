@@ -5,7 +5,7 @@ import R from '@dimforge/rapier3d-compat';
 import {kit,pi,V} from './academy-kit.js';
 import {studyPartner} from './songfeng.js';
 import {deskPose} from './indoor-pose.js';
-import {destinations,plans,publicDoors} from './term-plan.js';
+import {destinations,plans,publicDoors,gymFront} from './term-plan.js';
 import {campus,axis} from './taoyuan-plan.js';
 
 export const wall=0xf2f0e9,metal=0x59636a,ink=0x26373d,oak=0xc59466,trim=0xd3d5d1,mint=0x27766d;
@@ -184,8 +184,16 @@ export function outdoorSigns(scene,world,ground){
       });
     });
   }
-  display(712.82,165.33,.063,(g,b)=>{
-    b(0x1e3543,0,1.96,0,10.81,4.06,.61);
+  display(gymFront.x,gymFront.z,gymFront.yaw,(g,b)=>{
+    // The entrance projects out from the original facade. Close the sides
+    // and stop the capsule at the handles, in front of the painted doors.
+    g.name='体育馆主馆 · 南门';
+    const {width,back,front}=gymFront;
+    const centre=g.localToWorld(V(0,1.995,(front+back)/2));
+    world.createCollider(R.ColliderDesc.cuboid(width/2,2.065,(front-back)/2)
+      .setTranslation(centre.x,centre.y,centre.z).setRotation(g.quaternion));
+    for(const s of [-1,1])b(0x1e3543,s*(width/2-.06),1.96,back/2,.12,4.06,-back);
+    b(0x1e3543,0,1.96,0,width,4.06,.61);
     for(let n=-3;n<=3;n++){
       b(0x426277,n*1.47,1.6,.32,1.38,3.02,.074);
       b(0xabc4c4,n*1.47,1.01,.38,1.38,.079,.028);

@@ -103,8 +103,8 @@ export function schoolLife(ctx){
     if(story)return story;
     if(original.active)return original.action(p);
     if(!id){
-      for(const {pin:[,x,z],room,height,radius} of publicDoors){
-        if(Math.abs(p.y-height)<.61&&Math.hypot(p.x-x,p.z-z)<radius)return room;
+      for(const {pin:[,x,z],room,height,radius,approach} of publicDoors){
+        if(Math.abs(p.y-height)<.61&&(Math.hypot(p.x-x,p.z-z)<radius||approach?.(p.x,p.z)))return room;
       }
       if(p.y<.72)for(const [key,[,x,z]] of Object.entries(destinations)){
         if(Math.hypot(p.x-x,p.z-z)<(key==='welcome'?2.37:3.36))return key;

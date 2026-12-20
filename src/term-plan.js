@@ -8,6 +8,13 @@ import {campus,axis,bingwenArrival} from './taoyuan-plan.js';
 export const libraryDoor=['李文正图书馆南门',3.43,54.3,.063];
 export const poolDoor=['游泳馆正门',805.54,-28.86,.063];
 export const gymDoor=['体育馆主馆南门',713,168.04,.063];
+export const gymFront={x:712.82,z:165.33,yaw:gymDoor[3],width:10.81,back:-3.98,front:.48};
+function atGymDoors(x,z){
+  const {x:u,z:v,yaw,width,front}=gymFront;
+  const dx=x-u,dz=z-v,c=Math.cos(yaw),s=Math.sin(yaw);
+  const distance=dx*s+dz*c-front;
+  return distance>=0&&distance<=2.3&&Math.abs(dx*c-dz*s)<width/2;
+}
 export const theatreDoor=['焦廷标馆剧场入口',666.69,-41.09,.063];
 export const lectureDoor=['纪忠楼南门',-325.75,117.06,.063];
 export const hubinDoor=['湖滨餐厅入口',-224.06,-251.42,.063];
@@ -22,7 +29,7 @@ export const publicDoors=[{pin:libraryDoor,room:'library',height:6.37,radius:3.0
   {pin:storeDoor,room:'store',height:.095,radius:3.23},
   {pin:bingwenArrival,room:'bingwen',height:.18,radius:2.96,existing:true},
   {pin:diningDoor,room:'canteen',height:.52,radius:3.36},
-  {pin:gymDoor,room:'arena',height:.17,radius:3.05},
+  {pin:gymDoor,room:'arena',height:.17,radius:3.05,approach:atGymDoors},
   {pin:poolDoor,room:'pool',height:.18,radius:3.12},
   {pin:diningUpper,room:'dining',height:stairs.level,radius:2.14}];
 export const newDoorPins=publicDoors.filter(d=>!d.existing).map(d=>d.pin).concat([diningSteps]);
