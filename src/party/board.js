@@ -123,12 +123,19 @@ export function partyBoard(network){
     const host=t.host===network.self,joined=t.index!==-1;
     tab('ready',titles[t.mode],t.underway?'比赛进行中':'好友房   /   '+t.names.length+' 人已加入');
     fill('cupRoomInfo',t.underway?'这一局已开赛，下一局再一起玩吧。':!joined?'加入后由发起人统一开赛。':host?
-      (t.names.length<2?'邀请已发给房间里的好友，至少两人才能开赛。':'可以开赛了，也可以再等几位朋友。'):'等待发起人开赛…');
+      (t.names.length<2?'邀请已发给房间里的好友，至少两人才能开赛。':t.mode==='race'?'可以开赛了，也可以再等几位朋友。':
+        '可以开赛了。想轮换的话，点名字旁的按钮指定寻找者。'):'等待发起人开赛…');
     $('cupTeam').replaceChildren();
     t.names.forEach((name,i)=>{
       const row=document.createElement('div');
       const role=t.mode==='race'?'赛车手':t.seeker===i?'寻找者':'躲藏者';
       row.textContent=name+(i===t.index?'（我）':'')+'　·　'+role+(i===0?'　/　发起人':'');
+      if(host&&!t.underway&&t.mode!=='race'&&i!==t.seeker&&t.ids?.[i]!=null){
+        const button=document.createElement('button');
+        button.textContent='设为寻找者';button.dataset.choose=i;
+        button.setAttribute('aria-label','设'+name+'为寻找者');
+        row.append(button);
+      }
       $('cupTeam').append(row);
     });
     fill('cupBack',joined?'退出组队':'返回校园');
@@ -220,7 +227,8 @@ export function partyBoard(network){
       if(lastArrow!==turn){
         $('cupNext').firstElementChild.innerHTML=svg(turn===0?ArrowUp:turn>0?ArrowLeft:ArrowRight);lastArrow=turn;
       }
-      $('cupNext').lastElementChild.textContent=turn?(turn>0?'左转':'右转')+' · 弯前减速':gate.label+'　'+Math.ceil(distance)+' m';
+      const label=gate.d===lap&&me.gate+1<g.laps*gates.length?'下一圈':gate.label;
+      $('cupNext').lastElementChild.textContent=turn?(turn>0?'左转':'右转')+' · 弯前减速':label+'　'+Math.max(0,Math.ceil(distance))+' m';
       show('cupNext',!me.finish);
       if(now-lastMap>64){drawMap(g,me);lastMap=now}
       fill('cupPrompt',me.finish?'已冲线　'+stamp(me.finish)+' · 等待其他选手 '+time(g.left)+' 秒':

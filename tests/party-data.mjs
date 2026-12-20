@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createMatch,stepMatch,tick,solo,setInput,freshInput,skipCover,skipSpectating,snapshot,withdraw,stamp,standings} from '../src/party/match.js';
 import {pick,field} from '../src/party/square.js';
 import {gates,lap,roadPoint,strips} from '../src/party/circuit.js';
+import {routes} from '../src/routes.js';
 
 const roster=Array.from({length:6},(_,i)=>({id:'p'+i,name:'同学'+i}));
 const match=(mode,count=2,seeker=0)=>createMatch({mode,seeker,players:roster.slice(0,count),seed:21});
@@ -16,6 +17,11 @@ const finish=g=>{
 assert.throws(()=>match('magic'));assert.throws(()=>match('hide',1));assert.throws(()=>match('race',4,5));
 assert.equal(stamp(59.999),'01:00.00');
 assert(Math.abs(lap-768)<1);
+for(const [i,g] of gates.slice(0,-1).entries()){
+  assert(g.d>0&&g.d<gates[i+1].d);
+  const {x,z}=roadPoint(g.d),stop=routes[0].stops.find(s=>g.label.startsWith(s.label));
+  assert(Math.hypot(stop.x-x,stop.z-z)<2);
+}
 for(const key of ['x','z','yaw'])assert(Math.abs(roadPoint(0)[key]-roadPoint(lap)[key])<1e-10);
 for(let i=0;i<lap;i++){
   const a=roadPoint(i),b=roadPoint(i+1);
@@ -23,6 +29,21 @@ for(let i=0;i<lap;i++){
 }
 assert.deepEqual(field(27),field(27));
 assert.notDeepEqual(field(27),field(28));
+{
+  const costumes=new Set();
+  for(let seed=0;seed<64;seed++){
+    const g=solo({mode:'hide',seed},roster[0]);
+    run(g,3);skipCover(g);
+    const hidden=g.players.slice(1);
+    for(const p of hidden){
+      const q=p.ai.goal;
+      assert(q&&Math.hypot(q.x-p.x,q.z-p.z)<.05,'bot reaches its hiding place '+seed);
+      assert.equal(p.speed,0);costumes.add(p.form);
+      assert(!g.field.props.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<.5));
+    }
+  }
+  assert.equal(costumes.size,4);
+}
 {
   const g=match('hide',6,1);
   for(const bad of [{x:3},{y:NaN},{yaw:-Infinity},{fast:[]},{brake:'false'},{act:9}]){
@@ -100,6 +121,14 @@ for(const laps of [1,2]){
   command(g,0,{y:1,fast:true});finish(g);
   assert(g.players.every(p=>p.gate===laps*gates.length&&p.finish>28*laps&&p.finish<70*laps));
   const max=g.players[0].points;run(g,1);assert.equal(g.players[0].points,max);
+}
+{
+  const g=createMatch({mode:'race',laps:2,players:roster.slice(0,2)});
+  run(g,3);const [a,b]=g.players;
+  Object.assign(a,{d:lap+20,gate:6,speed:13});Object.assign(b,{d:24,lane:a.lane});
+  stepMatch(g);
+  assert(a.d>lap&&a.d<lap+20&&a.speed===0&&b.d===24);
+  b.lane=1.72;command(g,1,{y:-1});run(g,11);assert.equal(b.d,-19);assert.equal(b.speed,0);
 }
 {
   const g=solo({mode:'hide',seed:42},roster[0]),copy=solo({mode:'hide',seed:42},roster[0]);

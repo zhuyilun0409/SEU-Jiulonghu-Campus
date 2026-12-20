@@ -32,6 +32,14 @@ try{
  await p.click('#roomGo');
  await p.waitForFunction(()=>[...window.qa?.online?.tracks?.values()||[]][0]?.root.visible,null,{timeout:46000});
  assert.equal(await p.evaluate(()=>qa.online.room.locked),locked);
+ if(!live){
+   assert(await p.evaluate(()=>qa.online.room.party));
+   await p.keyboard.press('o');await p.click('[data-mode="cup"]');await p.click('#cupGo');
+   await p.waitForFunction(()=>qa.party.table?.index===0&&qa.party.table.mode==='cup');
+   assert(await p.isDisabled('#cupGo'));
+   await p.click('#cupBack');await p.waitForFunction(()=>!qa.party.table&&!qa.party.active);
+   console.log('PASS macOS local party invitation and cancellation');
+ }
  await p.keyboard.press('Enter');
  await p.fill('#roomInput','北门集合');await p.press('#roomInput','Enter');
  await p.waitForFunction(()=>document.getElementById('roomHistory').textContent.includes('已到北门'));

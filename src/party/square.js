@@ -8,6 +8,7 @@ export const poles=[[-15,3.2],[15,3.2]];
 export const height=[1.12,.91,1.25,1.05];
 const sizes=[[.31,.91],[.94,.36],[.51,.51],[.59,.34]];
 const half=(form,turn)=>turn%2?[sizes[form][1],sizes[form][0]]:sizes[form];
+const bikeGap=(seed,side)=>(seed+(side+1)*2)%6;
 export function field(seed){
   const props=[];
   function prop(x,z,form,turn=0){
@@ -17,7 +18,7 @@ export function field(seed){
   // Keep several plausible gaps in each bike rack. Rotate a few positions
   // each round, so the extra bike isn't obvious to returning seekers.
   for(const s of [-1,1]){
-    for(let i=0;i<6;i++)if(i!==(seed+(s+1)*2)%6)prop(s*(14.6+i*1.22),-5.85,0);
+    for(let i=0;i<6;i++)if(i!==bikeGap(seed,s))prop(s*(14.6+i*1.22),-5.85,0);
     for(const x of [3.4,10.65,19.8])prop(x*s,6.72,1,2);
     prop(8*s,-6.65,1);prop(21.8*s,-.9,1,s===1?1:3);
     prop(12.25*s,6.55,2);prop(5.25*s,6.55,2);
@@ -173,20 +174,81 @@ function steerBot(g,p,t,speed,dt){
   }
   p.speed=0;
 }
-function hideBot(g,p,dt){
-  const ai=p.ai;
-  if(!ai.goal||ai.age<=0){
-    ai.age=7+g.random()*10;
-    const side=g.random()>.5?1:-1;
-    const places=[[20.4,-4.37],[7,6.66],[10.05,-6.4],[16,2.98],[2.8,-3.79],[13.27,4.4],[5.87,-1.8],[21,2.47]];
-    const [x,z]=places[Math.floor(g.random()*places.length)];
-    ai.goal={x:x*side,z};ai.move=3.5+g.random()*1.65;
-    const old=p.form;p.form=Math.floor(g.random()*4);
-    if(!open(g,p,p.x,p.z))p.form=old;
+// Route on a half-metre grid aligned to the destination. Working backwards
+// lets a bike turn into the exact gap between two other bikes. Only plan on
+// relocation, and reuse the same clearance tests as a human in that costume.
+function route(g,p,goal){
+  const W=93,N=W*33,prev=new Int16Array(N),queue=new Int16Array(N);
+  const ix=Math.round(goal.x*2)+46,iz=Math.round(goal.z*2)+16;
+  const point=i=>({x:goal.x+(i%W-ix)*.5,z:goal.z+(Math.floor(i/W)-iz)*.5});
+  const end=iz*W+ix;
+  prev[end]=-1;queue[0]=end;
+  for(let head=0,tail=1;head<tail;head++){
+    const i=queue[head],q=point(i);
+    if(dist(q,p)<.41){
+      const path=[];
+      for(let k=i,dir=0;k>=0;k=prev[k]){
+        const d=prev[k]-k;
+        if(d!==dir)path.push(point(k));
+        dir=d;
+      }
+      return path;
+    }
+    for(const delta of [1,-1,W,-W]){
+      const j=i+delta;
+      if(j<0||j>=N||prev[j]||abs(j%W-i%W)>1)continue;
+      const b=point(j);
+      if(!open(g,p,b.x,b.z)){prev[j]=-2;continue}
+      prev[j]=i;queue[tail++]=j;
+    }
   }
-  ai.move-=dt;ai.age-=dt;
-  if(ai.move>0&&dist(ai.goal,p)>.13)steerBot(g,p,ai.goal,3.57,dt);
-  else p.speed=0;
+}
+function relocate(g,p){
+  const choices=[];
+  // Match nearby scenery in both type and orientation. Companions reserve
+  // separate hiding places even before they have walked to them.
+  for(const s of [-1,1]){
+    if(g.phase==='cover'&&s*p.x<0)continue;
+    const slot=14.6+bikeGap(g.seed,s)*1.22;
+    for(const [x,z,form,turn] of [[slot,-5.85,0,0],[8.34,6.72,1,2],[2.17,6.55,2,0],
+      [9.9,-6.56,3,0],[19.19,1.4,2,0],[13.86,6.46,3,2],[8.08,-4.93,2,0]]){
+      const q={x:x*s,z,form,turn};
+      if(dist(p,q)<3||g.players.some(v=>v!==p&&!v.out&&!v.found&&v.ai.goal&&dist(v.ai.goal,q)<2))continue;
+      choices.push({...q,weight:g.random()+dist(p,q)*.019});
+    }
+  }
+  const old=p.form,turn=p.turn;
+  for(const q of choices.sort((a,b)=>a.weight-b.weight)){
+    p.form=q.form;p.turn=q.turn;
+    if(!open(g,p,p.x,p.z)||!open(g,p,q.x,q.z))continue;
+    const path=route(g,p,q);
+    if(!path)continue;
+    Object.assign(p.ai,{goal:q,path,age:18+g.random()*16,stuck:0,replans:0});return;
+  }
+  p.form=old;p.turn=turn;p.ai.age=4;p.ai.path=[];
+}
+function hideBot(g,p,dt){
+  const ai=p.ai,seek=g.players[g.seeker];
+  ai.age-=dt;
+  if(ai.age<=0){
+    // Stay still when the seeker is watching. Duck round a board to move.
+    const facing=(p.x-seek.x)*sin(seek.yaw)+(p.z-seek.z)*cos(seek.yaw)<0;
+    if(g.phase==='live'&&dist(p,seek)<9&&facing&&!occluded(p,seek,g.field.cover))ai.age=3;
+    else relocate(g,p);
+  }
+  p.speed=0;
+  const q=ai.path?.[0];
+  if(!q)return;
+  const d=dist(p,q);
+  if(d<.02){ai.path.shift();return}
+  const f=min(1,dt*3.57/d);
+  step(g,p,(q.x-p.x)*f,(q.z-p.z)*f,dt);
+  ai.stuck=p.speed<.01?ai.stuck+dt:0;
+  if(ai.stuck>.6){
+    ai.path=ai.replans++<2?route(g,p,ai.goal)||[]:[];
+    ai.stuck=0;
+    if(!ai.path.length)ai.age=3;
+  }
 }
 
 export function hideStep(g,inputs,dt){

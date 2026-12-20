@@ -126,6 +126,7 @@ export function squareArt({scene,makeActor,state,network}){
   }
   function draw(g,me,dt,camera,look,first){
     root.visible=true;
+    if(first)uniform='';
     if(g.seed!==seed){
       seed=g.seed;layout=field(seed);
       layout.props.forEach((item,i)=>(props[i]??=object())(item));

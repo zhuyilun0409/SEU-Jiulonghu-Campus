@@ -50,8 +50,9 @@ body.partyOn #hud,body.partyOn #reel{visibility:hidden!important}
 #cupFooter{border-top:1px solid #ffedc322;padding-top:18px;margin-top:17px;justify-content:flex-end}
 #party #cupGo{background:var(--sun);color:#183738;font-size:17px;min-width:158px}
 #party #cupGo:hover{background:#ffe5a9}
-#cupTeam{flex-wrap:wrap;margin-top:16px}
-#cupTeam>div{background:#ffffff10;border-radius:12px;padding:9px 14px}
+#cupTeam{display:grid;gap:6px;margin-top:16px}
+#cupTeam>div{display:flex;gap:6px;align-items:center;justify-content:space-between;background:#ffffff10;border-radius:12px;padding:7px 12px;min-height:48px;overflow-wrap:anywhere}
+#party #cupTeam [data-choose]{flex:none;color:var(--mint);font-size:14px;height:36px;padding:0 10px;border-radius:9px}
 #cupStandings{margin-top:15px;display:grid;gap:6px}
 #cupStandings>div{background:#ffffff0c;padding:10px 16px;border-radius:12px}
 #cupStandings .cupMe{border:1px solid #76fbe782;background:#29998635}
@@ -106,6 +107,7 @@ body.partyOn #hud,body.partyOn #reel{visibility:hidden!important}
 #party #cupTouch [data-key=KeyW]{background:var(--sun);color:var(--dark);height:82px;width:72px}
 #party #cupTouch [data-key=ShiftLeft]{color:var(--mint)}
 #party #cupTouch .down{background:#3f977e}
+#party #cupTouch [data-key=KeyW].down{background:#91fbd6;border-color:#cfffee;box-shadow:0 0 20px #4ed3be61}
 @media(max-width:700px){
  #cupBoard{padding:19px 15px;border-radius:19px}
  .cupPosters{gap:8px}
@@ -119,6 +121,7 @@ body.partyOn #hud,body.partyOn #reel{visibility:hidden!important}
  .cupChoice,.cupChoice b{gap:7px;font-size:14px;margin-right:0}
  #party .cupChoice button{padding:0 13px;font-size:14px}
  #party #cupGo{min-width:122px}
+ #cupTeam>div{font-size:14px}
  #cupStandings>div{padding:9px}
  #cupStandings>div>b{width:21px}
  #cupStandings small{font-size:12px}
@@ -152,8 +155,10 @@ body.partyOn #hud,body.partyOn #reel{visibility:hidden!important}
  #cupClock svg{display:none}
  #cupSteer,#cupPedals{gap:5px}
  #party #cupTouch button{padding:0 8px;height:56px;min-width:40px}
- #party #cupSteer button{min-width:46px}
- #party #cupTouch [data-key=KeyW]{width:55px}
+ #party #cupSteer button{min-width:50px}
+ #party #cupTouch [data-key=KeyW]{width:59px}
+ #party #cupTouch [data-key=ShiftLeft]{min-width:46px}
+ #cupMap,#cupMeter{bottom:calc(var(--bottom) + 101px)}
  #cupStick{width:96px;height:96px}
  #party #cupActions button{padding:0 8px;min-width:44px}
  #cupPlay{--p:9px}
@@ -166,4 +171,34 @@ body.partyOn #hud,body.partyOn #reel{visibility:hidden!important}
  #cupCount{font-size:52px}
  #cupMeter,#cupMap{opacity:.89}
  #cupPrompt,#party[data-role=race] #cupPrompt{bottom:calc(var(--bottom) + 81px)}
+}
+@media(min-width:620px) and (max-height:550px){
+ #party[data-view=setup] #cupBoard{
+   display:grid;grid-template-columns:minmax(0,1.34fr) minmax(238px,1fr);
+   grid-template-areas:"heading heading" "cards role" "cards rules" "cards record" "pair footer" "problem problem";
+   width:min(850px,96vw);max-height:96dvh;gap:6px 18px;padding:12px 18px;border-radius:19px}
+ #party[data-view=setup] .cupHeading{grid-area:heading;margin:0 0 5px}
+ #party[data-view=setup] .cupHeading>div{display:flex;align-items:center;flex-direction:row-reverse;gap:15px}
+ #party[data-view=setup] .cupHeading h2{font-size:23px;margin:0}
+ #party[data-view=setup] .cupHeading small{font-size:13px}
+ #party[data-view=setup] .cupHeading button{height:36px;width:36px;min-width:36px}
+ #party #cupSetup{display:contents}
+ #party .cupPosters{grid-area:cards;gap:9px}
+ #party .cupPosters button{padding-bottom:11px}
+ #party .cupPosters strong,#party .cupPosters small{margin-left:10px}
+ #party .cupPosters strong{font-size:17px;margin-top:8px}
+ #party .cupPosters small{font-size:12px;margin-top:3px}
+ #party .cupPosters i{top:7px;right:7px;width:21px;height:21px;background-color:#123b39b8}
+ #party .cupPosters [aria-pressed=true] i{background-color:var(--mint)}
+ #party .cupTag{font-size:11px;line-height:21px;padding:0 6px;left:8px;top:8px}
+ #party .cupArt{max-height:24dvh}
+ #party [data-mode=cup]{grid-area:pair;margin:0;height:44px}
+ #party .cupChoice{grid-area:role;gap:6px;margin:0}
+ #party .cupChoice b{font-size:14px;margin-right:2px}
+ #party .cupChoice button{padding:0 11px;font-size:14px}
+ #cupBoard #cupRules{grid-area:rules;margin:0;line-height:1.6}
+ #cupBoard #cupBest{grid-area:record;font-size:14px}
+ #party[data-view=setup] #cupProblem{grid-area:problem;margin:0}
+ #party[data-view=setup] #cupFooter{grid-area:footer;position:static;margin:0;padding:0;border:none;gap:7px}
+ #party[data-view=setup] #cupFooter button{flex:1;min-width:0;padding:0 12px;font-size:15px}
 }

@@ -63,6 +63,20 @@ try{
   const next=await host.party('room',m=>m.id!==id);
   guest.send('join',{id});assert.equal((await guest.party('error')).why,'expired');
   guest.send('join',{id:next.id});await host.party('room',m=>m.id===next.id&&m.names.length===2);
+  const invite=next.id;
+  third.send('join',{id:invite});await host.party('room',m=>m.id===invite&&m.names.length===3);
+  guest.send('choose',{id:invite,player:guest.id});
+  assert.equal((await guest.party('error')).why,'host');
+  host.send('choose',{id:invite,player:'absent'});
+  assert.equal((await host.party('error')).why,'invalid');
+  host.send('choose',{id:invite,player:third.id});
+  await third.party('room',m=>m.id===invite&&m.seeker===2&&m.ids[2]===third.id);
+  guest.send('leave',{id:invite});
+  await host.party('room',m=>m.id===invite&&m.seeker===1&&m.ids[1]===third.id);
+  guest.send('join',{id:invite});
+  await guest.party('room',m=>m.id===invite&&m.index===2&&m.seeker===1);
+  third.send('leave',{id:invite});
+  await guest.party('room',m=>m.id===invite&&m.index===1&&m.seeker===0&&m.ids[0]===host.id);
   host.send('start',{id:next.id});
   const blind=await host.party('round',m=>m.id===next.id);
   assert(!('x' in blind.state.players[1]));
@@ -71,7 +85,7 @@ try{
   host.ws.close();assert.equal((await guest.party('closed',m=>m.id===next.id)).why,'short');
   guest.ws.send(JSON.stringify({t:'say',text:'比赛结束'}));
   await peers[3].take(m=>m.t==='say'&&m.text==='比赛结束');
-  console.log('PASS opt-in relay, six participants, host transfer, old clients, stale input, disconnect and room reuse');
+  console.log('PASS opt-in relay, six participants, seeker assignment, host transfer, old clients, stale input, disconnect and room reuse');
 }finally{
   for(const ws of sockets)ws.close();
   await service.close();

@@ -42,7 +42,13 @@ async function start(a,b,mode){
   assert.equal(await b.evaluate(()=>qa.party.active),false);
   await b.click('#partyInvite');await b.click('#cupGo');
   await both(p=>p.waitForFunction(()=>qa.party.table?.names.length===2));
-  assert(await b.isDisabled('#cupGo'));await shot(a,'lobby');
+  assert(await b.isDisabled('#cupGo'));
+  if(mode==='cup'){
+    assert.equal(await b.locator('[data-choose]').count(),0);
+    await a.click('[data-choose="1"]');await both(p=>p.waitForFunction(()=>qa.party.table.seeker===1));
+    await a.click('[data-choose="0"]');await both(p=>p.waitForFunction(()=>qa.party.table.seeker===0));
+  }
+  await shot(a,'lobby');
   await a.click('#cupGo');
 }
 try{

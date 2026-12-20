@@ -7,6 +7,7 @@ import {testSite,server} from '../web/tests/server.mjs';
 import {lap,gates} from '../src/party/circuit.js';
 
 const mobile=process.argv.includes('--mobile'),kind=mobile?'touch':'desktop',dir='.tmp/party-'+kind;
+const full=!mobile&&process.argv.includes('--full');
 mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,
   args:process.platform==='darwin'?['--enable-gpu','--use-angle=metal']:['--enable-gpu']});
@@ -35,6 +36,10 @@ async function shot(name){
         if(r.top<0||r.left<0||r.bottom>innerHeight+1||r.right>innerWidth+1)bad.push([el.id,'outside']);
       }
     }
+    if(document.querySelector('#party[data-view="setup"]')&&innerWidth>=620&&innerHeight>=360){
+      const board=document.getElementById('cupBoard');
+      if(board.scrollHeight>board.clientHeight+1)bad.push(['setup scroll',board.scrollHeight,board.clientHeight]);
+    }
     return bad;
   });
   assert.deepEqual(issues,[],name);
@@ -59,8 +64,9 @@ const current=()=>p.evaluate(()=>[qa.state.hour,qa.state.term.stage,qa.state.gen
 const expire=()=>p.evaluate(()=>{qa.party.game.left=.016});
 try{
   const file=pathToFileURL(resolve(process.env.GAME||'output/九龙湖来信.html')).href;
-  await p.goto(mobile?(await testSite())+'#qa':file+'#qa',{timeout:78000});
+  await p.goto(mobile?(await testSite())+'#qa':file+'#title-qa',{timeout:78000});
   if(mobile)await tap('#startGame');
+  else{await tap('#create');await p.fill('#studentName','晴川');await tap('#begin')}
   await p.waitForFunction(()=>window.qa&&!document.getElementById('boot'),null,{timeout:85000});
   await p.evaluate(()=>{qa.state.cycle=false;qa.visit(2)});
   await wait(550);
@@ -118,14 +124,29 @@ try{
   }
   await p.waitForFunction(()=>qa.party.game.players[0].boost&&qa.party.game.players[0].speed>15);
   await shot('boost');
-  if(mobile)await touch('touchEnd');
-  else{await p.keyboard.up('Shift');await p.keyboard.up('w')}
-  await p.evaluate(()=>Object.assign(qa.party.game.players[0],{d:173,gate:1,speed:16}));
-  await next();await shot('bend');
-  // The real-time end-to-end race runs in party-online.mjs. Here sample the
-  // last few metres on lap two to check the local record and replay path.
-  await p.evaluate(([d,n])=>Object.assign(qa.party.game.players[0],{d:d-1,gate:n-1,speed:18}),[2*lap,2*gates.length]);
-  await p.waitForSelector('#cupSkipWatch');await tap('#cupSkipWatch');await active('end');
+  if(full){
+    await p.waitForFunction(()=>qa.party.game.players[0].d>=170,null,{timeout:25000});await shot('bend');
+    await p.waitForFunction(()=>qa.party.game.players[0].gate===6,null,{timeout:75000});await shot('lap-two');
+    await p.waitForFunction(()=>qa.party.game.players[0].finish>0,null,{timeout:85000});
+    await p.keyboard.up('Shift');await p.keyboard.up('w');
+    assert(await p.evaluate(()=>qa.party.game.players[0].gate===12));
+    if(await p.isVisible('#cupSkipWatch'))await tap('#cupSkipWatch');
+  }else{
+    if(mobile)await touch('touchEnd');
+    else{await p.keyboard.up('Shift');await p.keyboard.up('w')}
+    await p.evaluate(()=>Object.assign(qa.party.game.players[0],{d:173,gate:1,speed:16}));
+    await next();await shot('bend');
+    // Sample the last few metres on lap two. The full test drives both laps.
+    await p.evaluate(([d,n])=>{
+      Object.assign(qa.party.game,{elapsed:80,left:90});
+      Object.assign(qa.party.game.players[0],{d:d-1,gate:n-1,speed:18});
+    },[2*lap,2*gates.length]);
+    await p.waitForSelector('#cupSkipWatch');await tap('#cupSkipWatch');
+  }
+  await active('end');
+  const best=await p.evaluate(()=>qa.party.game.players[0].finish);
+  assert(best>45&&best<170);
+  assert.equal(await p.evaluate(()=>JSON.parse(window.campusSave()).partyRecords.lap2),best);
   await shot('race-result');await tap('#cupBack');await next();
   assert.deepEqual(await current(),start);
   assert(await p.evaluate(()=>qa.actor.root.visible&&!qa.party.active&&qa.renderer.getContext().getError()===0));
@@ -135,6 +156,13 @@ try{
     await open();await shot('wide');await tap('[data-mode=cup]');await tap('#cupGo');await expire();
     await active('cover');await tap('#cupSkip');await wait(1200);await shot('wide-search');await quit();
   }else{
+    await tap('#pause');await tap('#returnTitle');await p.waitForSelector('#resume',{timeout:30000});await tap('#resume');
+    await p.waitForFunction(()=>window.qa&&!document.getElementById('boot'),null,{timeout:85000});
+    assert.equal(await p.evaluate(()=>qa.state.partyRecords.lap2),best);
+    await open();await tap('[data-mode="race"]');assert.equal(await p.innerText('#cupBest'),'');
+    await tap('[data-laps="2"]');assert.match(await p.innerText('#cupBest'),/个人最佳/);
+    await press('Escape');
+    console.log('PASS title save, reload and separate lap records',best);
     await p.evaluate(()=>qa.enterHall());await wait(400);
     const inside=await current();
     await open();await tap('[data-mode=cup]');await tap('#cupGo');await expire();

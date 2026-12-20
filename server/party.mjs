@@ -10,7 +10,7 @@ export function partyTable(room,send){
   function lobby(p){
     if(!p.party||!table)return;
     const {id,mode,laps,host,team,game,seeker}=table;
-    emit(p,'room',{id,mode,laps,host:host.id,names:team.map(m=>m.name),index:team.indexOf(p),
+    emit(p,'room',{id,mode,laps,host:host.id,names:team.map(m=>m.name),ids:team.map(m=>m.id),index:team.indexOf(p),
       underway:!!game,seeker});
   }
   function announce(){
@@ -46,9 +46,13 @@ export function partyTable(room,send){
       if(table.game.players[i].out)return;
       withdraw(table.game,i);publish();return;
     }
+    const appointed=table.team[table.seeker];
     table.team.splice(i,1);
     if(!table.team.length){clear('cancel');return}
-    table.host=table.team[0];table.seeker=0;announce();
+    table.host=table.team[0];
+    // Preserve the chosen player when somebody earlier in the list leaves.
+    table.seeker=appointed===p?0:Math.max(0,table.team.indexOf(appointed));
+    announce();
   }
   function receive(p,m,now){
     if(m.op==='input'){
@@ -71,7 +75,13 @@ export function partyTable(room,send){
       if(!table.team.includes(p))table.team.push(p);
       announce();return;
     }
-    if(m.op!=='start'||p!==table.host)return fault(p,'host');
+    if(p!==table.host)return fault(p,'host');
+    if(m.op==='choose'){
+      const i=table.team.findIndex(member=>member.id===m.player);
+      if(i<0||table.mode==='race')return fault(p,'invalid');
+      table.seeker=i;announce();return;
+    }
+    if(m.op!=='start')return fault(p,'invalid');
     const {team,mode,laps,seeker}=table;
     if(team.length<2)return fault(p,'few');
     table.game=createMatch({mode,laps,seeker,players:team.map(m=>({

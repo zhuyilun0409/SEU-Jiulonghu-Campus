@@ -5,7 +5,7 @@ import {squareArt} from './square-art.js';
 import {raceArt} from './circuit-art.js';
 
 const $=id=>document.getElementById(id);
-const tips={host:'只有发起人可以开赛。',few:'再等一位好友加入。',running:'这局已开始，请等待下一局。',invalid:'无法发起这场比赛。',
+const tips={host:'只有发起人可以安排比赛。',few:'再等一位好友加入。',running:'这局已开始，请等待下一局。',invalid:'选项无效，请重新选择。',
   timeout:'两分钟内未开赛，邀请已过期。',expired:'邀请已过期。',short:'人数不足或寻找者离开，本局结束。',cancel:'发起人已取消邀请。'};
 export function restoreRecords(data){
   const out={};
@@ -132,6 +132,9 @@ export function partySession(ctx){
     else if(action==='go')submit();
     else if(action==='skip'&&!network&&game)skipCover(game);
     else if(action==='finish'&&!network&&game){skipSpectating(game);phase()}
+    else if(board.view==='ready'&&table&&'choose' in b.dataset){
+      send('choose',{player:table.ids[b.dataset.choose]});
+    }
     else if(board.view==='setup'){
       for(const k of ['mode','laps','seeker'])if(k in b.dataset){
         config[k]=k==='mode'?b.dataset[k]:Number(b.dataset[k]);
@@ -156,6 +159,9 @@ export function partySession(ctx){
       if(!modes.includes(m.mode)||!Number.isInteger(m.id)||!Array.isArray(m.names)||!m.names.every(n=>typeof n==='string')||
         !Number.isInteger(m.index)||m.index< -1||m.index>=m.names.length)return;
       table=m;board.invitation(table);
+      // If the invite arrived after the player already dismissed the lobby,
+      // release the seat instead of starting a match in the background.
+      if(!dialog.open&&m.index>=0){send('leave');return}
       if(dialog.open&&!playing)board.lobby(table);
       return;
     }

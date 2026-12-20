@@ -88,7 +88,26 @@ function road(root){
   }
   solid(root,'中央大道 · 赛道护栏与计时门');
 }
-function raceCar(parent,i){
+// One soft plume shared by every exhaust. The bright core narrows into a
+// cool halo. Both edges fade all the way out before the texture boundary.
+function exhaust(){
+  return panelTexture(96,256,(g,w,h)=>{
+    const image=g.createImageData(w,h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const t=y/h,u=(x+.5)/w-.5;
+      const core=Math.exp(-((u/(.087-.047*t))**2)-4*t);
+      const halo=Math.exp(-((u/(.138+.102*t))**2));
+      const alpha=min(1,core+halo*.76)*(1-t)**1.56;
+      const i=(y*w+x)*4;
+      image.data[i]=31+225*core;
+      image.data[i+1]=228-90*t+57*core;
+      image.data[i+2]=255;
+      image.data[i+3]=255*alpha;
+    }
+    g.putImageData(image,0,0);
+  });
+}
+function raceCar(parent,i,glow){
   const car=automobile(parent),{box,solid}=pieces(),ink=0x17282f;
   const number='0'+(i+1);
   const map=panelTexture(256,232,(g,w,h)=>{
@@ -113,28 +132,26 @@ function raceCar(parent,i){
   box(0,1.095,-1.929,1.674,.075,.268,ink);
   box(0,1.099,-2.069,1.59,.024,.012,i%2?gold:white);
   solid(car.hull,'赛用尾翼与车身条纹');
-  const glow=panelTexture(96,256,(g,w,h)=>{
-    const grad=g.createLinearGradient(0,0,0,h);
-    grad.addColorStop(0,'#eafffd');grad.addColorStop(.18,'#55f6ef');
-    grad.addColorStop(.61,'#009aff88');grad.addColorStop(1,'#2158e600');
-    g.fillStyle=grad;g.beginPath();g.moveTo(29,0);g.lineTo(67,0);g.lineTo(96,h);g.lineTo(0,h);g.fill();
-  });
   const jets=[-1,1].map(d=>{
-    const m=label(car.hull,.57,2.18,glow,d*.613,.239,-3.45);
+    const m=label(car.hull,.84,2.18,glow,d*.618,.239,-3.44);
     m.rotation.set(-PI/2,0,PI);m.material.blending=T.AdditiveBlending;
     return m;
   });
   return {...car,boost(v){
     for(const m of jets){
       m.visible=v.boost;
-      if(m.visible)m.material.opacity=.81+.16*sin(v.d*1.85);
+      if(m.visible){
+        m.material.opacity=.88+.1*sin(v.d*1.85);
+        m.scale.y=.91+.09*sin(v.d*1.17);
+        m.position.z=-2.35-1.09*m.scale.y;
+      }
     }
   }};
 }
 export function raceArt({scene}){
   const root=new T.Group();root.visible=false;root.name='九龙湖校园杯 · 中央大道环线';scene.add(root);
   road(root);
-  const fleet=[],markers=[];
+  const fleet=[],markers=[],glow=exhaust();
   let yaw=0;
   function draw(g,me,dt,camera,look,first){
     root.visible=true;
@@ -144,7 +161,7 @@ export function raceArt({scene}){
     yaw=first?desired:yaw+drift(yaw,desired)*(1-Math.exp(-dt*10.8));
     const a=yaw+look.yaw;
     const distance=(camera.aspect<1?9.4:7.64)+me.speed*.041;
-    const h=3.38+me.speed*.038+look.pitch*3;
+    const h=min(5.25,3.38+me.speed*.038+look.pitch*3);
     camera.position.set(p.x+sin(a)*distance,roadY+h,p.z+cos(a)*distance);
     camera.rotation.set(-Math.atan2(h-1.19,distance)+.044,a,0,'YXZ');
     const base=camera.aspect<1?68:55;
@@ -155,7 +172,15 @@ export function raceArt({scene}){
     for(let i=0;i<6;i++){
       const v=g.players[i];
       if(!v||v.out||v.finish&&i!==me.index){if(fleet[i])fleet[i].show(null);continue}
-      const point=roadPoint(v.d,v.lane),car=fleet[i]??=raceCar(root,i);
+      const point=roadPoint(v.d,v.lane);
+      // Do not let a following car fill the chase camera. Keep its
+      // simulation, collision, map marker and overtaking line intact.
+      const dx=point.x-p.x,dz=point.z-p.z;
+      const depth=dx*sin(a)+dz*cos(a),side=dx*cos(a)-dz*sin(a);
+      if(i!==me.index&&depth>3.25&&depth<distance+2.7&&abs(side)<2.25){
+        fleet[i]?.show(null);continue;
+      }
+      const car=fleet[i]??=raceCar(root,i,glow);
       car.boost(v);
       const angle=point.yaw-atan2(v.slip,max(7,v.speed))*.76,turn=-v.steer*.36+bendAt(v.d)*2;
       car.show({x:point.x,y:roadY+.024,z:point.z,angle,color:paints[i],variant:0,length:1,height:1,
