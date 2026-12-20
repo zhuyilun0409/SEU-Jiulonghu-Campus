@@ -108,6 +108,8 @@ try{
   }
   throw e;
 }finally{
-  await service.close();
-  await Promise.allSettled(browsers.map(b=>b.close()));
+  try{await service.close()}finally{
+    await Promise.allSettled(pages.map(p=>p.close()));
+    await Promise.all(browsers.map(b=>b.close()));
+  }
 }

@@ -233,5 +233,7 @@ try{
   console.error(await p.evaluate(()=>[window.qa?.range?.snapshot()?.view,document.querySelector('dialog[open]')?.id,document.activeElement?.id]).catch(()=>[]));
   await p.screenshot({path:folder+'/'+mode+'-error.jpg'}).catch(()=>{});process.exitCode=1;
 }finally{
-  await browser.close();if(server.listening)server.close();
+  if(server.listening)server.close();
+  await p.close().catch(()=>{});
+  await browser.close();
 }

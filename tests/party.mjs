@@ -179,6 +179,7 @@ try{
   await p.screenshot({path:dir+'/fail.jpg',quality:91}).catch(()=>{});
   throw error;
 }finally{
-  await browser.close();
   if(server.listening)server.close();
+  await p.close().catch(()=>{});
+  await browser.close();
 }
