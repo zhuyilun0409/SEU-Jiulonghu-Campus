@@ -1,4 +1,5 @@
 import {underOffice} from './office-plan.js';
+import {teachingName} from './academics.js';
 import {underGallery} from './east-bank.js';
 import {underNorthGate,welcomeStop} from './north-arrival.js';
 import {diningDoor,diningUpper,diningSteps,stairs,diningArcade} from './taobei-plan.js';
@@ -51,6 +52,8 @@ const aliases={
 };
 export function termMatch(name,value){
   const q=value.replace(/\s+/g,'').toUpperCase();
+  const school=teachingName(name);
+  if(school&&(q==='CVS'||q==='CVS.SEU.EDU.CN'||[school,'自由上课','东大云课堂','在线课程'].some(alias=>alias.includes(q))))return true;
   return name.toUpperCase().includes(q)||!!aliases[name]?.includes(q);
 }
 function venue(title,x,spawn,outside,width,depth,area,regions){

@@ -63,11 +63,13 @@ try{
     await choose(mode);assert.equal(await cap('Space'),caption);await fits(true);
     if(mode==='car')assert.equal(await cap('KeyS'),'倒车');
     if(mode==='desk')assert.equal(await cap('KeyR'),'主操作');
+    if(mode==='desk'||mode==='walk')assert.equal(await cap('KeyY'),'云课堂');
   }
   await choose('all');
   await press('8');assert.match(await text('#inspectHint'),/健雄书院正门/);
   await press('r');assert.match(await text('#inspectHint'),/准心/);await shot('bubble');
-  await press('y');assert.equal(await text('#inspectLabel'),'未分配');
+  await press('y');assert.equal(await text('#inspectLabel'),'云课堂');assert.match(await text('#inspectHint'),/自由上课/);
+  await press('o');assert.equal(await text('#inspectLabel'),'未分配');
   await press('F3');assert.equal(await text('#inspectLabel'),'帧率');
   await click('#typeTab');await shot('typefaces');
   assert(await visible('[data-type=kai][aria-pressed=true]'));

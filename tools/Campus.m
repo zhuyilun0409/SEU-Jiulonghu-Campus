@@ -58,6 +58,15 @@
 
 - (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)message
                  replyHandler:(void (^)(id, NSString *))reply {
+    if ([message.name isEqual:@"courseSite"]) {
+        // The school sign-in stays in the system browser. The page cannot
+        // provide an arbitrary URL or send credentials through this bridge.
+        NSURL *source=message.frameInfo.request.URL;
+        if (!message.frameInfo.isMainFrame || !source.isFileURL || ![source.path isEqual:self.game.path] ||
+            ![message.body isEqual:@"open"]) { reply(@NO,nil);return; }
+        reply(@([NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://cvs.seu.edu.cn/"]]),nil);
+        return;
+    }
     if ([message.name isEqual:@"roomHost"]) {
         if (!message.frameInfo.isMainFrame || ![message.frameInfo.request.URL.path isEqual:self.game.path]) {
             reply(nil,@"无效请求");return;
@@ -199,6 +208,7 @@
     cfg.websiteDataStore=[WKWebsiteDataStore nonPersistentDataStore];
     [cfg.userContentController addScriptMessageHandler:self name:@"campus"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"studentFiles"];
+    [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"courseSite"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"hdMaterial"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"roomHost"];
     NSString *setup=[NSString stringWithFormat:@"window.roomTest=%@;window.materialPack=%@;window.smokeTest=%@;window.addEventListener('error',e=>window.bootError=e.message);window.addEventListener('unhandledrejection',e=>window.bootError=String(e.reason));",self.roomTest?@"true":@"false",installed?@"true":@"false",self.testing?@"true":@"false"];

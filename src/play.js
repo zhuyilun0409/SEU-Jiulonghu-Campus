@@ -28,6 +28,7 @@ import {indoorLife,seatLabels} from './indoor-life.js';
 import {origin} from './academy-kit.js';
 import {collegeAt,nearCollege,insideOldHall,oldHallDoor,academyArrival} from './taoyuan-plan.js';
 import {schoolLife,restoreTerm,installJournal} from './term.js';
+import {freeStudy,studyAreas} from './free-study.js';
 import {plans,basin,inBasin,tiers,tierHeight,atVenuePorch} from './term-plan.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
@@ -508,6 +509,18 @@ async function main(){
    return true;
  }
  $('academyUse').onclick=interact;
+ const courseAt=studyAreas(places);
+ const study=freeStudy({$,
+   locate(){
+     if(!grounded||state.bike||state.skate||flight.active||bus.riding||swim.active||garage.driving||
+       hall.busy||activities.active||reel.active||arrival.active||gum.aiming||seat?.rising)return '';
+     const room=state.interior?.id;
+     if(hall.active&&!room)return '';
+     const place=courseAt(foot,room,room==='classroom'?hall.outside:null);
+     return place&&!paused()?place:'';
+   },
+   pause(){resetInput();speed=footSpeed=0;save()}
+ });
  $('academyLeave').onclick=()=>{$('panel').close();crossDoor(false)};
  if(savedRoom)enterHall(savedRoom);
  else if(savedInterior)enterRoom(savedInterior.id,savedInterior.point);
@@ -797,7 +810,7 @@ async function main(){
  }
  $('shoot').onclick=capture;
  addEventListener('keydown',e=>{
-   if(dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+   if(study.dialog.open||dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
    if(online?.dialog.open)return;
    if(online&&!paused()&&!reel.active&&e.code==='Enter'){
      e.preventDefault();if(!e.repeat)online.open();return;
@@ -841,6 +854,7 @@ async function main(){
    }
    if(e.code==='Escape'){e.preventDefault();if(gum.aiming)gum.cancel();else panel();return}
    if(e.code==='KeyJ'){hall.journal();return}
+   if(e.code==='KeyY'&&!e.target.matches?.('input,textarea,[contenteditable=true]')){study.open();return}
    if(e.code==='KeyL'){if(!social.chat())hall.journal(3);return}
    if(e.code==='KeyM'){map.open();resetInput();return}
    if(e.code==='KeyR'&&!seat?.activity){gum.start();return}
@@ -1192,6 +1206,7 @@ async function main(){
    const action=hallAction();
    const prompt=action==='classMeeting'?pocket.scene.label():action==='lostBook'?pocket.forum.near():'';
    hall.hint?.(foot,time,prompt?'':action);
+   study.frame();
    if(prompt){$('academyLabel').textContent=prompt;$('academyUse').hidden=false}
    if(frames%6===0&&!paused())pocket?.tick();
    hall.frame?.(foot,time,seat,garage.driving||bus.riding||activities.active,frames);

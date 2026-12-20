@@ -31,6 +31,7 @@
     "test:gum": "node tests/gum.mjs",
     "test:court": "node tests/library-square.mjs",
     "test:arrival": "node tests/taobei-axis.mjs && node tests/north-arrival.mjs --ride",
+    "test:free-study": "node tests/free-study.mjs && node tests/free-study.mjs --mobile",
     "test:game": "node tests/term.mjs && node tests/blink.mjs && node tests/duet.mjs",
     "test:story": "node tests/year-journey.mjs",
     "test:mobile": "node tests/term.mjs --mobile --direct",
