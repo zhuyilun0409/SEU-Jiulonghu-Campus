@@ -178,6 +178,9 @@ export function teachingOne(world,seats,id){
     clock.draw((c,h)=>{c.fillStyle='#171b21';c.fillRect(0,0,1000,h);text(c,[Math.floor(now/60),now%60].map(v=>String(v).padStart(2,'0')).join(':'),52,278,283,'#51ec9e','monospace')});
   });
   for(const u of up?[0]:[0,-6]){
+    // The door and handles stand proud of the back wall. Leave the same
+    // walking clearance as the visible door, including along its edges.
+    solid(u,1.275,7.71,2.342,2.55,.38);
     box(0x385155,u,1.275,7.725,2.342,2.55,.141);
     for(const d of [-1,1]){
       box(0x94adb2,u+d*.56,1.354,7.633,1.011,2.221,.056);box(ink,u+d*.167,1.2,7.547,.045,.546,.062);

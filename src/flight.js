@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {clamp,v3} from './world.js';
 import {$,onCampus} from './map.js';
+import {flightCeiling as ceiling} from './blink-landing.js';
 
-const ceiling=145;
 export function flightControls(state,foot,kcc,ground,notify){
   let active=false,landing=false,lift=0,climb=0;
   const velocity=v3(),previous=v3();

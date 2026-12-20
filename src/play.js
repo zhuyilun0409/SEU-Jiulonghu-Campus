@@ -4,6 +4,7 @@ import {isShortcut,stops as stopNames} from './settings/keymap.js';
 import {atTaobei,stairRay,stairView,restoreTerrace,diningPlaza} from './taobei-plan.js';
 import {arriving,northEntry,welcomeStop} from './north-arrival.js';
 import {descent} from './descent.js';
+import {walkCamera} from './walk-camera.js';
 import {bubbleGum} from './gum.js';
 import {gumPanel} from './gum-ui.js';
 import {transport} from './transport.js';
@@ -21,7 +22,7 @@ import {rideGuide} from './ride-guide.js';
 import {seasonMenu,footmarks} from './season.js';
 import {installBlink,instantTravel} from './blink.js';
 import {landingView,pixelArrival} from './blink-arrival.js';
-import {makeLanding} from './blink-landing.js';
+import {makeLanding,roofHeight,flightCeiling} from './blink-landing.js';
 import {savedSpots} from './blink-list.js';
 import {ginkgoStop,underDrum} from './autumn-plan.js';
 import {indoorLife,seatLabels} from './indoor-life.js';
@@ -84,7 +85,12 @@ try{
    state.skate=saved.skate===true&&!state.bike;
    if(saved.gender==='female')state.gender='female';
    savedVehicles=saved.vehicles;
-   state.pos=saved.pos;checkpointY=saved.terraceY;restoreTerrace(state,checkpointY);
+   state.pos=saved.pos;
+   if(roofHeight(saved.roofY))checkpointY=saved.roofY;
+   else{
+     checkpointY=Number.isFinite(saved.terraceY)&&saved.terraceY<8?saved.terraceY:undefined;
+     restoreTerrace(state,checkpointY);
+   }
    state.term=restoreTerm(saved.term,state.gender);state.handset=restoreHandset(saved.handset,state.term);state.pair=restorePair(saved.pair);state.stars=savedSpots(saved.stars);
    const building=saved.interior;
    if(Object.hasOwn(plans,building?.id)&&Array.isArray(building.point)&&building.point.length===2&&building.point.every(Number.isFinite)
@@ -127,7 +133,9 @@ let leaving=false,readyToSave=!session;
 window.campusSave=()=>{
  if(network||!readyToSave)return null;
  const stamp=session?{savedAt:Date.now(),savedPlace:$('area').textContent.slice(0,34)}:{};
- return JSON.stringify({...state,vehicles:garage?.snapshot()??savedVehicles,pos:checkpoint,terraceY:atTaobei(...checkpoint)?checkpointY:undefined,...stamp});
+ const high=roofHeight(checkpointY);
+ return JSON.stringify({...state,vehicles:garage?.snapshot()??savedVehicles,pos:checkpoint,
+   terraceY:!high&&atTaobei(...checkpoint)?checkpointY:undefined,roofY:high?checkpointY:undefined,...stamp});
 };
 function save(manual=false){
  if(network||leaving||!readyToSave)return;
@@ -203,6 +211,7 @@ async function main(){
  }
  const foot=v3(),safe=v3();
  const fall=descent();
+ const wallView=walkCamera(cast);
  const footing=strideGround(ground,kcc.offset());
  const printSnow=footmarks(scene,ground);
  const skate=skateboard(actor.root);
@@ -281,8 +290,19 @@ async function main(){
    if(p.air){flight.toggle();flight.hover();flight.remember?.();flightBlend=1}
    return true;
  }
- function teleport([name,x,z,yaw],restore=false){
+ function teleport([name,x,z,yaw],restore=false,level){
    if(![x,z,yaw].every(Number.isFinite))return false;
+   // Only an occupied position (swap / visit) or a grounded roof save
+   // supplies a height. Revalidate both support and headroom on this layer.
+   if(restore&&roofHeight(checkpointY))level=checkpointY;
+   if(Number.isFinite(level)&&level>=0&&level<=flightCeiling){
+     const y=ground(x,z,level+.42);
+     if(y!=null&&Math.abs(y-level)<.17&&clear(x,y,z))return setLocation({x,y:y+.02,z},yaw,restore);
+     if(roofHeight(level)){
+       const safeLand=resolveLanding(x,z);
+       return !!safeLand&&setLocation(safeLand,yaw,restore);
+     }
+   }
    // Old outdoor saves could be inside the former walk-through lobby.
    const door=oldHallDoor(x,z);
    if(door){
@@ -304,9 +324,9 @@ async function main(){
    return false;
  }
  const sounds=campusAudio(state,foot,scene);
- function walkTo(p){
+ function walkTo(p,level){
    if(bus.riding)ride(true);if(bus.riding)return false;
-   activities.end();resetInput();if(!teleport(p))return false;
+   activities.end();resetInput();if(!teleport(p,false,level))return false;
    state.bike=state.skate=false;syncBike();return true;
  }
  function warp(room,spawn){
@@ -440,7 +460,7 @@ async function main(){
    const occupied=([x,z])=>Math.abs(x)>22.66||Math.abs(z)>6.91||
        Math.abs(ground(origin+x,z,2.2)??99)>.05||!clear(origin+x,0,z);
    const [x,z]=saved&&!occupied(saved)?saved:[-18.87,-.934];
-   state.academy=[x,z];checkpoint=state.pos=porch.slice(1,3);
+   state.academy=[x,z];checkpoint=state.pos=porch.slice(1,3);checkpointY=undefined;
    speed=footSpeed=vertical=lean=0;grounded=true;flightBlend=0;
    if(!saved){state.angle=state.yaw=-Math.PI/2;state.pitch=.045}
    fall.reset();footing.reset();foot.set(origin+x,.018,z);safe.copy(foot);
@@ -572,7 +592,7 @@ async function main(){
    if(bus.riding||flight.active||swim.active)return;
    activities.end();
    state.skate=false;
-   state.bike=!state.bike;speed=0;state.angle=state.yaw;syncBike();
+   state.bike=!state.bike;speed=footSpeed=0;state.angle=state.yaw;syncBike();
    if(state.bike)sounds.bell();
  }
  function syncBike(){
@@ -594,7 +614,7 @@ async function main(){
    if(bus.riding||flight.active||swim.active||!grounded)return;
    activities.end();
    state.bike=false;state.skate=!state.skate;
-   speed=lean=0;state.angle=state.yaw;syncBike();
+   speed=footSpeed=lean=0;state.angle=state.yaw;syncBike();
  }
  $('skate').onclick=toggleSkate;
  function toggleFlight(){
@@ -1025,7 +1045,7 @@ async function main(){
      footSpeed=Math.hypot(delta.x,delta.z)/dt;
      grounded=kcc.computedGrounded();
      if(grounded&&vertical<0)vertical=-1;
-     if(Math.abs(speed)>1&&Math.hypot(delta.x,delta.z)<.002)speed*=.58;
+     if(!state.bike&&!state.skate&&Math.abs(speed)>1&&Math.hypot(delta.x,delta.z)<.002)speed*=.58;
      next.add(delta);
      if(flight.active){
        flight.resolve(next,grounded,delta.y);
@@ -1057,6 +1077,19 @@ async function main(){
      next.copy(bus.position).add(busDelta.applyAxisAngle(v3(0,1,0),bus.yaw));
      speed=0;
    }
+   if(state.bike||state.skate){
+     // A head-on contact can produce a few millimetres of sideways
+     // correction on every tick. Keep the wheels planted until the rider
+     // turns or reverses. Do not suppress forward travel up a step.
+     const dx=next.x-foot.x,dz=next.z-foot.z,distance=Math.hypot(dx,dz);
+     const progress=dx*motion.x+dz*motion.z;
+     if(grounded&&speed&&distance<.012&&next.y-foot.y<.02&&progress<.12*(motion.x**2+motion.z**2)){
+       next.x=foot.x;next.z=foot.z;speed=footSpeed=0;
+     }else{
+       footSpeed=Math.min(Math.abs(speed),distance/dt);
+       if(footSpeed<Math.abs(speed)*.5)speed=Math.sign(speed)*footSpeed;
+     }
+   }
    if(grounded&&next.y>=0&&ground(next.x,next.z,next.y+.4)!=null)safe.copy(next);
    foot.copy(next);body.setNextKinematicTranslation(v3(next.x,next.y+.9,next.z));world.step();
    if(hall.active){
@@ -1068,7 +1101,9 @@ async function main(){
      return;
    }
    state.pos=[foot.x,foot.z];
-   if(grounded&&foot.y<8&&!insideOldHall(foot.x,foot.z)&&(collegeAt(foot.x,foot.z)?foot.y<.38:outdoors(foot.x,foot.z)||atTaobei(foot.x,foot.z))){
+   const onPath=grounded&&foot.y<8&&!insideOldHall(foot.x,foot.z)&&
+     (collegeAt(foot.x,foot.z)?foot.y<.38:outdoors(foot.x,foot.z)||atTaobei(foot.x,foot.z));
+   if(onPath||grounded&&roofHeight(foot.y)){
      checkpoint=state.pos;checkpointY=foot.y;
    }
    if(state.bike&&garage.current&&grounded)garage.trackBike();
@@ -1175,9 +1210,14 @@ async function main(){
    }
    const descentView=fall.camera(focus,back,pitch,dist,zoom,cast,step);
    if(descentView){zoom=descentView.zoom;carPitch=descentView.pitch}
-   camera.position.copy(focus).addScaledVector(back,zoom);
-   camera.rotation.set(carPitch-(swim.active?.141-.057*settling+.013*surface:falling*.141),state.yaw,0,'YXZ');
-   actor.root.visible=!garage.driving&&!bus.riding&&zoom>2.25-.95*insideBlend;
+   let walkView;
+   const onFoot=!garage.driving&&!bus.riding&&!state.bike&&!state.skate&&!swim.active&&!flight.active&&!seat;
+   if(onFoot&&!descentView&&!aim&&!arrival.active&&!entering){
+     walkView=wallView.frame(focus,back,state.yaw,pitch,dist,zoom,step);
+   }else wallView.reset();
+   camera.position.copy(focus).addScaledVector(back,walkView?.zoom??zoom);
+   camera.rotation.set(walkView?.pitch??carPitch-(swim.active?.141-.057*settling+.013*surface:falling*.141),walkView?.yaw??state.yaw,0,'YXZ');
+   actor.root.visible=!garage.driving&&!bus.riding&&(walkView?walkView.zoom>.65:zoom>2.25-.95*insideBlend);
    if(seat?.activity)indoor.frame(paused()?0:step,sitBlend,camera,cast);
    // Seated hand IK also tilts the neck. Hair needs the final head and shoulder transforms.
    gum.frame(paused()?0:step,daylight(state.hour));
@@ -1227,7 +1267,11 @@ async function main(){
    const view=hall.active&&$('mentorChat').open?hall.room.adviser.portrait:(pocket?.scene.view(camera)||social?.view(camera)||hall.view?.(camera)||camera);
    render(hall.scene,view,state.quality,daylight(state.hour),!hall.active&&state.weather===2&&state.season!==4);
    if(blink.dialog.open)arrival.prime(renderer,camera,hall.scene,state.quality);
-   if(frames%5===0){if(hall.active)hall.draw(foot);else map.update(foot.y);$('clock').textContent=clock(state.hour);$('kmh').textContent=Math.round(Math.abs(speed)*3.6)}
+   if(frames%5===0){
+     if(hall.active)hall.draw(foot);else map.update(foot.y);
+     $('clock').textContent=clock(state.hour);
+     $('kmh').textContent=Math.round((state.bike||state.skate?footSpeed:Math.abs(speed))*3.6);
+   }
    frames++;
    if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?.enabled?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
  }
