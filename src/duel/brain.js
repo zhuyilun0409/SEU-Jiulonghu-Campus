@@ -1,4 +1,4 @@
-import {quick,evadeTicks} from './powers.js';
+import {quick,evadeTicks,canFollowUp} from './powers.js';
 
 // The CPU sees gestures, released projectiles and visible effects. It never
 // reads queued inputs or the player's cooldowns. Difficulty affects reaction
@@ -55,7 +55,7 @@ export function decide(game){
     }
   }
   if(me.action||me.step||me.recovery)return;
-  const caught=them.lock&&me.combo>0&&roll(b)<p.pursuit;
+  const caught=them.lock&&roll(b)<p.pursuit;
   if(b.follow&&t>=b.follow){
     if(t-b.follow<25)b.next=t;
     b.follow=0;
@@ -64,7 +64,10 @@ export function decide(game){
   const trait=me.kit[3].kind;
   let slot=-1;
   if(caught){
-    if(can(3)&&['nova','storm'].includes(trait))slot=3;
+    const link=i=>can(i)&&canFollowUp(me.kit[i],them.lock,0);
+    if(link(3)&&['nova','storm'].includes(trait))slot=3;
+    else if(link(2))slot=2;
+    else if(link(3))slot=3;
     else if(can(2))slot=2;
     else if(can(0))slot=0;
   }

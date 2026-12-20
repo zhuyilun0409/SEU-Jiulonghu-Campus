@@ -7,6 +7,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {mkdirSync} from 'node:fs';
 import {testSite,server} from '../web/tests/server.mjs';
+import {tenths} from '../src/duel/powers.js';
 
 const mobile=process.argv.includes('--mobile'),mode=mobile?'touch':'desktop';
 const folder=process.env.SHOTS||'.tmp/duel-shots';
@@ -39,7 +40,8 @@ const state=()=>p.evaluate(()=>{
   return {view:duelSession.dataset.view,clock:g.clock,stage:g.stage,round:g.round,time:g.tick,
     hero:a.id,rival:b.id,rank:g.rank,hp:a.hp,enemy:b.hp,cd:a.cd,lock:a.lock,step:a.step,action:a.action?.slot,
     incoming:b.action?.slot,threat:(g.bolts.find(s=>s.from===1)??b.action)?.due-g.tick,
-    palms:a.palms,x:a.x,z:a.z,wins:g.wins,stats:g.stats,winner:g.winner};
+    meters:[...duelTop.querySelectorAll('.duelLock')].map(m=>m.hidden?'':m.querySelector('time').textContent),
+    remaining:[a.lock,b.lock],palms:a.palms,x:a.x,z:a.z,wins:g.wins,stats:g.stats,winner:g.winner};
 });
 const center=async id=>{
   const b=await p.locator(id).boundingBox();
@@ -176,6 +178,7 @@ try{
     const s=await state();
     if(s.view==='result')break;
     assert.equal(s.view,'play');assert.equal(s.hero,'volt');assert.equal(s.rival,'ember');
+    assert.deepEqual(s.meters,s.remaining.map(n=>n?tenths(n)+'s':''));
     if(s.stage==='live'){
       if(round<s.round){round=s.round;next=1;await look()}
       if(s.threat>1&&s.threat<19&&!s.cd[4]&&!s.action&&!s.lock)await slip(attacks%2?1:-1);
@@ -193,6 +196,13 @@ try{
   await view('result');await screen();await shot('result');
   const end=await state(),record=await saved();
   assert.equal(end.wins[end.winner],2);assert(end.round>=2&&end.round<=3);
+  const {followUps,bonusDamage}=end.stats[0];
+  assert.equal(await p.isVisible('#duelBonus'),followUps>0);
+  if(followUps){
+    const line=await p.innerText('#duelBonus');
+    assert(line.includes('控制连击 '+followUps+' 次'));
+    if(bonusDamage)assert(line.includes('额外伤害 +'+bonusDamage));
+  }
   assert(end.stats[0].hits>0&&end.stats[0].interrupts>0);
   assert.deepEqual(record.record.volt0,[Number(end.winner===0),1]);
   console.log('PASS',mode,'best of three',end.wins,end.stats,attacks,'inputs');

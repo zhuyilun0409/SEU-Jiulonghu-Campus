@@ -4,6 +4,14 @@ export const hz=60,roundSeconds=60;
 // Defensive inputs share one cooldown. Palm shots consume a two-charge
 // magazine that refills together after a short break, never on key repeat.
 export const palms=2,restoreTicks=150,stepTicks=34,evadeTicks=19,stepRecovery=9;
+// A skill must land before control expires. The command from the HUD is
+// executed on the next tick, the CPU is already inside the current tick.
+export const controlBonus=25;
+export const followUp=(move,remaining)=>remaining>0&&move.damage>0&&!move.stun&&move.kind!=='quick';
+export function canFollowUp(move,remaining,delay=1){
+  return followUp(move,remaining-delay-move.wind-move.reach);
+}
+export const tenths=ticks=>(Math.ceil(ticks*10/hz)/10).toFixed(1);
 export const ranks=['初试','进阶','高手'];
 const art=(name,kind,damage,cd,wind,reach,range,tip,extra={})=>({
   name,kind,damage,cd:Math.round(cd*hz),wind,reach,range,tip,...extra

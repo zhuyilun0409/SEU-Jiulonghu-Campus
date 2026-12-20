@@ -1,6 +1,6 @@
 // All decisions use integer ticks. The screen, animation speed, touch device,
 // campus physics and connection quality never decide a hit.
-import {hz,roundSeconds,kit,restorePrefs,palms,restoreTicks,stepTicks,evadeTicks,stepRecovery,quick} from './powers.js';
+import {hz,roundSeconds,kit,restorePrefs,palms,restoreTicks,stepTicks,evadeTicks,stepRecovery,quick,controlBonus,followUp} from './powers.js';
 import {rivalPlan,decide} from './brain.js';
 
 export const disc=7.25,intro=104,intermission=116,post=3.25;
@@ -8,10 +8,10 @@ const counters=['lock','phase','boost','ward','resist','recovery','flinch','comb
 const body=(id,n)=>({
   id,n,kit:kit(id),x:0,z:n?-post:post,hp:100,
   dodgeSign:1,step:0,flash:0,slip:0,palms,refill:0,hand:0,
-  cd:[0,0,0,0,0],action:null,motion:null,lock:0,boundBy:'',phase:0,boost:0,
+  cd:[0,0,0,0,0],action:null,motion:null,lock:0,lockDuration:0,boundBy:'',phase:0,boost:0,
   ward:0,shield:0,resist:0,recovery:0,flinch:0,combo:0,comboTime:0,out:false
 });
-const stats=()=>({hits:0,dodges:0,absorbed:0,best:0,damage:0,interrupts:0});
+const stats=()=>({hits:0,dodges:0,absorbed:0,best:0,damage:0,interrupts:0,followUps:0,bonusDamage:0});
 function nextRound(g){
   g.fighters=[body(g.hero,0),body(g.rival,1)];
   g.tick=0;g.stage='ready';g.wait=intro;g.freeze=0;g.winner=-1;
@@ -115,20 +115,31 @@ function impact(g,s){
     g.stats[b.n].dodges++;
     event(g,'evade',b,{x:s.toX,z:s.toZ,id:f.id,kind:move.kind});return;
   }
-  const combo=f.comboTime?Math.min(3,f.combo+1):1;
-  const amount=s.damage+combo-1,absorbed=Math.min(b.shield,amount);
+  // Test the defender's state on contact, before applying a new bind.
+  // A control opener, a palm or a projectile arriving on the expiry tick
+  // never earns a follow-up. Keep the existing rapid-hit bonus separate.
+  const follow=followUp(move,b.lock);
+  // The small rapid-hit bonus cycles through +0, +1 and +2 as before.
+  // Continue counting the chain even if its third hit was the bind.
+  const combo=f.combo+1;
+  const normal=s.damage+(combo-1)%3;
+  const amount=normal+(follow?Math.round(s.damage*controlBonus/100):0);
+  const absorbed=Math.min(b.shield,amount);
+  const unboosted=Math.min(b.hp,Math.max(0,normal-b.shield));
   b.shield-=absorbed;
   if(!b.shield)b.ward=0;
   g.stats[b.n].absorbed+=absorbed;
   const damage=Math.min(b.hp,amount-absorbed);
+  const bonus=damage-unboosted;
   let interrupted='';
   if(damage){
-    b.hp-=damage;f.combo=combo;f.comboTime=combo===3?0:102;
+    b.hp-=damage;f.combo=combo;f.comboTime=102;
     const report=g.stats[f.n];
     report.best=Math.max(report.best,combo);report.hits++;report.damage+=damage;
+    if(follow){report.followUps++;report.bonusDamage+=bonus}
     const held=move.stun&&!b.resist;
     if(held){
-      b.lock=move.stun;b.resist=b.lock+108;b.boundBy=f.id;b.step=b.slip=0;b.x=0;
+      b.lock=b.lockDuration=move.stun;b.resist=b.lock+108;b.boundBy=f.id;b.step=b.slip=0;b.x=0;
     }
     // Both players release before impacts are resolved. A palm hitting
     // on the release tick cannot retroactively erase a projectile.
@@ -147,7 +158,7 @@ function impact(g,s){
   }
   b.flash=12;
   event(g,'impact',b,{id:f.id,source:f.n,damage,absorbed,slot:s.slot,kind:move.kind,
-    combo:damage?combo:0,interrupted,dx:s.dx,dz:s.dz});
+    combo:damage?combo:0,follow:follow&&damage>0,bonus,interrupted,dx:s.dx,dz:s.dz});
 }
 function finishRound(g,winner){
   g.winner=winner;g.wins[winner]++;g.wait=intermission;g.stage='break';

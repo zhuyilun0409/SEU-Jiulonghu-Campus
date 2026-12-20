@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {duel,press,skipIntro,stepDuel,post,recordWin,counterCue} from '../src/duel/battle.js';
-import {schools,names,ranks,restorePrefs,hz,roundSeconds,restoreTicks,evadeTicks,stepTicks,stepRecovery,quick,dodge} from '../src/duel/powers.js';
+import {schools,names,ranks,restorePrefs,hz,roundSeconds,restoreTicks,evadeTicks,stepTicks,stepRecovery,quick,dodge,canFollowUp,controlBonus,tenths} from '../src/duel/powers.js';
 import {decide} from '../src/duel/brain.js';
 
 const start=(hero='volt',rival='ember',rank=0)=>{
@@ -153,8 +153,100 @@ for(const slot of [0,4]){
   const s=use(g,1);release(g,s);advance(g,4);
   const launch=use(g,2);release(g,launch);
   assert.equal(g.stats[0].best,2);assert(b.lock>0);
-  assert.equal(b.hp,100-s.move.damage-launch.move.damage-1);
+  assert.equal(b.hp,100-s.move.damage-launch.move.damage-1-4);
+  assert.equal(g.stats[0].bonusDamage,4);assert.equal(g.stats[0].followUps,1);
   advance(g,110);assert.equal(a.combo,0);
+}
+// The two progress bars read the same clock as impacts. Even the last
+// simulation tick is shown as remaining time, never an early zero.
+assert.equal(controlBonus,25);
+assert.deepEqual([0,1,6,7,60,83].map(tenths),['0.0','0.1','0.1','0.2','1.0','1.4']);
+function bind(g){
+  release(g,use(g,1));advance(g,g.freeze);
+}
+// Two palm hits, lock, then storm. The fourth hit is still part of the
+// same string, but the ordinary damage bonus never grows past +2.
+{
+  const g=start(),[a]=g.fighters;
+  release(g,use(g,0));advance(g,g.freeze+a.cd[0]);
+  release(g,use(g,0));advance(g,g.freeze+a.recovery);
+  bind(g);
+  assert.equal(a.combo,3);
+  release(g,use(g,3));
+  const hit=g.events.at(-1);
+  assert.equal(hit.combo,4);assert.equal(g.stats[0].best,4);
+  assert.equal(hit.damage,28);assert.equal(hit.bonus,6);
+  advance(g,110);assert.equal(a.combo,0);
+}
+for(const {id,moves} of schools){
+  const g=start(id),[a,b]=g.fighters;
+  bind(g);
+  assert.equal(b.lockDuration,moves[0].stun);assert.equal(b.lock,b.lockDuration);
+  assert(b.lockDuration<a.comboTime);
+  assert(!g.stats[0].bonusDamage&&!g.stats[0].followUps);
+  assert(!canFollowUp(quick,b.lock)&&!canFollowUp(moves[0],b.lock));
+  assert(canFollowUp(moves[1],b.lock));
+  if(!moves[2].damage)assert(!canFollowUp(moves[2],b.lock));
+  release(g,use(g,2));
+  const e=g.events.at(-1);
+  assert(e.follow&&e.combo===2&&b.lock>0);
+  assert.equal(e.bonus,Math.round(moves[1].damage*.25));
+  assert.equal(e.damage,moves[1].damage+1+e.bonus);
+  assert.equal(g.stats[0].bonusDamage,e.bonus);
+}
+for(const delta of [-1,0,1]){
+  const g=start(),[a,b]=g.fighters;
+  bind(g);
+  const m=a.kit[2];
+  advance(g,b.lock-1-m.wind-m.reach+delta);
+  assert.equal(canFollowUp(m,b.lock),delta<0);
+  release(g,use(g,2));
+  const hit=g.events.at(-1);
+  assert.equal(hit.follow,delta<0);
+  assert.equal(hit.bonus,delta<0?4:0);
+  assert.equal(hit.damage,delta<0?22:18);
+}
+{
+  const g=start('ember','volt'),[a,b]=g.fighters;
+  stepDuel(g,{slot:1});release(g,b.action);
+  assert.equal(a.lock,a.lockDuration);
+  advance(g,g.freeze);
+  stepDuel(g,{slot:2});release(g,b.action);
+  assert.equal(g.stats[1].bonusDamage,4);assert.equal(g.stats[1].best,2);
+  assert.equal(a.hp,70);
+}
+{
+  const g=start('volt','volt'),[a,b]=g.fighters;
+  press(g,1);stepDuel(g,{slot:1});release(g,a.action);
+  assert(a.lock>0&&a.lock===b.lock);assert(!g.stats.some(s=>s.followUps));
+  while(g.freeze)advance(g,1);
+  advance(g,1);assert.equal(a.lock,a.lockDuration-1);assert.equal(b.lock,a.lock);
+}
+{
+  const g=start('frost','veil'),[a,b]=g.fighters;
+  bind(g);const hit=use(g,2);
+  stepDuel(g,{slot:3});assert(!b.lock);
+  release(g,hit);assert(!b.phase&&!g.stats[0].followUps&&!g.stats[0].bonusDamage);
+}
+{
+  const g=start(),[a,b]=g.fighters;
+  bind(g);release(g,use(g,0));
+  assert(b.lock>0&&!g.stats[0].followUps&&!g.stats[0].bonusDamage);
+}
+for(const [hp,shield,extra] of [[19,0,1],[5,0,0],[60,26,0],[60,21,1]]){
+  const g=start(),[a,b]=g.fighters;
+  bind(g);b.hp=hp;b.shield=shield;b.ward=100;
+  release(g,use(g,2));
+  assert.equal(g.stats[0].bonusDamage,extra);
+  assert.equal(g.stats[0].followUps,Number(shield<22));
+}
+// Same CPU decision, with only the remaining control time changed. A
+// slower attack landing exactly on expiry loses to one that still fits.
+for(const [id,left,slot] of [['volt',65,3],['volt',64,2],['tide',87,2],['tide',62,3],['flare',86,2]]){
+  const g=start('frost',id,2);
+  g.bot.seed=1;g.fighters[0].lock=left;
+  assert.equal(decide(g)?.slot,slot);
+  assert(canFollowUp(g.fighters[1].kit[slot],left,0));
 }
 {
   const g=start(),[a,b]=g.fighters;
@@ -203,6 +295,10 @@ function replay(hero,rival,rank,seed){
     }
   }
   assert.equal(g.stage,'done');assert.equal(g.wins[g.winner],2);
+  for(const s of g.stats){
+    assert(s.followUps<=s.hits&&s.bonusDamage<=s.damage);
+    assert(!s.bonusDamage||s.followUps>0);
+  }
   recordWin(prefs,g);recordWin(prefs,g);
   assert.deepEqual(restorePrefs(prefs).record[hero+rank],[Number(!g.winner),1]);
   const elapsed=g.clock;stepDuel(g);assert.equal(g.clock,elapsed);

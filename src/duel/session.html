@@ -42,8 +42,9 @@
       <div class="duelGold">异能对决　/　暂停</div>
       <h2>中场休息</h2>
       <div id="duelGuide"></div>
-      <p class="duelKeys">A / D 或 ← / → 左右闪身，冷却共用。点按 J 或鼠标左键发掌，抢在对手出招前命中可打断蓄力。两掌后回气。</p>
-      <p class="duelTouch">点左闪或右闪躲开来招，两边共用冷却。点掌击可打断对手的蓄力，两掌后回气。右侧三招对应控制、伤害和专属。</p>
+      <p class="duelKeys">A / D 或 ← / → 闪身，左右共用冷却。点按 J 或鼠标左键打断蓄力，两掌后回气。</p>
+      <p class="duelTouch">点左闪、右闪躲开来招，冷却共用。点掌击打断蓄力，两掌后回气。</p>
+      <p class="duelLesson">看受控倒计时，接金边招式。控制结束前命中，技能伤害额外提高 <span id="duelRate"></span>。</p>
       <button class="duelGo" id="duelResume">继续对决</button>
       <div class="duelRow"><button data-duel-reset>重新选人</button><button data-duel-close>返回校园</button></div>
     </div>
@@ -53,6 +54,7 @@
       <div class="duelGold" id="duelMatchup"></div>
       <h2 id="duelVictory"></h2>
       <p id="duelScore"></p>
+      <div id="duelBonus" hidden></div>
       <div id="duelStats"></div>
       <button class="duelGo" id="duelReplay">再战一场</button>
       <div class="duelRow"><button data-duel-reset>重新选人</button><button data-duel-close>返回校园</button></div>

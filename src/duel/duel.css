@@ -102,7 +102,7 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  box-shadow:0 0 0 4px #10182aaa,0 0 0 5px #ffffff48}
 #duelSession .duelSeal svg{width:32px;height:32px}
 .duelRead{flex:1;min-width:0}
-.duelWho{gap:10px;height:29px;line-height:1.16}
+.duelWho{gap:10px;height:29px;line-height:1.16;white-space:nowrap}
 .duelWho b{font-size:19px;color:var(--white);font-weight:720}
 .duelWho em{font-size:13px;font-style:normal}
 .duelWho strong{font:750 20px system-ui;margin-left:auto;color:var(--white)}
@@ -118,6 +118,14 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
 .duelDetails i{width:10px;height:10px;transform:rotate(45deg);border:1px solid #dfcfab;background:#091b31}
 .duelDetails i.lit{background:var(--gold);box-shadow:0 0 8px #ffda84}
 .duelDetails span{padding:0 5px}
+.duelLock{color:#ffae9c;position:relative;display:flex;align-items:center;flex:1;gap:.38em;
+ font-size:14px;line-height:1;font-weight:740;max-width:202px;padding:4px 10px 5px;
+ white-space:nowrap;background:#421f31f0;border-radius:0 0 4px 4px;overflow:hidden}
+#duelCPU .duelLock{color:#ffdb81;background:#362918f0}
+#duelSession .duelLock svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+.duelLock time{color:white;margin-left:auto}
+.duelLock b{position:absolute;inset:auto 0 0;height:3px;background:currentColor;box-shadow:0 0 7px currentColor;transform-origin:left}
+#duelCPU .duelLock b{transform-origin:right}
 #duelClock{text-align:center;color:var(--gold);line-height:1}
 #duelClock b{display:block;font:700 39px/1.12 Georgia,serif;white-space:nowrap}
 #duelClock.late b{color:#ff957c}
@@ -141,6 +149,10 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
 #duelFloaters .duelHurt b{color:#ff987a}
 #duelFloaters .avoided b{color:white;font-size:22px}
 #duelFloaters small{display:block;font-weight:800;color:#fff2d0}
+#duelFloaters .duelCombo small{font:italic 850 1em/1.4 system-ui;color:#432510;border-radius:3px;
+ background:linear-gradient(100deg,#ffeab3,#ffba60);text-shadow:none;padding:0 .45em}
+#duelFloaters .duelCombo em{display:block;font-size:.91em;font-style:normal;font-weight:750;color:#ffe1a5;
+ padding:2px 5px;background:#231710d6;border-radius:0 0 4px 4px}
 #duelHand{position:absolute;bottom:calc(var(--base) + 32px);left:50%;transform:translateX(-50%);
  display:flex;gap:10px;align-items:end;touch-action:none}
 #duelSession #duelHand button{position:relative;display:flex;flex-direction:column;gap:3px;justify-content:center;
@@ -173,12 +185,20 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
 #duelTell[data-cue=palm]{background:#0b1e35db;border-color:var(--hero);color:var(--hero)}
 #duelTell[data-cue=slip]{background:#532435e3;color:#ffedc3;border-color:#ffe195}
 #duelTell[data-cue=slip]:after{background:#ffe4a5}
+#duelTell[data-cue=follow]{background:#382411e8;color:#ffe39f;border-color:#ffdb81}
+#duelTell[data-cue=bound]{background:#471e2be8;color:#ffd2c5;border-color:#ffae9c}
+#duelTell:is([data-cue=bound],[data-cue=follow]):after{background:currentColor;height:3px}
+#duelSession #duelHand .duelLink .duelFace{color:#ffe6a0;border-color:#fff0be;
+ background:radial-gradient(#654a26,#37200d);box-shadow:0 0 0 3px #312311,0 0 0 5px #ffce69,0 0 24px #ffaf39ba}
+#duelHand .duelLink strong,#duelBonus{color:var(--gold)}
+#duelBonus{font-weight:700;font-size:14px;letter-spacing:.04em}
 #duelPaused{background:#0912268a;backdrop-filter:blur(5px)}
 #duelSession .duelSheet{width:min(447px,88vw);padding:30px;background:linear-gradient(142deg,#182c46f9,#091426fa);
  border:1px solid #dbbf824d;border-radius:12px;box-shadow:0 16px 61px #07112451}
 #duelSession #duelPaused .duelSheet{left:50%;transform:translate(-50%,-50%)}
 #duelSession .duelSheet h2{font-size:36px;margin-top:14px}
 #duelSession .duelSheet p{margin:10px 0 22px;font-size:14px;line-height:1.75}
+#duelSession .duelSheet .duelLesson{color:var(--gold);margin-top:-10px}
 #duelSession #duelScore{font:600 42px/1.35 var(--serif);color:var(--gold);margin:9px 0}
 #duelStats{display:flex;align-items:center;justify-content:space-between;border-block:1px solid #bdcee62f;padding:18px 0;
  margin:13px 0 24px}
@@ -227,6 +247,8 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  .duelWho b,.duelWho strong{font-size:15px}
  .duelWho em,.duelDetails{font-size:11px}
  .duelDetails{height:19px}
+ .duelLock{font-size:11px;padding:3px 6px 4px;max-width:145px}
+ .duelLock b{height:2px}
  .duelLife{height:12px}
  #duelClock b{font-size:30px}
  #duelTop{gap:10px;grid-template-columns:1fr 53px 1fr}
@@ -256,12 +278,20 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  #duelClock b{font-size:24px}
  #duelClock span{font-size:11px}
  #duelSession #duelPause{top:calc(var(--top) + 64px)}
- #duelSession #duelTell{top:16%}
+ #duelSession #duelTell{top:max(16%,calc(var(--top) + 78px))}
+ .duelDetails{gap:6px}
+ .duelLock{gap:3px;padding-inline:5px}
+ #duelSession .duelLock svg{display:none}
  #duelSession .duelBar .duelWho{font-size:12px;gap:5px}
  .duelWho em{font-size:10.5px}.duelWho strong{font-size:14px}
  #duelSession #duelHand{grid-template-columns:repeat(2,min(17vw,64px)) 1fr repeat(3,min(16.4vw,61px));gap:10px 3px}
  #duelSession .duelSheet{left:50%;transform:translate(-50%,-50%);padding:22px}
  #duelSession #duelResult .duelSheet{top:auto;bottom:var(--base);transform:translateX(-50%)}
+}
+@media (max-width:374px){
+ #duelSession .duelBar .duelWho{gap:3px}
+ #duelSession .duelWho em{font-size:10px}
+ #duelSession #duelTell{letter-spacing:0;padding-inline:5px}
 }
 @media (max-height:540px) and (orientation:landscape){
  #duelSession .duelRoster{width:min(690px,calc(100vw - var(--edge) * 2 - 58px));display:grid;align-items:center;
@@ -285,6 +315,8 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  #duelSession .duelSheet{width:min(440px,80vw);padding:14px 25px}
  #duelSession .duelSheet h2{font-size:26px;margin-top:5px}
  #duelSession .duelSheet p,#duelGuide,#duelSession #duelScore{margin:6px 0;font-size:13px}
+ #duelSession .duelSheet .duelLesson{margin:3px 0 6px;line-height:1.35;font-size:12px}
+ #duelBonus{font-size:12px}
  #duelGuide,#duelStats{padding:3px 0}
  #duelSession #duelScore{font-size:21px}
  #duelSession .duelRow{margin-top:7px}
@@ -293,6 +325,6 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  #duelHand [data-duel-key="0"] .duelFace{width:48px;height:48px}
  #duelHand .duelSpell{font-size:11px}
  #duelSession #duelHand svg{width:23px;height:23px}
- #duelSession #duelTell{top:22%}
+ #duelSession #duelTell{top:max(22%,calc(var(--top) + 72px))}
  #duelTop{left:var(--edge);width:calc(100% - 2 * var(--edge) - 53px);transform:none}
 }
