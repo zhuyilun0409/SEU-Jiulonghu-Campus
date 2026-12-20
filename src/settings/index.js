@@ -1,4 +1,4 @@
-import {createElement,Keyboard,SlidersHorizontal,Mouse,MousePointer2,X,Monitor,Clock3,Volume2,Leaf,Activity,RotateCcw,Settings,Type,Check,Layers} from 'lucide';
+import {createElement,Keyboard,SlidersHorizontal,Mouse,MousePointer2,X,Monitor,Clock3,Volume2,Leaf,Activity,RotateCcw,Settings,Type,Check,Layers,Sparkles} from 'lucide';
 import {defaults,deviceOptions,cleanOptions,initialType,typefaces} from './preferences.js';
 import {isShortcut} from './keymap.js';
 import {keyboard} from './keyboard.js';
@@ -12,6 +12,7 @@ function icon(shape){
 const switches=[
   ['idleSaver',Leaf,'静止时省电','停下 4 秒后降至 15 FPS，移动时恢复。'],
   ['stats',Activity,'显示帧率','在画面左上方查看实时帧率，也可按 F3。'],
+  ['motion',Sparkles,'界面动效','地图展开与日志翻页。系统开启「减少动态效果」时停用。'],
   ['sound',Volume2,'环境与动作音效','控制风声、脚步、车铃等游戏音效。']
 ];
 const local=typeof __LOCAL_MENU__!=='undefined'&&__LOCAL_MENU__;
@@ -35,8 +36,13 @@ export function createSettings(key,{quality=1}={}){
     if(font==='system')delete document.documentElement.dataset.typeface;
     else document.documentElement.dataset.typeface=font;
   }
-  preferences.ready.then(setType);
   const host=document.createElement('div');
+  function setMotion(){
+    const still=preferences.values.motion===false;
+    document.documentElement.toggleAttribute('data-still-ui',still);
+    host.toggleAttribute('data-still-ui',still);
+  }
+  preferences.ready.then(()=>{setType();setMotion()});
   host.id='gameSettings';
   document.body.append(host);
   const root=host.attachShadow({mode:'open'});
@@ -141,6 +147,7 @@ export function createSettings(key,{quality=1}={}){
   async function change(patch){
     const saved=preferences.change(patch);
     if(patch.typeface)setType();
+    if(patch.motion!==undefined)setMotion();
     live.apply?.(patch);
     sync();
     await saved;
@@ -150,7 +157,7 @@ export function createSettings(key,{quality=1}={}){
     const {option,value}=b.dataset;
     change({[option]:value===undefined?b.getAttribute('aria-checked')!=='true':Number(value)});
   };
-  $('defaultSettings').onclick=()=>change(limited?{sound:standard.sound,stats:standard.stats}:standard);
+  $('defaultSettings').onclick=()=>change(limited?{sound:standard.sound,stats:standard.stats,motion:standard.motion}:standard);
   $('keyboardTab').onclick=()=>select('keyboard');
   $('displayTab').onclick=()=>select('display');
   $('typeTab').onclick=()=>select('type');

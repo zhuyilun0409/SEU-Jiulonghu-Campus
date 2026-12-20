@@ -2,6 +2,7 @@ import {createServer as http} from 'node:http';
 import {createServer as https} from 'node:https';
 import {randomInt,randomUUID,randomBytes,createHmac,timingSafeEqual,generateKeyPairSync,privateDecrypt} from 'node:crypto';
 import {WebSocketServer,WebSocket} from 'ws';
+import {partyTable} from './party.mjs';
 import {alphabet,capacity,validCode,validOutfit,nickname,message,pose,protocol,validPassword,proofText} from '../src/online/protocol.js';
 
 const code=()=>Array.from({length:10},()=>alphabet[randomInt(alphabet.length)]).join('');
@@ -54,8 +55,8 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
     const room=p.room;
     if(!room)return;
     room.members.delete(p);
-    if(!room.members.size){room.lock?.key.fill(0);rooms.delete(room.code)}
-    else broadcast(room,{t:'leave',id:p.id});
+    if(!room.members.size){room.table.dispose();room.lock?.key.fill(0);rooms.delete(room.code)}
+    else{room.table.leave(p,true);broadcast(room,{t:'leave',id:p.id})}
   }
   wss.on('connection',ws=>{
     const p={ws,id:randomUUID(),room:null,alive:true,p:null,budget:52,chat:4,time:performance.now()};
@@ -70,20 +71,22 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       if(rooms.size>=maxRooms){reject('busy');return false}
       return true;
     }
-    function admit({name,outfit,v},room,lock=null){
+    function admit({name,outfit,v,party},room,lock=null){
       if(!room){
         let id;do{id=code()}while(rooms.has(id));
         room={code:id,members:new Set(),lock};
+        room.table=partyTable(room,send);
         rooms.set(id,room);
       }
       if(room.members.size>=capacity)return reject('full');
       const others=Array.from(room.members,player);
       if(others.some(o=>o.name.toLowerCase()===name.toLowerCase()))return reject('name');
       let slot=0;while(others.some(o=>o.slot===slot))slot++;
-      Object.assign(p,{room,name,slot,outfit});clearTimeout(timeout);
-      send(ws,{t:'welcome',v,code:room.code,id:p.id,slot,others,locked:!!room.lock});
+      Object.assign(p,{room,name,slot,outfit,party});clearTimeout(timeout);
+      send(ws,{t:'welcome',v,code:room.code,id:p.id,slot,others,locked:!!room.lock,...(party?{party:1}:{})});
       broadcast(room,{t:'enter',...player(p)});
       room.members.add(p);
+      room.table.join(p);
     }
     function handshake(m,now){
       if(pending){
@@ -120,7 +123,7 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       if(m.locked!==undefined&&typeof m.locked!=='boolean'||Object.hasOwn(m,'password'))return reject('invalid');
       const name=nickname(m.name),outfit=m.outfit??'campus';
       if(!name||!validOutfit(outfit)||m.code!==''&&!validCode(m.code))return reject('invalid');
-      const guest={name,outfit,v:m.v};
+      const guest={name,outfit,v:m.v,party:m.v===protocol&&m.party===1};
       if(!m.code){
         if(!canCreate(m.secret))return;
         if(!m.locked)return admit(guest,null);
@@ -149,6 +152,7 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       let m;
       try{m=JSON.parse(data.toString())}catch{return reject('invalid')}
       if(!p.room)return handshake(m,now);
+      if(p.party&&m?.t==='party'){p.room.table.receive(p,m,now);return}
       if(m?.t==='pose'&&pose(m.p)){
         p.p=m.p;broadcast(p.room,{t:'pose',id:p.id,p:p.p},p);return;
       }

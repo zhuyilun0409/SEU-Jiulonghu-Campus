@@ -126,6 +126,7 @@ export function instantTravel(ctx){
     selected=s;
     if(s?.key==='back')air=!!s.alt;
     if(reveal&&s)chart.reveal(s.pin);refresh();
+    chart.highlight();
   }
   function setGroup(name){
     group=name;query.value='';renderList();list.scrollTop=0;
@@ -181,7 +182,7 @@ export function instantTravel(ctx){
     dialog.showModal();favorites();chart.reset();setGroup('全部');
     const pin=state.pin;
     if(pin)select(social?.isMarker(pin)?marks.find(p=>p.partner):byKey.get('out-'+pin[0])||manualPoint(...pin.slice(1)));
-    else refresh();
+    else {refresh();chart.highlight()}
   }
   $('blinkGo').onclick=()=>{
     if(!dialog.open||!selected||!landing||landing.error||ctx.blocked())return;

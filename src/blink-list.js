@@ -9,7 +9,7 @@ import {courtPin,frameV,fountainPin} from './library-plan.js';
 export const groups=['全部','地标','教学','生活','运动','校门','室内','收藏'];
 export function category(name){
   if(name.endsWith('门'))return '校门';
-  if(/体育|田径|球场|游泳/.test(name))return '运动';
+  if(/体育|田径|球场|游泳|射箭场/.test(name))return '运动';
   if(/宿舍|食堂|快递|宾馆|[园][0-9]|^[梅桃橘兰]园$|迎新/.test(name))return '生活';
   return /书院|教学|计算机|实验楼|软件楼|科研楼|田家炳|纪忠楼/.test(name)?'教学':'地标';
 }
@@ -53,6 +53,7 @@ export function catalogue(places){
   const main=places.map(outside);
   for(const spot of main){
     if(teachingName(spot.label))spot.info='到达后可点「自由上课」';
+    if(spot.label==='桃园射箭场')spot.info='排球场北侧 · 白色遮棚';
   }
   const lawn=main.find(s=>s.label==='中央大草坪');
   const office=main.find(s=>s.label==='行政办公楼');

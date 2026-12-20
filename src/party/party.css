@@ -1,0 +1,204 @@
+body.partyOn #hud,body.partyOn #reel{visibility:hidden!important}
+#partyMenu{color:#ffe1a1;background:linear-gradient(110deg,#29736765,#1d4246);border-color:#f7da9352}
+#partyMenu kbd{margin-left:auto}
+#roomChat #partyChat{flex:none;color:#ffdc96;border-radius:8px;margin-top:9px;background:#26706461}
+#partyInvite{margin-top:9px;color:#133c3d;background:#ffdb87;padding:0 16px;height:42px;border-radius:12px;white-space:nowrap}
+#party{inset:0;margin:0;width:100%;height:100%;max-height:none;max-width:none;background:none;border:0;padding:0;overflow:hidden;
+  color:#fdf8e7;font:500 16px/1.5 var(--daily,system-ui);--p:clamp(14px,2vw,30px);--mint:#80efd4;--sun:#ffda88;--dark:#13363b;
+  --top:max(var(--p),env(safe-area-inset-top));--bottom:max(var(--p),env(safe-area-inset-bottom));touch-action:none}
+#party[open]{display:grid;place-items:center;outline:0}
+#party::backdrop{background:#061d23a8;backdrop-filter:blur(7px)}
+#party[data-view=play]::backdrop{background:transparent;backdrop-filter:none}
+#party button{border-radius:12px;color:inherit;height:44px;padding:0 17px;line-height:1.3;background:#f8f3e510;border-color:#f7f1d132;white-space:nowrap;font-weight:600;touch-action:manipulation}
+#party button:hover{background-color:#ffffff20}
+#party button:disabled{cursor:default;opacity:.58}
+#party button:active{transform:scale(.98)}
+#party kbd{font:600 12px/21px system-ui;border:1px solid #fff6;border-radius:5px;padding-inline:6px}
+#cupBoard{width:min(680px,95vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:24px 28px 26px;border-radius:24px;
+  border:1px solid #b5e7c951;box-shadow:0 24px 72px #04192266;background:radial-gradient(ellipse at 2% -15%,#246459,transparent 68%),#102d32}
+#cupBoard *{touch-action:pan-y}
+.cupHeading,#cupFooter,.cupChoice,#cupHUD,#cupClock,#cupActions,#cupNext,.cupHeading small,#cupSteer,#cupPedals,#cupTeam,#cupStandings>div{display:flex;align-items:center;gap:10px}
+.cupHeading{justify-content:space-between;margin-bottom:17px}
+.cupHeading small{color:var(--mint);font-size:14px;gap:8px}
+.cupHeading h2{font-weight:700;font-size:clamp(26px,4vw,34px);line-height:1.23;margin-top:5px;letter-spacing:.035em}
+#party .cupHeading button,#party #cupPause{padding:0;min-width:40px;width:42px;border-radius:50%;height:42px}
+.cupPosters{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#party [data-mode]{border:2px solid transparent;position:relative;min-width:0;background:#ffffff0d;border-radius:15px}
+#party [data-mode]:hover{background-color:#ffffff1c}
+#party .cupPosters button{display:block;height:auto;text-align:left;padding:0 0 15px;overflow:hidden;white-space:normal}
+#party .cupArt{display:block;width:100%;height:auto;max-height:18.5dvh;aspect-ratio:460 / 202}
+.cupPosters strong,.cupPosters small{display:block;margin-left:16px}
+.cupPosters strong{font-size:22px;margin-top:12px}
+.cupPosters small{color:#c1dbd5;font-weight:400;font-size:14px;margin-top:5px}
+.cupTag{position:absolute;top:12px;left:13px;font:bold 14px/26px system-ui;color:#fff3d4;background:#0e2a38cb;border-radius:7px;padding:0 9px}
+#party [data-mode=cup]{width:100%;margin-top:12px;height:52px;color:#fff0cb;justify-content:flex-start;gap:12px}
+#party [data-mode=cup]>svg{color:var(--sun)}
+#party [data-mode=cup] span{font-size:14px;color:#c0d7ce;font-weight:500}
+#party [data-mode] i{margin-left:auto;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;color:#133137;border:1px solid #ffffff73}
+#party [data-mode] i svg{visibility:hidden;width:16px;height:16px;stroke-width:3}
+#party [data-mode][aria-pressed=true]{border-color:var(--mint);background:#2972626b}
+#party [data-mode][aria-pressed=true] i{background:var(--mint);border-color:var(--mint)}
+#party [data-mode][aria-pressed=true] i svg{visibility:visible}
+.cupPosters i{position:absolute;right:15px;bottom:31px}
+.cupChoice{margin-top:17px}
+.cupChoice b{margin-right:10px;font-size:16px;font-weight:500}
+#party .cupChoice button{height:36px;border-radius:22px;font-size:15px}
+#party .cupChoice [aria-pressed=true]{background:#deefe6;color:var(--dark)}
+#cupBoard p,#cupKeys{color:#c8dfdb;font-size:15px;margin:12px 0 0;line-height:1.65}
+#cupBoard #cupProblem,#cupBest{color:var(--sun)}
+#cupProblem:empty,#cupBest:empty,#cupPrompt:empty{display:none}
+#cupFooter{border-top:1px solid #ffedc322;padding-top:18px;margin-top:17px;justify-content:flex-end}
+#party #cupGo{background:var(--sun);color:#183738;font-size:17px;min-width:158px}
+#party #cupGo:hover{background:#ffe5a9}
+#cupTeam{display:grid;gap:6px;margin-top:16px}
+#cupTeam>div{display:flex;gap:6px;align-items:center;justify-content:space-between;background:#ffffff10;border-radius:12px;padding:7px 12px;min-height:48px;overflow-wrap:anywhere}
+#party #cupTeam [data-choose]{flex:none;color:var(--mint);font-size:14px;height:36px;padding:0 10px;border-radius:9px}
+#cupStandings{margin-top:15px;display:grid;gap:6px}
+#cupStandings>div{background:#ffffff0c;padding:10px 16px;border-radius:12px}
+#cupStandings .cupMe{border:1px solid #76fbe782;background:#29998635}
+#cupStandings>div>b{font:italic 800 22px system-ui;width:32px;color:var(--sun)}
+#cupStandings small{display:block}
+#cupStandings strong{margin-left:auto;color:var(--mint);white-space:nowrap}
+#cupPlay,#cupLook,#cupTags,#cupCountdown{position:absolute;inset:0}
+#cupPlay{pointer-events:none;overflow:hidden;isolation:isolate;--shadow:0 4px 22px #00142324;--shade:#0a262de8}
+#cupLook,#cupPlay button,#cupStick{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cupLook{cursor:grab}
+#cupLook:active{cursor:grabbing}
+#cupTags span{position:absolute;top:0;left:0;line-height:1.5;font-size:14px;color:white;padding:2px 8px;border-radius:6px;background:#11292fd6;border-bottom:3px solid;white-space:nowrap}
+#cupHUD{position:absolute;top:var(--top);left:var(--p);right:var(--p);align-items:start;z-index:4}
+#cupBadge,#cupClock,#party #cupPause,#cupMap,#cupMeter,#cupPrompt,#cupNext,#cupHint,#party #cupActions button,#party #cupSkip{
+  background:var(--shade);box-shadow:var(--shadow);border:1px solid #e9ffef59;border-radius:14px}
+#cupBadge{display:grid;gap:3px;padding:12px 19px;border-left:4px solid var(--mint)}
+#cupBadge small{color:#b2e6db;font-size:14px}
+#cupStatus{font-size:23px;line-height:1.25}
+#cupClock{margin-left:auto;padding:0 14px;height:43px;font:600 18px/1.1 system-ui;font-variant-numeric:tabular-nums}
+#cupClock svg{color:var(--sun);width:17px}
+#cupClock.cupUrgent{color:#ffd095;background:#642c24ea}
+#cupNext,#cupHint,#cupPrompt,#cupActions{position:absolute;left:50%;transform:translateX(-50%);width:max-content;white-space:nowrap}
+#cupNext{top:var(--top);padding:9px 19px;font-size:16px}
+#cupNext i{display:grid;color:var(--sun)}
+#cupMap{position:absolute;bottom:var(--bottom);left:var(--p);width:min(20vw,222px);height:auto}
+#cupMeter{position:absolute;bottom:var(--bottom);right:var(--p);padding:10px 17px;width:180px;font:600 14px system-ui}
+#cupMeter strong{font:bold italic 36px/1.1 system-ui;font-variant-numeric:tabular-nums}
+#cupMeter i{display:block;background:#fff3;border-radius:6px;overflow:hidden;height:6px;margin:9px auto 4px}
+#cupMeter u{display:block;height:100%;background:var(--mint);transform-origin:0 0}
+#cupMeter small{color:#c2e8da;font:14px var(--daily,system-ui)}
+#cupMeter.boosting{border-color:var(--mint);box-shadow:0 0 16px #31ffd590}
+#cupPrompt{bottom:calc(var(--bottom) + 118px);font-size:16px;padding:7px 18px;color:var(--sun)}
+#party[data-role=race] #cupPrompt{bottom:calc(var(--bottom) + 52px)}
+#cupActions{bottom:calc(var(--bottom) + 52px)}
+#party #cupActions button{height:48px;gap:8px}
+#cupActions button svg{color:var(--mint)}
+#cupHint{bottom:var(--bottom);font-size:14px;padding:8px 18px;color:#f2ebd9}
+#cupCountdown{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;text-shadow:0 2px 12px #02131a,0 1px 3px #091620;background:#071e2736;padding:15px;z-index:3}
+#cupCountdown.cupBlind{background:radial-gradient(ellipse at center,#235450,#071e27);pointer-events:auto}
+#cupCountTitle{font-size:20px;color:#fff6d6}
+#cupCount{font-size:clamp(56px,10vw,100px);font-weight:800;line-height:1.1;color:var(--sun)}
+#cupExplain{font-size:16px}
+#party #cupSkip{margin-top:15px}
+#party #cupSkipWatch{position:absolute;top:calc(var(--top) + 89px);right:var(--p);background:var(--dark);color:var(--sun);pointer-events:auto}
+#cupTouch{display:none}
+#cupStick,#cupSteer,#cupPedals{position:absolute;bottom:var(--bottom)}
+#cupStick,#cupSteer{left:var(--p)}
+#cupPedals{right:var(--p)}
+#cupStick{width:118px;height:118px;border-radius:50%;background:#0920276e;border:1px solid #fff9;display:grid;place-items:center}
+#cupStick i{width:44px;height:44px;border-radius:50%;background:#fffff4dd}
+#party #cupTouch button{background:#10292fcf;height:63px;min-width:57px;border-radius:18px;padding:0 12px}
+#party #cupTouch [data-key=KeyW]{background:var(--sun);color:var(--dark);height:82px;width:72px}
+#party #cupTouch [data-key=ShiftLeft]{color:var(--mint)}
+#party #cupTouch .down{background:#3f977e}
+#party #cupTouch [data-key=KeyW].down{background:#91fbd6;border-color:#cfffee;box-shadow:0 0 20px #4ed3be61}
+@media(max-width:700px){
+ #cupBoard{padding:19px 15px;border-radius:19px}
+ .cupPosters{gap:8px}
+ .cupPosters strong,.cupPosters small{margin-left:10px}
+ .cupPosters strong{font-size:17px}
+ .cupPosters small{font-size:11px;margin-right:8px}
+ #party .cupPosters i{top:8px;right:8px;width:21px;height:21px}
+ #party .cupTag{font-size:11px;line-height:21px;padding:0 6px;left:8px;top:8px}
+ #party [data-mode=cup]{gap:6px;padding:0 10px}
+ #party [data-mode=cup] span{font-size:12px}
+ .cupChoice,.cupChoice b{gap:7px;font-size:14px;margin-right:0}
+ #party .cupChoice button{padding:0 13px;font-size:14px}
+ #party #cupGo{min-width:122px}
+ #cupTeam>div{font-size:14px}
+ #cupStandings>div{padding:9px}
+ #cupStandings>div>b{width:21px}
+ #cupStandings small{font-size:12px}
+}
+@media(any-pointer:coarse),(max-width:820px){
+ #cupTouch{display:block}
+ #cupHint,#party #cupActions kbd{display:none}
+ #cupBoard p{font-size:14px}
+ #cupPlay{--p:12px}
+ #cupBadge{padding:8px 10px;gap:1px}
+ #cupBadge small{font-size:11px}
+ #cupStatus{font-size:17px}
+ #cupClock{height:37px;padding:0 10px;font-size:15px}
+ #party #cupPause{height:37px;width:37px;min-width:37px}
+ #cupHUD{gap:6px}
+ #cupActions{bottom:var(--bottom);left:auto;right:var(--p);gap:7px;transform:none}
+ #party #cupActions button{padding:0 11px;min-width:49px;font-size:14px;height:62px;flex-direction:column;gap:3px}
+ #cupNext{font-size:14px;padding:7px 11px;gap:5px}
+ #cupPrompt,#party[data-role=race] #cupPrompt{bottom:calc(var(--bottom) + 137px);font-size:14px}
+ #cupMap{width:141px;bottom:calc(var(--bottom) + 95px)}
+ #cupMeter{bottom:calc(var(--bottom) + 95px);padding:6px 10px;width:117px;font-size:11px}
+ #cupMeter strong{font-size:22px}
+ #cupMeter i{margin:4px 0}
+ #cupMeter small{font-size:11px}
+ #cupCountTitle{font-size:16px}
+ #cupExplain{font-size:14px}
+}
+@media(max-width:600px){
+ #cupNext{top:calc(var(--top) + 68px)}
+ #party[data-role=race] #cupPrompt{bottom:calc(var(--bottom) + 185px)}
+ #cupClock svg{display:none}
+ #cupSteer,#cupPedals{gap:5px}
+ #party #cupTouch button{padding:0 8px;height:56px;min-width:40px}
+ #party #cupSteer button{min-width:50px}
+ #party #cupTouch [data-key=KeyW]{width:59px}
+ #party #cupTouch [data-key=ShiftLeft]{min-width:46px}
+ #cupMap,#cupMeter{bottom:calc(var(--bottom) + 101px)}
+ #cupStick{width:96px;height:96px}
+ #party #cupActions button{padding:0 8px;min-width:44px}
+ #cupPlay{--p:9px}
+}
+@media(max-height:550px){
+ #cupBoard{padding:16px 22px}
+ #cupBoard p{font-size:14px;margin-top:8px}
+ #cupFooter{position:sticky;bottom:-17px;padding:10px 0;background:#102d32;margin-top:9px}
+ #cupCountdown{gap:4px}
+ #cupCount{font-size:52px}
+ #cupMeter,#cupMap{opacity:.89}
+ #cupPrompt,#party[data-role=race] #cupPrompt{bottom:calc(var(--bottom) + 81px)}
+}
+@media(min-width:620px) and (max-height:550px){
+ #party[data-view=setup] #cupBoard{
+   display:grid;grid-template-columns:minmax(0,1.34fr) minmax(238px,1fr);
+   grid-template-areas:"heading heading" "cards role" "cards rules" "cards record" "pair footer" "problem problem";
+   width:min(850px,96vw);max-height:96dvh;gap:6px 18px;padding:12px 18px;border-radius:19px}
+ #party[data-view=setup] .cupHeading{grid-area:heading;margin:0 0 5px}
+ #party[data-view=setup] .cupHeading>div{display:flex;align-items:center;flex-direction:row-reverse;gap:15px}
+ #party[data-view=setup] .cupHeading h2{font-size:23px;margin:0}
+ #party[data-view=setup] .cupHeading small{font-size:13px}
+ #party[data-view=setup] .cupHeading button{height:36px;width:36px;min-width:36px}
+ #party #cupSetup{display:contents}
+ #party .cupPosters{grid-area:cards;gap:9px}
+ #party .cupPosters button{padding-bottom:11px}
+ #party .cupPosters strong,#party .cupPosters small{margin-left:10px}
+ #party .cupPosters strong{font-size:17px;margin-top:8px}
+ #party .cupPosters small{font-size:12px;margin-top:3px}
+ #party .cupPosters i{top:7px;right:7px;width:21px;height:21px;background-color:#123b39b8}
+ #party .cupPosters [aria-pressed=true] i{background-color:var(--mint)}
+ #party .cupTag{font-size:11px;line-height:21px;padding:0 6px;left:8px;top:8px}
+ #party .cupArt{max-height:24dvh}
+ #party [data-mode=cup]{grid-area:pair;margin:0;height:44px}
+ #party .cupChoice{grid-area:role;gap:6px;margin:0}
+ #party .cupChoice b{font-size:14px;margin-right:2px}
+ #party .cupChoice button{padding:0 11px;font-size:14px}
+ #cupBoard #cupRules{grid-area:rules;margin:0;line-height:1.6}
+ #cupBoard #cupBest{grid-area:record;font-size:14px}
+ #party[data-view=setup] #cupProblem{grid-area:problem;margin:0}
+ #party[data-view=setup] #cupFooter{grid-area:footer;position:static;margin:0;padding:0;border:none;gap:7px}
+ #party[data-view=setup] #cupFooter button{flex:1;min-width:0;padding:0 12px;font-size:15px}
+}

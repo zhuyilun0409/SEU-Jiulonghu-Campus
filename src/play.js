@@ -9,6 +9,7 @@ import {bubbleGum} from './gum.js';
 import {gumPanel} from './gum-ui.js';
 import {transport} from './transport.js';
 import {vehicleHud} from './vehicle-hud.js';
+import {partySession,restoreRecords} from './party/session.js';
 import {strideGround} from './stride-ground.js';
 import {namesFor} from './identity.js';
 import {restoreWardrobe} from './dressing/catalog.js';
@@ -30,6 +31,10 @@ import {origin} from './academy-kit.js';
 import {collegeAt,nearCollege,insideOldHall,oldHallDoor,academyArrival} from './taoyuan-plan.js';
 import {schoolLife,restoreTerm,installJournal} from './term.js';
 import {freeStudy,studyAreas} from './free-study.js';
+import {rangeOrigin,inRange,inBooth} from './range/plan.js';
+import {rangeSite} from './range/site.js';
+import {restoreBests} from './range/match.js';
+import {installRange,targetPractice} from './range/session.js';
 import {plans,basin,inBasin,tiers,tierHeight,atVenuePorch} from './term-plan.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
@@ -49,6 +54,7 @@ const profile=session?.saved.profile,names=namesFor(profile);
 const settings=session?.settings??phone?.settings??createSettings(key,{quality:phone?0:1});
 if(session)key=session.key;
 installJournal(profile);installBlink();installRide();installHandset();
+if(!network)installRange();
 if(network)session.roomUI();
 $('pause').insertAdjacentHTML('beforebegin','<button id="swapPlayer" aria-keyshortcuts="C"><i data-lucide="venus-and-mars"></i></button>');
 $('panel').querySelector('.top').insertAdjacentHTML('afterend',`<div class="row"><span id="roleName">主角</span><div id="playerChoice" role="group" aria-label="切换主角"><button data-gender="male">男生</button><button data-gender="female">女生</button></div></div>`);
@@ -73,19 +79,22 @@ state.skate=false;
 state.handset=restoreHandset(null,state.term);
 state.gender='male';state.pair=restorePair();state.stars=[];
 state.frameLimit=30;state.idleSaver=true;
-let garage,roadHud,savedVehicles,gum;
+let garage,roadHud,savedVehicles,gum,party;
+state.partyRecords={};
 let savedRoom=null,savedInterior=null,checkpointY;
 try{
  const saved=session?session.saved:native?window.offlineSave:JSON.parse(localStorage.getItem(key));
  if(Array.isArray(saved?.pos)&&saved.pos.length===2&&saved.pos.every(Number.isFinite)){
    Object.assign(names,namesFor(profile,saved.names));
    state.wardrobe=restoreWardrobe(saved.wardrobe);
+   state.rangeBests=restoreBests(saved.rangeBests);
    for(const k of ['yaw','angle','pitch','zoom','hour','weather','season','quality','record'])if(Number.isFinite(saved[k]))state[k]=saved[k];
    for(const k of ['cycle','bike','sound','awakened','idleSaver'])if(typeof saved[k]==='boolean')state[k]=saved[k];
    if([0,30,60].includes(saved.frameLimit))state.frameLimit=saved.frameLimit;
    state.skate=saved.skate===true&&!state.bike;
    if(saved.gender==='female')state.gender='female';
    savedVehicles=saved.vehicles;
+   state.partyRecords=restoreRecords(saved.partyRecords);
    state.pos=saved.pos;
    if(roofHeight(saved.roofY))checkpointY=saved.roofY;
    else{
@@ -150,7 +159,7 @@ function save(manual=false){
 window.campusNotice=notify;
 function clock(h){return clockTime(minute(h))}
 const dialogs=[...document.querySelectorAll('dialog'),settings.dialog];
-const paused=()=>dialogs.some(dialog=>dialog.open);
+const paused=()=>!!party?.active||dialogs.some(dialog=>dialog.open);
 const approach=(a,b,t)=>a+clamp(b-a,-t,t);
 const diff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 async function main(){
@@ -429,7 +438,7 @@ async function main(){
    dressing.dialog.addEventListener('close',resetInput);
  }
  const pocket=network?null:handset({state,key,resetInput,save,social,hall,sounds,actor,foot,indoor,places,bus,map,blink,warp,notify,openStudio,
-   go:walkTo,capture,paused,blocked:()=>hall.busy||reel.active,
+   go:walkTo,capture,paused,openParty:()=>party.open(),blocked:()=>hall.busy||reel.active,
    ride(trip){if(bus.riding)ride(true);if(bus.riding)return false;ride(false,trip);return bus.riding}});
  const chat=network?null:conversation(state,notify);
  const online=network?session.roomPlayers({
@@ -441,9 +450,20 @@ async function main(){
  }):null;
  garage=transport({scene,world,shape,ground,clear,overWater,population,actor,peer,state,foot,bus,notify,sounds},savedVehicles);
  roadHud=vehicleHud({garage,$,keys,sounds,toggle:useStreetVehicle});
+ let field=null;
+ const range=network?null:targetPractice({$,state,renderer,camera,sounds,save,resize,redraw:()=>clockwork.redraw()});
+ function showRange(day){
+   const close=!hall.active&&Math.abs(foot.x-rangeOrigin[0])<155&&Math.abs(foot.z-rangeOrigin[1])<155;
+   if(close){
+     field??=rangeSite(scene);
+     field.light(day);
+   }
+   if(field)field.root.visible=close;
+ }
  gum=bubbleGum({scene,world,shape,population,actor,foot,camera,sounds,overWater,garage,ui:gumPanel($,look),
    available:()=>!hall.active&&!hall.busy&&!seat&&!bus.riding&&!state.bike&&!state.skate&&!swim.active&&
-     !garage.driving&&!activities.active&&!arrival.active&&!reel.active&&!paused()});
+     !garage.driving&&!activities.active&&!arrival.active&&!reel.active&&!paused()&&
+     (network||foot.y>3||!inRange(foot.x,foot.z))});
  if(garage.current){
    const v=garage.current;
    if(state.bike)v.lastDry={x:v.x,y:v.y,z:v.z,angle:v.angle};
@@ -504,6 +524,7 @@ async function main(){
    if(garage?.driving||hall.busy||seat||bus.riding||flight.active||swim.active||activities.active||!grounded||reel.active)return '';
    if(pocket.scene.near())return 'classMeeting';
    if(pocket.forum.near())return 'lostBook';
+   if(!hall.active&&foot.y<1.1&&inBooth(foot.x,foot.z))return state.bike||state.skate?'dismount':'range';
    const value=hall.action(foot);
    return value&&(state.bike||state.skate)?'dismount':value;
  }
@@ -512,6 +533,10 @@ async function main(){
    const action=hallAction();
    if(!action)return false;
    if(action==='classMeeting'){pocket.scene.host();speed=footSpeed=0}
+   else if(action==='range'){
+     resetInput();gum.cancel(true);arrival.stop();speed=footSpeed=0;save();
+     showRange(daylight(state.hour));range.open(field);
+   }
    else if(action==='lostBook'){pocket.forum.collect();speed=footSpeed=0}
    else if(action==='dismount'){if(state.bike)toggleBike();else toggleSkate()}
    else if(action==='enter'||action==='exit')crossDoor(action==='enter');
@@ -811,9 +836,10 @@ async function main(){
  }
  $('warp').onclick=()=>{activities.end();if(bus.riding)ride(true);if(!bus.riding)teleport(places[0]);$('panel').close()};
  for(const d of document.querySelectorAll('dialog')){
+   const dismiss=d===$('atlas')?map.close:()=>d.close();
    d.onclose=()=>{resetInput();save()};
-   d.onclick=e=>{if(e.target===d&&e.target.getBoundingClientRect().left>e.clientX)d.close()};
-   d.querySelectorAll('.close').forEach(b=>b.onclick=()=>d.close());
+   d.onclick=e=>{if(e.target===d&&e.target.getBoundingClientRect().left>e.clientX)dismiss()};
+   d.querySelectorAll('.close').forEach(b=>b.onclick=dismiss);
  }
  function capture(onlyPhone=false){
    sounds.shutter();
@@ -830,9 +856,18 @@ async function main(){
    },'image/jpeg',.94);
  }
  $('shoot').onclick=capture;
+ party=partySession({scene,camera,actor,peer,state,network,online,bus,makeActor,resetInput,notify,sounds,save,
+   paused,sky,update,render,daylight,resize,redraw:()=>clockwork.redraw(),
+   blocked:()=>hall.busy||leaving||reel.active,
+   prepare(){gum.cancel(true);arrival.stop();shadow(foot,ground,false,true)}
+ });
  addEventListener('keydown',e=>{
+   if(party.active)return;
    if(study.dialog.open||dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
    if(online?.dialog.open)return;
+   if(e.code==='KeyO'&&!e.repeat&&(!paused()||$('panel').open)){
+     e.preventDefault();party.open();return;
+   }
    if(online&&!paused()&&!reel.active&&e.code==='Enter'){
      e.preventDefault();if(!e.repeat)online.open();return;
    }
@@ -863,7 +898,7 @@ async function main(){
    if(/^Digit[1-8]$/.test(e.code)&&!reel.active&&(!paused()||$('panel').open)&&!$('about').open){
      visit(Number(e.code.slice(-1))-1);return;
    }
-   if(e.code==='KeyM'&&$('atlas').open&&e.target!==$('poiQuery')){$('atlas').close();return}
+   if(e.code==='KeyM'&&$('atlas').open&&e.target!==$('poiQuery')){map.close();return}
    if(paused())return;
    if(e.code==='KeyI'&&!hall.active&&!reel.active){$('nameReel').click();return}
    if(e.code==='KeyV'&&!hall.active){reel.toggle();return}
@@ -1128,12 +1163,25 @@ async function main(){
  }
  let time=0,since=0,frames=0,acc=0,saveAt=0,viewHour=state.hour;
  const clockwork=renderClock(state,dialogs,canvas,()=>
+   party.playing||
    reel.active||hall.busy||bus.riding||activities.active||seat?.activity||seat?.rising||
    guide.auto||gum.active||keys.size||stick.x||stick.y||jump||swim.entering||Math.abs(speed)>.025||flight.landing||
    (flight.active?Math.abs(flight.climb)>.01:!grounded&&!swim.active),frame);
  function frame(now,step,idle,fresh){
    if(phone)phone.monitor(now,idle||fresh||paused(),state,resize);
    if(fresh){since=now;frames=0}
+   if(range?.active){
+     const centre=range.pose(step),day=daylight(state.hour);
+     actor.root.visible=peer.root.visible=false;
+     shadow(foot,ground,false,true);
+     sounds.frame(step,time,0,false,true);
+     sky(camera,centre,state.hour,state.weather,time,state.quality,state.frameLimit,state.season);
+     update(centre,time,state.hour,[180,260,350][state.quality],state.quality);
+     render(scene,camera,state.quality,day,state.weather===2&&state.season!==4);
+     range.foreground(day);
+     return;
+   }
+   if(party.active){party.frame(now,step);return}
    if(arrival.active&&(garage.driving||paused()||reel.active||hall.busy||seat||bus.riding||state.bike||state.skate||swim.active))arrival.stop();
    if(reel.active){
      if(swim.active||swim.strength)swim.clearWaves();
@@ -1245,7 +1293,8 @@ async function main(){
      garage.driving||((state.bike||state.skate)&&Math.abs(speed)>1.1)?{angle:state.angle,speed,car:garage.driving}:null);
    if(!hall.active)garage.frame(foot,1-daylight(state.hour),paused()?0:step);
    const action=hallAction();
-   const prompt=action==='classMeeting'?pocket.scene.label():action==='lostBook'?pocket.forum.near():'';
+   const prompt=action==='range'?'射箭场 · 开始打靶':action==='classMeeting'?pocket.scene.label():action==='lostBook'?pocket.forum.near():'';
+   showRange(daylight(state.hour));
    hall.hint?.(foot,time,prompt?'':action);
    study.frame();
    if(prompt){$('academyLabel').textContent=prompt;$('academyUse').hidden=false}
@@ -1291,6 +1340,8 @@ async function main(){
    if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?.enabled?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
  }
  if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
+ if(window.qa)window.qa.range=range;
+ if(window.qa)window.qa.party=party;
  if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,look,
    setDrag(e){drag=e;lastDrag=performance.now()}});
  if(hd){

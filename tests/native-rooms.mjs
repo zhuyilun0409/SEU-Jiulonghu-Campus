@@ -1,4 +1,5 @@
 // Use the macOS app's built-in private host and join from a real HTML client.
+import './chrome-shutdown.mjs';
 import {spawn} from 'node:child_process';
 import {randomInt} from 'node:crypto';
 import {publicOrigin,validCode,normalizeCode} from '../src/online/protocol.js';
@@ -15,7 +16,7 @@ const child=spawn(resolve(app,'Contents/MacOS/Campus'),['--test-peer',...(live?[
   {stdio:['ignore','pipe','inherit'],env:{...process.env,CAMPUS_TEST_PIN:pin}});
 const exit=once(child,'exit');
 const timeout=ms=>new Promise((_,reject)=>setTimeout(()=>reject(Error('Room timed out')),ms).unref());
-let browser;
+let browser,p;
 try{
  const invite=await Promise.race([once(child.stdout,'data').then(([v])=>v.toString().trim()),exit.then(()=>{throw Error('Room exited')}),timeout(47000)]);
  assert(validCode(normalizeCode(new URL(invite).hash.slice(1))));
@@ -23,7 +24,7 @@ try{
  else assert(/^ws:\/\/127\.0\.0\.1:\d+\/#[A-Z2-9]{5}-[A-Z2-9]{5}$/.test(invite));
  console.log('Mac room ready');
  browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,args:['--enable-gpu','--use-angle=metal']});
- const p=await browser.newPage({viewport:{width:1264,height:792}});
+ p=await browser.newPage({viewport:{width:1264,height:792}});
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  await p.goto(file+'#title-qa');await p.click('#online');await p.click('#joinRoom');
@@ -32,6 +33,14 @@ try{
  await p.click('#roomGo');
  await p.waitForFunction(()=>[...window.qa?.online?.tracks?.values()||[]][0]?.root.visible,null,{timeout:46000});
  assert.equal(await p.evaluate(()=>qa.online.room.locked),locked);
+ if(!live){
+   assert(await p.evaluate(()=>qa.online.room.party));
+   await p.keyboard.press('o');await p.click('[data-mode="cup"]');await p.click('#cupGo');
+   await p.waitForFunction(()=>qa.party.table?.index===0&&qa.party.table.mode==='cup');
+   assert(await p.isDisabled('#cupGo'));
+   await p.click('#cupBack');await p.waitForFunction(()=>!qa.party.table&&!qa.party.active);
+   console.log('PASS macOS local party invitation and cancellation');
+ }
  await p.keyboard.press('Enter');
  await p.fill('#roomInput','北门集合');await p.press('#roomInput','Enter');
  await p.waitForFunction(()=>document.getElementById('roomHistory').textContent.includes('已到北门'));
@@ -46,5 +55,6 @@ try{
  console.log('PASS macOS',live?'public relay':'embedded relay',locked?'password':'open',', HTML guest, both avatars, chat round trip, departure and no saves');
 }finally{
  if(child.exitCode===null)child.kill();
+ await p?.close().catch(()=>{});
  await browser?.close();
 }

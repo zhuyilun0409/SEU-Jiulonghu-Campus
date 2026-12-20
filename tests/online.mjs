@@ -1,4 +1,5 @@
 // Launch two independent local profiles against an isolated loopback relay.
+import './chrome-shutdown.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync} from 'node:fs';
@@ -161,6 +162,11 @@ try{
  }catch{}
  throw e;
 }finally{
- await Promise.allSettled(browsers.map(b=>b.close()));
- await service.close();
+ // Release the temporary port before waiting for either WebGL browser
+ // process to shut down. Close the pages before their browser processes.
+ try{await service.close()}finally{
+   await Promise.allSettled(clients.map(p=>p.close()));
+   await Promise.all(browsers.map(b=>b.close()));
+ }
+ console.log('PASS loopback relay and both test browsers closed');
 }

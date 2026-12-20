@@ -247,5 +247,5 @@ export function automobile(scene){
     reverse.color.setScalar(backing?2.45:.27);bar.visible=brake;
     beam.visible=night>.03;beam.material.opacity=.76*night;
   }
-  return {root,show};
+  return {root,hull,show};
 }

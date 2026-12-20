@@ -1,0 +1,94 @@
+<dialog id="rangeSession" data-view="setup" aria-labelledby="rangeTitle">
+  <section id="rangeSetup" class="rgPane" aria-label="选择打靶项目">
+    <div class="rgOver"><span class="rgEmblem"></span> 桃园射箭场 <span class="rgTag">单机 · 第一人称</span></div>
+    <h2 id="rangeTitle">十发挑战</h2>
+    <div class="rgKit" role="group" aria-label="器材">
+      <button data-tool="bow" aria-pressed="true">
+        <svg viewBox="0 0 80 52"><path d="M12 46Q15 41 14 36C11 19 24 7 43 10Q50 11 56 6M12 46L56 6M15 9l48 36m-2-8 2 8-9 1M23 13l-6-1-7-6 8 1z"/></svg>
+        反曲弓
+      </button>
+      <button data-tool="pistol" aria-pressed="false">
+        <svg viewBox="0 0 80 52"><path d="M7 11H67l4 10-7 4 6 19-14 2-9-20H29v-4H7zM7 18h62M14 12V8h5v4m37 0V8h6v4M34 25v5q1 4 6 4h10m-8-8 2 5M52 13l2 4m4-4 2 4M11 22v5h17"/></svg>
+        运动手枪
+      </button>
+    </div>
+    <div class="rgField">
+      <div class="rgGroup" role="group" aria-label="挑战项目">
+        <button data-mode="fixed" aria-pressed="true">定点靶</button>
+        <button data-mode="track" aria-pressed="false">移动靶</button>
+        <button data-mode="signal" aria-pressed="false">亮靶速射</button>
+      </div>
+      <p id="rangeRule"></p>
+    </div>
+    <div class="rgField">
+      <div class="rgSub">靶距 <span id="rangeBest"></span></div>
+      <div class="rgGroup" role="group" aria-label="靶距">
+        <button data-distance="10" aria-pressed="false">10 m</button>
+        <button data-distance="18" aria-pressed="true">18 m</button>
+        <button data-distance="25" aria-pressed="false">25 m</button>
+      </div>
+    </div>
+    <button class="rgPrimary" id="rangeStart" autofocus>开始挑战 <span aria-hidden="true">→</span></button>
+    <p id="rangeHelp"></p>
+  </section>
+  <button id="rangeLeave" data-leave>返回校园 <span aria-hidden="true">×</span></button>
+  <div id="rangePlay" hidden>
+    <div id="rangeLook" tabindex="-1" aria-label="瞄准区域"></div>
+    <div class="rgHudTop">
+      <div class="rgBoard">
+        <div><span id="rangeMode"></span><i></i><span id="rangeMetres"></span></div>
+        <div id="rangePips"></div>
+      </div>
+      <div class="rgPoints"><span>总环数</span><b id="rangeScore">0</b><small>/ 100</small></div>
+      <button id="rangeStop" title="暂停 · Esc" aria-label="暂停挑战"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+    </div>
+    <div id="rangeTimer" hidden></div>
+    <div id="rangeGuide" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l9 8-9 8"/></svg></div>
+    <div id="rangeCross" aria-hidden="true">
+      <svg viewBox="0 0 80 80">
+        <path class="rgBorder" d="M13 66 Q-9 40 13 14"/>
+        <path id="rangeDraw" d="M13 66 Q-9 40 13 14" pathLength="100" stroke-dasharray="100"/>
+        <path class="rgScale" d="M40 23v8m0 18v8M23 40h8m18 0h8"/>
+        <circle class="rgDot" cx="40" cy="40" r="2.3"/>
+        <path id="rangeConfirm" d="m18 18 10 10m34-10L52 28M18 62l10-10m34 10L52 52"/>
+      </svg>
+      <output id="rangeToast"></output>
+      <span id="rangePower"></span>
+    </div>
+    <div class="rgSpread">
+      <div id="rangeMove" aria-label="拖动走位">
+        <canvas id="rangeCard" width="224" height="224" aria-label="本轮落点"></canvas>
+        <span></span>
+      </div>
+      <div><small id="rangeIndex">第 1 发</small><strong id="rangeLast">待发</strong><small id="rangeCombo"></small></div>
+    </div>
+    <div class="rgGear"><strong id="rangeTool"></strong><span id="rangeFireText"></span></div>
+    <button id="rangeLower" hidden>收弓</button>
+    <div class="rgTouch">
+      <button id="rangeZoom" aria-pressed="false">精瞄</button>
+      <button id="rangeFire">蓄力</button>
+    </div>
+    <div id="rangeHint"></div>
+  </div>
+  <section id="rangePause" class="rgPane" aria-label="暂停" hidden>
+    <div class="rgOver"><span class="rgEmblem"></span> 桃园射箭场</div>
+    <h2>已暂停</h2>
+    <p id="rangePauseHelp"></p>
+    <button id="rangeResume" class="rgPrimary">继续挑战</button>
+    <button id="rangeReset" class="rgSecondary">重新开始</button>
+    <button class="rgSecondary" data-repick>更换项目</button>
+    <button class="rgReturn" data-leave>返回校园</button>
+  </section>
+  <section id="rangeResult" class="rgPane" aria-label="成绩单" hidden>
+    <div class="rgOver"><span class="rgEmblem"></span> 本轮成绩 <span class="rgTag" id="rangeRecord" hidden>新纪录</span></div>
+    <div class="rgResultBody">
+      <div><div class="rgTotal"><b id="rangeTotal"></b><span>/ 100</span></div><p id="rangeSummary"></p></div>
+      <canvas id="rangePlot" width="384" height="384" aria-label="全轮落点分布"></canvas>
+    </div>
+    <div id="rangeSeries"></div>
+    <div id="rangeStats"></div>
+    <button id="rangeReplay" class="rgPrimary">再来一局 <span aria-hidden="true">↻</span></button>
+    <button class="rgSecondary" data-repick>更换器材或项目</button>
+    <button class="rgReturn" data-leave>返回校园</button>
+  </section>
+</dialog>

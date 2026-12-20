@@ -20,7 +20,7 @@ const baseOptions={bundle:true,minify:true,write:false,target:'es2022',format:'i
   logOverride:{'import-is-undefined':'error'}};
 const engine=await build({
  ...baseOptions,entryPoints:['src/game.js'],define:{__LOCAL_MENU__:'false'},
- loader:{'.ttf':'binary','.gz':'binary','.geojson':'json','.css':'text'},
+ loader:{'.ttf':'binary','.gz':'binary','.geojson':'json','.css':'text','.html':'text'},
  plugins:[plugin,{name:'web-profile',setup(b){
     b.onResolve({filter:/^\.\/web-bridge\.js$/},()=>({path:resolve('web/client/profile.mjs')}));
  }}]

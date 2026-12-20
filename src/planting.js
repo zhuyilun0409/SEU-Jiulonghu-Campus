@@ -4,6 +4,8 @@ import {parterre,libraryUplight} from './library-facade.js';
 import {treeWells,oval} from './office-plan.js';
 import {promenadeRows,shoreTrees} from './east-bank.js';
 import {plantCourt} from './library-square.js';
+import {landingV} from './library-plan.js';
+import {trailTreeOffset} from './lake-trails.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {windShader} from './wind.js';
@@ -212,7 +214,13 @@ export function landscape(scene,world,light,planting,random,trees){
     const u=Math.abs(x*cs-z*sn),v=x*sn+z*cs;
     if(u<74&&v>51&&v<134)continue;
     if(openGround(x,z)){tree(discard,new T.Vector3(x,0,z),h,w,false,true);continue}
-    tree(block(Math.floor(x/145)+':'+Math.floor(z/145)),new T.Vector3(x,0,z),h,w);
+    // Move the whole plant, its shade and collision together. The library
+    // ramps continue beyond the plaza mask and join the cross-campus ride.
+    const p=new T.Vector3(x,0,z),offset=trailTreeOffset(x,z);
+    if(u>=74&&u<=85&&Math.abs(v-landingV)<1.35){
+      p.x+=sn*(landingV+2.85-v);p.z+=cs*(landingV+2.85-v);
+    }else if(offset){p.x+=offset.x;p.z+=offset.z}
+    tree(block(Math.floor(p.x/145)+':'+Math.floor(p.z/145)),p,h,w);
   }
   const gate=block('南门');
   for(const side of [-1,1])for(const v of [-18,-2,14]){

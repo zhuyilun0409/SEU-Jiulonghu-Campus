@@ -136,7 +136,7 @@ p{font-size:14px;line-height:1.65;color:var(--muted)}
 .choices [aria-pressed=true],.choices [aria-pressed=true]:hover:not(:disabled){background:var(--teal);color:#fff}
 .options svg{color:var(--gold);width:22px;height:22px}
 .switchList{display:grid;align-content:space-between}
-.switchList button{gap:14px;text-align:left;white-space:normal;padding:18px 0;justify-content:start;line-height:1.6}
+.switchList button{gap:14px;text-align:left;white-space:normal;padding:11px 0;justify-content:start;line-height:1.6}
 .switchList button+button{border-top:1px solid var(--rule)}
 .switchList strong{font-size:16px;display:block}
 .switchList span span,.choiceList p{font-size:13px;color:var(--muted)}
@@ -273,6 +273,7 @@ p{font-size:14px;line-height:1.65;color:var(--muted)}
   #keyboard .key b,#keyboard .key small{font-size:12px}
   .key,.key.wide{gap:6px;padding:0 8px}
 }
+:host([data-still-ui]) dialog[open]{animation:none}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 .choiceList:has([data-help="textures"]){gap:clamp(16px,2.7vh,28px)}
 .choiceList:has([data-help="textures"]) .choices{margin:8px 0 5px}

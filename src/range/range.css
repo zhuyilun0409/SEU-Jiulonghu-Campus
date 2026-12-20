@@ -1,0 +1,192 @@
+/* Keep range controls isolated from the campus HUD and other native dialogs. */
+body:has(#rangeSession[open]) #hud{visibility:hidden}
+#rangeSession{
+ --rg-gold:#ffda82;--rg-cream:#fff8e4;--rg-dark:#0b262a;
+ --rg-left:max(3vw,env(safe-area-inset-left),15px);
+ --rg-right:max(3vw,env(safe-area-inset-right),15px);
+ --rg-top:max(3.5vh,env(safe-area-inset-top),16px);
+ --rg-bottom:max(3.5vh,env(safe-area-inset-bottom),16px);
+ background:transparent;color:var(--rg-cream);margin:0;padding:0;border:0;border-radius:0;inset:0;
+ width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;box-shadow:none;touch-action:none;
+ font:500 15px/1.5 -apple-system,"PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ text-shadow:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+}
+#rangeSession::backdrop{background:linear-gradient(90deg,#07161788,transparent 73%);backdrop-filter:none}
+#rangeSession[data-view=play]::backdrop{background:transparent}
+#rangeSession:is([data-view=pause],[data-view=result])::backdrop{background:#03171585;backdrop-filter:blur(5px)}
+#rangeSession button{min-width:0;padding:0 12px;border:1px solid #cdeae336;background:#d6ede809;color:inherit;
+  height:44px;font:inherit;line-height:1.3;font-weight:550;cursor:pointer;box-shadow:none;white-space:nowrap;
+  border-radius:9px;transition:background .13s,border-color .13s;touch-action:manipulation}
+#rangeSession button:hover{background:#ecfff41f}
+#rangeSession button:focus-visible{outline:2px solid #f9d694;outline-offset:3px}
+#rangeSession button:active{transform:none}
+#rangeSession button[aria-pressed=true]{background:#2a534c;border-color:#e6c576;color:#ffdf92}
+#rangeSession button.rgPrimary{width:100%;height:50px;background:var(--rg-gold);color:#172e2c;border:0;font-size:17px;gap:12px;font-weight:650}
+#rangeSession .rgPrimary span{font-size:24px;font-weight:500}
+#rangeSession .rgPrimary:hover{background:#ffe6aa}
+#rangeSession .rgPane{
+ position:absolute;top:50%;transform:translateY(-50%);left:max(5vw,var(--rg-left));width:min(408px,90vw);
+ padding:26px 28px;max-height:calc(100% - var(--rg-top) - var(--rg-bottom));overflow-y:auto;touch-action:pan-y;
+ background:linear-gradient(138deg,#133b3bf5,#081e23f5);border:1px solid #cef4df38;box-shadow:0 18px 70px #00141550;
+ border-radius:19px;backdrop-filter:blur(19px);overscroll-behavior:contain
+}
+#rangeSession .rgOver,.rgSub,.rgKit,.rgGroup,.rgHudTop,.rgBoard>div,.rgSpread,.rgPoints,.rgTouch,.rgResultBody,#rangeStats,#rangeSeries,.rgTotal{display:flex;align-items:center}
+#rangeSession .rgOver{gap:10px;color:#f1d69b;font-size:15px;letter-spacing:.13em;font-weight:650}
+.rgEmblem{height:22px;width:22px;border:2px solid #f1d69b;border-radius:50%;display:grid;place-items:center}
+.rgEmblem:before{content:"";height:11px;width:11px;border:1.8px solid #f1d69b;border-radius:50%;background:radial-gradient(circle,#f1d69b 1.8px,transparent 2px)}
+.rgTag{margin-left:auto;background:#fede9321;padding:3px 9px;border-radius:5px;font-size:12px;color:#ffda82}
+#rangeSession h2{font:650 35px/1.32 "Songti SC","STSong",serif;letter-spacing:.06em;margin:12px 0 19px;color:var(--rg-cream)}
+#rangeSession p{margin:9px 0 0;line-height:1.65;color:#c0d5ce;font-size:13px}
+#rangeSession .rgKit,#rangeSession .rgGroup{gap:8px}
+#rangeSession .rgKit button,#rangeSession .rgGroup button{flex:1;padding:0 4px}
+#rangeSession .rgKit button{height:96px;display:flex;flex-direction:column;gap:2px}
+#rangeSession .rgKit svg{width:67px;height:47px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rgField{margin:20px 0}
+#rangeSession #rangeRule{min-height:1.65em}
+.rgSub{justify-content:space-between;margin-bottom:9px;font-size:14px}
+#rangeBest{color:#f3d399;font-size:13px}
+#rangeSession #rangeHelp{text-align:center;margin:12px 0 0;font-size:12px}
+#rangeSession #rangeLeave{position:absolute;right:var(--rg-right);top:var(--rg-top);background:#0a2828d9;gap:10px;padding:0 17px;border-radius:26px}
+#rangeLeave span{font:23px/1 system-ui;color:var(--rg-gold)}
+#rangePlay,#rangeLook{position:absolute;inset:0;touch-action:none;outline:none}
+#rangeLook{cursor:none}
+#rangePlay{background:linear-gradient(#0417196b,transparent 18%,transparent 72%,#03161c66);color:#fffaf0}
+#rangePlay>:not(#rangeLook){pointer-events:none}
+.rgHudTop{position:absolute;top:var(--rg-top);left:var(--rg-left);right:var(--rg-right);gap:10px}
+.rgBoard,.rgPoints,.rgSpread,#rangeTimer,#rangeSession #rangeStop{background:linear-gradient(135deg,#0b272be8,#0e2429d6);border:1px solid #ecf3da38;box-shadow:0 4px 12px #0e21271c;backdrop-filter:blur(11px)}
+.rgBoard{padding:12px 16px 14px;min-width:192px;border-radius:12px}
+.rgBoard>div{font-size:15px;gap:10px}
+.rgBoard i{height:11px;width:1px;background:#bde0df61}
+#rangeMetres{color:#f1d59c}
+#rangePips{gap:4px;margin-top:8px}
+#rangePips i{height:5px;border-radius:2px;flex:1;background:#ffffff36}
+#rangePips .rgHit{background:#87dfc2}
+#rangePips .rgTen{background:var(--rg-gold)}
+#rangePips .rgMiss{background:#fa8e7e}
+.rgPoints{margin-left:auto;gap:10px;padding:8px 15px;border-radius:12px}
+.rgPoints b{font:bold 29px/1.2 system-ui;color:var(--rg-gold)}
+.rgPoints span,.rgPoints small{font-size:13px;color:#d5e7df}
+#rangeSession #rangeStop{height:49px;width:49px;pointer-events:auto;border-radius:50%;padding:0}
+#rangeSession #rangeStop:hover{background:#0c3d3a}
+#rangeTimer{position:absolute;top:var(--rg-top);left:50%;transform:translateX(-50%);font-size:22px;font-weight:650;padding:7px 17px;border-radius:12px;letter-spacing:.03em}
+#rangeTimer.rgRush{color:#ffb089}
+#rangePlay #rangeGuide{position:absolute;background:#0a2a2bdd;border:1px solid #ffe8b5c9;border-radius:50%;width:37px;height:37px;transform:translate(-50%,-50%);padding:6px}
+#rangeGuide svg{display:block;stroke:var(--rg-gold);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#rangeCross{position:absolute;top:50%;left:50%;width:0;height:0;text-align:center;filter:drop-shadow(0 1px 2px #00191d6b)}
+#rangeCross svg{position:absolute;top:-40px;left:-40px;width:80px;height:80px;fill:none;stroke:white;stroke-width:2.1px;stroke-linecap:round}
+.rgDot{fill:white;stroke:#153638;stroke-width:1.35px}
+.rgBorder{stroke:#16373299;stroke-width:5}
+#rangeDraw{stroke:#ffde82;stroke-width:3.2}
+#rangeConfirm{stroke-width:3;stroke:#fff5b7}
+#rangeCross:not(.rgDrawing) :is(.rgBorder,#rangeDraw){display:none}
+#rangeCross[data-tool=bow] .rgScale{opacity:.72;transition:opacity .12s}
+#rangeCross[data-tool=bow].rgFull .rgScale{opacity:0}
+#rangeCross.rgFull :is(.rgBorder,#rangeDraw){opacity:.45;transition:opacity .25s}
+#rangeCross output,#rangePower{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap}
+#rangeCross output{bottom:55px;font:bold 19px/1.4 system-ui;color:#ffedac;padding:3px 11px;border-radius:8px;background:#0b242be0}
+#rangePower{left:-67px;top:-11px;background:#122728bd;padding:3px 8px;border-radius:6px;color:#ffdf84;font-size:12px;font-variant-numeric:tabular-nums}
+#rangePower:empty{display:none}
+.rgSpread,.rgGear,.rgTouch{position:absolute;bottom:var(--rg-bottom)}
+.rgSpread{left:var(--rg-left);gap:14px;border-radius:16px;padding:10px 18px 10px 10px}
+#rangeCard{display:block;width:86px;height:86px}
+.rgSpread div:not(#rangeMove){display:grid;min-width:63px}
+#rangeMove{position:relative;touch-action:none}
+#rangeMove.rgMoving{background:#c9ffec26;border-radius:50%;outline:1px solid #d4ffe17d}
+#rangeMove.rgMoving canvas{opacity:.22}
+#rangeMove.rgMoving span{position:absolute;top:50%;left:50%;width:51%;height:51%;border-radius:50%;background:var(--rg-gold);box-shadow:0 1px 8px #0006}
+.rgSpread small{font-size:12px;color:#d2e7df;line-height:1.65}
+.rgSpread strong{font-size:23px;color:var(--rg-gold)}
+.rgGear{right:var(--rg-right);display:grid;text-align:right;text-shadow:0 2px 4px #07171dec;padding-right:14px;border-right:3px solid var(--rg-gold)}
+.rgGear strong{font-size:22px;letter-spacing:.05em}
+.rgGear span{font-size:14px;color:#ffedc4}
+#rangeHint{position:absolute;left:50%;bottom:var(--rg-bottom);transform:translateX(-50%);font-size:13px;color:#fbf7e6;background:#071c20aa;white-space:nowrap;border-radius:8px;padding:7px 15px}
+#rangePlay .rgTouch{display:none;right:var(--rg-right);gap:16px;align-items:flex-end}
+#rangeSession #rangeLower{display:none;position:absolute;left:var(--rg-left);bottom:calc(var(--rg-bottom) + 96px);height:44px;padding:0 15px;border-radius:22px;pointer-events:auto;background:#102c30d9}
+#rangeSession .rgTouch button{height:56px;width:56px;pointer-events:auto;touch-action:none;border-radius:50%;background:#0e3231e0;border-color:#f9e0a8a6;color:#ecf4ec}
+#rangeSession .rgTouch button[aria-pressed=true]{background:#245d54;box-shadow:0 0 0 3px #ffdb78}
+#rangeSession #rangeFire{width:86px;height:86px;background:#ffd47d;color:#133537;font-size:17px;border:4px solid #253535;box-shadow:0 0 0 2px #ffe0a3}
+#rangeSession :is(#rangePause,#rangeResult){left:50%;transform:translate(-50%,-50%);width:min(405px,92vw)}
+#rangeSession #rangePauseHelp{margin-bottom:20px}
+#rangeSession :is(.rgSecondary,.rgReturn){width:100%;margin-top:10px}
+#rangeSession .rgReturn{background:none;color:#c9dad4;border-color:transparent;height:34px}
+.rgResultBody{justify-content:space-between;margin:18px 0}
+.rgTotal{gap:9px;font:600 19px system-ui;color:#b9d3d0}
+.rgTotal b{font:700 57px/1.08 system-ui;color:var(--rg-gold)}
+#rangeSession #rangeSummary{margin:6px 0 0}
+#rangePlot{width:104px;height:104px}
+#rangeSeries{gap:4px}
+#rangeSeries span{font-size:14px;flex:1;text-align:center;line-height:31px;background:#ffffff0f;border-radius:5px;color:#bcebd8}
+#rangeSeries .rgTen{background:#ffdb8a24;color:var(--rg-gold)}
+#rangeSeries .rgMiss{color:#ff9e86}
+#rangeStats{margin:18px 0 23px;justify-content:space-between;font-size:13px;color:#d9e4dc}
+@media(any-pointer:coarse),(max-width:830px){
+ #rangePlay #rangeMove{pointer-events:auto}
+ #rangePlay .rgTouch{display:flex}
+ #rangeSession #rangeLower:not([hidden]){display:block}
+ #rangePlay .rgGear,#rangeHint{display:none}
+ .rgBoard{padding:9px 11px;min-width:125px}
+ .rgBoard>div{font-size:13px;gap:8px}
+ #rangePips{gap:3px;margin-top:5px}
+ .rgPoints{gap:6px;padding:5px 10px}
+ .rgPoints b{font-size:23px}
+ .rgPoints span{display:none}
+ #rangeSession #rangeStop{width:44px;height:44px}
+ #rangeCard{width:68px;height:68px}
+ .rgSpread{padding:7px 12px 7px 7px;gap:9px}
+ .rgSpread strong{font-size:19px}
+}
+@media(max-width:690px) and (orientation:portrait){
+ #rangeSession .rgPane,#rangeSession #rangeSetup{padding:17px 18px;border-radius:16px}
+ #rangeSession #rangeSetup{top:auto;bottom:var(--rg-bottom);transform:translateX(-50%);left:50%;width:min(424px,93vw)}
+ #rangeSession #rangeLeave{height:39px;top:var(--rg-top);font-size:14px}
+ #rangeSession h2{margin:8px 0 12px;font-size:27px}
+ #rangeSession .rgKit button{height:68px;flex-direction:row;gap:6px;font-size:14px}
+ #rangeSession .rgKit svg{width:42px;height:34px}
+ .rgField{margin:12px 0}
+ #rangeSession #rangeHelp,#rangeSession #rangeRule{font-size:12px;margin-top:6px}
+ #rangeSession .rgPrimary{height:47px}
+ #rangeTimer{top:calc(var(--rg-top) + 60px);font-size:18px}
+ #rangePlay .rgTouch{gap:11px}
+ #rangeSession #rangeFire{width:76px;height:76px}
+ #rangeSession #rangeZoom{width:51px;height:51px}
+ #rangeCard{width:57px;height:57px}
+ .rgSpread{padding:6px 9px;gap:7px}
+ .rgSpread div:not(#rangeMove){min-width:53px}
+ .rgSpread strong{font-size:16px}
+}
+@media(max-height:640px){
+ #rangeSession .rgPane{padding:15px 20px}
+ #rangeSession h2{font-size:25px;margin:5px 0 9px}
+ #rangeSession .rgKit button{height:69px}
+ .rgField{margin:13px 0}
+}
+@media(max-height:545px) and (orientation:landscape){
+ #rangeSession{--rg-top:max(9px,env(safe-area-inset-top));--rg-bottom:max(10px,env(safe-area-inset-bottom))}
+ #rangeSession #rangeSetup,#rangeSession #rangePause,#rangeSession #rangeResult{padding:12px 16px;width:min(55vw,366px)}
+ #rangeSession #rangeSetup{left:var(--rg-left)}
+ #rangeSession .rgOver{font-size:13px}
+ #rangeSession #rangeSetup h2,#rangeSession #rangeHelp{display:none}
+ #rangeSession .rgGroup button,#rangeSession .rgKit button{height:39px;font-size:14px}
+ #rangeSession .rgKit{margin-top:8px}
+ #rangeSession .rgKit button{height:44px;flex-direction:row;gap:4px}
+ #rangeSession .rgKit svg{width:44px;height:34px}
+ .rgField{margin:8px 0}
+ .rgSub{margin-bottom:4px;font-size:12px}
+ #rangeSession #rangeRule{font-size:12px;margin-top:5px;min-height:0;line-height:1.35}
+ #rangeSession .rgPrimary{height:42px;font-size:15px}
+ #rangeSession :is(.rgSecondary,.rgReturn){height:36px;margin-top:5px;font-size:14px}
+ #rangeSession #rangePauseHelp{margin-bottom:12px}
+ .rgTotal b{font-size:39px}
+ #rangePlot{width:67px;height:67px}
+ #rangeStats,.rgResultBody{margin:8px 0}
+ #rangeSeries span{line-height:24px;font-size:13px}
+ .rgSpread{padding:5px 9px}
+ #rangeCard{width:51px;height:51px}
+ #rangeSession #rangeFire{width:72px;height:72px}
+}
+@media(max-width:365px){
+ #rangePlay .rgTouch{gap:8px}
+ #rangeSession #rangeFire{width:65px;height:65px}
+ #rangeCard{width:46px;height:46px}
+ #rangeSession .rgGroup button{font-size:14px}
+}
