@@ -52,7 +52,7 @@ import {nightGLSL} from './night.js';
 import {skyGLSL} from './horizon.js';
 import {forecourts} from './forecourt.js';
 import {inscription} from './inscription.js';
-import {buildGates} from './gates.js';
+import {buildGates,onNortheastStreet} from './gates.js';
 import {photoSites} from './photo-sites.js';
 import {spring} from './blossoms.js';
 import {streetscape} from './streetscape.js';
@@ -530,7 +530,7 @@ export async function loadCampus(scene,world,camera,renderer) {
       if(category>=3)mesh.castShadow=d<95;
     }
   }
-  const overWater=desktop?(x,z)=>!desktop.onLanding(x,z)&&water.contains(x,z):water.contains;
+  const overWater=(x,z)=>!onNortheastStreet(x,z)&&!desktop?.onLanding(x,z)&&water.contains(x,z);
   return {update,hd,waterMotion:water.motion,overWater,seats,footpaths:streets.paths};
 }
 
