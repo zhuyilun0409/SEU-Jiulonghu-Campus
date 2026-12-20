@@ -83,6 +83,20 @@
 - **看喷泉**　按数字键 **5** 直达李文正图书馆南广场。也可以打开暂停菜单，选择「夜景巡游」看第一镜。
 - **开第一次班会**　按 **N** 或点手机图标，在「班长事务」里选教室和时段。[校园手机与班长玩法](docs/handset.md)里有完整流程。消息、预约、购物和校园卡都在游戏里模拟。
 
+### 桃园射箭场
+
+**单机试玩，需使用本分支构建。** 从东北门往南走，在排球场北侧找白色遮棚。也可以按 **X** 搜「打靶」直接到达。下车后按 **E**，选择器材和距离，就会切到第一人称。
+
+| 反曲弓 · 18 米定点靶 | 运动手枪 · 夜间亮靶速射 |
+| --- | --- |
+| ![在桃园射箭场拉满弓，对准中央圆靶](docs/range-bow.jpg) | ![夜间靶道，黄色箭头指向下一块亮靶](docs/range-night.jpg) |
+
+- **电脑**　用 **WASD** 在白棚下走位，鼠标瞄准，按住右键放大。反曲弓按住左键，准星显示「满弓」后松开。运动手枪用左键点射。也可以用方向键瞄准、空格发射、Shift 放大。
+- **触屏**　滑动瞄准，拖动左下角的靶纸走位。右下角可以切换精瞄、拉弓或点射。
+- **挑战**　10、18、25 米各有三种项目。定点靶看准度，移动靶按箭抵达时的位置计分。亮靶速射只认带金色标记的靶，从第一发开始计时，限时 30 秒。
+
+每轮最多十发，满分 100 环。成绩单会标出落点，按器材、项目和距离分别保存个人最佳。按 **Esc** 或点右上角暂停键可返回校园。弓和运动手枪仅用于游戏内的单机靶道，回到校园可以继续玩泡泡糖。
+
 ### 泡泡糖连跳
 
 **不按跳跃键，怎么翻过「I ♥ SEU」？** 两颗泡泡糖就够了。
@@ -192,6 +206,7 @@ npm test
 - `npm test` 检查课表、学期、活动、存档数据和设置。先构建桌面版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
 - `npm run test:arrival` 检查北门报到、桃园北食堂朝向和上下楼路线。`npm run test:court` 检查喷泉、广场通行与游泳。`node tests/venues.mjs` 验证九处新场景，在命令末尾加 `--web` 可测试已构建的手机网页。
 - `npm run test:title` 验证桌面版的多档案入口。`npm run test:vehicles` 和 `npm run test:gum` 分别检查路边车辆与泡泡糖。
+- 构建桌面版和手机网页版后，运行 `npm run test:range` 检查射箭场的第一人称视角、18 种计分组合、触控、存档与退出。
 - 构建桌面和手机网页版后，运行 `npm run test:free-study` 验证自由上课的入口、网址和返回游戏的进度。测试在本地拦截跳转，无需登录学校网站。
 
 | 想改的内容 | 从这里读起 |
@@ -204,6 +219,7 @@ npm test
 | 校园手机与学生档案 | [班长玩法](docs/handset.md) · [手机应用](src/handset/) · [存档读写](src/title/storage.js) |
 | 月牙湾与南广场 | [广场布局](src/library-plan.js) · [喷泉](src/fountain.js) · [行政楼](src/administration.js) |
 | 泡泡糖 | [瞄准与弹跳](src/gum.js) · [准星与触控](src/gum-ui.js) · [泡泡与粒子](src/gum-art.js) · [玩法测试](tests/gum.mjs) |
+| 桃园射箭场 | [靶道与遮棚](src/range/site.js) · [第一人称](src/range/session.js) · [计分](src/range/match.js) · [实机测试](tests/range.mjs) |
 | 地图与瞬移 | [src/map.js](src/map.js) · [src/blink.js](src/blink.js) · [落地特效](src/blink-arrival.js) |
 | 桌面材质 | [共享场景](src/world.js) · [材质加载](src/hd-stream.js) · [设置](src/settings/index.js) |
 | 好友房 | [连接与角色](src/online/) · [房间服务](server/room.mjs) · [Mac 建房](tools/LocalRoom.h) |

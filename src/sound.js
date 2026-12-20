@@ -57,6 +57,22 @@ export function campusAudio(state,foot,space){
   });
   return {
     bell,soundToggle,
+    range(event,n){
+      if(!state.sound||!ctx)return;
+      function burst(lo,hi,duration,volume){
+        const a=noise(lo,hi,duration+.015),t=ctx.currentTime;
+        a.setValueAtTime(volume,t);a.exponentialRampToValueAtTime(.0001,t+duration);
+      }
+      if(event==='draw'){burst(800,3900,.32,.065);note(305,.012,.29,0,467)}
+      if(event==='bow'){burst(700,5600,.126,.19);note(410,.13,.155,0,117);note(750,.034,.105,.008,269)}
+      if(event==='pistol'){burst(315,7900,.099,.41);note(213,.26,.093,0,56);note(1660,.032,.062,.067,882)}
+      if(event==='mark'){
+        burst(228,1640,.13,.19);note(113,.16,.105,0,67);
+        if(n>0)note(n===10?1318:660+24*n,.082,.231,.057);
+        if(n===10)note(1975,.063,.29,.137);
+      }
+      if(event==='end')[523,659,784,n>=80?1318:1046].forEach((hz,i)=>note(hz,.096,.38,.098*i));
+    },
     ignition(stop=false){
       resume();note(92,.206,.19,0,38);note(347,.062,.087,.048,110);
       if(!stop)note(287,.037,.41,.16,561);

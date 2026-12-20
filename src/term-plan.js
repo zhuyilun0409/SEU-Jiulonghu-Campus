@@ -1,5 +1,6 @@
 import {underOffice} from './office-plan.js';
 import {teachingName} from './academics.js';
+import {inBooth} from './range/plan.js';
 import {underGallery} from './east-bank.js';
 import {underNorthGate,welcomeStop} from './north-arrival.js';
 import {diningDoor,diningUpper,diningSteps,stairs,diningArcade} from './taobei-plan.js';
@@ -22,7 +23,7 @@ export const hubinDoor=['湖滨餐厅入口',-224.06,-251.42,.063];
 export const storeDoor=['橘园超市入口',-539.37,553.59,.063];
 const underEaves=[diningDoor,theatreDoor,lectureDoor,hubinDoor,storeDoor];
 export const atVenuePorch=(x,z)=>underOffice(x,z)||underGallery(x,z)||underNorthGate(x,z)||
-  diningArcade(x,z)||underEaves.some(([,u,v])=>Math.abs(x-u)<3.6&&Math.abs(z-v)<3.65);
+  inBooth(x,z)||diningArcade(x,z)||underEaves.some(([,u,v])=>Math.abs(x-u)<3.6&&Math.abs(z-v)<3.65);
 export const publicDoors=[{pin:libraryDoor,room:'library',height:6.37,radius:3.05},
   {pin:theatreDoor,room:'theatre',height:.145,radius:3.42},
   {pin:lectureDoor,room:'lecture',height:.095,radius:3.55},
@@ -43,6 +44,7 @@ export const destinations={
   teaching:['教学楼1',345.56,75.95,.0627]
 };
 const aliases={
+  '桃园射箭场':'射击场 练习靶场 单机打靶 弓箭 反曲弓 运动手枪 排球场北侧 亮靶速射 移动靶',
   '焦廷标馆剧场入口':'焦廷标馆大礼堂 焦厅 大剧场 焦廷标馆正门',
   '纪忠楼南门':'纪忠楼正门 纪忠楼阶梯教室 阶梯教室 纪中楼',
   '湖滨餐厅入口':'湖滨食堂 文科楼餐厅 湖滨咖啡 湖滨餐厅正门',

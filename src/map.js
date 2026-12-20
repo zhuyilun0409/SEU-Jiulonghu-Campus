@@ -16,6 +16,7 @@ import {gatePlaces} from './gates.js';
 import {routes} from './routes.js';
 import {courtLocations} from './academics.js';
 import {destinations,termMatch,newDoorPins} from './term-plan.js';
+import {rangePin} from './range/plan.js';
 export const $=s=>document.getElementById(s);
 export const places=[
  ['李文正图书馆',6,119,.059],['至善亭',-18,-278,.07],['纪忠楼',-353,134,0],['九龙湖体育馆',710,192,0],
@@ -31,7 +32,7 @@ export const places=[
  ['桃园1A',765.5,-113,.063],['梅园1A',640,659,.064],['橘园1A',-536.12,731.1,.075],
  ['社科楼湖畔阅读区',-326.5,-269.8,.063],['焦廷标馆剧场',666.9,-32.3,.056],
  ['体育馆南广场',713.35,172,.064],['软件楼',-68.9,492.48,.07],...peachPlaces,destinations.welcome,destinations.dorm,...autumnPlaces,
- ...newDoorPins
+ ...newDoorPins,rangePin
 ];
 export function project([x,y]){return [(x-118.814083615)*94500,(31.88984205-y)*110900]}
 export const roads=geo.features.filter(f=>f.properties.kind==='road').map(f=>f.geometry.coordinates.map(project));

@@ -30,6 +30,10 @@ import {origin} from './academy-kit.js';
 import {collegeAt,nearCollege,insideOldHall,oldHallDoor,academyArrival} from './taoyuan-plan.js';
 import {schoolLife,restoreTerm,installJournal} from './term.js';
 import {freeStudy,studyAreas} from './free-study.js';
+import {rangeOrigin,inRange,inBooth} from './range/plan.js';
+import {rangeSite} from './range/site.js';
+import {restoreBests} from './range/match.js';
+import {installRange,targetPractice} from './range/session.js';
 import {plans,basin,inBasin,tiers,tierHeight,atVenuePorch} from './term-plan.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
@@ -49,6 +53,7 @@ const profile=session?.saved.profile,names=namesFor(profile);
 const settings=session?.settings??phone?.settings??createSettings(key,{quality:phone?0:1});
 if(session)key=session.key;
 installJournal(profile);installBlink();installRide();installHandset();
+if(!network)installRange();
 if(network)session.roomUI();
 $('pause').insertAdjacentHTML('beforebegin','<button id="swapPlayer" aria-keyshortcuts="C"><i data-lucide="venus-and-mars"></i></button>');
 $('panel').querySelector('.top').insertAdjacentHTML('afterend',`<div class="row"><span id="roleName">主角</span><div id="playerChoice" role="group" aria-label="切换主角"><button data-gender="male">男生</button><button data-gender="female">女生</button></div></div>`);
@@ -80,6 +85,7 @@ try{
  if(Array.isArray(saved?.pos)&&saved.pos.length===2&&saved.pos.every(Number.isFinite)){
    Object.assign(names,namesFor(profile,saved.names));
    state.wardrobe=restoreWardrobe(saved.wardrobe);
+   state.rangeBests=restoreBests(saved.rangeBests);
    for(const k of ['yaw','angle','pitch','zoom','hour','weather','season','quality','record'])if(Number.isFinite(saved[k]))state[k]=saved[k];
    for(const k of ['cycle','bike','sound','awakened','idleSaver'])if(typeof saved[k]==='boolean')state[k]=saved[k];
    if([0,30,60].includes(saved.frameLimit))state.frameLimit=saved.frameLimit;
@@ -441,9 +447,20 @@ async function main(){
  }):null;
  garage=transport({scene,world,shape,ground,clear,overWater,population,actor,peer,state,foot,bus,notify,sounds},savedVehicles);
  roadHud=vehicleHud({garage,$,keys,sounds,toggle:useStreetVehicle});
+ let field=null;
+ const range=network?null:targetPractice({$,state,renderer,camera,sounds,save,resize,redraw:()=>clockwork.redraw()});
+ function showRange(day){
+   const close=!hall.active&&Math.abs(foot.x-rangeOrigin[0])<155&&Math.abs(foot.z-rangeOrigin[1])<155;
+   if(close){
+     field??=rangeSite(scene);
+     field.light(day);
+   }
+   if(field)field.root.visible=close;
+ }
  gum=bubbleGum({scene,world,shape,population,actor,foot,camera,sounds,overWater,garage,ui:gumPanel($,look),
    available:()=>!hall.active&&!hall.busy&&!seat&&!bus.riding&&!state.bike&&!state.skate&&!swim.active&&
-     !garage.driving&&!activities.active&&!arrival.active&&!reel.active&&!paused()});
+     !garage.driving&&!activities.active&&!arrival.active&&!reel.active&&!paused()&&
+     (network||foot.y>3||!inRange(foot.x,foot.z))});
  if(garage.current){
    const v=garage.current;
    if(state.bike)v.lastDry={x:v.x,y:v.y,z:v.z,angle:v.angle};
@@ -504,6 +521,7 @@ async function main(){
    if(garage?.driving||hall.busy||seat||bus.riding||flight.active||swim.active||activities.active||!grounded||reel.active)return '';
    if(pocket.scene.near())return 'classMeeting';
    if(pocket.forum.near())return 'lostBook';
+   if(!hall.active&&foot.y<1.1&&inBooth(foot.x,foot.z))return state.bike||state.skate?'dismount':'range';
    const value=hall.action(foot);
    return value&&(state.bike||state.skate)?'dismount':value;
  }
@@ -512,6 +530,10 @@ async function main(){
    const action=hallAction();
    if(!action)return false;
    if(action==='classMeeting'){pocket.scene.host();speed=footSpeed=0}
+   else if(action==='range'){
+     resetInput();gum.cancel(true);arrival.stop();speed=footSpeed=0;save();
+     showRange(daylight(state.hour));range.open(field);
+   }
    else if(action==='lostBook'){pocket.forum.collect();speed=footSpeed=0}
    else if(action==='dismount'){if(state.bike)toggleBike();else toggleSkate()}
    else if(action==='enter'||action==='exit')crossDoor(action==='enter');
@@ -1134,6 +1156,17 @@ async function main(){
  function frame(now,step,idle,fresh){
    if(phone)phone.monitor(now,idle||fresh||paused(),state,resize);
    if(fresh){since=now;frames=0}
+   if(range?.active){
+     const centre=range.pose(step),day=daylight(state.hour);
+     actor.root.visible=peer.root.visible=false;
+     shadow(foot,ground,false,true);
+     sounds.frame(step,time,0,false,true);
+     sky(camera,centre,state.hour,state.weather,time,state.quality,state.frameLimit,state.season);
+     update(centre,time,state.hour,[180,260,350][state.quality],state.quality);
+     render(scene,camera,state.quality,day,state.weather===2&&state.season!==4);
+     range.foreground(day);
+     return;
+   }
    if(arrival.active&&(garage.driving||paused()||reel.active||hall.busy||seat||bus.riding||state.bike||state.skate||swim.active))arrival.stop();
    if(reel.active){
      if(swim.active||swim.strength)swim.clearWaves();
@@ -1245,7 +1278,8 @@ async function main(){
      garage.driving||((state.bike||state.skate)&&Math.abs(speed)>1.1)?{angle:state.angle,speed,car:garage.driving}:null);
    if(!hall.active)garage.frame(foot,1-daylight(state.hour),paused()?0:step);
    const action=hallAction();
-   const prompt=action==='classMeeting'?pocket.scene.label():action==='lostBook'?pocket.forum.near():'';
+   const prompt=action==='range'?'射箭场 · 开始打靶':action==='classMeeting'?pocket.scene.label():action==='lostBook'?pocket.forum.near():'';
+   showRange(daylight(state.hour));
    hall.hint?.(foot,time,prompt?'':action);
    study.frame();
    if(prompt){$('academyLabel').textContent=prompt;$('academyUse').hidden=false}
@@ -1291,6 +1325,7 @@ async function main(){
    if(now-since>900){$('fps').textContent=Math.round(frames*1000/(now-since))+' FPS'+($('fps').hidden||!hd?.enabled?'':'  ·  '+canvas.width+'×'+canvas.height+'  ·  贴图 '+hd.stats().mb+' MiB');since=now;frames=0}
  }
  if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater};
+ if(window.qa)window.qa.range=range;
  if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,look,
    setDrag(e){drag=e;lastDrag=performance.now()}});
  if(hd){
