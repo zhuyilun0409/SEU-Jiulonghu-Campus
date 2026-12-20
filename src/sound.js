@@ -64,7 +64,13 @@ export function campusAudio(state,foot,space){
         a.setValueAtTime(volume,t);a.exponentialRampToValueAtTime(.0001,t+duration);
       }
       if(event==='draw'){burst(800,3900,.32,.065);note(305,.012,.29,0,467)}
-      if(event==='bow'){burst(700,5600,.126,.19);note(410,.13,.155,0,117);note(750,.034,.105,.008,269)}
+      if(event==='anchor'){burst(960,3860,.069,.06);note(883,.036,.081,0,737)}
+      if(event==='nock'){burst(1280,6800,.082,.095);note(660,.044,.048,0,309)}
+      if(event==='bow'){
+        const pull=.48+.52*(n??1);
+        burst(700,5600,.126,.19*pull);note(410*pull,.13*pull,.155,0,117);
+        note(750*pull,.034*pull,.105,.008,269);
+      }
       if(event==='pistol'){burst(315,7900,.099,.41);note(213,.26,.093,0,56);note(1660,.032,.062,.067,882)}
       if(event==='mark'){
         burst(228,1640,.13,.19);note(113,.16,.105,0,67);

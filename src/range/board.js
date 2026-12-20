@@ -65,7 +65,7 @@ export function rangeBoard($,dialog){
     fill('rangeMode',events[g.mode].name);
     fill('rangeMetres',g.distance+' m');
     fill('rangeTool',equipment[g.tool]);
-    fill('rangeFireText',bow?'按住左键蓄力 · 松开发射':'左键点射');
+    fill('rangeFireText',bow?'按住左键拉弓 · 松开发射 · R 收弓':'左键点射');
     fill('rangeFire',bow?'蓄力':'射击');
     fill('rangeHint','WASD 走位　·　鼠标瞄准　·　右键精瞄　·　Esc 暂停');
     fill('rangePauseHelp',help(g)+(touch()?'。点「精瞄」可以放大。':'。WASD 走位，鼠标或方向键瞄准。也可以用空格发射，按住 Shift 精瞄。'));
@@ -77,11 +77,14 @@ export function rangeBoard($,dialog){
       fill('rangeTimer',g.left.toFixed(1)+' s');$('rangeTimer').classList.toggle('rgRush',g.left<=5);
     }
     $('rangeDraw').style.strokeDashoffset=100-100*g.draw;
+    $('rangeCross').classList.toggle('rgDrawing',g.held);
+    $('rangeCross').classList.toggle('rgFull',g.draw===1);
+    $('rangeLower').hidden=!(g.held||g.queued);
     $('rangeConfirm').style.opacity=g.last?.points?Math.min(1,g.flash*11):0;
     $('rangeCross').firstElementChild.style.transform=g.kick?'scale('+(1+g.kick*.31)+')':'';
     $('rangeToast').style.opacity=Math.min(1,g.feedback*4);
     fill('rangePower',g.held?g.draw>=1?'满弓':Math.floor(g.draw*100)+'%':'');
-    if(g.tool==='bow')fill('rangeFire',g.held?(g.draw===1?'松手':'拉弓'):'蓄力');
+    if(g.tool==='bow')fill('rangeFire',g.held?(g.draw===1?'松手':'拉弓'):g.ready?'搭箭':g.lowering?'收弓':'蓄力');
   }
   function result(g,record){
     show('result');

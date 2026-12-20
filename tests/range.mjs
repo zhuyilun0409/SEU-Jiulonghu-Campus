@@ -144,13 +144,31 @@ try{
   await checkScreen();await tap('#rangeResume');await view('play');
   if(!mobile)await p.mouse.move(660,436);
   await aim(-.012,.017);await onAxis();
-  if(mobile)await touch('touchStart',fire);else await p.mouse.down();
+  const holdBow=()=>mobile?touch('touchStart',fire):p.mouse.down();
+  const letGo=()=>mobile?touch('touchEnd'):p.mouse.up();
+  async function lower(){
+    if(mobile){
+      const b={...await centre('#rangeLower'),id:3};
+      await touch('touchStart',fire,b);
+    }else await press('r');
+    await letGo();
+    await p.waitForFunction(()=>{const g=qa.range.snapshot();return !g.held&&!g.lowering});
+  }
+  await holdBow();
+  await p.waitForFunction(()=>qa.range.snapshot().draw>.35);
+  await lower();
+  assert.equal((await state()).shots.length,0);
+  assert(!await p.evaluate(()=>qa.gum.active||qa.gum.aiming));
+  await holdBow();
   await p.waitForFunction(()=>qa.range.snapshot().draw===1);
-  await shot('bow');
-  if(mobile)await touch('touchEnd');else await p.mouse.up();
+  await checkScreen();await shot('bow');
+  await letGo();await holdBow();
   await p.waitForFunction(()=>qa.range.snapshot().shots.length===1);
   assert.equal((await state()).score,10);
   await shot('hit');await onAxis();
+  await p.waitForFunction(()=>qa.range.snapshot().draw===1);
+  await lower();assert.equal((await state()).shots.length,1);
+  console.log('PASS',mode,'let-down, no lost draw during nocking, no stray arrow');
   if(mobile)await tap('#rangeStop');else await press('p');
   await view('pause');await tap('#rangePause [data-repick]');
   console.log('PASS',mode,'local movement, no leaked input, lost focus cancels draw, bullseye');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {aim,advance,begin,cancel,distances,equipment,events,faceAt,markKey,release,
-  restoreBests,rings,roundSize,trajectory,trial,walk} from '../src/range/match.js';
+  restoreBests,rings,roundSize,trajectory,trial,walk,stringTime} from '../src/range/match.js';
 import {inRange,inBooth,rangePin,rangeOrigin} from '../src/range/plan.js';
 
 const close=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' ~ '+b);
@@ -25,12 +25,12 @@ for(const tool in equipment)for(const mode in events)for(const distance of dista
     assert(release(g));assert(!release(g));assert(!begin(g));
     const f=g.flight;
     if(travel){
-      advance(g,travel/2);assert.equal(g.shots.length,i);
+      advance(g,(travel+stringTime)/2);assert.equal(g.shots.length,i);
       const mid=trajectory(f);close(mid.t,.5);assert(mid.y>0);
       // Following another target while an arrow is airborne cannot steer it.
       aim(g,-6.1,-1.2);
     }
-    advance(g,i%2?.4:.8);
+    advance(g,i%2?.7:.8);
     assert.equal(g.score,(i+1)*10,markKey(g));assert.equal(g.shots.length,i+1);
     assert.equal(g.done,i===roundSize-1);
   }
@@ -73,7 +73,7 @@ const replay=dt=>{
   const g=trial({mode:'track',distance:10});
   walk(g,.4,-1.2);begin(g);advance(g,.9);aim(g,3.42,.1);
   release(g);const f=g.flight;
-  close(trajectory(f).x,g.side-.084);
+  close(trajectory(f).z,g.back-1.33);
   walk(g,-1.3,.23);while(!g.shots.length)advance(g,dt);
   return g.last;
 };

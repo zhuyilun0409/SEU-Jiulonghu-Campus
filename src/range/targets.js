@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {batch,paint,group,mesh,pi} from './geometry.js';
-import {faceAt,trajectory,radius,roundSize} from './match.js';
+import {faceAt,trajectory,radius,roundSize,stringTime,arrowLength} from './match.js';
 import {eye} from './plan.js';
 
 // One coloured annulus for each pair of rings. The review card and the
@@ -39,11 +39,12 @@ function standMesh(root){
 }
 function shaft(stem){
   const b=batch();
-  b.rod(0x222d34,[0,0,0],[0,0,1.03],.012,.013,7);
-  b.rod(0xffd369,[0,0,.77],[0,0,1.028],.017);
+  b.rod(0x17232b,[0,0,0],[0,0,arrowLength],.004,.0044,8);
+  b.rod(0xe4a442,[0,0,.13],[0,0,.16],.00455);
+  b.rod(0x2baa9d,[0,0,.795],[0,0,arrowLength],.005);
   for(let i=0;i<3;i++){
     const a=i*pi*2/3;
-    b.box(i===0?0xfaf3d4:0xff6d37,.026*Math.sin(a),.026*Math.cos(a),.912,.012,.057,.147,.004,[.18,0,-a]);
+    b.box(i===0?0xfaf3d4:0xe77732,.008*Math.sin(a),.008*Math.cos(a),.75,.002,.012,.073,0,[.14,0,-a]);
   }
   b.finish(stem);
 }
@@ -70,6 +71,7 @@ export function makeTargets(root){
   const pulse=mesh(root,new T.RingGeometry(.79,1,40),new T.MeshBasicMaterial({transparent:true,depthWrite:false}));
   const marks=Array.from({length:roundSize},(_,i)=>{
     const arrow=dart.clone(),dot=hole.clone();root.add(arrow,dot);
+    arrow.scale.set(2.5,2.5,1);
     arrow.rotation.set(-.121-.012*(i%4),-.18+i*.037,0);
     return {arrow,dot};
   });
@@ -92,12 +94,13 @@ export function makeTargets(root){
     }
     sliding.visible=game?.mode==='track'&&!preview;sliding.position.z=-d;
     const f=game?.flight;
-    dart.visible=!!f&&f.duration>0;
+    dart.visible=!!f&&f.age>=stringTime;
     if(dart.visible){
-      const {x,y,t}=trajectory(f);
-      const span=d+f.back;
-      dart.position.set(x,eye+y,f.back-t*span);
-      dart.rotation.set(Math.atan((f.y+4*f.arc*(1-2*t))/span),-Math.atan((f.x-f.side)/span),0);
+      const {x,y,z,pitch,yaw}=trajectory(f);
+      dart.position.set(x,eye+y,z);
+      dart.rotation.set(pitch,yaw,0,'YXZ');
+      const weight=1+1.5*T.MathUtils.smoothstep(f.back-z,1.5,9);
+      dart.scale.set(weight,weight,1);
       dart.visible=eye+y>.03;
     }
     pulse.visible=!!game?.last?.points&&game.flash>0;

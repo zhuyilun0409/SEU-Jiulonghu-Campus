@@ -18,14 +18,19 @@ export function targetPractice({$,state,renderer,camera,sounds,save,resize,redra
   const live=()=>dialog.open&&dialog.dataset.view==='play';
   function fire(){
     if(!release(g))return;
-    sounds.range(g.tool);
+    sounds.range(g.tool,g.releaseDraw);
     // A pistol scores at the displayed frame, without waiting on the next
     // slow render. An arrow stays in local flight until its impact.
     simulate(0);
   }
   function simulate(step){
-    const prior=g.shots.length;
+    const prior=g.shots.length,draw=g.draw,ready=g.ready,queued=g.queued;
     advance(g,step);
+    if(g.tool==='bow'&&!g.done){
+      if(ready>0&&!g.ready)sounds.range('nock');
+      if(queued&&g.held)sounds.range('draw');
+      if(draw<1&&g.draw===1)sounds.range('anchor');
+    }
     if(g.shots.length!==prior){
       board.progress(g);sounds.range('mark',g.last.points);
     }
@@ -45,10 +50,10 @@ export function targetPractice({$,state,renderer,camera,sounds,save,resize,redra
       if(travel>.001)bob=Math.min(1,bob+travel*6);
     },
     draw(){
-      if(!begin(g))return false;
-      if(g.tool==='pistol')fire();else sounds.range('draw');
+      if(!begin(g,true))return false;
+      if(g.tool==='pistol')fire();else if(g.held)sounds.range('draw');
       return true;
-    },loose:fire,cancel:()=>cancel(g)
+    },loose:fire,cancel:gently=>cancel(g,gently)
   });
   function setup(){
     board.show('setup');controls.reset();g=trial(g);zoom=0;delay=0;

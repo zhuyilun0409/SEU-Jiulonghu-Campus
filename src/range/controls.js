@@ -31,6 +31,10 @@ export function rangeControls({$,dialog,live,move,stride,draw,loose,cancel,pause
   function fire(id){
     if(active===null&&live()&&draw())active=id;
   }
+  function lower(){
+    if(active!==null&&live()){active=null;cancel(true)}
+  }
+  $('rangeLower').onpointerdown=e=>{e.preventDefault();lower()};
   function reset(){
     active=null;right=magnify=false;touches.clear();held.clear();prev=null;cancel();clearPad();
     zoom.setAttribute('aria-pressed','false');
@@ -106,6 +110,7 @@ export function rangeControls({$,dialog,live,move,stride,draw,loose,cancel,pause
     e.preventDefault();
     if(e.repeat)return;
     if(e.code==='KeyP'){pause();return}
+    if(e.code==='KeyR'){lower();return}
     if(e.code==='Space')fire('key');
     const v=keys[e.code];
     if(v)move(v[0]*2,v[1]*2);
