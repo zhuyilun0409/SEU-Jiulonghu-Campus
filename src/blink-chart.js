@@ -1,4 +1,5 @@
 import {mapFont} from './settings/map-font.js';
+import {clearPulse,pulse} from './interface-motion.js';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const TAU=2*Math.PI;
 // The same offline survey canvas drives both maps. Points are always
@@ -6,6 +7,7 @@ const TAU=2*Math.PI;
 export function blinkChart(canvas,sheet,read,choose){
   const c=canvas.getContext('2d'),pointers=new Map();
   let x=140,z=90,scale=1,w=1,h=1,res=1,zoom=1,start,gesture,frame;
+  let highlight=false;
   const project=(u,v)=>[(u-x)*scale+w/2,(v-z)*scale+h/2];
   const world=([u,v])=>[x+(u-w/2)/scale,z+(v-h/2)/scale];
   const local=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
@@ -64,9 +66,11 @@ export function blinkChart(canvas,sheet,read,choose){
       if(group==='全部'&&zoom<1.72&&p.group!=='地标'&&p.group!=='校门'&&!['健雄书院','教学楼1','桃八C宿舍楼'].includes(p.label))continue;
       label(p.label,u,v,colors[p.group]||'#153d36');
     }
+    let target=[px,py];
     if(anchors){
       const [a,b]=anchors;
       let [u,v]=landing&&Number.isFinite(landing.x)?project(landing.x,landing.z):anchors;
+      target=[u,v];
       if(Math.hypot(u-a,v-b)>2){
         dot(a,b,4.7,'#884b3c','#fff');
         c.setLineDash([4,3]);c.strokeStyle='#8c5033';c.lineWidth=1.7;
@@ -94,9 +98,13 @@ export function blinkChart(canvas,sheet,read,choose){
     c.textAlign='left';c.font='600 11px system-ui';c.fillText(step+' m',a+l+7,y-1);
     c.fillText('N',16,17);c.beginPath();c.moveTo(20,25);c.lineTo(25,39);c.lineTo(20,36);c.lineTo(15,39);c.fill();
     canvas.dataset.scale=String(scale);canvas.dataset.center=x+','+z;
+    if(highlight){
+      highlight=false;
+      pulse(canvas,canvas.getBoundingClientRect(),...target,true);
+    }
   }
   function request(){if(!frame)frame=requestAnimationFrame(paint)}
-  function focus(u,v){x=u;z=v;request()}
+  function focus(u,v){x=u;z=v;clearPulse(canvas);request()}
   function reset(){zoom=1;focus(140,90)}
   function magnify(k,where=[w/2,h/2]){
     const [u,v]=world(where),old=zoom;zoom=clamp(zoom*k,1,12);
@@ -135,6 +143,9 @@ export function blinkChart(canvas,sheet,read,choose){
     if(start&&!start.moved&&pointers.size===1)choose(...world(local(e)));
     canvas.onpointercancel(e);
   };
-  new ResizeObserver(request).observe(canvas);
-  return {request,reset,reveal,adjust:factor=>magnify(factor),here(u,v){zoom=3;focus(u,v)}};
+  new ResizeObserver(()=>{
+    if(canvas.clientWidth!==w||canvas.clientHeight!==h)clearPulse(canvas);
+    request();
+  }).observe(canvas);
+  return {request,reset,reveal,highlight(){highlight=true;request()},adjust:factor=>magnify(factor),here(u,v){zoom=3;focus(u,v)}};
 }

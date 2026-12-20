@@ -836,9 +836,10 @@ async function main(){
  }
  $('warp').onclick=()=>{activities.end();if(bus.riding)ride(true);if(!bus.riding)teleport(places[0]);$('panel').close()};
  for(const d of document.querySelectorAll('dialog')){
+   const dismiss=d===$('atlas')?map.close:()=>d.close();
    d.onclose=()=>{resetInput();save()};
-   d.onclick=e=>{if(e.target===d&&e.target.getBoundingClientRect().left>e.clientX)d.close()};
-   d.querySelectorAll('.close').forEach(b=>b.onclick=()=>d.close());
+   d.onclick=e=>{if(e.target===d&&e.target.getBoundingClientRect().left>e.clientX)dismiss()};
+   d.querySelectorAll('.close').forEach(b=>b.onclick=dismiss);
  }
  function capture(onlyPhone=false){
    sounds.shutter();
@@ -897,7 +898,7 @@ async function main(){
    if(/^Digit[1-8]$/.test(e.code)&&!reel.active&&(!paused()||$('panel').open)&&!$('about').open){
      visit(Number(e.code.slice(-1))-1);return;
    }
-   if(e.code==='KeyM'&&$('atlas').open&&e.target!==$('poiQuery')){$('atlas').close();return}
+   if(e.code==='KeyM'&&$('atlas').open&&e.target!==$('poiQuery')){map.close();return}
    if(paused())return;
    if(e.code==='KeyI'&&!hall.active&&!reel.active){$('nameReel').click();return}
    if(e.code==='KeyV'&&!hall.active){reel.toggle();return}

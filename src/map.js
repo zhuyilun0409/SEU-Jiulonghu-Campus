@@ -2,6 +2,7 @@ import {office,officeEntry,officeFootprints,drawOffice} from './office-plan.js';
 import {galleryFootprint,drawPond,pondMap} from './east-bank.js';
 import {courtPin,courtDistrict,signV} from './library-plan.js';
 import {mapFont} from './settings/map-font.js';
+import {atlasMotion,paperRect,clearPulse,pulse,selectTab} from './interface-motion.js';
 import {compact} from './web-bridge.js';
 import {diningArea,diningPlaza,diningArcade} from './taobei-plan.js';
 import {rideSheet} from './ride-ui.js';
@@ -109,6 +110,7 @@ function paint(){
 export function setupMap(state,teleport,notify,bus,takeTrip,social){
  const map=paint(),cycling=rideSheet(map,draw,notify);
  const mini=$('mini').getContext('2d'),big=$('large').getContext('2d');
+ const atlas=$('atlas'),paper=atlasMotion(atlas,big.canvas);
  let tab='landmarks',line=1,from=0,to=1,visible=[],hits=[];
  const distance=(x,z)=>Math.hypot(x-state.pos[0],z-state.pos[1]);
  const isGate=name=>name.endsWith('门');
@@ -166,8 +168,9 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
  $('startStop').onchange=e=>{from=Number(e.target.value);if(to===from)to=(from+1)%routes[line].stops.length;draw()};
  $('takeLine').onclick=()=>{if(takeTrip({line,from,to}))$('atlas').close()};
  function mode(id){
+   clearPulse(big.canvas);
    tab=id;
-   for(const key of ['landmarks','gateTab','transit','cycleTab'])$(key).setAttribute('aria-pressed',key===tab);
+   selectTab(atlas.querySelector('.map-tabs'),$(tab));
    $('trip').hidden=tab!=='transit';$('discover').hidden=tab==='transit'||tab==='cycleTab';$('cycleTrip').hidden=tab!=='cycleTab';
    $('poiQuery').value='';$('places').scrollTop=0;
    if(tab==='transit')timetable();
@@ -227,15 +230,20 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
      el.classList.toggle('visited',state.album.includes(el.textContent));
    }
  }
- function choose(pin){state.pin=pin;draw()}
+ function choose(pin){
+   paper.finish();state.pin=pin;draw();
+   if(!pin){clearPulse(big.canvas);return}
+   const r=paperRect(big.canvas);
+   pulse(big.canvas,r,(X+pin[1])*r.scale,(Y+pin[2])*r.scale);
+ }
  for(const place of places){
    const b=document.createElement('button');b.textContent=place[0];b.onclick=()=>choose(place);$('places').append(b);
  }
  const fellow=document.createElement('button');fellow.id='partnerPlace';
  if(social){fellow.onclick=()=>choose(social.marker());$('places').append(fellow)}
  $('large').onclick=e=>{
-   const r=e.target.getBoundingClientRect(),scale=Math.min(r.width/2160,r.height/1740);
-   const x=(e.clientX-r.left-r.width/2)/scale+1080,y=(e.clientY-r.top-r.height/2)/scale+870;
+   const r=paperRect(e.target);
+   const x=(e.clientX-r.left)/r.scale,y=(e.clientY-r.top)/r.scale;
    if(x<0||y<0||x>2160||y>1740)return;
    if(tab==='cycleTab'){cycling.pick(x,y);return}
    const hit=hits.find(h=>Math.abs(h.tx-x)<h.half&&Math.abs(h.y-y)<27)||
@@ -251,12 +259,12 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
    if(teleport(pin)){choose(null);$('atlas').close();notify(pin[0])}
    else $('selection').textContent='此处无法落脚';
  };
- const open=()=>{mode('landmarks');$('atlas').showModal()};
- $('radar').onclick=open;
+ const open=(tab='landmarks')=>{mode(tab);atlas.showModal();paper.open()};
+ $('radar').onclick=()=>open();
  $('mapOpen').onclick=()=>{$('panel').close();open()};
  return {
    draw,bindRide:cycling.bind,sheet:map,onCampus,match:(name,q)=>termMatch(name,q)||peachMatch(name,q),
-   open,update(height=0){
+   open,close:paper.close,update(height=0){
      const [x,z]=state.pos;
      mini.fillStyle='#ced6bf';mini.fillRect(0,0,360,360);
      const dpi=map.width/2160;

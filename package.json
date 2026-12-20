@@ -29,6 +29,7 @@
     "build:mac": "node tools/mac.mjs",
     "test": "node tests/shore-data.mjs && node tests/reflection-window.mjs && node tests/year-data.mjs && node tests/handset.mjs && node tests/student-files.mjs && node tests/settings-data.mjs && node tests/range-data.mjs && node tests/range-bow.mjs && node tests/party-data.mjs",
     "test:settings": "node tests/keys.mjs && node tests/interface-type.mjs",
+    "test:motion": "node tests/interface-motion.mjs && node tests/interface-motion.mjs --mobile",
     "test:title": "node tests/title.mjs",
     "test:vehicles": "node tests/vehicles.mjs",
     "test:gum": "node tests/gum.mjs",

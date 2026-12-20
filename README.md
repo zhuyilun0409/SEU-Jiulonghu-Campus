@@ -178,6 +178,8 @@
 
 「界面字体」默认使用霞鹜文楷，可随时切换到圆体、宋体或原版。字体仅影响操作界面、地图文字和对话，不改变校园题字。画质、帧率和音效也可在进入校园前调整。修改过的选项在本机共用，未更改的选项仍会读取原档案里的偏好。
 
+按 **M** 或点小地图，校园地图会像纸质折页一样展开。展开途中就能选点，再按 **M** 或 **Esc** 即可收起。按 **X** 查看瞬移落点，按 **J** 翻阅校园日志。想直接显示这些界面，可以在「设置 → 画面与声音」关闭「界面动效」。游戏也会遵循系统的「减少动态效果」偏好。
+
 | 按键 | 动作 | 按键 | 动作 |
 | --- | --- | --- | --- |
 | WASD / Shift | 移动 / 加速 | 鼠标拖动 / 滚轮 | 转动视角 / 调整距离 |
@@ -219,6 +221,7 @@ npm test
 - `npm run build:rooms` 输出 `output/联机服务/room.cjs`，可单独运行在安装了 Node.js 的服务器上。`npm run room` 在本机启动回环测试服务。详见[联机说明](docs/v1.3.md)。
 - macOS 14 及以上，安装 Xcode 命令行工具和包含许可证的独立 Node.js 后，运行 `npm run build:mac` 生成应用。应用使用本地临时签名，内置建房组件。玩家无需单独安装 Node.js。运行 `npm run build:trial` 可生成手机扫码试玩工具。
 - `npm run test:settings` 在已构建的桌面版中检查键位、暂停状态、字体渲染、存档隔离和场景切换。界面字库已随项目提供，只有增补字形时才需要运行 `tools/subset-ui-fonts.py`，上游字体见 [NOTICE.md](NOTICE.md)。
+- 构建桌面版和网页版后运行 `npm run test:motion`，检查地图折页、触屏选点、转屏、连续收放、日志切页和动效偏好。
 - `npm run test:quality` 复测高清、兼容贴图、缺包回退和存档隔离。`npm run test:rooms` 在本机检查房间服务和双客户端。`npm run test:peer` 在 Mac 上验证应用建房和 HTML 加入。
 - `npm test` 检查课表、学期、活动、存档数据和设置。先构建桌面版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
 - `npm run test:arrival` 检查北门报到、桃园北食堂朝向和上下楼路线。`npm run test:court` 检查喷泉、广场通行与游泳。`node tests/venues.mjs` 验证九处新场景，在命令末尾加 `--web` 可测试已构建的手机网页。
