@@ -1,5 +1,6 @@
 // Two real browser processes, a temporary loopback relay and clean profiles.
 // Exercise an entire cup, including the blind window and shared finish order.
+import './chrome-shutdown.mjs';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';

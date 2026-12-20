@@ -1,4 +1,5 @@
 // Launch two independent local profiles against an isolated loopback relay.
+import './chrome-shutdown.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync} from 'node:fs';

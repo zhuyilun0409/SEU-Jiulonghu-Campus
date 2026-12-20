@@ -1,4 +1,5 @@
 // Use the macOS app's built-in private host and join from a real HTML client.
+import './chrome-shutdown.mjs';
 import {spawn} from 'node:child_process';
 import {randomInt} from 'node:crypto';
 import {publicOrigin,validCode,normalizeCode} from '../src/online/protocol.js';

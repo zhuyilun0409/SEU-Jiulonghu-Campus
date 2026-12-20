@@ -1,5 +1,6 @@
 // Use the shipped clients and normal input paths. No game saves or public
 // rooms are used. Only the test browser can see the projection diagnostics.
+import './chrome-shutdown.mjs';
 import {chromium} from 'playwright-core';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
