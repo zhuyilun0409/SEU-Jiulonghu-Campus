@@ -314,7 +314,9 @@ function style([name,r,g,b]){
 
 export async function loadCampus(scene,world,camera,renderer) {
   const unzip=source=>new Response(new Blob([source]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([phone?phone.terrain(packed,data.groups):unzip(packed),unzip(visibility),unzip(lawns),lightMode?null:unzip(survey),loadSurfaces()]);
+  // The hosted desktop shares the phone mesh and decodes it before importing the engine.
+  const terrain=packed instanceof ArrayBuffer?packed:phone?phone.terrain(packed,data.groups):unzip(packed);
+  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([terrain,unzip(visibility),unzip(lawns),lightMode?null:unzip(survey),loadSurfaces()]);
   Object.assign(light,maps);
   if(skyBytes.byteLength!==data.groups.reduce((n,g)=>n+g[2],0))throw Error('请重新烘焙校园光照');
   if(phone)await phone.stage('铺开校园地图',.828);

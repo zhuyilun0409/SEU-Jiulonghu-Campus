@@ -97,3 +97,4 @@ write('sw.js',worker.replace('__CACHE__',()=>JSON.stringify({cacheName,buildId,a
 rmSync(dest,{recursive:true,force:true});
 renameSync(stage,dest);
 console.log(dest,buildId,'HTML',Buffer.byteLength(html),'game',total,'bytes');
+export {dest,files,icon,wordmark,plugin};

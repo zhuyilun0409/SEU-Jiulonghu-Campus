@@ -11,6 +11,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "build:web": "node web/build.mjs",
+    "build:site": "node web/site.mjs",
+    "test:site": "node tests/site.mjs",
     "build:trial": "node tools/local-trial.mjs",
     "test:shore": "node tests/shore-data.mjs && node tests/reflection-window.mjs && node tests/shore-crossings.mjs && node tests/stone-court.mjs",
     "bench:shore": "node tests/shore-motion.mjs",
@@ -23,6 +25,7 @@
     "test:peer": "node tests/native-rooms.mjs",
     "test:quality": "node tests/quality.mjs",
     "test:rooms": "node tests/rooms.mjs && node tests/online.mjs",
+    "test:room-access": "node tests/room-password.mjs && node tests/room-access-ui.mjs",
     "build:mac": "node tools/mac.mjs",
     "test": "node tests/shore-data.mjs && node tests/reflection-window.mjs && node tests/year-data.mjs && node tests/handset.mjs && node tests/student-files.mjs && node tests/settings-data.mjs",
     "test:settings": "node tests/keys.mjs && node tests/interface-type.mjs",
@@ -37,7 +40,7 @@
     "test:mobile": "node tests/term.mjs --mobile --direct",
     "test:wardrobe": "node tests/wardrobe-data.mjs && node tests/wardrobe.mjs",
     "test:pixels": "node tests/blink-pixels.mjs",
-    "check:pr": "npm test && node tests/wardrobe-data.mjs && node tests/rooms.mjs && npm run build"
+    "check:pr": "npm test && node tests/wardrobe-data.mjs && node tests/rooms.mjs && node tests/room-password.mjs && npm run build"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.0",

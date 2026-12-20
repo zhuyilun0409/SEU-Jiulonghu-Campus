@@ -43,7 +43,7 @@ async function begin(p,name,invite){
  if(invite){
    await p.click('#joinRoom');await p.click('[data-outfit=club]');await p.click('[data-look="female"]');
    await p.fill('#invitation',invite);
- }else await p.fill('#roomAddress',server);
+ }else{await p.click('#customRelay');await p.fill('#roomAddress',server)}
  await snap(p,invite?'join':'host');
  await p.click('#roomGo');
  await p.waitForFunction(()=>!!window.qa||document.querySelector('#boot')?.innerText.includes('失败')||
