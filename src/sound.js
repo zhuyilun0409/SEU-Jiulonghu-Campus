@@ -97,6 +97,18 @@ export function campusAudio(state,foot,space){
     horn(){
       resume();note(375,.135,.62);note(462,.089,.57,.008);
     },
+    locate(pan){
+      resume();
+      if(!ctx||!state.sound||!ctx.createStereoPanner){note(784,.098,.4);return}
+      const side=ctx.createStereoPanner(),gain=ctx.createGain(),osc=ctx.createOscillator(),t=ctx.currentTime;
+      side.pan.value=clamp(pan,-1,1);
+      osc.frequency.setValueAtTime(661,t);osc.frequency.setValueAtTime(992,t+.155);
+      for(const off of [0,.155]){
+        gain.gain.setValueAtTime(.001,t+off);gain.gain.linearRampToValueAtTime(.19,t+off+.012);
+        gain.gain.exponentialRampToValueAtTime(.001,t+off+.151);
+      }
+      osc.connect(gain).connect(side).connect(master);osc.start(t);osc.stop(t+.32);
+    },
     get ambience(){return landscape?.stats},
     // Offline playback test tap. Only the game's own master bus is included.
     capture(){

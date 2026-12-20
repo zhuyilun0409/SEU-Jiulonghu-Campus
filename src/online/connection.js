@@ -10,6 +10,7 @@ const unavailable='连接失败，请确认房间服务已启动、地址正确�
 export function connectRoom({url,code,name,outfit='campus',invite=url,secret='',embedded=false,password='',subprotocol},signal){
   return new Promise((resolve,reject)=>{
     const players=new Map(),history=[];
+    let party=false,table=null,listener=null;
     const locked=!!password;
     let self='',slot=0,room='',live=null,closed=false,failure='',reason='',socket,challenged=false,answered=false;
     const event=packet=>{
@@ -23,7 +24,10 @@ export function connectRoom({url,code,name,outfit='campus',invite=url,secret='',
       if(socket?.readyState<2)socket.close();
       if(embedded)window.webkit?.messageHandlers?.roomHost?.postMessage('stop').catch(()=>{});
       if(!self)reject(Object.assign(Error(failure||unavailable),{reason}));
-      else event({t:'disconnect',text:failure||'与房间的连接已断开'});
+      else{
+        listener?.({op:'disconnect'});
+        event({t:'disconnect',text:failure||'与房间的连接已断开'});
+      }
     }
     function cancel(){failure='已取消连接';stop()}
     const timer=setTimeout(()=>{failure='等待房间超时，请检查地址和网络。';stop()},18000);
@@ -54,12 +58,19 @@ export function connectRoom({url,code,name,outfit='campus',invite=url,secret='',
         for(const x of m.others)if(x.id!==m.id)players.set(x.id,peer(x));
         self=m.id;slot=m.slot;room=m.code;clearTimeout(timer);
         signal?.removeEventListener('abort',cancel);
-        resolve({self,slot,code:room,name,players,embedded,locked,url,invite:invite+'#'+pretty(room),send,
+        party=m.party===1;
+        resolve({self,slot,code:room,name,players,embedded,locked,url,invite:invite+'#'+pretty(room),send,party,
+          listenParty(fn){listener=fn;if(table)fn(table)},
           get connected(){return !closed},
           listen(fn){live=fn;history.splice(0).forEach(fn)},
           close(){live=null;stop()}
         });
         return;
+      }
+      if(m.t==='party'&&party){
+        if(m.op==='room')table=m;
+        if(m.op==='closed')table=null;
+        listener?.(m);return;
       }
       if(m.t==='hint'){
         if(m.reason==='slow')event({t:'hint',text:reasons.slow});
@@ -78,7 +89,7 @@ export function connectRoom({url,code,name,outfit='campus',invite=url,secret='',
     }
     try{socket=subprotocol?new WebSocket(url,subprotocol):new WebSocket(url)}catch{stop();return}
     socket.onopen=()=>{
-      send({t:'join',v:protocol,name,outfit,code,locked,...(secret?{secret}:{})});
+      send({t:'join',v:protocol,name,outfit,code,locked,party:1,...(secret?{secret}:{})});
       secret='';
     };
     socket.onmessage=e=>{

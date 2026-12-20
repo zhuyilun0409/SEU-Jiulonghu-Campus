@@ -1,0 +1,86 @@
+import {createMatch,modes,stepMatch,setInput,tick,snapshot,withdraw,freshInput} from '../src/party/match.js';
+import {flags} from '../src/online/protocol.js';
+
+// Optional room extension. Old clients receive no extra packets. The relay
+// accepts only controls, never positions, scores, catches or finish times.
+export function partyTable(room,send){
+  let table=null,timer=null,serial=0,last=0,acc=0,packetAt=0;
+  const emit=(p,op,data={})=>send(p.ws,{t:'party',op,id:table?.id??0,...data});
+  const fault=(p,why)=>emit(p,'error',{why});
+  function lobby(p){
+    if(!p.party||!table)return;
+    const {id,mode,laps,host,team,game,seeker}=table;
+    emit(p,'room',{id,mode,laps,host:host.id,names:team.map(m=>m.name),index:team.indexOf(p),
+      underway:!!game,seeker});
+  }
+  function announce(){
+    for(const p of room.members)lobby(p);
+  }
+  function clear(why){
+    if(!table)return;
+    for(const p of room.members)if(p.party)emit(p,'closed',{why});
+    clearInterval(timer);timer=null;table=null;
+  }
+  function publish(){
+    const {game,team}=table;
+    for(let i=0;i<team.length;i++)if(!game.players[i].out)emit(team[i],'round',{index:i,state:snapshot(game,i)});
+    if(game.phase==='end')clear(game.cancelled?'short':'done');
+  }
+  function advance(){
+    const now=performance.now();
+    if(!table.game){
+      if(now-table.since>=120000)clear('timeout');
+      return;
+    }
+    const {game}=table;
+    for(const p of game.players)if(!p.out&&now-table.at[p.index]>460)game.inputs[p.index]=freshInput();
+    acc+=Math.min(.25,(now-last)*.001);last=now;
+    while(acc>=tick&&game.phase!=='end'){stepMatch(game);acc-=tick}
+    if(now-packetAt>=56||game.phase==='end'){packetAt=now;publish()}
+  }
+  function leave(p,disconnected=false){
+    const i=table?.team.indexOf(p)??-1;
+    if(i<0)return;
+    if(!disconnected)emit(p,'left');
+    if(table.game){
+      if(table.game.players[i].out)return;
+      withdraw(table.game,i);publish();return;
+    }
+    table.team.splice(i,1);
+    if(!table.team.length){clear('cancel');return}
+    table.host=table.team[0];table.seeker=0;announce();
+  }
+  function receive(p,m,now){
+    if(m.op==='input'){
+      if(!table?.game||table.id!==m.id)return;
+      const i=table.team.indexOf(p);
+      if(i>=0&&setInput(table.game,i,m.input))table.at[i]=now;
+      return;
+    }
+    if(m.op==='create'){
+      if(table){lobby(p);return}
+      if(!modes.includes(m.mode)||![1,2].includes(m.laps)||![0,1].includes(m.seeker))return fault(p,'invalid');
+      table={id:++serial,host:p,mode:m.mode,laps:m.mode==='race'?m.laps:1,seeker:m.seeker,team:[p],since:now};
+      timer=setInterval(advance,1000);timer.unref();
+      announce();return;
+    }
+    if(!table||m.id!==table.id){fault(p,'expired');if(table)lobby(p);return}
+    if(m.op==='leave'){leave(p);return}
+    if(table.game)return fault(p,'running');
+    if(m.op==='join'){
+      if(!table.team.includes(p))table.team.push(p);
+      announce();return;
+    }
+    if(m.op!=='start'||p!==table.host)return fault(p,'host');
+    const {team,mode,laps,seeker}=table;
+    if(team.length<2)return fault(p,'few');
+    table.game=createMatch({mode,laps,seeker,players:team.map(m=>({
+      id:m.id,name:m.name,outfit:m.outfit,female:!!(m.p?.[5]&flags.female)
+    }))});
+    table.at=team.map(()=>now);
+    clearInterval(timer);last=packetAt=now;acc=0;
+    timer=setInterval(advance,1000/30);timer.unref();
+    announce();publish();
+  }
+  return {join:lobby,receive,leave,dispose(){clearInterval(timer);table=null}};
+}

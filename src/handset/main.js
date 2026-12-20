@@ -33,7 +33,8 @@ const apps=[
   ['rooms','教室查借','DoorOpen',0,'空教室 教室借用 教一 学习 自习 讨论 班会'],
   ['calendar','东大校历','CalendarCheck2',3,'学校日历 放假 学期 寒假 暑假 学年'],
   ['sports','运动场馆','Trophy',2,'游泳 体育馆 球场'],
-  ['forum','虎踞龙蟠','MessageSquareText',1,'BBS 论坛 寻物 失物招领 发帖']
+  ['forum','虎踞龙蟠','MessageSquareText',1,'BBS 论坛 寻物 失物招领 发帖'],
+  ['party','九龙湖大乱斗','Gamepad2',0,'躲猫猫 赛车 双项连赛 游乐场 游戏']
 ];
 const heading=Object.fromEntries([...tabs,...apps].map(([id,label])=>[id,label]));
 Object.assign(heading,{home:'数智东南',search:'搜索应用',lesson:'课程详情',events:'健雄书院',event:'活动详情',bulletin:'校园通知',
@@ -206,6 +207,7 @@ export function handset(ctx){
       case 'back':back();return;
       case 'dismiss':leave();return;
       case 'studio':leave(ctx.openStudio);return;
+      case 'party':leave(ctx.openParty);return;
       case 'quiet':p.quiet=!p.quiet;save();refresh();return;
       case 'theme':p.dark=['auto','light','dark'][+v];save();refresh();return;
       case 'star':p.stars=[...favorites().slice(1),id.slice(5)];save();refresh();toast('已加入常用应用');return;

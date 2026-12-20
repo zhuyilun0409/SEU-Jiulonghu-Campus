@@ -1,5 +1,5 @@
 import {
-  createElement,Trophy,Smartphone,X,Search,ChevronRight,ChevronLeft,Sun,
+  createElement,Gamepad2,Trophy,Smartphone,X,Search,ChevronRight,ChevronLeft,Sun,
   Moon,CloudRain,CloudFog,Snowflake,LayoutGrid,UserRound,UsersRound,MessageCircle,
   MessagesSquare,Newspaper,BookOpen,CalendarDays,CalendarRange,GraduationCap,Map as MapIcon,BusFront,
   Landmark,LibraryBig,Clock3,SquarePen,Check,Send,MapPin,MapPinned,
@@ -10,7 +10,7 @@ import {
   CheckCircle2,Footprints,PenLine,BookHeart,MicVocal,MonitorPlay,ShoppingBag
 } from 'lucide';
 const icons={
-  Trophy,Smartphone,X,Search,ChevronRight,ChevronLeft,Sun,Moon,
+  Gamepad2,Trophy,Smartphone,X,Search,ChevronRight,ChevronLeft,Sun,Moon,
   CloudRain,CloudFog,Snowflake,LayoutGrid,UserRound,UsersRound,MessageCircle,MessagesSquare,
   Newspaper,BookOpen,CalendarDays,CalendarRange,GraduationCap,Map:MapIcon,BusFront,Landmark,
   LibraryBig,Clock3,SquarePen,Check,Send,MapPin,MapPinned,ArrowUpRight,
