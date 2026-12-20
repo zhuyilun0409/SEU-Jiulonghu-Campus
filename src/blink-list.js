@@ -1,6 +1,7 @@
 import {academyArrival,bingwenArrival} from './taoyuan-plan.js';
 import {destinations,libraryDoor,poolDoor,diningDoor,diningUpper,gymDoor,theatreDoor,lectureDoor,hubinDoor,storeDoor} from './term-plan.js';
 import {spaces} from './year-activities.js';
+import {teachingName} from './academics.js';
 
 import {stonePin} from './stone-court-plan.js';
 import {pondPin} from './east-bank.js';
@@ -50,6 +51,9 @@ export const courtStops=[
 export function catalogue(places){
   const outside=pin=>({key:'out-'+pin[0],label:pin[0],pin,group:category(pin[0])});
   const main=places.map(outside);
+  for(const spot of main){
+    if(teachingName(spot.label))spot.info='到达后可点「自由上课」';
+  }
   const lawn=main.find(s=>s.label==='中央大草坪');
   const office=main.find(s=>s.label==='行政办公楼');
   if(office){office.words='行政楼 办公楼 柱廊 天井 椭圆广场';office.info='椭圆广场 · 面向蓝顶柱廊'}
@@ -78,6 +82,6 @@ export function matchSpot(item,value,match){
   const q=value.trim().toUpperCase().replace(/[\s·-]/g,'');
   const normal=s=>s.toUpperCase().replace(/[\s·-]/g,'');
   const numbered=/^教学楼([1-8])$/.exec(item.label);
-  const aliases=numbered?'教'+('〇一二三四五六七八'[numbered[1]])+' 教'+numbered[1]+' J'+numbered[1]:'';
+  const aliases=numbered?teachingName(item.label)+' 教'+numbered[1]+' J'+numbered[1]:'';
   return !q||normal([item.label,item.words||'',aliases,item.group].join(' ')).includes(q)||match?.(item.pin[0],value);
 }

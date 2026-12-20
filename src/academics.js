@@ -9,6 +9,14 @@ const halls=[
 ];
 export const courtLocations=[['樱庭连桥',...at(344.7,53.55),angle-Math.PI/2],
   ...halls.filter(([n])=>n!==8).map(([n,u,v])=>['教学楼'+n,...at(u+4.7,v+11.6),angle+.32])];
+// A map stop is on the path, several metres in front of the covered entrance.
+// J8 also has a second approach from its north-side map stop.
+export const teachingPorches=halls.map(([n,u,v])=>['教学楼'+n,...at(u,v+3.9)]);
+export function teachingName(name){
+  if(name==='纪忠楼南门')return '纪忠楼';
+  const n=/^教学楼([1-8])$/.exec(name)?.[1];
+  return n?'教'+'〇一二三四五六七八'[n]:'';
+}
 const iron=0x324348,cream=0xeae5d6,brass=0xc59d61,wood=0x916145;
 const deck=4.10;
 
