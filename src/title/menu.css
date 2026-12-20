@@ -280,3 +280,16 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
  .roomChoice button{font-size:13px;padding-inline:6px;gap:4px}
  .roomChoice>span{font-size:13px;letter-spacing:0}
 }
+#titleWide{
+  position:absolute;top:max(18px,3.7vh,env(safe-area-inset-top));right:max(22px,3.4vw,env(safe-area-inset-right));
+  padding:0 18px;height:42px;gap:8px;border:1px solid #fff9db82;border-radius:24px;
+  color:#fffaec;background:#113e45da;box-shadow:0 4px 20px #06272821;
+  font-size:15px;font-weight:550;letter-spacing:.07em
+}
+#titleWide:hover{background:#124c50}
+#titleWide svg{width:19px;height:19px;color:#ffdb98}
+#titleHome[hidden]+#titleWide{display:none}
+@media(max-width:700px),(max-height:500px){
+  #titleWide{width:38px;height:38px;justify-content:center;padding:0;top:max(10px,env(safe-area-inset-top));right:max(13px,env(safe-area-inset-right))}
+  #titleWide span{display:none}
+}

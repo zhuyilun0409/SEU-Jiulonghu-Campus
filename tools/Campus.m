@@ -21,6 +21,7 @@
 @property BOOL peerTest;
 @property BOOL publicPeer;
 @property BOOL sentInvite;
+@property BOOL resizingFullScreen;
 @end
 
 @implementation Campus
@@ -59,6 +60,20 @@
 
 - (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)message
                  replyHandler:(void (^)(id, NSString *))reply {
+    if ([message.name isEqual:@"campusWindow"]) {
+        NSURL *source=message.frameInfo.request.URL;
+        if (!message.frameInfo.isMainFrame || !source.isFileURL || ![source.path isEqual:self.game.path]) {
+            reply(nil,@"无效窗口请求");return;
+        }
+        if ([message.body isEqual:@"state"]) {
+            reply(@((self.window.styleMask & NSWindowStyleMaskFullScreen)!=0),nil);return;
+        }
+        if (![message.body isEqual:@"toggle"] || self.testing) {
+            reply(nil,@"当前窗口不支持全屏");return;
+        }
+        if (!self.resizingFullScreen) [self.window toggleFullScreen:nil];
+        reply(@YES,nil);return;
+    }
     if ([message.name isEqual:@"courseSite"]) {
         // The school sign-in stays in the system browser. The page cannot
         // provide an arbitrary URL or send credentials through this bridge.
@@ -211,6 +226,7 @@
     [cfg.userContentController addScriptMessageHandler:self name:@"campus"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"studentFiles"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"courseSite"];
+    [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"campusWindow"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"hdMaterial"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"roomHost"];
     NSString *setup=[NSString stringWithFormat:@"window.roomTest=%@;window.materialPack=%@;window.smokeTest=%@;window.addEventListener('error',e=>window.bootError=e.message);window.addEventListener('unhandledrejection',e=>window.bootError=String(e.reason));",self.roomTest?@"true":@"false",installed?@"true":@"false",self.testing?@"true":@"false"];
@@ -249,6 +265,7 @@
         [self.window orderFrontRegardless];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (self.benchmarking?200:90)*NSEC_PER_SEC),dispatch_get_main_queue(),^{ NSLog(@"Timeout loading game"); exit(3); });
     } else {
+        self.window.collectionBehavior=NSWindowCollectionBehaviorFullScreenPrimary;
         [self.window makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
     }
@@ -301,6 +318,21 @@
         [self probeGame];
     }];
 }
+
+// Keep the game controls in sync even when the transition came from
+// the green traffic light, the Window menu or a system shortcut.
+- (void)syncFullScreen {
+    self.resizingFullScreen=NO;
+    BOOL full=(self.window.styleMask & NSWindowStyleMaskFullScreen)!=0;
+    NSString *script=[NSString stringWithFormat:@"window.dispatchEvent(new CustomEvent('campus-fullscreen',{detail:%@}))",full?@"true":@"false"];
+    [self.view evaluateJavaScript:script completionHandler:nil];
+}
+- (void)windowWillEnterFullScreen:(NSNotification *)note { self.resizingFullScreen=YES; }
+- (void)windowWillExitFullScreen:(NSNotification *)note { self.resizingFullScreen=YES; }
+- (void)windowDidEnterFullScreen:(NSNotification *)note { [self syncFullScreen]; }
+- (void)windowDidExitFullScreen:(NSNotification *)note { [self syncFullScreen]; }
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)window { [self syncFullScreen]; }
+- (void)windowDidFailToExitFullScreen:(NSWindow *)window { [self syncFullScreen]; }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app {return YES;}
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)app {

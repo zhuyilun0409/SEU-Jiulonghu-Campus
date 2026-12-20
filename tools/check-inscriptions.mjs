@@ -5,6 +5,9 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {strict as assert} from 'node:assert';
+import {jizhongGlyphs} from '../src/jizhong-trace.js';
+assert.equal(createHash('sha256').update(JSON.stringify(jizhongGlyphs)).digest('hex'),
+  '481155c5777cd1c6d8c31e25880f7d7024a8e698a8ceb0f772cb7da36ff65a35','纪忠楼题字变动，请复核横匾和山墙竖题');
 const sheet=JSON.parse(readFileSync(new URL('../assets/inscriptions.json',import.meta.url)));
 for(const [id,name,signature] of [
   ['seu','東南大學','0facd0910e2f8dec964f32b6'],

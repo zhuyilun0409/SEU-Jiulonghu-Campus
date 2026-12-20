@@ -1,4 +1,5 @@
 import {phone} from './web-bridge.js';
+import {jizhongPlaque} from './jizhong-trace.js';
 import {ink,markRatio} from './calligraphy.js';
 // Retained for the game's own UI. The campus signs use sourced marks or print.
 import brushBytes from '../assets/campus-brush.ttf';
@@ -142,8 +143,11 @@ export function plaque(g,name,sub,color,ratio){
     const tracking=Math.min(16,Math.max(2,(w-58-face*name.length)/(name.length-1)));
     const gap=(w-face*name.length-tracking*(name.length-1))/2;
     if(gap>79)for(const x of [gap*.55,w-gap*.55])fan(g,x,60,24,'#d1ac69');
-    g.fillStyle='#201508';title(g,name,w/2+1,51,w-45,face,tracking);
-    g.fillStyle='#fff5d7';title(g,name,w/2,49,w-45,face,tracking);
+    if(name==='纪忠楼')jizhongPlaque(g,w);
+    else{
+      g.fillStyle='#201508';title(g,name,w/2+1,51,w-45,face,tracking);
+      g.fillStyle='#fff5d7';title(g,name,w/2,49,w-45,face,tracking);
+    }
     g.fillStyle='#ffe3ae';title(g,line,w/2,101,w-58,19,2.29,sans,600);
   }
   g.restore();
