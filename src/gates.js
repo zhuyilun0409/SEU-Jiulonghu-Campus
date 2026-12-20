@@ -5,12 +5,23 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {title,fan,roman} from './lettering.js';
 
 // North is the arrival gate. The other three viewpoints face out from campus.
+const northeast=['东北门',1008,-691,-.68,'NORTHEAST GATE',18];
 export const entrances=[
   ['东门',1019.4,66.9,-1.513,'EAST GATE',22],
   ['西门',-690,174.7,1.513,'WEST GATE',23],
   northGate,
-  ['东北门',1008,-691,-.68,'NORTHEAST GATE',18]
+  northeast
 ];
+// The diagonal edge of the original lake mesh extends under the approach.
+// Only the new paved surfaces mask water, including on the light web build.
+const approachWidth=12.8,streetWidth=115;
+const [,gateX,gateZ,gateYaw]=northeast,c=Math.cos(gateYaw),s=Math.sin(gateYaw);
+export function onNortheastStreet(x,z){
+  const dx=x-gateX,dz=z-gateZ;
+  if(Math.abs(dx)>68||Math.abs(dz)>68)return false;
+  const v=dx*s+dz*c,u=Math.abs(dx*c-dz*s);
+  return v>=-31.5&&v<=-6.5&&u<=(v<=-14?streetWidth:approachWidth)/2;
+}
 export const gatePlaces=entrances.map(([label,x,z,yaw,,dist])=>label===northGate[0]?northEntry:[label,x+dist*Math.sin(yaw),z+dist*Math.cos(yaw),yaw]);
 
 export function inApproach(x,z,margin=0){
@@ -47,7 +58,7 @@ function gateSign(name,english){
 }
 
 export function buildGates(scene,world){
-  const up=new T.Vector3(0,1,0),stone=0xc5c2b7,steel=0x334344,base=0x696f71,brass=0xb88e51;
+  const tiltAxis=new T.Vector3(1,0,0),stone=0xc5c2b7,steel=0x334344,base=0x696f71,brass=0xb88e51;
   const masonry=new T.MeshStandardMaterial({vertexColors:true,roughness:.75});
   const lit=new T.MeshBasicMaterial({color:0xffe6ab});
   for(const [label,x,z,yaw,english] of entrances){
@@ -55,33 +66,51 @@ export function buildGates(scene,world){
     const root=new T.Group();root.name='校门 · '+label;
     root.position.set(x,.196,z);root.rotation.y=yaw;scene.add(root);
     const batch=[],lights=[];
-    function solidBox(u,y,v,w,h,d){
+    function solidBox(u,y,v,w,h,d,tilt=0){
       const p=new T.Vector3(u,y,v).applyQuaternion(root.quaternion).add(root.position);
-      world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(p.x,p.y,p.z).setRotation(root.quaternion));
+      const q=tilt?root.quaternion.clone().multiply(new T.Quaternion().setFromAxisAngle(tiltAxis,tilt)):root.quaternion;
+      world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(p.x,p.y,p.z).setRotation(q));
     }
-    function box(color,u,y,v,w,h,d,solid=false){
-      const shape=new T.BoxGeometry(w,h,d).translate(u,y,v);
+    function box(color,u,y,v,w,h,d,solid=false,tilt=0){
+      const shape=new T.BoxGeometry(w,h,d);
+      if(tilt)shape.rotateX(tilt);
+      shape.translate(u,y,v);
       if(color===null)lights.push(shape);
       else{
         const tint=new T.Color(color),colors=new Float32Array(shape.attributes.position.count*3);
         for(let j=0;j<colors.length;j+=3)tint.toArray(colors,j);
         shape.setAttribute('color',new T.BufferAttribute(colors,3));batch.push(shape);
       }
-      if(solid)solidBox(u,y,v,w,h,d);
+      // A small overlap at both ends avoids a ray-sized gap between
+      // adjacent rotated colliders at kilometre-scale world coordinates.
+      if(solid)solidBox(u,y,v,w,h,d+(tilt ? .08 : 0),tilt);
     }
     const span=west?7.45:foot?4.9:north?9.25:10.55;
     const high=west?9.4:foot?4.94:north?7.6:6.86;
     const depth=foot?2.6:3.6;
     // Each landing is inset from the edge of the playable terrain.
-    box(0xa29f98,0,-.16,foot?7:1,span*2+3,.32,foot?27:11,true);
-    for(let i=-Math.floor(span);i<=span;i++)box(0x7f817f,i,.001,foot?7:1,.014,.003,foot?27:11);
+    const middle=foot?8.5:1,length=foot?30:11;
+    box(0xa29f98,0,-.16,middle,span*2+3,.32,length,true);
+    for(let i=-Math.floor(span);i<=span;i++)box(0x7f817f,i,.001,middle,.014,.003,length);
     // Outside the navigable campus only a short strip of street is modelled.
     box(0x6c8049,0,-.53,-27,122,.34,41);
-    box(0x555963,0,-.35,-21,115,.14,14);
-    box(0xb0aca0,0,-.33,-30,114,.2,3);
-    box(0x696a68,0,-.26,-8,foot?8:15,.15,13);
-    for(let j=-6;j<=6;j++)box(0xe8e0d1,j*8,-.273,-21,3.7,.014,.17);
-    for(let j=-4;j<=4;j++)box(0xe8e0d1,.88*j,-.272,-18,.46,.016,5.4);
+    if(foot){
+      // Run a single shallow ramp from the gate apron to the road. Tilt
+      // both the visible slab and its support around their top midpoint.
+      const rise=.12,run=7.5,tilt=-Math.atan2(rise,run);
+      box(0x99978f,0,-rise/2-.1*Math.cos(tilt),-10.25-.1*Math.sin(tilt),
+        approachWidth,.2,Math.hypot(run,rise),true,tilt);
+      box(0x555963,0,-rise-.1,-21.25,streetWidth,.2,14.5,true);
+      box(0xb0aca0,0,-rise-.07,-30,streetWidth,.2,3.04,true);
+      for(let j=-6;j<=6;j++)if(j)box(0xe8e0d1,j*8,-rise+.003,-21.25,3.7,.006,.17);
+      for(let j=-4;j<=4;j++)box(0xe8e0d1,.88*j,-rise+.003,-21.25,.46,.006,13.5);
+    }else{
+      box(0x555963,0,-.35,-21,115,.14,14);
+      box(0xb0aca0,0,-.33,-30,114,.2,3);
+      box(0x696a68,0,-.26,-8,15,.15,13);
+      for(let j=-6;j<=6;j++)box(0xe8e0d1,j*8,-.273,-21,3.7,.014,.17);
+      for(let j=-4;j<=4;j++)box(0xe8e0d1,.88*j,-.272,-18,.46,.016,5.4);
+    }
     if(north){
       // The source terrain ends diagonally just behind the student's feet.
       // Carry the two sidewalks through to the crossing rather than leaving

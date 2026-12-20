@@ -34,7 +34,7 @@ header{inset:var(--pad) var(--pad) auto}
 #boot{display:grid;place-items:center;background:#103530;color:#f8efda;font-size:23px;font-weight:600}
 #fps{font:13px monospace;left:var(--pad);top:94px;text-shadow:0 1px 4px #000;background:#182826ad;padding:3px 6px}
 dialog{background:#102925f5;color:white;width:min(390px,94vw);border:1px solid #ffffff38;border-radius:8px;padding:24px;max-height:94dvh;overscroll-behavior:contain;touch-action:pan-y}
-dialog::backdrop{background:#0b181a59;backdrop-filter:blur(6px)}
+dialog::backdrop,.atlasVeil{background:#0b181a59;backdrop-filter:blur(6px)}
 dialog h2{margin:2px 0;font-size:23px}
 dialog small{color:#aed6cb}
 .top{margin-bottom:18px}
@@ -170,7 +170,35 @@ body:not(.jx-inside) #academyLeave,.jx-inside :is(#skate,#flight,#bike,.reels,#t
 #reel strong{display:block;color:#fff9ed;font:400 clamp(27px,3.2vw,44px)/1.12 var(--brush);letter-spacing:.055em;margin-top:8px;width:fit-content}
 #reel strong:before{display:none}
 #shotTime{background:var(--brass);height:2px}
-#panel,#atlas,#chat,#academyArt{border:1px solid #d4c39359;background:linear-gradient(145deg,#173b3bf7,#0d2426fa 72%);box-shadow:0 12px 56px #031a2187}
+#panel,#atlas,#chat,#academyArt,.atlasMount{border:1px solid #d4c39359;background:linear-gradient(145deg,#173b3bf7,#0d2426fa 72%);box-shadow:0 12px 56px #031a2187}
+#atlas[data-unfolding]{background:none;box-shadow:none;border-color:transparent}
+#atlas[data-unfolding] #large{opacity:0}
+.atlasVeil{position:fixed;inset:0;z-index:9998;pointer-events:none}
+.atlasMount{position:fixed;z-index:-1;pointer-events:none;border-radius:8px}
+body>.atlasMount{z-index:9999}
+.atlasPaper,.atlasPaper *,.mapPulse{pointer-events:none}
+.atlasPaper{position:fixed;z-index:10000}
+.atlasPaper>div{position:absolute;inset:0 auto 0 0;width:calc(25% + .45px);transform-origin:0 50%;backface-visibility:hidden}
+.atlasPaper>div:first-child{box-shadow:-12px 9px 21px -13px #05252d69}
+.atlasPaper>div:last-child{box-shadow:12px 9px 21px -13px #05252d69}
+.atlasPaper canvas,.atlasPaper i{position:absolute;inset:0;width:100%;height:100%;display:block}
+.atlasPaper i{background:linear-gradient(90deg,#fff6d681,#fff6d615 25%,#0c302e4d 90%,#092c2d87)}
+.atlasPaper>div:nth-child(even) i{background:linear-gradient(90deg,#0e3235a8,#112d304a 38%,#fffad668 100%)}
+.mapPulse{position:fixed;z-index:2;width:48px;height:48px;margin:-24px;border:2px solid #fffbd7;border-radius:50%;box-shadow:0 0 0 1px #af5e1bce,0 0 12px 3px #ffca45a1,inset 0 0 9px #ffbf3099}
+@keyframes menuIn{from{opacity:0}}
+@keyframes bookIn{from{opacity:0;transform:perspective(1100px) translateY(9px) rotateY(12deg)}}
+@keyframes compassIn{from{opacity:0;transform:rotate(-55deg) scale(.65)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-still-ui]) :is(#atlas .map-tabs,#journal nav){position:relative}
+ html:not([data-still-ui]) :is(#atlas .map-tabs,#journal nav)::after{content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--tab-width);background:var(--tab-ink,var(--accent));pointer-events:none;transform:translateX(var(--tab-offset));transition:transform .18s cubic-bezier(.18,.76,.29,1)}
+ html:not([data-still-ui]) #atlas .map-tabs button[aria-pressed=true]{border-color:transparent}
+ html:not([data-still-ui]) #journal nav [aria-pressed=true]{box-shadow:none}
+ #journal nav{--tab-ink:#1e8170}
+ html:not([data-still-ui]) :is(#atlas,#journal,#blinkWindow,#panel)[open]::backdrop{animation:menuIn .14s ease-out}
+ html:not([data-still-ui]) :is(#blinkWindow,#panel)[open]{animation:menuIn .14s ease-out}
+ html:not([data-still-ui]) #blinkWindow[open] #blinkTitle svg{animation:compassIn .27s ease-out}
+ html:not([data-still-ui]) #journal[open]{transform-origin:10% 50%;animation:bookIn .22s cubic-bezier(.16,.73,.3,1)}
+}
 dialog h2,#atlas h2{font:400 30px/1.17 var(--brush);letter-spacing:.045em;color:#fff4d9}
 #panel h2{font-size:36px;margin-top:6px}
 #panel .top{margin-bottom:5px;border-bottom:1px solid #d7c79840;padding-bottom:13px}

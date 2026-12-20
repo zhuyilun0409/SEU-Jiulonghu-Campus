@@ -1,4 +1,5 @@
 // Launch two independent local profiles against an isolated loopback relay.
+import './chrome-shutdown.mjs';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync} from 'node:fs';
@@ -43,7 +44,7 @@ async function begin(p,name,invite){
  if(invite){
    await p.click('#joinRoom');await p.click('[data-outfit=club]');await p.click('[data-look="female"]');
    await p.fill('#invitation',invite);
- }else await p.fill('#roomAddress',server);
+ }else{await p.click('#customRelay');await p.fill('#roomAddress',server)}
  await snap(p,invite?'join':'host');
  await p.click('#roomGo');
  await p.waitForFunction(()=>!!window.qa||document.querySelector('#boot')?.innerText.includes('失败')||
@@ -161,6 +162,11 @@ try{
  }catch{}
  throw e;
 }finally{
- await Promise.allSettled(browsers.map(b=>b.close()));
- await service.close();
+ // Release the temporary port before waiting for either WebGL browser
+ // process to shut down. Close the pages before their browser processes.
+ try{await service.close()}finally{
+   await Promise.allSettled(clients.map(p=>p.close()));
+   await Promise.all(browsers.map(b=>b.close()));
+ }
+ console.log('PASS loopback relay and both test browsers closed');
 }

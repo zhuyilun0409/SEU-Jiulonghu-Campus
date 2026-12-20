@@ -1,4 +1,5 @@
 import {classMemory} from './handset/campus.js';
+import {finishSession,minute} from './handset/model.js';
 import {messageFrom,lastPage,classEcho} from './after-class.js';
 import {semesters} from './semester-data.js';
 import {chapters,questions,examItems,markOf,examLine,thought,letters,goal,phaseName,keepsake,taken,turnover,graduate,imprint,mail} from './year-plan.js';
@@ -17,7 +18,14 @@ export function scenes(ctx,ui){
     const line=(title,text,buttons)=>say(title,text,buttons,y.drill===2?'体育馆南广场　 /　 08.31　散训':'体育馆南广场　 /　 08.23　集合','drill');
     if(!y.drill){
       const meeting=classMemory(state,0);
-      line(meeting?'班旗在这儿':'迟到的十分钟',(meeting||'我和阿禾绕着体育馆跑了半圈，才看见印着 JH01 的小旗。')+'我接过班旗，点完名。队尾的'+ctx.social.other()+'举起手，给我们空出两个位置。',[
+      const late=minute(state.hour)-480;
+      if(late<0){
+        line('还没到集合时间','八点才点名。阿禾正在把 JH01 的班旗展开。',[
+          ['等到 08:00',()=>{state.hour=8;save();gather()}],['先去逛逛',close]
+        ]);return;
+      }
+      const title=meeting?'班旗在这儿':late===0?'准时集合':late===10?'迟到的十分钟':'赶到集合点';
+      line(title,(meeting||'我和阿禾绕着体育馆跑了半圈，才看见印着 JH01 的小旗。')+'我接过班旗，点完名。队尾的'+ctx.social.other()+'举起手，给我们空出两个位置。',[
         ['向同学道谢',()=>{y.bond=0;y.drill=1;remember('hello','军训第一天，在队尾留了两个位置',3);save();gather()}],
         ['先帮忙传水',()=>{y.bond=1;y.drill=1;remember('hello','军训第一天，接力把水传到了队尾',3);save();gather()}]
       ]);return;
@@ -34,13 +42,13 @@ export function scenes(ctx,ui){
         if(foot!==loop[n]){note.textContent='慢半拍，下一步是'+loop[n]+'脚。';return}
         sounds.paper();beats.children[n].className='hit';n++;
         note.textContent=n<4?'下一步　'+loop[n]+'脚':'步子齐了。';
-        if(n===4){y.drill=2;save();gather()}
+        if(n===4){y.drill=2;state.hour=17.25;save();gather()}
       };
       return;
     }
     line('军训第九天　·　班群通知','八月三十一日，散训。阿禾从帽子里翻出那张画反的纸，在背面写下“教一 211”。\n今晚 18:30 英语分级考试，带上身份证和一卡通。这一回，我们终于提前十分钟出发。',[
       ['收好证件，前往教一 211',()=>{y.phase='exam';commit();goGoal()}],
-      ['我自己走过去',()=>{y.phase='exam';state.hour=18.2;commit();close()}]
+      ['我自己走过去',()=>{y.phase='exam';state.hour=Math.max(state.hour,18.2);commit();close()}]
     ]);
   }
   let speech;
@@ -68,7 +76,7 @@ export function scenes(ctx,ui){
     const n=review?edit:y.answers.length,item=examItems[n],line=(t,s,buttons)=>say(t,s,buttons,'教一 211　 /　 08.31　18:30 — 20:30','exam');
     if(!y.checked){
       line('英语分级考试　·　A 卷',(state.handset?.examPosted?'何畅在二楼冲我招手，举起了刚从寝室带来的证件。\n':'')+'墙上的时钟刚跳到六点半。把证件放在桌面左上角，手机收进包里。\n游戏模拟卷共 5 题，可随时合上试卷，成绩不改变你的课表。',[
-        ['摆好身份证和一卡通',()=>{state.hour=18.5;y.checked=true;save();exam()}],['再准备一下',close]
+        ['摆好身份证和一卡通',()=>{state.hour=Math.max(state.hour,18.5);y.checked=true;save();exam()}],['再准备一下',close]
       ]);return;
     }
     if(item){
@@ -83,7 +91,7 @@ export function scenes(ctx,ui){
       return;
     }
     line('交卷前核对','已答 5 / 5　　'+y.answers.map((v,i)=>(i+1)+'. '+'ABC'[v]).join('　'),[
-      ['交卷',()=>{y.phase='finish';state.hour=20.5;remember('exam','一起走出教一，夜灯已经亮了',3);commit();score()}],
+      ['交卷',()=>{y.phase='finish';state.hour=Math.max(state.hour,20.5);remember('exam','一起走出教一，夜灯已经亮了',3);commit();score()}],
       ['修改上一题',()=>exam(4)]
     ]);
     const grid=add(msg,'div','','tenfold');msg.querySelector('.choices').before(grid);
@@ -102,12 +110,13 @@ export function scenes(ctx,ui){
   function lesson(s,view='class'){
     const p=pageFor(s),where=venue(s)+'　 /　 '+schedule(s),repeat=y.attended.includes(s.id);
     say(s.name,p.title+'\n'+p.q,p.choices.map((a,i)=>[a,()=>{
+      finishSession(state,s);
       if(!repeat){
         y.attended.push(s.id);y.result[s.id]=i;
         if(goal(y)==='event'&&!y.booking)y.booking=chapters[y.index].event;
         remember('lesson:'+s.id,'上完《'+s.name+'》 · '+venue(s),2);
         commit();
-      }
+      }else save();
       const opts=[];
       if(goal(y)==='event')opts.push(['去书院看活动',()=>menu(2)]);
       opts.push(['再看课表',()=>menu(1)],['下课',close]);
@@ -128,6 +137,7 @@ export function scenes(ctx,ui){
       }else line(e.title+'　·　活动笔记',eventNote(y,e)+'。\n'+e.turns[y.record[e.id]?.[0]??0][1],out);
     }
     function complete(){
+      finishSession(state,e);
       if(!done){y.visits.push(e.id);remember('event:'+e.id,'在健雄书院参加《'+e.title+'》',4)}
       commit();receipt();
     }

@@ -1,5 +1,6 @@
 // Test the packaged project under a subpath, or set CAMPUS_URL to the live Pages URL.
 import assert from 'node:assert/strict';
+import {checkJizhong} from '../../tests/jizhong-signs.mjs';
 import {server,testSite} from './server.mjs';
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright-core';
@@ -46,6 +47,7 @@ try{
      return [qa.renderer.info.render.calls,qa.renderer.info.render.triangles,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.getError(),gl.isContextLost()];
    });
    assert(frame[0]>0&&frame[1]>300&&frame[2]*frame[3]<=530000&&frame[4]===0&&!frame[5],JSON.stringify(frame));
+   if(!env.CAMPUS_URL)await checkJizhong(p,true);
    console.log('Rendered',frame);
  }
  try{

@@ -18,21 +18,30 @@ function signAtlas(scene){
   const c=document.createElement('canvas');c.width=compact?2048:4096;c.height=compact?1280:2560;
   const g=c.getContext('2d'),labels=new Map(),xyz=[],uv=[],indices=[];
   if(compact)g.scale(.5,.5);
+  // The bottom right 4 × 4 cells hold the entrance at 2048 × 512 (half
+  // resolution on phones). Other signs keep their density and draw call.
+  let ordinary=0;
   function label(name,sub,color,ratio){
     if(labels.has(name))return labels.get(name);
-    const cell=labels.size;
-    if(cell>=160)throw Error('楼牌图集已满');
-    labels.set(name,cell);
-    const x=cell%8*512,y=Math.floor(cell/8)*128;
-    g.save();g.translate(x,y);plaque(g,name,sub,hex(color),ratio);
-    g.restore();return cell;
+    let x=2048,y=2048,scale=4;
+    if(name!=='纪忠楼'){
+      const i=ordinary++;
+      if(i>=144)throw Error('楼牌图集已满');
+      // Only the left four columns are free in the final four rows.
+      const cell=i<128?i:i+4*Math.floor((i-128)/4);
+      x=cell%8*512;y=Math.floor(cell/8)*128;scale=1;
+    }
+    const rect={x,y,scale};
+    labels.set(name,rect);
+    g.save();g.translate(x,y);g.scale(scale,scale);plaque(g,name,sub,hex(color),ratio);
+    g.restore();return rect;
   }
   function add(name,sub,color,center,axis,w,h){
-    const cell=label(name,sub,color,w/h),offset=xyz.length/3;
+    const {x,y,scale}=label(name,sub,color,w/h),offset=xyz.length/3;
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
       const p=center.clone().addScaledVector(axis,w*(u-.5));p.y+=h*(v-.5);
       xyz.push(...p.toArray());
-      uv.push((cell%8*512+2+508*u)/4096,1-(Math.floor(cell/8)*128+126-124*v)/2560);
+      uv.push((x+scale*(2+508*u))/4096,1-(y+scale*(126-124*v))/2560);
     }
     indices.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
   }

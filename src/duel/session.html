@@ -1,0 +1,63 @@
+<dialog id="duelSession" aria-label="异能对决" data-view="setup">
+  <section id="duelSetup">
+    <div class="duelBackdrop"></div>
+    <div class="duelRoster">
+      <header>
+        <div class="duelGold">九龙湖　/　湖畔石坪</div>
+        <h2>异能对决</h2>
+        <span class="duelMeta">单人挑战　·　三局两胜</span>
+      </header>
+      <div class="duelCap">选择你的异能 <small>每人一种，整场固定</small></div>
+      <div id="duelPowers" role="group" aria-label="我的异能"></div>
+      <div id="duelSkills"></div>
+      <div class="duelOptions">
+        <label class="duelCap" for="duelEnemy">人机异能</label>
+        <div class="duelSelect"><span id="duelEnemyIcon"></span><select id="duelEnemy"></select></div>
+        <div class="duelCap">人机难度</div>
+        <div id="duelRanks" role="group" aria-label="人机难度"></div>
+      </div>
+      <button class="duelGo" id="duelStart" disabled>准备擂台…</button>
+      <div id="duelHistory"></div>
+    </div>
+    <div class="duelCaption"><div id="duelCrest"></div><strong id="duelSchool"></strong><span id="duelType"></span></div>
+    <button class="duelBack" data-duel-close aria-label="返回校园">×</button>
+  </section>
+  <section id="duelPlay">
+    <div id="duelPulse"></div>
+    <div id="duelTarget" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div id="duelBanner"><strong></strong><span></span></div>
+    <div id="duelFloaters"></div>
+    <div id="duelTop">
+      <div id="duelSelf" class="duelBar"></div>
+      <div id="duelClock"><b></b><span></span></div>
+      <div id="duelCPU" class="duelBar"></div>
+    </div>
+    <div id="duelTell"></div>
+    <button id="duelPause" class="duelBack" aria-label="暂停对决"><i></i><i></i></button>
+    <div id="duelHand"></div>
+    <div class="duelHelp">A / D 左右闪身<span></span>点按 J 或左键发掌打断蓄力<span></span>两掌后回气</div>
+  </section>
+  <section id="duelPaused">
+    <div class="duelSheet">
+      <div class="duelGold">异能对决　/　暂停</div>
+      <h2>中场休息</h2>
+      <div id="duelGuide"></div>
+      <p class="duelKeys">A / D 或 ← / → 闪身，左右共用冷却。点按 J 或鼠标左键打断蓄力，两掌后回气。</p>
+      <p class="duelTouch">点左闪、右闪躲开来招，冷却共用。点掌击打断蓄力，两掌后回气。</p>
+      <p class="duelLesson">看受控倒计时，接金边招式。控制结束前命中，技能伤害额外提高 <span id="duelRate"></span>。</p>
+      <button class="duelGo" id="duelResume">继续对决</button>
+      <div class="duelRow"><button data-duel-reset>重新选人</button><button data-duel-close>返回校园</button></div>
+    </div>
+  </section>
+  <section id="duelResult">
+    <div class="duelSheet">
+      <div class="duelGold" id="duelMatchup"></div>
+      <h2 id="duelVictory"></h2>
+      <p id="duelScore"></p>
+      <div id="duelBonus" hidden></div>
+      <div id="duelStats"></div>
+      <button class="duelGo" id="duelReplay">再战一场</button>
+      <div class="duelRow"><button data-duel-reset>重新选人</button><button data-duel-close>返回校园</button></div>
+    </div>
+  </section>
+</dialog>

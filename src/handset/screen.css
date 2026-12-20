@@ -272,6 +272,8 @@ body:has(#classSession[open],#handset[open]) #hud{opacity:0;pointer-events:none}
   #classSession h2{font-size:21px}
   #classSession .h-actions button{font-size:13px;padding:9px 5px}
 }
+html[data-still-ui] #handset{animation:none}
+html[data-still-ui] #hShell button{transition:none}
 @media(prefers-reduced-motion:reduce){#handset{animation:none}#hShell button{transition:none}}
 #hScreen .h-compose{display:flex;align-items:center;gap:6px;padding:8px 12px}
 #hScreen .h-compose input{flex:1;min-width:0;padding:9px 11px}

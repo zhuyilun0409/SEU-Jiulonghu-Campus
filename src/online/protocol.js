@@ -1,5 +1,9 @@
 // No profile, filenames, school or story data cross the room boundary.
-export const protocol=1,capacity=6;
+export const protocol=2,capacity=6;
+export const publicOrigin='https://seu-jiulonghu.poteto.best';
+export const appProtocol='campus-room-v2';
+export const validPassword=s=>typeof s==='string'&&/^[A-Za-z0-9]{4}$/.test(s);
+export const proofText=(room,nonce)=>'campus-room-v2/'+(room||'create')+'/'+nonce;
 export const validOutfit=id=>['campus','club','team','formal','grad'].includes(id);
 export const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const normalizeCode=value=>String(value??'').toUpperCase().replace(/[\s-]/g,'');
@@ -44,6 +48,9 @@ export function invitation(input,address){
 }
 export const reasons={
  missing:'房间不存在或已经关闭，请核对邀请。',full:'房间已满，最多可容纳 6 人。',name:'房间里已有人使用这个昵称。',
- invalid:'资料格式有误，请检查昵称和房间码。',version:'游戏版本不同，请使用相同版本。',private:'这是私人房间，请使用房主发来的邀请。',
+ invalid:'资料格式有误，请检查昵称和房间码。',version:'房间服务或游戏版本较旧，请更新后重试。',private:'这是私人房间，请使用房主发来的邀请。',
+ locked:'这个房间需要密码，请向房主索取。',password:'房间密码不正确，请重新输入。',unlocked:'这个房间免密码，请清空密码后加入。',
+ format:'密码限 4 位数字或英文字母，可混用，区分大小写。',
+ cooldown:'密码连续输错多次，请稍等 30 秒后再试。',
  busy:'服务器暂时繁忙，请稍后再试。',slow:'消息发得太快了，请稍后再发。',closed:'房主已关闭房间。'
 };

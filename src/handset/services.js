@@ -179,7 +179,7 @@ export function services(ctx,ui){
           if(!warp(loan?'library':'reading',loan?[-7.7,-.85,0]:action==='cinema'?[-8.47,-7.22,0]:[-15.0,0,Math.PI/2]))return false;
           notify(loan?'和服务台互动借阅':action==='cinema'?'追光剧场 · 互动开始放映':'西窗阅读位 · 坐下签到');return true;
         });break;
-      case 'atlas':case 'transit':ui.leave(()=>{ctx.map.open();if(action==='transit')document.getElementById('transit').click()});break;
+      case 'atlas':case 'transit':ui.leave(()=>ctx.map.open(action==='transit'?'transit':'landmarks'));break;
       case 'blink':ui.leave(()=>ctx.blink.open());break;
       case 'go':ui.leave(()=>{const point=ui.pins[v];if(!point||!ctx.go(point))return false;state.pin=null;save();notify('已到达 · '+point[0]);return true});break;
       case 'pin':ui.pin(ui.pins[v]);break;

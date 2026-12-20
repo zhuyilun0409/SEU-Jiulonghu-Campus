@@ -3,6 +3,7 @@
 export function renderClock(state,dialogs,canvas,active,draw){
   const chat=document.getElementById('mentorChat'),episode=document.getElementById('episode');
   const meeting=document.getElementById('classSession'),room=document.getElementById('roomChat');
+  const range=document.getElementById('rangeSession'),duel=document.getElementById('duelSession');
   let pending=null,deadline=0,previousRate=-1,last=0,activity=0;
   let yaw,pitch,zoom;
   // WKWebView can be entirely occluded during the standalone pixel test.
@@ -27,7 +28,7 @@ export function renderClock(state,dialogs,canvas,active,draw){
     if(!activity||yaw!==state.yaw||pitch!==state.pitch||zoom!==state.zoom||active())activity=now;
     yaw=state.yaw;pitch=state.pitch;zoom=state.zoom;
     const idle=state.idleSaver&&!paused&&now-activity>=4000;
-    const rate=meeting?.open?24:idle?15:state.frameLimit;
+    const rate=meeting?.open||duel?.open&&duel.dataset.view==='setup'?24:idle?15:state.frameLimit;
     if(previousRate!==rate||now<last)deadline=0;
     previousRate=rate;
     if(deadline&&now+.75<deadline){schedule();return}
@@ -38,7 +39,8 @@ export function renderClock(state,dialogs,canvas,active,draw){
     last=now;
     draw(now,step,idle,fresh);
     // The composed canvas remains visible. Static dialogs need no polling.
-    if(!paused||portrait||room?.open)schedule();
+    if(!paused||portrait||room?.open||range?.open&&range.dataset.view==='play'||
+        duel?.open&&['setup','play'].includes(duel.dataset.view))schedule();
   }
   const observer=new MutationObserver(reset);
   for(const d of dialogs)observer.observe(d,{attributes:true,attributeFilter:['open','data-office','data-view','data-angle']});

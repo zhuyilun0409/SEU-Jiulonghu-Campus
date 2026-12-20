@@ -2,6 +2,7 @@ import {office,officeEntry,officeFootprints,drawOffice} from './office-plan.js';
 import {galleryFootprint,drawPond,pondMap} from './east-bank.js';
 import {courtPin,courtDistrict,signV} from './library-plan.js';
 import {mapFont} from './settings/map-font.js';
+import {atlasMotion,paperRect,clearPulse,pulse,selectTab} from './interface-motion.js';
 import {compact} from './web-bridge.js';
 import {diningArea,diningPlaza,diningArcade} from './taobei-plan.js';
 import {rideSheet} from './ride-ui.js';
@@ -16,6 +17,7 @@ import {gatePlaces} from './gates.js';
 import {routes} from './routes.js';
 import {courtLocations} from './academics.js';
 import {destinations,termMatch,newDoorPins} from './term-plan.js';
+import {rangePin} from './range/plan.js';
 export const $=s=>document.getElementById(s);
 export const places=[
  ['李文正图书馆',6,119,.059],['至善亭',-18,-278,.07],['纪忠楼',-353,134,0],['九龙湖体育馆',710,192,0],
@@ -31,7 +33,7 @@ export const places=[
  ['桃园1A',765.5,-113,.063],['梅园1A',640,659,.064],['橘园1A',-536.12,731.1,.075],
  ['社科楼湖畔阅读区',-326.5,-269.8,.063],['焦廷标馆剧场',666.9,-32.3,.056],
  ['体育馆南广场',713.35,172,.064],['软件楼',-68.9,492.48,.07],...peachPlaces,destinations.welcome,destinations.dorm,...autumnPlaces,
- ...newDoorPins
+ ...newDoorPins,rangePin
 ];
 export function project([x,y]){return [(x-118.814083615)*94500,(31.88984205-y)*110900]}
 export const roads=geo.features.filter(f=>f.properties.kind==='road').map(f=>f.geometry.coordinates.map(project));
@@ -108,6 +110,7 @@ function paint(){
 export function setupMap(state,teleport,notify,bus,takeTrip,social){
  const map=paint(),cycling=rideSheet(map,draw,notify);
  const mini=$('mini').getContext('2d'),big=$('large').getContext('2d');
+ const atlas=$('atlas'),paper=atlasMotion(atlas,big.canvas);
  let tab='landmarks',line=1,from=0,to=1,visible=[],hits=[];
  const distance=(x,z)=>Math.hypot(x-state.pos[0],z-state.pos[1]);
  const isGate=name=>name.endsWith('门');
@@ -165,8 +168,9 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
  $('startStop').onchange=e=>{from=Number(e.target.value);if(to===from)to=(from+1)%routes[line].stops.length;draw()};
  $('takeLine').onclick=()=>{if(takeTrip({line,from,to}))$('atlas').close()};
  function mode(id){
+   clearPulse(big.canvas);
    tab=id;
-   for(const key of ['landmarks','gateTab','transit','cycleTab'])$(key).setAttribute('aria-pressed',key===tab);
+   selectTab(atlas.querySelector('.map-tabs'),$(tab));
    $('trip').hidden=tab!=='transit';$('discover').hidden=tab==='transit'||tab==='cycleTab';$('cycleTrip').hidden=tab!=='cycleTab';
    $('poiQuery').value='';$('places').scrollTop=0;
    if(tab==='transit')timetable();
@@ -226,15 +230,20 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
      el.classList.toggle('visited',state.album.includes(el.textContent));
    }
  }
- function choose(pin){state.pin=pin;draw()}
+ function choose(pin){
+   paper.finish();state.pin=pin;draw();
+   if(!pin){clearPulse(big.canvas);return}
+   const r=paperRect(big.canvas);
+   pulse(big.canvas,r,(X+pin[1])*r.scale,(Y+pin[2])*r.scale);
+ }
  for(const place of places){
    const b=document.createElement('button');b.textContent=place[0];b.onclick=()=>choose(place);$('places').append(b);
  }
  const fellow=document.createElement('button');fellow.id='partnerPlace';
  if(social){fellow.onclick=()=>choose(social.marker());$('places').append(fellow)}
  $('large').onclick=e=>{
-   const r=e.target.getBoundingClientRect(),scale=Math.min(r.width/2160,r.height/1740);
-   const x=(e.clientX-r.left-r.width/2)/scale+1080,y=(e.clientY-r.top-r.height/2)/scale+870;
+   const r=paperRect(e.target);
+   const x=(e.clientX-r.left)/r.scale,y=(e.clientY-r.top)/r.scale;
    if(x<0||y<0||x>2160||y>1740)return;
    if(tab==='cycleTab'){cycling.pick(x,y);return}
    const hit=hits.find(h=>Math.abs(h.tx-x)<h.half&&Math.abs(h.y-y)<27)||
@@ -250,12 +259,12 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
    if(teleport(pin)){choose(null);$('atlas').close();notify(pin[0])}
    else $('selection').textContent='此处无法落脚';
  };
- const open=()=>{mode('landmarks');$('atlas').showModal()};
- $('radar').onclick=open;
+ const open=(tab='landmarks')=>{mode(tab);atlas.showModal();paper.open()};
+ $('radar').onclick=()=>open();
  $('mapOpen').onclick=()=>{$('panel').close();open()};
  return {
    draw,bindRide:cycling.bind,sheet:map,onCampus,match:(name,q)=>termMatch(name,q)||peachMatch(name,q),
-   open,update(height=0){
+   open,close:paper.close,update(height=0){
      const [x,z]=state.pos;
      mini.fillStyle='#ced6bf';mini.fillRect(0,0,360,360);
      const dpi=map.width/2160;

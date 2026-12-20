@@ -2,7 +2,7 @@ import {byId,semesters,days} from '../semester-data.js';
 import {canStudy,canJoin,termNumber,chapters,goal} from '../year-plan.js';
 import {pageFor,venue,siteFor} from '../year-courses.js';
 import {events} from '../year-activities.js';
-import {brief,weekday,weekDay,minute,time,start,end,current,timetable,advanceDay,atTime,rollMeeting} from './model.js';
+import {brief,weekday,weekDay,minute,time,start,end,current,timetable,advanceDay,atTime,rollMeeting,sessionHint} from './model.js';
 import {meetings,rooms} from './campus.js';
 import {btn,detail,group,title,tag,act,pair,panel,esc,hint,line,icon,options} from './ui.js';
 
@@ -43,7 +43,7 @@ export function studyDesk(ctx,ui){
         act('wayclass:'+id,'标记地点，自己过去','MapPin'):hint('完成报到、入住和军训，进入对应学期即可参加。')+act('journal:0','查看当前旅程','NotebookTabs','major'))+
       (live?act('remind:'+id,p.reminders.includes(id)?'关闭课前提醒':'提前 10 分钟提醒我','Bell')+
         act(p.sharedLesson===id?'thread':'broadcast:'+id,p.sharedLesson===id?'已置顶 · 查看班级群':'班长 · 置顶到班级群','MessagesSquare'):'')+
-      hint(s.room?'前往课堂会调到这堂课的开始时间，到场互动后才算出勤。':'这堂课没有指定场地，可以回宿舍自修。');
+      hint((enabled?sessionHint(state,s)+'。':'')+(s.room?'到场互动后才算出勤。':'这堂课没有指定场地，可以回宿舍自修。'));
   }
   function activities(k){
     const list=Object.values(events).filter(e=>e.type===k);
@@ -56,7 +56,7 @@ export function studyDesk(ctx,ui){
   function event(id){
     const e=events[id],on=y.booking===id,allowed=available(e);
     return detail(e.kind+' · '+semesters[e.from].label+'起',e.title,e.subtitle)+
-      group('集合信息',line('pin:academy','健雄书院 · '+e.space.name,e.time,'MapPin','标记'),hint(e.space.tip))+
+      group('集合信息',line('pin:academy','健雄书院 · '+e.space.name,e.time,'MapPin','标记'),hint(e.space.tip+(allowed?'。'+sessionHint(state,e):'')))+
       (allowed?(on?'':act('book:'+id,y.booking?'改约这一场':'预约并加入日程','CalendarPlus2','major'))+
         act('join:'+id,on?'按时赴约':'预约并前往现场','Navigation',on?'major':'')+
         (on?act('cancelEvent:'+id,'取消这场预约','X'):y.booking?hint('改约后会替换「'+events[y.booking].title+'」的预约。'):''):

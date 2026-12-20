@@ -1,0 +1,16 @@
+contents:
+  repositories:
+    - https://dl-cdn.alpinelinux.org/alpine/v3.22/main
+  packages:
+    - nodejs
+    - busybox
+    - ca-certificates-bundle
+archs: [amd64]
+accounts:
+  run-as: 10001
+entrypoint:
+  command: /usr/bin/node /app/server.cjs
+work-dir: /app
+environment:
+  NODE_ENV: production
+  PATH: /usr/bin:/bin

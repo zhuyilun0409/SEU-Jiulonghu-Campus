@@ -1,8 +1,9 @@
 import {createServer as http} from 'node:http';
 import {createServer as https} from 'node:https';
-import {randomInt,randomUUID} from 'node:crypto';
+import {randomInt,randomUUID,randomBytes,createHmac,timingSafeEqual,generateKeyPairSync,privateDecrypt} from 'node:crypto';
 import {WebSocketServer,WebSocket} from 'ws';
-import {alphabet,capacity,validCode,validOutfit,nickname,message,pose,protocol} from '../src/online/protocol.js';
+import {partyTable} from './party.mjs';
+import {alphabet,capacity,validCode,validOutfit,nickname,message,pose,protocol,validPassword,proofText} from '../src/online/protocol.js';
 
 const code=()=>Array.from({length:10},()=>alphabet[randomInt(alphabet.length)]).join('');
 const send=(socket,packet)=>{
@@ -12,12 +13,24 @@ const send=(socket,packet)=>{
 };
 const player=p=>({id:p.id,name:p.name,slot:p.slot,outfit:p.outfit,p:p.p});
 
-// An ephemeral relay. Only the latest pose and handshake are retained.
-// Clients bring their own geometry. Room codes never appear in HTTP logs.
-export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000}={}){
+// Chat and credentials never go to disk. The optional per-room verifier
+// and failed-attempt window live only until the last member leaves.
+function throttled(room,now){
+  if(!room.lock)return false;
+  const attempts=room.lock.attempts;
+  while(attempts.length&&now-attempts[0]>=30000)attempts.shift();
+  return attempts.length>=6;
+}
+
+export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000,serve,acceptUpgrade}={}){
   const rooms=new Map(),peers=new Set();
+  // No database. Discard the transport key and verifier secret with the server.
+  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048,
+    publicKeyEncoding:{type:'spki',format:'der'}});
+  const transportKey=publicKey.toString('base64'),pepper=randomBytes(32);
   const httpHandler=(req,res)=>{
     const ok=req.url==='/health'&&req.method==='GET';
+    if(!ok&&serve)return serve(req,res);
     res.writeHead(ok?200:404,{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'});
     res.end(ok?'OK\n':'');
   };
@@ -28,7 +41,8 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
   server.headersTimeout=8000;
   server.on('upgrade',(req,socket,head)=>{
     const from=req.headers.origin;
-    if(req.method!=='GET'||peers.size>=maxPeers||from&&from!=='null'&&from!=='file://'&&from!==origin){
+    const allowed=acceptUpgrade?acceptUpgrade(req):!from||from==='null'||from==='file://'||from===origin;
+    if(req.method!=='GET'||peers.size>=maxPeers||!allowed){
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return;
     }
     wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws));
@@ -41,18 +55,95 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
     const room=p.room;
     if(!room)return;
     room.members.delete(p);
-    if(!room.members.size)rooms.delete(room.code);
-    else broadcast(room,{t:'leave',id:p.id});
+    if(!room.members.size){room.table.dispose();room.lock?.key.fill(0);rooms.delete(room.code)}
+    else{room.table.leave(p,true);broadcast(room,{t:'leave',id:p.id})}
   }
   wss.on('connection',ws=>{
     const p={ws,id:randomUUID(),room:null,alive:true,p:null,budget:52,chat:4,time:performance.now()};
     peers.add(p);
-    const timeout=setTimeout(()=>{if(!p.room)ws.terminate()},8500);
+    let pending=null;
+    const timeout=setTimeout(()=>{if(!p.room)ws.terminate()},15000);
     const reject=reason=>{
       send(ws,{t:'error',reason});ws.close(1008,reason);
     };
+    function canCreate(token){
+      if(secret&&(token!==secret||rooms.size)){reject('private');return false}
+      if(rooms.size>=maxRooms){reject('busy');return false}
+      return true;
+    }
+    function admit({name,outfit,v,party,duel},room,lock=null){
+      if(!room){
+        let id;do{id=code()}while(rooms.has(id));
+        room={code:id,members:new Set(),lock};
+        room.table=partyTable(room,send);
+        rooms.set(id,room);
+      }
+      if(room.members.size>=capacity)return reject('full');
+      const others=Array.from(room.members,player);
+      if(others.some(o=>o.name.toLowerCase()===name.toLowerCase()))return reject('name');
+      let slot=0;while(others.some(o=>o.slot===slot))slot++;
+      Object.assign(p,{room,name,slot,outfit,party,duel});clearTimeout(timeout);
+      send(ws,{t:'welcome',v,code:room.code,id:p.id,slot,others,locked:!!room.lock,...(party?{party:1}:{}),...(duel?{duel:1}:{})});
+      broadcast(room,{t:'enter',...player(p)});
+      room.members.add(p);
+      room.table.join(p);
+    }
+    function handshake(m,now){
+      if(pending){
+        // Consume the challenge before validating it. Do not reserve a
+        // player slot or disclose the roster before successful admission.
+        const {guest,room,nonce,token}=pending;
+        pending=null;
+        if(!room&&!canCreate(token))return;
+        if(room&&rooms.get(room.code)!==room)return reject('missing');
+        if(room&&throttled(room,now))return reject('cooldown');
+        if(m?.t!=='proof'||typeof m.proof!=='string'||!/^[A-Za-z0-9+/]{342}==$/.test(m.proof))return reject('invalid');
+        let input;
+        try{
+          input=privateDecrypt({key:privateKey,oaepHash:'sha256',
+            oaepLabel:Buffer.from(proofText(room?.code,nonce))},Buffer.from(m.proof,'base64'));
+        }catch{return reject('invalid')}
+        const salt=room?.lock.salt??randomBytes(16);
+        let key;
+        try{
+          if(!validPassword(input.toString('latin1')))return reject('format');
+          key=createHmac('sha256',pepper).update(salt).update(input).digest();
+        }finally{input.fill(0)}
+        if(!room)return admit(guest,null,{salt,key,attempts:[]});
+        const match=timingSafeEqual(room.lock.key,key);
+        key.fill(0);
+        if(!match){
+          room.lock.attempts.push(now);
+          return reject(throttled(room,now)?'cooldown':'password');
+        }
+        return admit(guest,room);
+      }
+      if(m?.t!=='join'||m.v!==protocol&&m.v!==1)return reject('version');
+      if(m.v===1&&m.locked!=null)return reject('version');
+      if(m.locked!==undefined&&typeof m.locked!=='boolean'||Object.hasOwn(m,'password'))return reject('invalid');
+      const name=nickname(m.name),outfit=m.outfit??'campus';
+      if(!name||!validOutfit(outfit)||m.code!==''&&!validCode(m.code))return reject('invalid');
+      const party=m.v===protocol&&m.party===1;
+      const guest={name,outfit,v:m.v,party,duel:party&&m.duel===1};
+      if(!m.code){
+        if(!canCreate(m.secret))return;
+        if(!m.locked)return admit(guest,null);
+        const nonce=randomBytes(32).toString('hex');
+        pending={guest,nonce,token:m.secret};
+        return send(ws,{t:'challenge',publicKey:transportKey,nonce});
+      }
+      const room=rooms.get(m.code);
+      if(!room)return reject('missing');
+      if(!room.lock)return m.locked?reject('unlocked'):admit(guest,room);
+      if(m.v!==protocol)return reject('version');
+      if(!m.locked)return reject('locked');
+      if(throttled(room,now))return reject('cooldown');
+      const nonce=randomBytes(32).toString('hex');
+      pending={guest,room,nonce};
+      send(ws,{t:'challenge',publicKey:transportKey,nonce});
+    }
     ws.on('pong',()=>{p.alive=true});
-    ws.on('close',()=>{clearTimeout(timeout);depart(p)});
+    ws.on('close',()=>{clearTimeout(timeout);pending=null;depart(p)});
     ws.on('error',()=>ws.terminate());
     ws.on('message',(data,binary)=>{
       if(ws.readyState!==WebSocket.OPEN)return;
@@ -61,27 +152,8 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       if(binary||p.budget<0)return reject('invalid');
       let m;
       try{m=JSON.parse(data.toString())}catch{return reject('invalid')}
-      if(!p.room){
-        if(m?.t!=='join'||m.v!==protocol)return reject('version');
-        const name=nickname(m.name),outfit=m.outfit??'campus';
-        if(!name||!validOutfit(outfit)||m.code!==''&&!validCode(m.code))return reject('invalid');
-        let room=rooms.get(m.code);
-        if(!m.code){
-          if(secret&&(secret!==m.secret||rooms.size))return reject('private');
-          if(rooms.size>=maxRooms)return reject('busy');
-          let id;do{id=code()}while(rooms.has(id));
-          room={code:id,members:new Set()};rooms.set(id,room);
-        }
-        if(!room)return reject('missing');
-        if(room.members.size>=capacity)return reject('full');
-        const others=Array.from(room.members,player);
-        if(others.some(o=>o.name.toLowerCase()===name.toLowerCase()))return reject('name');
-        let slot=0;while(others.some(o=>o.slot===slot))slot++;
-        Object.assign(p,{room,name,slot,outfit});clearTimeout(timeout);
-        send(ws,{t:'welcome',v:protocol,code:room.code,id:p.id,slot,others});
-        broadcast(room,{t:'enter',...player(p)});
-        room.members.add(p);return;
-      }
+      if(!p.room)return handshake(m,now);
+      if(p.party&&m?.t==='party'){p.room.table.receive(p,m,now);return}
       if(m?.t==='pose'&&pose(m.p)){
         p.p=m.p;broadcast(p.room,{t:'pose',id:p.id,p:p.p},p);return;
       }
@@ -112,6 +184,7 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
     },
     close(){
       clearInterval(timer);
+      pepper.fill(0);
       for(const p of peers)p.ws.terminate();
       wss.close();
       return new Promise(done=>{server.close(done);server.closeAllConnections()});

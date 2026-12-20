@@ -3,6 +3,7 @@ import * as T from 'three';
 import {plans,destinations} from './term-plan.js';
 import {origin} from './academy-kit.js';
 import {academyArrival} from './taoyuan-plan.js';
+import {flightCeiling} from './blink-landing.js';
 import {attending,minute} from './handset/model.js';
 import {events} from './year-activities.js';
 import {byId} from './semester-data.js';
@@ -16,7 +17,7 @@ const inBounds=v=>v.room==='world'?Math.abs(v.x)<1300&&Math.abs(v.z)<1090:
   v.room==='academy'?Math.abs(v.x-origin)<23&&Math.abs(v.z)<7.24:
     Object.hasOwn(plans,v.room)&&plans[v.room].inside(v.x-plans[v.room].x,v.z);
 function locationData(v){
-  if(!v||![v.x,v.y,v.z,v.a].every(Number.isFinite)||!inBounds(v)||v.y>9||v.y<-.4)return null;
+  if(!v||![v.x,v.y,v.z,v.a].every(Number.isFinite)||!inBounds(v)||v.y>(v.room==='world'?flightCeiling:9)||v.y<-.4)return null;
   if(v.room==='classroom'&&!byId.has(v.lesson))return null;
   return fixed(v.room,v.x,v.z,v.a,safe(v.label,42),{y:v.y,lesson:byId.has(v.lesson)?v.lesson:'',
     booking:Object.hasOwn(events,v.booking)?v.booking:'',seated:v.seated===true,mode:safe(v.mode,18)});
@@ -153,7 +154,7 @@ export function companions(ctx){
     if(v.room==='world'){
       const around=visiting?spot(v.x,v.z,v.a+Math.PI,v.y,1.9):null;
       if(visiting&&!around)return false;
-      return go([v.label,around?.x??v.x,around?.z??v.z,around?.a??a]);
+      return go([v.label,around?.x??v.x,around?.z??v.z,around?.a??a],around?.y??v.y);
     }
     if(v.room==='suite'&&term.stage<2)return false;
     if(v.room==='classroom'){

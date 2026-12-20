@@ -19,7 +19,9 @@
 @property CampusRoom *host;
 @property BOOL roomTest;
 @property BOOL peerTest;
+@property BOOL publicPeer;
 @property BOOL sentInvite;
+@property BOOL resizingFullScreen;
 @end
 
 @implementation Campus
@@ -58,6 +60,29 @@
 
 - (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)message
                  replyHandler:(void (^)(id, NSString *))reply {
+    if ([message.name isEqual:@"campusWindow"]) {
+        NSURL *source=message.frameInfo.request.URL;
+        if (!message.frameInfo.isMainFrame || !source.isFileURL || ![source.path isEqual:self.game.path]) {
+            reply(nil,@"无效窗口请求");return;
+        }
+        if ([message.body isEqual:@"state"]) {
+            reply(@((self.window.styleMask & NSWindowStyleMaskFullScreen)!=0),nil);return;
+        }
+        if (![message.body isEqual:@"toggle"] || self.testing) {
+            reply(nil,@"当前窗口不支持全屏");return;
+        }
+        if (!self.resizingFullScreen) [self.window toggleFullScreen:nil];
+        reply(@YES,nil);return;
+    }
+    if ([message.name isEqual:@"courseSite"]) {
+        // The school sign-in stays in the system browser. The page cannot
+        // provide an arbitrary URL or send credentials through this bridge.
+        NSURL *source=message.frameInfo.request.URL;
+        if (!message.frameInfo.isMainFrame || !source.isFileURL || ![source.path isEqual:self.game.path] ||
+            ![message.body isEqual:@"open"]) { reply(@NO,nil);return; }
+        reply(@([NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://cvs.seu.edu.cn/"]]),nil);
+        return;
+    }
     if ([message.name isEqual:@"roomHost"]) {
         if (!message.frameInfo.isMainFrame || ![message.frameInfo.request.URL.path isEqual:self.game.path]) {
             reply(nil,@"无效请求");return;
@@ -186,6 +211,7 @@
     self.texturing=self.benchmarking || [NSProcessInfo.processInfo.arguments containsObject:@"--textures"];
     self.host=CampusRoom.new;
     self.peerTest=[NSProcessInfo.processInfo.arguments containsObject:@"--test-peer"];
+    self.publicPeer=self.peerTest && [NSProcessInfo.processInfo.arguments containsObject:@"--test-public"];
     self.roomTest=self.peerTest || [NSProcessInfo.processInfo.arguments containsObject:@"--test-room"];
     self.testing=self.texturing || self.roomTest || [NSProcessInfo.processInfo.arguments containsObject:@"--smoke"];
     NSURL *base=NSBundle.mainBundle.bundleURL.URLByDeletingLastPathComponent;
@@ -199,9 +225,17 @@
     cfg.websiteDataStore=[WKWebsiteDataStore nonPersistentDataStore];
     [cfg.userContentController addScriptMessageHandler:self name:@"campus"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"studentFiles"];
+    [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"courseSite"];
+    [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"campusWindow"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"hdMaterial"];
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"roomHost"];
     NSString *setup=[NSString stringWithFormat:@"window.roomTest=%@;window.materialPack=%@;window.smokeTest=%@;window.addEventListener('error',e=>window.bootError=e.message);window.addEventListener('unhandledrejection',e=>window.bootError=String(e.reason));",self.roomTest?@"true":@"false",installed?@"true":@"false",self.testing?@"true":@"false"];
+    if (self.peerTest) {
+        if(self.publicPeer) setup=[setup stringByAppendingString:@"window.publicRoomTest=true;"];
+        NSString *pin=NSProcessInfo.processInfo.environment[@"CAMPUS_TEST_PIN"];
+        if(pin.length==4 && [pin rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"].invertedSet].location==NSNotFound)
+            setup=[setup stringByAppendingFormat:@"window.roomPasswordTest='%@';",pin];
+    }
     [cfg.userContentController addUserScript:[[WKUserScript alloc] initWithSource:setup injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
     NSRect area = NSScreen.mainScreen.visibleFrame;
     NSRect frame=NSMakeRect(0,0,MIN(1440,area.size.width*.89),MIN(900,area.size.height*.85));
@@ -231,6 +265,7 @@
         [self.window orderFrontRegardless];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (self.benchmarking?200:90)*NSEC_PER_SEC),dispatch_get_main_queue(),^{ NSLog(@"Timeout loading game"); exit(3); });
     } else {
+        self.window.collectionBehavior=NSWindowCollectionBehaviorFullScreenPrimary;
         [self.window makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
     }
@@ -245,7 +280,7 @@
         if (self.texturing) probe=@"window.nativeResult || (window.bootError?{error:window.bootError}:{loading:true,step:window.nativeStage||'boot'})";
         [self.view evaluateJavaScript:probe completionHandler:^(id r,NSError *error){
             if (!error && [r[@"loading"] boolValue]) {
-                if(self.peerTest && !self.sentInvite && [r[@"invite"] hasPrefix:@"ws://127.0.0.1:"]){
+                if(self.peerTest && !self.sentInvite && [r[@"invite"] hasPrefix:(self.publicPeer?@"https://":@"ws://127.0.0.1:")]){
                     printf("%s\n",[r[@"invite"] UTF8String]);
                     fflush(stdout);self.sentInvite=YES;
                 }
@@ -254,7 +289,7 @@
                 [self probeGame]; return;
             }
             if(self.roomTest) {
-                BOOL valid=!error && [r[@"connected"] boolValue] && [r[@"ephemeral"] boolValue] && [r[@"local"] boolValue] && [r[@"drawn"] integerValue]>0 && !self.store;
+                BOOL valid=!error && [r[@"connected"] boolValue] && [r[@"ephemeral"] boolValue] && ([r[@"local"] boolValue]!=self.publicPeer) && [r[@"drawn"] integerValue]>0 && !self.store;
                 if (self.peerTest) valid=valid && self.sentInvite;
                 NSLog(@"Room: %@ %@",r,error);
                 [self.host stop];exit(valid?0:2);
@@ -283,6 +318,21 @@
         [self probeGame];
     }];
 }
+
+// Keep the game controls in sync even when the transition came from
+// the green traffic light, the Window menu or a system shortcut.
+- (void)syncFullScreen {
+    self.resizingFullScreen=NO;
+    BOOL full=(self.window.styleMask & NSWindowStyleMaskFullScreen)!=0;
+    NSString *script=[NSString stringWithFormat:@"window.dispatchEvent(new CustomEvent('campus-fullscreen',{detail:%@}))",full?@"true":@"false"];
+    [self.view evaluateJavaScript:script completionHandler:nil];
+}
+- (void)windowWillEnterFullScreen:(NSNotification *)note { self.resizingFullScreen=YES; }
+- (void)windowWillExitFullScreen:(NSNotification *)note { self.resizingFullScreen=YES; }
+- (void)windowDidEnterFullScreen:(NSNotification *)note { [self syncFullScreen]; }
+- (void)windowDidExitFullScreen:(NSNotification *)note { [self syncFullScreen]; }
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)window { [self syncFullScreen]; }
+- (void)windowDidFailToExitFullScreen:(NSWindow *)window { [self syncFullScreen]; }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app {return YES;}
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)app {

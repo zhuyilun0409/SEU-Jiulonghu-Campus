@@ -12,6 +12,11 @@
   <button id="leaveCar" aria-keyshortcuts="F"><kbd>F</kbd><span>下车</span></button>
 </div>
 <button id="academyUse" hidden><kbd>E</kbd><span id="academyLabel">进入健雄书院</span><i data-lucide="arrow-up"></i></button>
+<a id="freeStudy" hidden href="https://cvs.seu.edu.cn/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-keyshortcuts="Y" title="在浏览器打开东大云课堂 · cvs.seu.edu.cn">
+  <i data-lucide="book-open"></i>
+  <span><small id="studyPlace"></small><b>自由上课 <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8M4 4h8v8"/></svg></b></span>
+  <kbd>Y</kbd>
+</a>
 <div id="notice" hidden></div>
 <div id="raceTime" hidden></div>
 <div id="ride" hidden><div><small id="rideLine"></small><span id="rideLabel"></span></div><button id="direct" title="直达目的站" aria-label="直达目的站"><i data-lucide="skip-forward"></i></button><button id="alight" title="下车" aria-label="下车"><i data-lucide="log-out"></i></button></div>
@@ -46,6 +51,14 @@
   <div id="shotTime"></div>
 </div>
 <div id="academyFade" hidden></div>
+<dialog id="studyBreak" aria-labelledby="studyTitle" aria-describedby="studyMessage">
+  <div class="studyHead"><i data-lucide="book-open"></i><span>自由上课</span><button class="close" aria-label="返回校园"><i data-lucide="x"></i></button></div>
+  <h2 id="studyTitle">东大云课堂</h2>
+  <p id="studyMessage">请在学校网页自行登录。游戏不会读取账号或密码，也不会记录本次出勤。</p>
+  <div class="studyAddress"><input id="studyURL" aria-label="云课堂网址" readonly spellcheck="false"><button id="studyCopy">复制网址</button></div>
+  <div id="studyFeedback" role="status">网页未打开时，可复制网址到浏览器。</div>
+  <button id="studyResume" class="close" autofocus>继续漫游</button>
+</dialog>
 <dialog id="mentorChat" aria-labelledby="mentorName">
   <div class="top"><div><small>吴健雄学院　·　迎新辅导员</small><h2 id="mentorName">林老师</h2></div><button class="close" aria-label="结束交谈"><i data-lucide="x"></i></button></div>
   <p id="mentorLine" aria-live="polite"></p>
@@ -61,7 +74,7 @@
   <p id="line"></p><div id="directions"></div>
   <button class="action close">再见</button>
 </dialog>
-<dialog id="panel"><div class="top"><div><small>LETTERS FROM JIULONGHU　·　v1.3</small><h2>九龙湖来信</h2></div><button class="close" title="继续" aria-label="继续"><i data-lucide="x"></i></button></div>
+<dialog id="panel"><div class="top"><div><small>LETTERS FROM JIULONGHU　·　v2.0</small><h2>九龙湖来信</h2></div><button id="panelWide" type="button" hidden></button><button class="close" autofocus title="继续" aria-label="继续"><i data-lucide="x"></i></button></div>
 <div id="hdStops"><div>地点直达 <small>数字键 1 – 8</small></div>
 <div class="stopGrid"><button>桃园宿舍</button><button>桃园北食堂</button><button>李文正图书馆</button><button>九龙湖沿岸</button><button>南广场喷泉</button><button>临湖栈道</button><button>银杏湖岸</button><button>健雄书院正门</button></div></div>
 <div class="row"><label for="hour">校园时间</label><output id="hourval"></output></div><input id="hour" type="range" min="0" max="23.99" step=".01">

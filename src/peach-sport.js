@@ -1,5 +1,6 @@
 import {compact} from './web-bridge.js';
 import {relocateIsland} from './peach-roundabout.js';
+import {blueCourt,canopy,rangeColliders} from './range/plan.js';
 import * as T from 'three';
 
 // Floor plans visible in 1810–1813. The labels in the original export are
@@ -99,7 +100,7 @@ export function peachFields(ctx){
       }
     });
   }
-  const f=frame(949.516,-477.312,.02);
+  const f=frame(...blueCourt);
   const centre=15.49,wide=51.78,high=39.51,r=4.92;
   deck(ctx,f,125.94,41.61,'桃园 · 北侧蓝色场地',g=>{
     g.fillStyle='#92a4a9';g.fillRect(-63,-21,126,42);
@@ -154,16 +155,17 @@ export function peachFields(ctx){
     put('场地围网',f.point(x,1.31,19.467*s),f.yaw,3.1,2.03,1,0xbccbc9);
     solidBox(f,x,1.31,19.467*s,3.08,2.03,.074);
   }
-  // Low white cover on the east margin of the blue rectangle.
-  for(const t of [-1,1])for(const u of [43.71,52.605,61.5]){
+  // The white canopy shelters the firing line. Keep its centre bay open.
+  for(const t of [-1,1])for(const u of [43.71,61.5]){
     colour(f,u,2.287,14.37+t*5.04,.137,4.11,.131,pole);
     solidBox(f,u,2.287,14.37+t*5.04,.143,4.11,.138);
     colour(f,u,4.398,14.37,.122,.218,10.739,metalGrey);
   }
   for(let j=0;j<8;j++){
     const k=j-3.5,q=new T.Quaternion().setFromEuler(new T.Euler(.044*k,f.yaw,0,'YXZ'));
-    put('体育钢架',f.point(52.605,4.94-.0315*k*k,14.37+1.399*k),q,19.68,.142,1.466,j%2?pale:0xf7f5ee);
+    put('体育钢架',f.point(canopy,4.94-.0315*k*k,14.37+1.399*k),q,19.68,.142,1.466,j%2?pale:0xf7f5ee);
   }
+  rangeColliders(ctx);
   ctx.scene.userData.peachFields={volleyball:14,sand:2,blue:f.point(centre,0,0).toArray()};
 }
 const metalGrey=0x899791;

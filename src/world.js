@@ -52,7 +52,7 @@ import {nightGLSL} from './night.js';
 import {skyGLSL} from './horizon.js';
 import {forecourts} from './forecourt.js';
 import {inscription} from './inscription.js';
-import {buildGates} from './gates.js';
+import {buildGates,onNortheastStreet} from './gates.js';
 import {photoSites} from './photo-sites.js';
 import {spring} from './blossoms.js';
 import {streetscape} from './streetscape.js';
@@ -314,7 +314,9 @@ function style([name,r,g,b]){
 
 export async function loadCampus(scene,world,camera,renderer) {
   const unzip=source=>new Response(new Blob([source]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([phone?phone.terrain(packed,data.groups):unzip(packed),unzip(visibility),unzip(lawns),lightMode?null:unzip(survey),loadSurfaces()]);
+  // The hosted desktop shares the phone mesh and decodes it before importing the engine.
+  const terrain=packed instanceof ArrayBuffer?packed:phone?phone.terrain(packed,data.groups):unzip(packed);
+  const [bytes,skyBytes,grassBytes,treeBytes,maps]=await Promise.all([terrain,unzip(visibility),unzip(lawns),lightMode?null:unzip(survey),loadSurfaces()]);
   Object.assign(light,maps);
   if(skyBytes.byteLength!==data.groups.reduce((n,g)=>n+g[2],0))throw Error('请重新烘焙校园光照');
   if(phone)await phone.stage('铺开校园地图',.828);
@@ -530,7 +532,7 @@ export async function loadCampus(scene,world,camera,renderer) {
       if(category>=3)mesh.castShadow=d<95;
     }
   }
-  const overWater=desktop?(x,z)=>!desktop.onLanding(x,z)&&water.contains(x,z):water.contains;
+  const overWater=(x,z)=>!onNortheastStreet(x,z)&&!desktop?.onLanding(x,z)&&water.contains(x,z);
   return {update,hd,waterMotion:water.motion,overWater,seats,footpaths:streets.paths};
 }
 

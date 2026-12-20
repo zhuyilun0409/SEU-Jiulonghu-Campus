@@ -1,6 +1,7 @@
 // Keep the VIS paths intact. Extruded lettering uses the measured polygon version.
 import inscriptions from '../assets/inscriptions.json';
 import {taobeiTrace} from './taobei-trace.js';
+import {jizhongInk,jizhongTiles} from './jizhong-trace.js';
 import wordmarks from '../assets/vis.json';
 import seal from '../assets/seal.json';
 const vis={...wordmarks,seal};
@@ -47,7 +48,12 @@ function photoTiles(key,colour){
   return tiles.get(cacheKey);
 }
 export function inscriptionSquares(name,colour){
-  const key=identify(name);return sheet[key]?.tiles?photoTiles(key,colour):[];
+  const key=identify(name);
+  if(key==='jz'){
+    if(!tiles.has(key+colour))tiles.set(key+colour,jizhongTiles(colour));
+    return tiles.get(key+colour);
+  }
+  return sheet[key]?.tiles?photoTiles(key,colour):[];
 }
 export function markRatio(name){
   const key=identify(name);
@@ -58,6 +64,7 @@ export function markRatio(name){
 export function ink(g,name,x,y,w,h){
   const key=identify(name);
   if(!key)return false;
+  if(key==='jz')return jizhongInk(g,x,y,w,h);
   if(vis[key])return vector(g,h>w&&vis[key+'V']?key+'V':key,x,y,w,h);
   if(sheet[key].alpha){
     const [image]=photoTiles(key,g.fillStyle),s=Math.min(w/image.width,h/image.height);

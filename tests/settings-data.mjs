@@ -34,7 +34,8 @@ assert.deepEqual(a.values,{});
 assert.equal(initialType,'kai');
 assert.equal(typefaces[initialType],'文楷');
 assert.equal(typefaces.round,'圆体');
-assert.deepEqual(cleanOptions({sound:'yes',quality:3,stats:0,idleSaver:1,frameLimit:'30',typeface:'nope'}),{});
+assert.deepEqual(cleanOptions({sound:'yes',quality:3,stats:0,idleSaver:1,frameLimit:'30',typeface:'nope',motion:'false'}),{});
+assert.deepEqual(cleanOptions({motion:false}),{motion:false});
 for(const face of Object.keys(typefaces)){
   await a.change({typeface:face,sound:false,quality:0,frameLimit:0,pos:[1,1],profile:{name:'ignore'}});
   const b=config();

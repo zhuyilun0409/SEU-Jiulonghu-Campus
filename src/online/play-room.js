@@ -1,7 +1,7 @@
 import {pretty,message,capacity} from './protocol.js';
 import {classmates} from './avatars.js';
 import css from './room.css';
-import {createElement,MessageCircle,Users,Copy,Hand,X,Send,LocateFixed} from 'lucide';
+import {createElement,MessageCircle,Users,Copy,Hand,X,Send,LocateFixed,LockKeyhole} from 'lucide';
 const $=id=>document.getElementById(id);
 const icon=i=>createElement(i).outerHTML;
 const add=(parent,tag,copy,cls)=>{
@@ -25,7 +25,7 @@ export function roomUI(){
  $('mapOpen').insertAdjacentHTML('beforebegin','<button class="action" id="roomMenu">'+icon(Users)+'好友与聊天</button>');
  document.body.insertAdjacentHTML('beforeend',`
  <dialog id="roomChat" aria-label="好友与聊天">
-   <header><div><small id="roomNumber"></small><h2>校园漫游</h2></div>
+   <header><div><small id="roomNumber"></small><h2>校园漫游<span id="roomLock" hidden>${icon(LockKeyhole)}需密码</span></h2></div>
     <button id="copyRoom">${icon(Copy)}复制邀请</button>
     <button class="close" aria-label="收起聊天">${icon(X)}</button></header>
    <input id="inviteText" aria-label="房间邀请" readonly hidden>
@@ -106,11 +106,14 @@ export function roomPlayers(ctx){
    if(!dialog.open)notify('房间已断开 · 按 Enter 查看');
  }
  $('roomNumber').textContent='房间 '+pretty(room.code);
+ $('roomLock').hidden=!room.locked;
+ if(room.locked)badge.querySelector('svg').replaceWith(createElement(LockKeyhole));
+ const inviteTip=room.locked?'邀请不含密码，请单独发给好友。':'只将邀请发给认识的朋友。';
  $('inviteText').value=room.invite;
  $('copyRoom').onclick=async()=>{
    const field=$('inviteText');
-   try{await navigator.clipboard.writeText(room.invite);tip('已复制邀请，请发给想一起逛校园的朋友。')}
-   catch{field.hidden=false;field.focus();field.select();tip('邀请已选中，复制后发给朋友。')}
+   try{await navigator.clipboard.writeText(room.invite);tip('已复制邀请。'+inviteTip)}
+   catch{field.hidden=false;field.focus();field.select();tip('邀请已选中。'+inviteTip)}
  };
  badge.onclick=$('roomMenu').onclick=open;
  $('wave').onclick=()=>{room.send({t:'wave'});input.focus()};
@@ -134,7 +137,7 @@ export function roomPlayers(ctx){
  dialog.addEventListener('close',()=>{$('inviteText').hidden=true;resetInput()});
  roster();
  line('',room.embedded?'本机房间 · 离开后房间将关闭。':'欢迎来到九龙湖。聊天记录仅保留在本次漫游中。',true);
- tip(room.invite.startsWith('ws://127.')?'当前邀请仅限本机使用。':'只将邀请发给认识的朋友。');
+ tip(room.invite.startsWith('ws://127.')?'当前邀请仅限本机使用。'+(room.locked?'邀请不含密码。':''):inviteTip);
  room.listen(m=>{
    if(m.t==='pose'){people.pose(m.id,m.p);return}
    if(m.t==='disconnect'){disconnected();return}

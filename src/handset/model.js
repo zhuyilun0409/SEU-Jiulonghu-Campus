@@ -134,10 +134,30 @@ export function advanceDay(state,days=1){
     p.meet.called=false;
   }
 }
-export function courseDay(state,s){
-  if(!current(state.term)?.sessions.includes(s))return;
-  const offset=(s.day-1-state.handset.day%7+7)%7;
-  if(offset)advanceDay(state,offset);
+// The timetable repeats weekly. Academy events and past-term replays have
+// no assigned weekday. Joining an ongoing session keeps the current time.
+export function nextSession(state,s){
+  const {day}=state.handset,now=minute(state.hour);
+  const at=s.at??start(s),until=s.until??end(s);
+  const weekly=s.day&&current(state.term)?.sessions.includes(s);
+  let offset=weekly?(s.day-weekday(day)+7)%7:0;
+  if(!offset&&now>=until)offset=weekly?7:1;
+  return {day:day+offset,at,until,live:!offset&&now>=at};
+}
+export function sessionHint(state,s){
+  const slot=nextSession(state,s);
+  return slot.live?'正在进行，完成后到 '+time(slot.until):'下一场 · '+atTime(slot,state.handset.day);
+}
+export function attendSession(state,s){
+  const slot=nextSession(state,s);
+  if(slot.live)return;
+  if(slot.day>state.handset.day)advanceDay(state,slot.day-state.handset.day);
+  state.hour=slot.at/60;
+  rollMeeting(state);
+}
+export function finishSession(state,s){
+  state.hour=Math.max(state.hour,(s.until??end(s))/60);
+  rollMeeting(state);
 }
 export function propose(state,day,at,place,line=''){
   const p=state.handset,id=openMotion(state.term,p);

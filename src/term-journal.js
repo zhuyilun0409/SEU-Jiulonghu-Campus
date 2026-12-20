@@ -1,4 +1,5 @@
 import {schoolName} from './identity.js';
+import {selectTab,turnPage} from './interface-motion.js';
 import css from './term.css';
 import journalStyle from './year.css';
 import {yearLife} from './year-life.js';
@@ -67,14 +68,18 @@ export function journalUI(ctx){
     }
     add(entry,'div',notes?'复习记录　'+progress.reviewed.length+' / 3':'当前课程　'+lessons[progress.selected].name+'　·　可随时旁听','rubric');
   }
+  const tabs=book.querySelector('nav');
+  tabs.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>open(i));
   function open(tab=0){
+    const oldHeight=book.offsetHeight;
     resetInput();year.pages.reset();$('journalTitle').textContent=social.name()+'的校园日志';
-    ['storyTab','classTab','houseTab','pairTab','notesTab'].forEach((id,i)=>{$(id).setAttribute('aria-pressed',i===tab);$(id).onclick=()=>open(i)});
+    const step=selectTab(tabs,tabs.children[tab]);
     if(tab===0)chapter();
     if(tab===1)year.pages.courses();
     if(tab===2)year.pages.house();
     if(tab===3)social.page(year.pages,{add,entry,choices,book,open,travel,point,say,close});
     if(tab===4)year.pages.notes();
+    turnPage(entry,book.open?step:0,oldHeight);
     if(!book.open)book.showModal();
   }
   target.onclick=()=>open();$('termMenu').onclick=()=>{$('panel').close();open()};
@@ -102,7 +107,10 @@ export function journalUI(ctx){
     if(n===2){if(!state.academy||progress.stage>=2)return false}
     else if(n!==progress.stage+1||n===3&&state.interior?.id!=='suite')return false;
     if(n===2)progress.resident=state.gender;
-    progress.stage=n;sounds.success();if(n<3)state.pin=nextPlace();save();
+    progress.stage=n;sounds.success();
+    if(n<3)state.pin=nextPlace();
+    else state.hour=7.75; // The calendar now shows the first morning of training.
+    save();
     return true;
   }
   function welcome(){

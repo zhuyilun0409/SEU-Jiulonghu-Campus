@@ -1,8 +1,9 @@
+import {bindFullscreen} from '../fullscreen.js';
 import {roomLobby} from '../online/lobby.js';
 import {createSettings} from '../settings/index.js';
 import {isShortcut} from '../settings/keymap.js';
 import {createElement,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,
-  ArrowLeft,ArrowRight,ChevronRight,Clock3,Users} from 'lucide';
+  ArrowLeft,ArrowRight,ChevronRight,Clock3,Users,LockKeyhole,LockKeyholeOpen,Eye,EyeOff} from 'lucide';
 import image from '../../assets/title/campus-lawn.jpg';
 import male from '../../assets/title/male.jpg';
 import female from '../../assets/title/female.jpg';
@@ -13,7 +14,7 @@ import {schools,schoolName,defaults,normalizeName,validName} from '../identity.j
 import {studentLibrary} from './storage.js';
 import {brief} from '../handset/model.js';
 
-const icons={Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,ArrowLeft,ArrowRight,ChevronRight,Clock3,Users};
+const icons={Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,ArrowLeft,ArrowRight,ChevronRight,Clock3,Users,LockKeyhole,LockKeyholeOpen,Eye,EyeOff};
 const portraits={male,female};
 const icon=name=>{
   const svg=createElement(icons[name]);
@@ -38,7 +39,7 @@ function dateStamp(value){
   return d.getFullYear()+'.'+two(d.getMonth()+1)+'.'+two(d.getDate())+'  '+two(d.getHours())+':'+two(d.getMinutes());
 }
 const cleanQuery=s=>s.replace(/\s/g,'').toLowerCase();
-export async function title(key,launch){
+export async function title(key,launch,{hosted=false,online=true,invitation=''}={}){
   const library=studentLibrary(key);
   const host=add(document.body,'div');host.id='titleScreen';
   const root=host.attachShadow({mode:'open'});
@@ -46,6 +47,7 @@ export async function title(key,launch){
   const view=add(root,'div');view.innerHTML=screen;view.tabIndex=-1;view.inert=true;
   const $=id=>root.getElementById(id);
   for(const el of root.querySelectorAll('[data-symbol]'))el.replaceWith(icon(el.dataset.symbol));
+  bindFullscreen($('titleWide'));
   $('scenery').src=image;
   $('mark').innerHTML=wordmark.replace('#fff9e8','currentColor');
   $('storageTip').textContent=window.webkit?.messageHandlers?.studentFiles?'档案存放在应用旁的存档文件夹中。移动游戏时，请把文件夹一起带走。':'档案仅保存在本机当前浏览器。清理网站数据、移动文件或更换浏览器，可能会使进度不可用。';
@@ -61,8 +63,20 @@ export async function title(key,launch){
   let page='titleHome',pending=false,items=[],broken=0,unavailable=false,source='create';
   let gender='male',schoolId='wjx',lastSuggested=defaults.male;
   const input=$('studentName'),avatars=[...root.querySelectorAll('[data-avatar]')];
-  const lobby=roomLobby({$,root,portraits,launch:session=>enter(()=>session)});
-  $('online').onclick=()=>show('onlinePage');
+  const lobby=online&&roomLobby({$,root,portraits,hosted,launch:session=>enter(()=>session)});
+  if(online)$('online').onclick=()=>show('onlinePage');
+  else{
+    $('online').hidden=true;
+    $('onlinePage').remove();
+    for(const el of root.querySelectorAll('[data-rooms]'))el.hidden=true;
+  }
+  if(hosted){
+    $('roomsGuide').textContent='在电脑上打开邀请链接，或粘贴 10 位房间码。建房可选免密码或需要密码。邀请链接不含密码，请私下另发。最后一人离开后房间关闭。';
+    $('textureGuide').textContent='网页版使用标准材质，在「设置 → 画面与声音」可选轻量、均衡或精细画质。';
+    const foot=root.querySelector('.foot');
+    add(foot,'span');
+    add(foot,'a','轻量试玩').href='./mobile/';
+  }
   function alert(text=''){
     $('alert').textContent=text;$('alert').hidden=!text;
   }
@@ -253,8 +267,17 @@ export async function title(key,launch){
   try{({items,broken}=await library.list())}catch{unavailable=true}
   await settings.preferences.ready;
   view.inert=false;show('titleHome');
-  if(window.roomTest){
-    $('online').click();$('nickname').value='同学';$('roomGo').click();
+  if(online&&invitation){
+    $('invitation').value=invitation;$('joinRoom').click();show('onlinePage');
+  }else if(window.roomTest&&online){
+    $('online').click();
+    if(!window.publicRoomTest)$('localHost').click();
+    $('nickname').value='同学';
+    if(window.roomPasswordTest){
+      $('protectRoom').click();$('roomPassword').value=window.roomPasswordTest;
+      delete window.roomPasswordTest;
+    }
+    $('roomGo').click();
   }else if(window.smokeTest){
     window.testRestore=!!items.length;
     if(items.length)$('resume').click();

@@ -264,7 +264,7 @@ static NSDictionary *loadSite(void) {
     self.code.image=NSApp.applicationIconImage;
     [paper addSubview:self.code];
     [self label:@"九龙湖来信" frame:NSMakeRect(289,278,292,42) point:29 bold:YES];
-    [self label:@"v1.3　·　同一 Wi-Fi 扫码试玩" frame:NSMakeRect(290,256,290,24) point:13 bold:YES];
+    [self label:@"v2.0　·　同一 Wi-Fi 扫码试玩" frame:NSMakeRect(290,256,290,24) point:13 bold:YES];
     self.hint=[self label:@"" frame:NSMakeRect(290,177,290,68) point:14 bold:NO];
     self.interface=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(286,145,225,31) pullsDown:NO];
     [content addSubview:self.interface];

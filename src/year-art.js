@@ -6,6 +6,7 @@ import {studyPartner} from './songfeng.js';
 import {deskPose} from './indoor-pose.js';
 import {pivot,part,V} from './student-geometry.js';
 import {goal,chapters} from './year-plan.js';
+import {nextSession} from './handset/model.js';
 import {seminarBoard} from './seminar-board.js';
 import {scholar} from './scholar.js';
 import {lecturer} from './lecturer.js';
@@ -182,6 +183,10 @@ export function chapterStudio(ctx,year){
       }
     }
     event=state.academy?year.booked():null;
+    // Keep the lecturer for the closing dialogue, including the second
+    // character's notes, but not while waiting for a future booking.
+    if(event&&!nextSession(state,event).live&&
+      !(episode.open&&[event.place,'lectern'].includes(episode.dataset.view)))event=null;
     if(state.academy&&event&&!reception)reception=seminar(original.room);
     if(state.academy&&reception)reception(event);
     if(event?.place==='hall')document.getElementById('mentorTag').hidden=true;

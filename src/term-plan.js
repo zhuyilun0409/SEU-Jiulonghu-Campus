@@ -1,4 +1,6 @@
 import {underOffice} from './office-plan.js';
+import {teachingName} from './academics.js';
+import {inBooth} from './range/plan.js';
 import {underGallery} from './east-bank.js';
 import {underNorthGate,welcomeStop} from './north-arrival.js';
 import {diningDoor,diningUpper,diningSteps,stairs,diningArcade} from './taobei-plan.js';
@@ -8,13 +10,20 @@ import {campus,axis,bingwenArrival} from './taoyuan-plan.js';
 export const libraryDoor=['李文正图书馆南门',3.43,54.3,.063];
 export const poolDoor=['游泳馆正门',805.54,-28.86,.063];
 export const gymDoor=['体育馆主馆南门',713,168.04,.063];
+export const gymFront={x:712.82,z:165.33,yaw:gymDoor[3],width:10.81,back:-3.98,front:.48};
+function atGymDoors(x,z){
+  const {x:u,z:v,yaw,width,front}=gymFront;
+  const dx=x-u,dz=z-v,c=Math.cos(yaw),s=Math.sin(yaw);
+  const distance=dx*s+dz*c-front;
+  return distance>=0&&distance<=2.3&&Math.abs(dx*c-dz*s)<width/2;
+}
 export const theatreDoor=['焦廷标馆剧场入口',666.69,-41.09,.063];
 export const lectureDoor=['纪忠楼南门',-325.75,117.06,.063];
 export const hubinDoor=['湖滨餐厅入口',-224.06,-251.42,.063];
 export const storeDoor=['橘园超市入口',-539.37,553.59,.063];
 const underEaves=[diningDoor,theatreDoor,lectureDoor,hubinDoor,storeDoor];
 export const atVenuePorch=(x,z)=>underOffice(x,z)||underGallery(x,z)||underNorthGate(x,z)||
-  diningArcade(x,z)||underEaves.some(([,u,v])=>Math.abs(x-u)<3.6&&Math.abs(z-v)<3.65);
+  inBooth(x,z)||diningArcade(x,z)||underEaves.some(([,u,v])=>Math.abs(x-u)<3.6&&Math.abs(z-v)<3.65);
 export const publicDoors=[{pin:libraryDoor,room:'library',height:6.37,radius:3.05},
   {pin:theatreDoor,room:'theatre',height:.145,radius:3.42},
   {pin:lectureDoor,room:'lecture',height:.095,radius:3.55},
@@ -22,7 +31,7 @@ export const publicDoors=[{pin:libraryDoor,room:'library',height:6.37,radius:3.0
   {pin:storeDoor,room:'store',height:.095,radius:3.23},
   {pin:bingwenArrival,room:'bingwen',height:.18,radius:2.96,existing:true},
   {pin:diningDoor,room:'canteen',height:.52,radius:3.36},
-  {pin:gymDoor,room:'arena',height:.17,radius:3.05},
+  {pin:gymDoor,room:'arena',height:.17,radius:3.05,approach:atGymDoors},
   {pin:poolDoor,room:'pool',height:.18,radius:3.12},
   {pin:diningUpper,room:'dining',height:stairs.level,radius:2.14}];
 export const newDoorPins=publicDoors.filter(d=>!d.existing).map(d=>d.pin).concat([diningSteps]);
@@ -35,6 +44,7 @@ export const destinations={
   teaching:['教学楼1',345.56,75.95,.0627]
 };
 const aliases={
+  '桃园射箭场':'射击场 练习靶场 单机打靶 弓箭 反曲弓 运动手枪 排球场北侧 亮靶速射 移动靶',
   '焦廷标馆剧场入口':'焦廷标馆大礼堂 焦厅 大剧场 焦廷标馆正门',
   '纪忠楼南门':'纪忠楼正门 纪忠楼阶梯教室 阶梯教室 纪中楼',
   '湖滨餐厅入口':'湖滨食堂 文科楼餐厅 湖滨咖啡 湖滨餐厅正门',
@@ -51,6 +61,8 @@ const aliases={
 };
 export function termMatch(name,value){
   const q=value.replace(/\s+/g,'').toUpperCase();
+  const school=teachingName(name);
+  if(school&&(q==='CVS'||q==='CVS.SEU.EDU.CN'||[school,'自由上课','东大云课堂','在线课程'].some(alias=>alias.includes(q))))return true;
   return name.toUpperCase().includes(q)||!!aliases[name]?.includes(q);
 }
 function venue(title,x,spawn,outside,width,depth,area,regions){

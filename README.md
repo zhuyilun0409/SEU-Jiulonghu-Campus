@@ -1,24 +1,34 @@
 # 九龙湖来信 · Letters from Jiulonghu
 
-**[v1.3 好友同行 · 本地预览](docs/v1.3.md)**　这份源码可以构建新版。下面的公开试玩和发行下载仍对应 v1.1。
+[![双主角在李文正图书馆前 · 点击下载《九龙湖来信》实机预告](docs/v2-cover.jpg)][trailer20]
 
-[![九龙湖来信 v1.1 · 李文正图书馆南广场喷泉夜景 · 点击下载 31 秒实机漫游](docs/jiulonghu.jpg)][film]
-
-**[在线试玩][play]　·　[极速飞览][quick]　·　[标准版 HTML][standard]　·　[高清版 ZIP][hd]　·　[31 秒实机漫游][film]　·　[版本迭代](#版本迭代)**
+**[下载 v2.0][v20]　·　[Mac 版][mac20]　·　[电脑 HTML][html20]　·　[高清材质版][hd20]　·　[实机预告 · 02:07][trailer20]　·　[版本迭代](#版本迭代)**
 
 《九龙湖来信》是我以**东南大学九龙湖校区**为背景制作的开放世界游戏。你可以从北门入学，去桃园北食堂吃饭，在图书馆借一本书，或者骑车绕湖一圈。
 
 个人非官方作品。游戏里的空间、人物、课程和故事经过艺术化处理。
 
-**参与开发**　[协作指南和六个开发方向](CONTRIBUTING.md) · [新建任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues/new/choose) · [待认领任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [待审 PR](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse)
+**参与开发**　[六个开发方向与 PR 入口](CONTRIBUTING.md)（功能分支 → `dev` → `main`） · [新建任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues/new/choose) · [待认领任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [待审 PR](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse)
 
 ## 版本迭代
 
-### [v1.3 · 好友同行](docs/v1.3.md) · 本地预览
+### [v2.0 · 九龙湖大乱斗][v20]
+
+在图书馆前藏进一排单车，沿中央大道跑两圈，或去湖边和同学比一场异能。一个人也能开局。
+
+- **九龙湖大乱斗**　按 **O** 选校园躲猫猫、中央大道赛车或异能对决。前两项还能连赛。单机有电脑对手，在局域网好友房也能邀请同学一起玩。
+- **异能对决**　按 **Z** 直接约战。六种异能任选一种，三局两胜。双方都能看到控制倒计时，抓住时机追击会有额外伤害。爆破的黏弹控制延长到 1.7 秒。
+- **桃园射箭场**　按 **X** 搜「打靶」，用第一人称视角体验反曲弓和运动手枪。拉弓时能看到推弓、靠弦和松弦的动作。
+- **教学楼与校园**　纪忠楼正门横匾和山墙竖题换上了按实拍描摹的字形。在纪忠楼南门或教一至教八按 **Y** 可打开东大云课堂。更新了校园地图、日志动效和步行镜头，修整了图书馆坡道和东北门路面。
+- **全屏和键盘**　主菜单、校园右上角与暂停菜单都加入了全屏按钮。移动和长按按键改由游戏处理，避免触发系统提示音。聊天和搜索框保留正常文字输入。
+
+[查看纪忠楼实机近景](docs/v2-jizhong.jpg)　·　[下载横版封面][cover20]　·　[从 v1.3 到 v2.0 的源码变化](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/compare/v1.3...v2.0)
+
+### [v1.3 · 好友同行](docs/v1.3.md)
 
 **同一款游戏，两种材质。** 按 **Esc** 切换标准与高清，也可以在标题页「设置 → 画面与声音」里预先选择。角色、位置和剧情进度保持不变。高清材质按距离加载，切回标准会释放额外纹理。
 
-**联机漫游。** 从主菜单进入最多 6 人的好友房，选择临时昵称和服装。和同学在北门会合，一起骑车去图书馆、在九曲桥边游泳。按 **Enter** 打开聊天、挥手或去朋友身边。联机只开放室外校园，单机模式保留大学四年剧情。Mac 应用内置局域网建房，异地联机需要可访问的 WSS 房间服务。[查看邀请、建房和玩法范围](docs/v1.3.md)
+**联机漫游。** 电脑网页版、Mac 应用和本地 HTML 可直接在公网上同房，最多 6 人。选「联机模式 → 创建房间」，可以免密，也能设置 4 位密码。数字和大小写英文字母可以混用。进校园后按 **Enter → 复制邀请**，密码单独告诉好友。大家可以在北门会合、骑车去图书馆，或在九曲桥边游泳。联机开放室外校园，单机保留大学四年剧情。Mac 也可在局域网建房。[查看联机说明](docs/v1.3.md)
 
 | 联机 · 北门会合 | 画面与声音 |
 | --- | --- |
@@ -42,7 +52,7 @@
 | **出行与落地** | 按 **F** 开走路边的汽车或骑走单车，停车位置随进度保存。从高处落地时，角色会做出缓冲动作。 |
 | **操作与显示** | 加入按场景查询的键盘说明和四种界面字体，改善小屏幕上的水柱显示。切换界面字体不会改变建筑题字。 |
 
-[查看 v1.1 发行说明][release]　·　[对比两版源码](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/compare/v1.0.0...v1.1)
+[查看 v1.1 发行说明][release]　·　[31 秒实机漫游][film]　·　[对比两版源码](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/compare/v1.0.0...v1.1)
 
 ### [v1.0](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/tag/v1.0.0) · 2026 年 12 月 16 日
 
@@ -50,9 +60,21 @@
 
 ## 怎么玩
 
-**本地 v1.3**　Mac 上打开 `九龙湖来信.app`，电脑浏览器可打开 `九龙湖来信.html`。两者共用同一份游戏程序，分别在应用目录和浏览器内保存数据。将 `packs` 放在游戏旁即可开启高清材质。手机扫码工具继续提供轻量单机试玩。
+### 下载与联机 · v2.0
 
-### 公开试玩与下载 · v1.1
+| 下载 | 打开方式 |
+| --- | --- |
+| [电脑 HTML · 约 79 MB][html20] | 用支持 WebGL 2 的桌面浏览器打开。单机可离线游玩，也能加入局域网好友房。 |
+| [Mac 版 · 约 108 MB][mac20] | Apple 芯片，macOS 14 及以上。解压到可写目录，打开「九龙湖来信.app」。内附「手机扫码试玩.app」，同一 Wi-Fi 下可在手机浏览器单机体验。应用使用本地签名，未经 Apple 公证。 |
+| [高清材质版 · 约 1.17 GB][hd20] | 完整解压，打开 `Jiulonghu-HD/Letters-from-Jiulonghu.html`，到「设置 → 画面与声音」选高清。Mac 玩家把 `packs` 文件夹放在「九龙湖来信.app」旁即可。 |
+
+**和同学一起玩**　房主用 Mac 版选「联机模式 → 创建房间 → 局域网」。密码可以留空，也可以用数字和大小写英文字母任意组合成 4 位密码。进校园后按 **Enter** 复制邀请，同一网络的朋友用 v2.0 Mac 版或电脑 HTML 选择「加入房间」。密码请单独告知。联机不推进单机剧情。
+
+**更新时保留存档**　Mac 请保留应用旁的 `九龙湖来信存档` 文件夹。浏览器版请先备份旧文件，沿用原浏览器、路径和文件名。Mac 与浏览器分别存档。下载后可用 [SHA-256 校验值][sums20] 核对文件。
+
+[原有在线入口](https://seu-jiulonghu.poteto.best/) 和下方 GitHub Pages 试玩保留旧版。体验本次联机玩法，请使用相同版本的 v2.0 下载包。
+
+### 历史版本的公开试玩与下载 · v1.1
 
 <a href="https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/"><img src="docs/play-qr.png" width="152" height="152" alt="扫码在线试玩九龙湖来信"></a>
 
@@ -78,9 +100,76 @@
 
 - **去报到**　从北门向前走，在红色迎新棚前按 **E** 和小程交谈。按 **J** 打开校园日志，在「旅程」查看下一步。
 - **找个地方逛逛**　按 **M** 开地图，按 **X** 搜索地标或室内地点。靠近入口按 **E**，触屏则点画面上的互动提示。
+- **自由上课**　走到教一至教八或纪忠楼南门，也可以按 **X** 搜「自由上课」瞬移过去。点击「自由上课」或按 **Y**，在浏览器里自行登录[东大云课堂](https://cvs.seu.edu.cn/)。若网页未打开，可复制网址。回到游戏点「继续漫游」即可。游戏不读取学校账号和密码，自由学习不计入剧情出勤。
 - **去桃园北食堂**　搜索「桃园北食堂外楼梯」。从田径场一侧面对红字，楼梯从右向左上，走到二楼平台按 **E** 进门。一楼入口在左侧。
 - **看喷泉**　按数字键 **5** 直达李文正图书馆南广场。也可以打开暂停菜单，选择「夜景巡游」看第一镜。
 - **开第一次班会**　按 **N** 或点手机图标，在「班长事务」里选教室和时段。[校园手机与班长玩法](docs/handset.md)里有完整流程。消息、预约、购物和校园卡都在游戏里模拟。
+
+### 九龙湖大乱斗
+
+进入校园，点击[右上角的「大乱斗」](docs/duel-shortcuts.jpg)或按 **O**。躲猫猫、赛车和双项连赛支持单机挑战三位电脑对手，好友房支持 2 至 6 人。第三项「异能对决」可以挑战人机，也可以约一位好友单挑。单机时还可以按 **N** 从校园手机的「工作台」进入。
+
+| 图书馆南广场 · 藏进单车排 | 中央大道 · 加速超车 |
+| --- | --- |
+| ![躲藏者伪装成单车，藏在图书馆台阶旁](docs/party-hide.jpg) | ![驾驶 01 号赛车沿中央大道加速](docs/party-race.jpg) |
+
+- **校园躲猫猫**　给躲藏者 12 秒准备，寻找者有 85 秒搜寻。按 **E** 在单车、长椅、盆栽和分类箱之间切换，**Q** 旋转，**F** 定住或解除。寻找者靠近后对准黄圈，按 **E** 检查，猜错要等 2.5 秒。按 **Q** 听声辨位，屏幕也会提示大致方位。
+- **中央大道赛车**　每圈约 768 米，依次通过 6 道计时门。赛道有转弯辅助，按 **W** 给油、**A / D** 选线、**空格** 刹车、**S** 倒车。按住 **Shift** 消耗能量加速，压过蓝绿色箭头可以补能。单机按一圈和两圈分别保存个人最佳。
+- **异能对决**　按 **Z** 直接选人或约战。在雷电、烈焰、寒冰、暗影、重力、爆破中选一种，去[湖畔石坪](#湖畔石坪--异能对决)打三局两胜。
+- **双项连赛**　先躲猫猫，休息 8 秒再跑一圈。两场各 100 分，按总分排名。寻找者按找到的比例得分，躲藏者按坚持时间得分，藏到最后拿满分。赛车按冲线顺序计分，未冲线时按完成距离给分。
+
+**和同学开一局**　使用v2.0 的 Mac 应用[创建局域网房间](docs/v1.3.md#和同一网络的朋友玩)，同学用v2.0 的应用或桌面 HTML 加入。进校园按 **O → 发起邀请**，同学点击邀请后选择「加入比赛」。发起人可以指定寻找者，至少两人加入后点击「开始比赛」。未参赛的同学可以继续漫游。自建服务需要同步更新房间程序。
+
+按 **Esc** 或点右上角暂停键可以查看操作、退出比赛。单机会暂停计时，好友房继续比赛。离开比赛会回到原来的校园位置，好友房成绩只在这一局显示。
+
+### 湖畔石坪 · 异能对决
+
+在校园右上角点「异能对决」或按 **Z**。每人选一种异能，整场固定，三局两胜。每局 60 秒，到时生命值高的一方获胜，平局进入加时。
+
+- **单机**　步行时打开，选择自己的异能、人机异能和难度。也可以按 **X** 搜「异能对决」，到石坪中央按 **E**。
+- **好友房 1 对 1**　先用v2.0 的 Mac 应用[创建局域网房间](docs/v1.3.md#和同一网络的朋友玩)，或连接同步更新的自建服务。进入同一房间后，一人按 **Z** 选好异能并「发起约战」，另一人点「异能对决 · 加入」，选好异能后「接受约战」。发起人点「开始对决」。房里其他同学可以继续逛校园。
+- **比赛中**　按 **Esc** 看招式或退出。单机可以暂停和重选，好友房继续计时。好友对战加时 30 秒仍平手时结束本场。中途退出或掉线会结束约战，联机结果不写入单机战绩。
+
+| 好友房选招 | 爆破 · 黏弹接超新星 |
+| --- | --- |
+| ![九龙湖大乱斗中的异能对决，选中爆破并准备发起约战](docs/duel-hub.jpg) | ![好友房里超新星打出 40 点伤害，增伤 8 点，连击后对手剩 53 点生命](docs/duel-friends.jpg) |
+
+| 掌击打断 | 锁电接贯雷 |
+| --- | --- |
+| [![掌心波在对手出手前打断蓄力的实机动画](docs/duel-palm.webp)](docs/duel-interrupt.jpg) | ![锁电命中后，贯雷亮起金边，第二击打出 22 点伤害](docs/duel-combo.webp) |
+
+- **打断**　看到「掌击可打断」时点按 **J** 或鼠标左键。掌心波要在对方出招前命中，打在护盾上会被挡住。按住不会连发，最多存两掌，两次出掌至少间隔 0.55 秒，最后一掌打出后 2.5 秒回满。
+- **闪身**　招式已经飞出来时，按 **A / D** 或 **← / →** 左右闪身。角色自动回位，两个方向共用 1.25 秒冷却。对决中始终自动面对对手。
+- **出招**　**1** 控制、**2** 伤害、**3** 专属。第一次可以选雷电，先用锁电定住对手，再接贯雷或[天雷](docs/duel-storm.jpg)。
+- **控制连击**　双方血条下会显示受控剩余时间。对手被控时，来得及命中的招式会亮起金边。**控制结束前命中**，后续技能额外造成招式伤害的 **25%**，四舍五入到整数。起手控制和掌击不享受这项加成，人机遵循同一规则。
+- **爆破连招**　黏弹的控制时间从 1.43 秒延长至 **1.70 秒**。看见命中立即按 **3** 接超新星。对手满血且没有护盾、没解控时，这两击可以打出 **7 + 40** 点伤害。想留足反应时间，可以按 **2** 接星火。
+- **看懂伤害**　例如锁电接贯雷，第二击通常是 18 点，及时命中就能打出 22 点。画面上的「增伤 +4」已计入这 22 点。对方提前解控，追击加成随之消失。结算页统计控制连击次数和实际多打掉的生命值。
+- **手机**　点左侧的左闪或右闪，点右侧的掌击或三招。掌击图标下的金点表示剩余次数。
+
+| 异能 | 控制 | 伤害 | 专属 |
+| --- | --- | --- | --- |
+| 雷电 | 锁电 | 贯雷 | 天雷从上方劈落 |
+| 烈焰 | 焰牢 | 燎原 | 炽心让每一击在五秒内额外造成 5 点伤害 |
+| 寒冰 | 霜缚 | 碎晶 | 冰壁抵挡 26 点伤害，持续四秒 |
+| 暗影 | 缚影 | 弦月 | 潜行解除控制，隐身一秒躲开攻击 |
+| 重力 | 引星 | 星落 | 逆场震散飞来的攻击并反击 |
+| 爆破 | 黏弹 | 星火 | 超新星蓄力久，单次伤害高 |
+
+人机在设备上运行，可选初试、进阶和高手。双方遵守同一套冷却、回气和命中规则。单机打完整场后，按自己的异能和难度分别记录战绩。
+
+### 桃园射箭场
+
+**单机打靶**　从东北门往南走，在排球场北侧找白色遮棚。也可以按 **X** 搜「打靶」直接到达。下车后按 **E**，选择器材和距离，就会切到第一人称。
+
+| 反曲弓 · 18 米定点靶 | 运动手枪 · 夜间亮靶速射 |
+| --- | --- |
+| [![第一人称拉弓、瞄准、松弦与重新搭箭的实机动图](docs/range-draw.webp)](docs/range-bow.jpg) | ![夜间靶道，黄色箭头指向下一块亮靶](docs/range-night.jpg) |
+
+- **电脑**　用 **WASD** 在白棚下走位，鼠标瞄准，按住右键放大。反曲弓按住左键，看到「满弓」后松开。按 **R** 可以收弓，不消耗箭。搭箭时提前按住左键，下一箭会接着拉开。运动手枪用左键点射。也可以用方向键瞄准、空格发射、Shift 放大。
+- **触屏**　滑动瞄准，拖动左下角的靶纸走位。右下角可以切换精瞄、拉弓或点射。拉弓时用另一根手指点左侧「收弓」即可取消。
+- **挑战**　10、18、25 米各有三种项目。定点靶看准度，移动靶按箭抵达时的位置计分。亮靶速射只认带金色标记的靶，从第一发开始计时，限时 30 秒。
+
+每轮最多十发，满分 100 环。成绩单会标出落点，按器材、项目和距离分别保存个人最佳。按 **Esc** 或点右上角暂停键可返回校园。弓和运动手枪仅用于游戏内的单机靶道，回到校园可以继续玩泡泡糖。
 
 ### 泡泡糖连跳
 
@@ -141,11 +230,15 @@
 
 ## 操作速查
 
+**全屏**　Mac 版按 **⌘F**，电脑浏览器可用 **F11**。也可以点标题页或校园右上角的全屏图标。窗口较窄时，先按 **Esc** 打开暂停菜单，在关闭按钮旁切换全屏。网页全屏需要浏览器支持。
+
 在好友房按 **Enter** 打开成员和聊天面板。下表的校园手机、剧情、主角切换和室内活动仅适用于单机模式。
 
 标题页点「设置」，进入校园后按 **/** 或 **F1**，也可以从暂停菜单打开「键盘概览与设置」。点击键帽或在键盘上按一下，就能查看这个键在当前场景的用法。查看时游戏暂停，按 **Esc** 回到原来的画面。小屏幕自动切换为可滚动的列表。
 
 「界面字体」默认使用霞鹜文楷，可随时切换到圆体、宋体或原版。字体仅影响操作界面、地图文字和对话，不改变校园题字。画质、帧率和音效也可在进入校园前调整。修改过的选项在本机共用，未更改的选项仍会读取原档案里的偏好。
+
+按 **M** 或点小地图，校园地图会像纸质折页一样展开。展开途中就能选点，再按 **M** 或 **Esc** 即可收起。按 **X** 查看瞬移落点，按 **J** 翻阅校园日志。想直接显示这些界面，可以在「设置 → 画面与声音」关闭「界面动效」。游戏也会遵循系统的「减少动态效果」偏好。
 
 | 按键 | 动作 | 按键 | 动作 |
 | --- | --- | --- | --- |
@@ -154,7 +247,9 @@
 | M / X | 地图 / 瞬移 | B / K | 骑车 / 滑板 |
 | G | 开始或结束飞行 | 空格 / Q | 飞行上升 / 下降 |
 | C / L | 切换主角 / 与同伴交谈 | P | 拍照 |
+| Z | 异能对决 · 单机或好友约战 | A / D · J | 对决中左右闪身、发掌打断 |
 | N | 校园手机 | H | 骑车响铃，开车鸣笛 |
+| O | [九龙湖大乱斗](#九龙湖大乱斗) | Y | 自由上课 |
 | U | 主角造型室，改名、捏脸、染发、换装 | 拖动 / 滚轮 | 造型室中旋转 / 缩放 |
 | R / T | 入座后的主要操作 / 备选操作 | V | 光影巡游 |
 | 数字键 1 到 8 | 直达地标，5 到南广场喷泉 | F3 | 显示或隐藏帧率 |
@@ -187,10 +282,15 @@ npm test
 - `npm run build:rooms` 输出 `output/联机服务/room.cjs`，可单独运行在安装了 Node.js 的服务器上。`npm run room` 在本机启动回环测试服务。详见[联机说明](docs/v1.3.md)。
 - macOS 14 及以上，安装 Xcode 命令行工具和包含许可证的独立 Node.js 后，运行 `npm run build:mac` 生成应用。应用使用本地临时签名，内置建房组件。玩家无需单独安装 Node.js。运行 `npm run build:trial` 可生成手机扫码试玩工具。
 - `npm run test:settings` 在已构建的桌面版中检查键位、暂停状态、字体渲染、存档隔离和场景切换。界面字库已随项目提供，只有增补字形时才需要运行 `tools/subset-ui-fonts.py`，上游字体见 [NOTICE.md](NOTICE.md)。
+- 构建桌面版和网页版后运行 `npm run test:motion`，检查地图折页、触屏选点、转屏、连续收放、日志切页和动效偏好。
 - `npm run test:quality` 复测高清、兼容贴图、缺包回退和存档隔离。`npm run test:rooms` 在本机检查房间服务和双客户端。`npm run test:peer` 在 Mac 上验证应用建房和 HTML 加入。
-- `npm test` 检查课表、学期、活动、存档数据和设置。先构建桌面版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
+- `npm test` 检查课表、学期、活动、存档数据和设置。先构建桌面版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`node tests/campus-marks.mjs` 检查楼牌图集和纪忠楼题字，`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
 - `npm run test:arrival` 检查北门报到、桃园北食堂朝向和上下楼路线。`npm run test:court` 检查喷泉、广场通行与游泳。`node tests/venues.mjs` 验证九处新场景，在命令末尾加 `--web` 可测试已构建的手机网页。
-- `npm run test:title` 验证桌面版的多档案入口。`npm run test:vehicles` 和 `npm run test:gum` 分别检查路边车辆与泡泡糖。
+- `npm run test:title` 验证桌面版的多档案入口。`npm run test:fullscreen` 检查网页全屏、键盘长按和输入框。`npm run test:vehicles` 和 `npm run test:gum` 分别检查路边车辆与泡泡糖。
+- 构建桌面版和手机网页版后，运行 `npm run test:range` 检查射箭场的第一人称视角、18 种计分组合、触控、存档与退出。
+- 构建桌面版和手机网页版后，运行 `npm run test:party` 检查躲猫猫、赛车、六人房、双客户端连赛和触控。运行 `node tests/party.mjs --full` 可在桌面上完整跑两圈，再回到标题页读档核对个人最佳。
+- 构建桌面版和手机网页版后，运行 `npm run test:duel` 检查 18 个招式、108 种对阵、打断时机、闪身冷却和键鼠、触屏完整对战。
+- 构建桌面和手机网页版后，运行 `npm run test:free-study` 验证自由上课的入口、网址和返回游戏的进度。测试在本地拦截跳转，无需登录学校网站。
 
 | 想改的内容 | 从这里读起 |
 | --- | --- |
@@ -202,6 +302,9 @@ npm test
 | 校园手机与学生档案 | [班长玩法](docs/handset.md) · [手机应用](src/handset/) · [存档读写](src/title/storage.js) |
 | 月牙湾与南广场 | [广场布局](src/library-plan.js) · [喷泉](src/fountain.js) · [行政楼](src/administration.js) |
 | 泡泡糖 | [瞄准与弹跳](src/gum.js) · [准星与触控](src/gum-ui.js) · [泡泡与粒子](src/gum-art.js) · [玩法测试](tests/gum.mjs) |
+| 桃园射箭场 | [靶道与遮棚](src/range/site.js) · [第一人称](src/range/session.js) · [计分](src/range/match.js) · [实机测试](tests/range.mjs) |
+| 九龙湖大乱斗 | [躲猫猫](src/party/square.js) · [赛车](src/party/circuit.js) · [赛制](src/party/match.js) · [好友房](server/party.mjs) · [联机测试](tests/party-online.mjs) |
+| 异能对决 | [招式和冷却](src/duel/powers.js) · [人机决策](src/duel/brain.js) · [战斗规则](src/duel/battle.js) · [动作](src/duel/pose.js) · [单机实测](tests/duel.mjs) · [双人同步](src/duel/versus.js) · [好友房实测](tests/duel-online.mjs) |
 | 地图与瞬移 | [src/map.js](src/map.js) · [src/blink.js](src/blink.js) · [落地特效](src/blink-arrival.js) |
 | 桌面材质 | [共享场景](src/world.js) · [材质加载](src/hd-stream.js) · [设置](src/settings/index.js) |
 | 好友房 | [连接与角色](src/online/) · [房间服务](server/room.mjs) · [Mac 建房](tools/LocalRoom.h) |
@@ -217,7 +320,15 @@ npm test
 
 项目原创程序采用 [MIT 许可](LICENSE)。场景、地图、第三方贴图、音频、字体等各有许可，详见 [NOTICE.md](NOTICE.md) 和游戏内的素材说明。游戏不代表东南大学，人物和对话为虚构，课表及场地请以学校实际安排为准。
 
-**English** · An unofficial single-player game set at Southeast University's Jiulonghu campus in Nanjing. [Play in your browser][play] or download the [standalone HTML][standard] and open it in a desktop browser with WebGL 2. The interface and dialogue are in Chinese.
+**English** · An unofficial open-world game set at Southeast University's Jiulonghu campus in Nanjing. [Download v2.0][v20] for solo play or LAN multiplayer. A Mac can host a room for other Macs and desktop browsers. The interface and dialogue are in Chinese.
+
+[v20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/tag/v2.0
+[mac20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v2.0/Jiulonghu-macOS-arm64.zip
+[html20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v2.0/Letters-from-Jiulonghu.html
+[hd20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v2.0/Jiulonghu-HD.zip
+[trailer20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v2.0/Jiulonghu-Trailer.mp4
+[cover20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v2.0/Jiulonghu-Cover.jpg
+[sums20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v2.0/SHA256SUMS.txt
 
 [play]: https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/
 [lite]: https://zhuyilun0409.github.io/SEU-Jiulonghu-Campus/?mode=lite&v=1.1

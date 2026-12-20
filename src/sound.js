@@ -57,6 +57,57 @@ export function campusAudio(state,foot,space){
   });
   return {
     bell,soundToggle,
+    duel(e){
+      if(!ctx||!state.sound)return;
+      const voice={volt:617,ember:196,frost:987,veil:307,tide:131,flare:392}[e.id]||347;
+      const power=e.slot===3?1.27:e.slot===0?.63:1;
+      const burst=(lo,hi,duration,volume)=>{
+        const a=noise(lo,hi,duration+.01),t=ctx.currentTime;
+        a.setValueAtTime(volume,t);a.exponentialRampToValueAtTime(.0001,t+duration);
+      };
+      if(e.tag==='cast'&&e.slot){
+        note(voice*.37,.065,.36,0,voice);note(voice*.74,.031,.27,.063,voice*2);
+      }
+      if(e.tag==='release'){
+        burst(voice*.68,3900,.241,.19*power);
+        note(voice*1.47,.096*power,.227,0,voice*.33);
+        if(e.slot)note(voice*2.94,.053,.165,.032,voice*.86);
+      }
+      if(e.tag==='impact'){
+        burst(190,3900,.196*power,.314*power);
+        note(172,.27*power,.238*power,0,43);
+        if(e.absorbed)note(1362,.083,.36,0,1857);
+        if(e.interrupted){note(1500,.11,.21,0,321);note(934,.092,.16,.036,251)}
+        if(e.combo>1)note(e.combo===3?1174:880,.047,.23,.043);
+      }
+      if(e.tag==='trait')for(let i=0;i<3;i++)note(voice*(1+i*.5),.088,.33,.052*i);
+      if(e.tag==='step'||e.tag==='repel')burst(296,5600,.266,.21);
+      if(e.tag==='evade')note(834,.054,.22,0,1631);
+      if(e.tag==='begin')note(660,.128,.45);
+      if(e.tag==='round')(e.n?[493,440,330]:[523,659,784,1046]).forEach((n,i)=>note(n,.13,.63,i*.119));
+    },
+    range(event,n){
+      if(!state.sound||!ctx)return;
+      function burst(lo,hi,duration,volume){
+        const a=noise(lo,hi,duration+.015),t=ctx.currentTime;
+        a.setValueAtTime(volume,t);a.exponentialRampToValueAtTime(.0001,t+duration);
+      }
+      if(event==='draw'){burst(800,3900,.32,.065);note(305,.012,.29,0,467)}
+      if(event==='anchor'){burst(960,3860,.069,.06);note(883,.036,.081,0,737)}
+      if(event==='nock'){burst(1280,6800,.082,.095);note(660,.044,.048,0,309)}
+      if(event==='bow'){
+        const pull=.48+.52*(n??1);
+        burst(700,5600,.126,.19*pull);note(410*pull,.13*pull,.155,0,117);
+        note(750*pull,.034*pull,.105,.008,269);
+      }
+      if(event==='pistol'){burst(315,7900,.099,.41);note(213,.26,.093,0,56);note(1660,.032,.062,.067,882)}
+      if(event==='mark'){
+        burst(228,1640,.13,.19);note(113,.16,.105,0,67);
+        if(n>0)note(n===10?1318:660+24*n,.082,.231,.057);
+        if(n===10)note(1975,.063,.29,.137);
+      }
+      if(event==='end')[523,659,784,n>=80?1318:1046].forEach((hz,i)=>note(hz,.096,.38,.098*i));
+    },
     ignition(stop=false){
       resume();note(92,.206,.19,0,38);note(347,.062,.087,.048,110);
       if(!stop)note(287,.037,.41,.16,561);
@@ -74,6 +125,18 @@ export function campusAudio(state,foot,space){
     },
     horn(){
       resume();note(375,.135,.62);note(462,.089,.57,.008);
+    },
+    locate(pan){
+      resume();
+      if(!ctx||!state.sound||!ctx.createStereoPanner){note(784,.098,.4);return}
+      const side=ctx.createStereoPanner(),gain=ctx.createGain(),osc=ctx.createOscillator(),t=ctx.currentTime;
+      side.pan.value=clamp(pan,-1,1);
+      osc.frequency.setValueAtTime(661,t);osc.frequency.setValueAtTime(992,t+.155);
+      for(const off of [0,.155]){
+        gain.gain.setValueAtTime(.001,t+off);gain.gain.linearRampToValueAtTime(.19,t+off+.012);
+        gain.gain.exponentialRampToValueAtTime(.001,t+off+.151);
+      }
+      osc.connect(gain).connect(side).connect(master);osc.start(t);osc.stop(t+.32);
     },
     get ambience(){return landscape?.stats},
     // Offline playback test tap. Only the game's own master bus is included.
