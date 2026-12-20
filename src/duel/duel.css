@@ -104,7 +104,8 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
 .duelRead{flex:1;min-width:0}
 .duelWho{gap:10px;height:29px;line-height:1.16;white-space:nowrap}
 .duelWho b{font-size:19px;color:var(--white);font-weight:720}
-.duelWho em{font-size:13px;font-style:normal}
+.duelWho em{font-size:13px;font-style:normal;min-width:0;text-overflow:ellipsis;overflow:hidden}
+#duelMatchup{overflow-wrap:anywhere}
 .duelWho strong{font:750 20px system-ui;margin-left:auto;color:var(--white)}
 #duelCPU strong{margin-left:0;margin-right:auto}
 .duelLife{position:relative;height:16px;overflow:hidden;border:1px solid #e8f1ffae;box-shadow:0 2px 6px #09112690;

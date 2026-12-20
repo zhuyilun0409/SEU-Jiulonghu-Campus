@@ -8,13 +8,13 @@ import {freshInput} from '../src/party/match.js';
 
 const service=roomService(),{port}=await service.listen();
 const sockets=[];
-async function member(name,code='',extension=true){
+async function member(name,code='',extension=true,duel=true){
   const ws=new WebSocket('ws://127.0.0.1:'+port+'/');
   const messages=[];
   ws.on('message',m=>messages.push(JSON.parse(m.toString())));
   sockets.push(ws);
   const take=async test=>{
-    for(let i=0;i<200;i++){
+    for(let i=0;i<400;i++){
       const idx=messages.findIndex(test);
       if(idx>=0)return messages.splice(idx,1)[0];
       await delay(10);
@@ -22,8 +22,9 @@ async function member(name,code='',extension=true){
     throw Error('Timeout '+name+' '+test+' '+JSON.stringify(messages.slice(-1)));
   };
   await once(ws,'open');
-  ws.send(JSON.stringify({t:'join',v:protocol,code,name,...(extension?{party:1}:{})}));
+  ws.send(JSON.stringify({t:'join',v:protocol,code,name,...(extension?{party:1,duel:duel?1:undefined}:{})}));
   const welcome=await take(p=>p.t==='welcome');
+  assert.equal(!!welcome.duel,extension&&duel);
   return {ws,code:welcome.code,id:welcome.id,messages,take,
     send:(op,fields={})=>ws.send(JSON.stringify({t:'party',op,...fields})),
     party:(op,test=()=>true)=>take(m=>m.t==='party'&&m.op===op&&test(m))};
@@ -86,6 +87,50 @@ try{
   guest.ws.send(JSON.stringify({t:'say',text:'比赛结束'}));
   await peers[3].take(m=>m.t==='say'&&m.text==='比赛结束');
   console.log('PASS opt-in relay, six participants, seeker assignment, host transfer, old clients, stale input, disconnect and room reuse');
+
+  const classic=await member('旧版大乱斗',guest.code,true,false);
+  classic.send('create',{mode:'duel',power:'volt'});
+  assert.equal((await classic.party('error')).why,'invalid');
+  guest.send('create',{mode:'duel',power:'bad'});
+  assert.equal((await guest.party('error')).why,'invalid');
+  guest.send('create',{mode:'duel',power:'flare'});
+  const duel=await guest.party('room',m=>m.mode==='duel');
+  const match={id:duel.id};
+  guest.send('start',match);assert.equal((await guest.party('error')).why,'few');
+  third.send('join',match);assert.equal((await third.party('error')).why,'invalid');
+  third.send('join',{...match,power:'volt'});
+  await third.party('room',m=>m.id===match.id&&m.index===1);
+  third.send('leave',match);
+  await third.party('room',m=>m.id===match.id&&m.index===-1&&m.powers.length===1);
+  third.send('join',{...match,power:'frost'});
+  await third.party('room',m=>m.id===match.id&&m.index===1);
+  peers[3].send('join',{...match,power:'veil'});
+  assert.equal((await peers[3].party('error')).why,'full');
+  guest.send('choose',{...match,player:third.id});
+  assert.equal((await guest.party('error')).why,'invalid');
+  third.send('start',match);assert.equal((await third.party('error')).why,'host');
+  guest.send('start',match);
+  const started=await third.party('room',m=>m.id===match.id&&m.underway);
+  assert.equal(started.index,1);assert.deepEqual(started.powers,['flare','frost']);
+  const fight=await guest.party('duel',m=>m.stage==='live');
+  assert.deepEqual(fight.hp,[100,100]);
+  guest.send('cast',{...match,round:2,slot:3});
+  third.send('cast',{...match,round:1,slot:4,side:2});
+  third.send('input',{...match,hp:[0,100],input:freshInput()});
+  peers[3].send('cast',{...match,round:1,slot:1});
+  guest.send('cast',{...match,round:1,slot:1,hp:[100,0],winner:0});
+  const cast=await third.party('duel',m=>m.actions.length);
+  assert.deepEqual(cast.actions.map(a=>a.slice(1)),[[0,1,0]]);
+  const hit=await guest.party('duel',m=>m.hp[1]<100);
+  assert.deepEqual(hit.hp,[100,93]);assert.equal(hit.winner,-1);
+  assert(!classic.messages.some(m=>m.t==='party'));
+  assert(!peers[3].messages.some(m=>m.op==='duel'));
+  third.ws.close();assert.equal((await guest.party('closed',m=>m.id===match.id)).why,'short');
+  guest.send('create',{mode:'duel',power:'volt'});
+  const retry=await guest.party('room',m=>m.id>match.id);
+  guest.send('leave',{id:retry.id});
+  assert.equal((await guest.party('closed',m=>m.id===retry.id)).why,'cancel');
+  console.log('PASS duel eligibility, seat limits, picks, round validation, relay damage, cancellation and re-invite');
 }finally{
   for(const ws of sockets)ws.close();
   await service.close();

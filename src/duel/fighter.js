@@ -106,13 +106,13 @@ export function combatant(scene,index,soft){
     limbs=[-1,1].map(d=>joints(root,hips,d,glow));
   });
   let lastRole,lastLook,lastSchool;
-  function costume(f,state){
-    const role=index?(state.gender==='male'?'female':'male'):state.gender;
+  function costume(f,state,peer){
+    const role=peer?(peer.female[index]?'female':'male'):index?(state.gender==='male'?'female':'male'):state.gender;
     const look=state.wardrobe[role],school=getSchool(f.id);
     if(lastSchool===school&&lastRole===role&&lastLook===look)return;
     lastSchool=school;lastRole=role;lastLook=look;
     const coat=new T.Color(school.tone).lerp(new T.Color(0x162346),.5);
-    const suit={...look,hat:'none',necklace:'none',outfit:index?'sport':'varsity',
+    const suit={...look,hat:'none',necklace:'none',outfit:index!==(peer?.seat||0)?'sport':'varsity',
       eyes:school.color,coat:'#'+coat.getHexString()};
     avatar.dress({...state.wardrobe,[role]:suit});avatar.setGender(role);
     glow.color.set(school.color).multiplyScalar(1.52);
@@ -124,7 +124,7 @@ export function combatant(scene,index,soft){
     for(const m of discs)m.visible=root.visible;
     if(!f.phase||!root.visible)shade(false,t);
     if(!root.visible)return;
-    costume(f,state);
+    costume(f,state,g.peer);
     if(f.phase)shade(true,t);
     const v=facing(f,other),motion=gesture(f,g.tick);
     const st=stance(f,t,motion,preview,end);

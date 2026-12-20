@@ -132,11 +132,13 @@ async function play(){
       assert(await p.evaluate(([x,z])=>!!qa.teleport(['湖畔石坪',x,z+2.5,0]),courtCenter));
       await p.waitForFunction(([x,z])=>Math.hypot(qa.foot.x-x,qa.foot.z-z)<4, courtCenter);
       await p.keyboard.press('e');await p.keyboard.press('z');
-      assert(await p.evaluate(()=>qa.online.room.connected&&qa.duel===null&&window.campusSave()===null&&
-        !document.querySelector('#duelSession,#duelMenu')&&!qa.scene.getObjectByName('湖畔石坪 · 异能对决')&&
-        document.getElementById('academyUse').hidden));
+      await p.waitForSelector('#party[data-view="setup"] button[data-mode="duel"][aria-pressed="true"]');
+      assert(await p.evaluate(()=>qa.online.room.connected&&qa.online.room.duel&&!qa.duel.active&&window.campusSave()===null&&
+        !qa.scene.getObjectByName('湖畔石坪 · 异能对决')&&document.getElementById('academyUse').hidden&&
+        document.getElementById('cupGo').textContent==='发起约战'));
+      await p.keyboard.press('Escape');await p.waitForFunction(()=>!qa.party.active);
     }
-    console.log('PASS online stone court stays in the room with solo duel disabled');
+    console.log('PASS online stone court stays in the room and Z opens the 1v1 lobby');
   }
   await b.close();
   await a.waitForFunction(()=>qa.online.room.players.size===0&&qa.online.tracks.size===0);

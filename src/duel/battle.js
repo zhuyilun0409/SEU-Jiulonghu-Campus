@@ -8,14 +8,14 @@ const counters=['lock','phase','boost','ward','resist','recovery','flinch','comb
 const body=(id,n)=>({
   id,n,kit:kit(id),x:0,z:n?-post:post,hp:100,
   dodgeSign:1,step:0,flash:0,slip:0,palms,refill:0,hand:0,
-  cd:[0,0,0,0,0],action:null,motion:null,lock:0,lockDuration:0,boundBy:'',phase:0,boost:0,
+  cd:[0,0,0,0,0],queue:null,action:null,motion:null,lock:0,lockDuration:0,boundBy:'',phase:0,boost:0,
   ward:0,shield:0,resist:0,recovery:0,flinch:0,combo:0,comboTime:0,out:false
 });
 const stats=()=>({hits:0,dodges:0,absorbed:0,best:0,damage:0,interrupts:0,followUps:0,bonusDamage:0});
 function nextRound(g){
   g.fighters=[body(g.hero,0),body(g.rival,1)];
   g.tick=0;g.stage='ready';g.wait=intro;g.freeze=0;g.winner=-1;
-  g.bolts=[];g.events=[];g.queue=null;
+  g.bolts=[];g.events=[];
   g.bot=rivalPlan(g.seed+g.round*11957,g.rank);
 }
 export function duel(prefs={},seed=142){
@@ -24,7 +24,7 @@ export function duel(prefs={},seed=142){
   nextRound(g);return g;
 }
 export function recordWin(prefs,g){
-  if(g.stage!=='done'||g.stored)return;
+  if(g.peer||g.stage!=='done'||g.stored)return;
   const key=g.hero+g.rank,[wins,total]=prefs.record[key]||[0,0];
   prefs.record[key]=[wins+Number(g.winner===0),total+1];g.stored=true;
 }
@@ -50,21 +50,22 @@ export function counterCue(g,incoming){
   if(incoming.due>=start&&incoming.due<start+evadeTicks&&!a.cd[4]&&!a.action?.slot)return 'slip';
   return '';
 }
-export function press(g,slot,side=0){
-  if(!Number.isInteger(slot)||slot<0||slot>4||slot===4&&Math.abs(side)!==1)return false;
-  if(g.stage==='ready'&&g.wait<intro-22)skipIntro(g);
+export function press(g,slot,side=0,index=0){
+  if(!Number.isInteger(slot)||slot<0||slot>4||slot===4&&side!==1&&side!==-1)return false;
+  if(!g.peer&&g.stage==='ready'&&g.wait<intro-22)skipIntro(g);
   if(g.stage!=='live')return false;
-  const f=g.fighters[0];
+  const f=g.fighters[index];
+  if(!f)return false;
   // Only skills can be buffered through the last few frames of recovery.
   // A second dodge or a spent palm never fires later on its own.
   if(slot===0||slot===4){
     if(f.cd[slot]||f.lock||f.step||f.action&&!(slot===4&&f.action.slot===0)||
       slot===0&&(f.recovery||!f.palms))return false;
-    if(g.queue?.slot===4)return false;
-    g.queue={slot,side,until:g.tick+1};return true;
+    if(f.queue?.slot===4)return false;
+    f.queue={slot,side,until:g.tick+1};return true;
   }
-  if(f.cd[slot]>10||f.lock>10&&!f.kit[slot].escape||g.queue?.slot===4)return false;
-  g.queue={slot,until:g.tick+13};return true;
+  if(f.cd[slot]>10||f.lock>10&&!f.kit[slot].escape||f.queue?.slot===4)return false;
+  f.queue={slot,until:g.tick+13};return true;
 }
 function cast(g,f,cmd){
   if(!cmd)return false;
@@ -151,7 +152,7 @@ function impact(g,s){
         b.cd[slot]=Math.min(b.cd[slot],Math.round(1.6*hz));
       }
       b.action=b.motion=null;b.recovery=cut?13:0;
-      if(!b.n)g.queue=null;
+      b.queue=null;
     }
     b.flinch=cut?16:s.slot===0?9:15;
     g.freeze=Math.max(g.freeze,cut?4:s.slot===0?1:damage>=18?5:3);
@@ -162,9 +163,9 @@ function impact(g,s){
 }
 function finishRound(g,winner){
   g.winner=winner;g.wins[winner]++;g.wait=intermission;g.stage='break';
-  g.fighters[1-winner].out=true;g.bolts=[];g.queue=null;
+  g.fighters[1-winner].out=true;g.bolts=[];
   for(const f of g.fighters){
-    f.action=f.motion=null;f.x=0;f.lock=f.step=f.phase=f.slip=f.ward=f.shield=f.boost=0;
+    f.action=f.motion=f.queue=null;f.x=0;f.lock=f.step=f.phase=f.slip=f.ward=f.shield=f.boost=0;
   }
   event(g,'round',g.fighters[winner]);
 }
@@ -182,8 +183,12 @@ function age(f){
     f.x=f.dodgeSign*(f.n?-1:1)*.84*t*t*(3-2*t);
   }else f.x=0;
 }
-// A scripted opponent can be supplied by deterministic replay tests only.
-// Live sessions always ask the built-in CPU for the second fighter's action.
+function queued(g,f){
+  if(f.queue&&f.queue.until<g.tick)f.queue=null;
+  if(cast(g,f,f.queue))f.queue=null;
+}
+// Online, both fighters use the same input buffer. Simultaneous releases
+// resolve in room order, including on the guest's mirrored display.
 export function stepDuel(g,opponent){
   if(g.stage==='done')return;
   g.clock++;
@@ -198,12 +203,11 @@ export function stepDuel(g,opponent){
   }
   if(g.freeze>0){g.freeze--;return}
   g.tick++;
-  const [a,b]=g.fighters;
+  const a=g.fighters[g.peer?.seat||0],b=g.fighters[1-a.n];
   age(a);age(b);
-  const rival=opponent??decide(g);
-  if(g.queue&&g.queue.until<g.tick)g.queue=null;
-  if(cast(g,a,g.queue))g.queue=null;
-  cast(g,b,rival);
+  const rival=g.peer?null:opponent??decide(g);
+  queued(g,a);
+  if(g.peer)queued(g,b);else cast(g,b,rival);
   fire(g,a,b);fire(g,b,a);
   for(let i=0;i<g.bolts.length;){
     const s=g.bolts[i];
@@ -213,5 +217,5 @@ export function stepDuel(g,opponent){
   if(a.hp===0&&b.hp===0){
     a.hp=b.hp=1;g.tick=Math.max(g.tick,hz*roundSeconds);
     a.action=b.action=a.motion=b.motion=null;g.bolts=[];
-  }else if((!a.hp||!b.hp||g.tick>=hz*roundSeconds)&&a.hp!==b.hp)finishRound(g,a.hp>b.hp?0:1);
+  }else if((!a.hp||!b.hp||g.tick>=hz*roundSeconds)&&a.hp!==b.hp)finishRound(g,a.hp>b.hp?a.n:b.n);
 }

@@ -34,7 +34,7 @@ const apps=[
   ['calendar','东大校历','CalendarCheck2',3,'学校日历 放假 学期 寒假 暑假 学年'],
   ['sports','运动场馆','Trophy',2,'游泳 体育馆 球场'],
   ['forum','虎踞龙蟠','MessageSquareText',1,'BBS 论坛 寻物 失物招领 发帖'],
-  ['party','九龙湖大乱斗','Gamepad2',0,'躲猫猫 赛车 双项连赛 游乐场 游戏']
+  ['party','九龙湖大乱斗','Gamepad2',0,'躲猫猫 赛车 异能 对决 双项连赛 游乐场 游戏']
 ];
 const heading=Object.fromEntries([...tabs,...apps].map(([id,label])=>[id,label]));
 Object.assign(heading,{home:'数智东南',search:'搜索应用',lesson:'课程详情',events:'健雄书院',event:'活动详情',bulletin:'校园通知',

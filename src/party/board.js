@@ -1,7 +1,9 @@
 import {createElement,Gamepad2,X,Pause,Clock3,Flag,ChevronRight,ChevronLeft,ArrowRight,ArrowLeft,ArrowUp,
   ScanSearch,RotateCw,Shuffle,LockKeyhole,Check,Radio,Trophy,Zap,FastForward} from 'lucide';
 import css from './party.css';
-import {hideArt,raceArt} from './posters.js';
+import {hideArt,raceArt,duelArt} from './posters.js';
+import {icon} from '../duel/icons.js';
+import {schools,getSchool,controlBonus} from '../duel/powers.js';
 import {titles,standings,stamp} from './match.js';
 import {rankRace,lap,roadPoint,advice,gates,paints} from './circuit.js';
 import {forms} from './square.js';
@@ -16,6 +18,9 @@ const small=()=>matchMedia('(any-pointer:coarse),(max-width:820px)').matches;
 
 export function partyBoard(network){
   const sheet=document.createElement('style');sheet.textContent=css;document.head.append(sheet);
+  const shortcut=(id,key,label,mark)=>'<button id="'+id+'" aria-keyshortcuts="'+key+'" aria-haspopup="dialog" aria-label="'+label+'" title="'+label+' · '+key+'">'+mark+'<span>'+label+'</span><kbd>'+key+'</kbd></button>';
+  $('pause').insertAdjacentHTML('beforebegin','<div id="arenaDock" role="group" aria-label="校园比赛">'+
+    shortcut('quickParty','O','大乱斗',svg(Gamepad2))+shortcut('quickDuel','Z','异能对决',icon('swords'))+'</div>');
   $('keyOverview').insertAdjacentHTML('afterend','<button class="action" id="partyMenu" aria-haspopup="dialog" aria-keyshortcuts="O">'+svg(Gamepad2)+'九龙湖大乱斗<kbd>O</kbd></button>');
   if(network){
     $('roomRoster').insertAdjacentHTML('beforebegin','<button id="partyChat">'+svg(Gamepad2)+'<span>九龙湖大乱斗</span></button>');
@@ -35,6 +40,8 @@ export function partyBoard(network){
          <strong>校园躲猫猫</strong><small>图书馆南广场 · 限时搜寻</small><i>${svg(Check)}</i></button>
        <button data-mode="race">${raceArt}<span class="cupTag">02</span>
          <strong>中央大道赛车</strong><small>南门环线 · ${Math.round(lap)} 米 / 圈</small><i>${svg(Check)}</i></button>
+       <button data-mode="duel">${duelArt}<span class="cupTag">03</span>
+         <strong>异能对决</strong><small>湖畔石坪 · ${network?'好友 1 对 1':'单人挑战'}</small><i>${svg(Check)}</i></button>
       </div>
       <button data-mode="cup">${svg(Trophy)}<b>双项连赛</b><span>躲猫猫　+　赛车</span><i>${svg(Check)}</i></button>
       <div class="cupChoice" id="cupRole"><b>我的身份</b>${option('seeker',0,'寻找者')}${option('seeker',1,'躲藏者')}</div>
@@ -42,6 +49,10 @@ export function partyBoard(network){
       <p id="cupRules"></p><div id="cupBest"></div>
     </div>
     <div id="cupReady"><p id="cupRoomInfo"></p><div id="cupTeam"></div></div>
+    <div id="cupPower" hidden>
+      <div id="cupSchools" role="group" aria-label="选择本场异能">${schools.map(s=>'<button data-power="'+s.id+'" style="--ink:'+s.color+'">'+icon(s.id)+s.name+'</button>').join('')}</div>
+      <div id="cupMoves"></div>
+    </div>
     <div id="cupSummary"><p id="cupSummaryInfo"></p><div id="cupStandings"></div></div>
     <div id="cupBreak"><p id="cupBreakText"></p><div id="cupKeys"></div></div>
     <p id="cupProblem" role="status"></p>
@@ -86,27 +97,46 @@ export function partyBoard(network){
   function tab(next,title='',category=''){
     view=next;dialog.dataset.view=next;
     const live=next==='play';
-    show('cupBoard',!live);show('cupPlay',live);
+    show('cupPower',false);show('cupBoard',!live&&next!=='duel');show('cupPlay',live);
+    if(next==='duel')return;
     if(live){dialog.focus({preventScroll:true});return}
     for(const id of ['Setup','Ready','Summary','Break'])show('cup'+id,next===id.toLowerCase());
     fill('cupTitle',title);fill('cupCategory',category);
     fill('cupProblem','');$('cupGo').disabled=false;
     $('cupBoard').scrollTop=0;
   }
+  function powerChoice(id){
+    show('cupPower',true);
+    for(const b of $('cupSchools').children)b.setAttribute('aria-pressed',String(b.dataset.power===id));
+    const s=getSchool(id);
+    fill('cupMoves',s.moves.map((m,i)=>(i+1)+' '+m.name).join('　·　'));
+  }
   function setup(config,record){
-    const {mode,laps,seeker}=config;
-    if(view!=='setup')tab('setup','九龙湖大乱斗',network?'好友房   /   2 – 6 人':'单人赛   /   3 位电脑对手');
+    const {mode,laps,seeker,power}=config,duel=mode==='duel';
+    if(view!=='setup')tab('setup','九龙湖大乱斗');
+    fill('cupCategory',duel?(network?'好友房   /   1 对 1':'单人赛   /   挑战人机'):
+      network?'好友房   /   2 – 6 人':'单人赛   /   3 位电脑对手');
+    fill('cupProblem','');$('cupGo').disabled=false;
     for(const attr of ['mode','seeker','laps']){
       for(const b of dialog.querySelectorAll('[data-'+attr+']'))b.setAttribute('aria-pressed',String(b.dataset[attr]===String(config[attr])));
     }
-    show('cupRole',mode!=='race');show('cupLaps',mode==='race');
+    show('cupRole',mode==='hide'||mode==='cup');show('cupLaps',mode==='race');
+    show('cupPower',false);
+    if(duel&&network?.duel)powerChoice(power);
     const hide=seeker?'变成单车、长椅、盆栽或分类箱。准备 12 秒，躲过接下来的 85 秒就赢了。':
       '等大家藏好，85 秒内找出所有伪装。靠近后检查黄圈里的物件，猜错要等 2.5 秒。';
-    fill('cupRules',mode==='race'?'自动循弯，左右选线超车。压过蓝绿色加速带补充能量，弯前收油避免撞栏。':
+    fill('cupRules',duel?(network?'选定你的异能后发起约战。双方各选一种，三局两胜。':
+      '六种异能任选一种，三局两胜。控制后接金边招式，命中额外增伤 '+controlBonus+'%。'):
+      mode==='race'?'自动循弯，左右选线超车。压过蓝绿色加速带补充能量，弯前收油避免撞栏。':
       mode==='cup'?'先玩躲猫猫，休息 8 秒再跑一圈。两场各 100 分，按总分排名。':hide);
     const best=record['lap'+laps];
     fill('cupBest',mode==='race'&&best?'个人最佳　'+stamp(best):'');
-    fill('cupBack','返回校园');fill('cupGo',network?'发起邀请':'开始比赛');
+    fill('cupBack','返回校园');fill('cupGo',duel?(network?'发起约战':'选择异能'):network?'发起邀请':'开始比赛');
+    if(duel&&network?.connected&&!network.duel){
+      $('cupGo').disabled=true;
+      fill('cupProblem','当前房间服务暂不支持好友对决。可用新版 Mac 创建局域网房间。');
+      return;
+    }
     if(network&&(!network.party||!network.connected)){
       $('cupGo').disabled=true;
       fill('cupProblem',network.connected?'这台服务器尚未支持大乱斗。请用新版 Mac 创建本机房间，或连接新版房间服务。':'房间已断开，请返回标题重新加入。');
@@ -114,23 +144,28 @@ export function partyBoard(network){
   }
   function invitation(table){
     if(!network)return;
-    const available=table&&!table.underway&&table.index<0;
+    const available=table&&!table.underway&&table.index<0&&(table.mode!=='duel'||table.names.length<2);
     show('partyInvite',available);
     if(available)$('partyInvite').querySelector('span').textContent=titles[table.mode]+' · 加入';
     $('partyChat').querySelector('span').textContent=!table?'九龙湖大乱斗':titles[table.mode]+(table.underway?' · 进行中':' · 查看邀请');
   }
-  function lobby(t){
+  function lobby(t,power){
     const host=t.host===network.self,joined=t.index!==-1;
-    tab('ready',titles[t.mode],t.underway?'比赛进行中':'好友房   /   '+t.names.length+' 人已加入');
-    fill('cupRoomInfo',t.underway?'这一局已开赛，下一局再一起玩吧。':!joined?'加入后由发起人统一开赛。':host?
+    const duel=t.mode==='duel',full=duel&&!joined&&t.names.length===2;
+    tab('ready',titles[t.mode],t.underway?'比赛进行中':duel?'好友约战   /   已就位 '+t.names.length+' 人，共 2 人':'好友房   /   '+t.names.length+' 人已加入');
+    if(duel&&!joined&&!t.underway&&!full)powerChoice(power);
+    fill('cupRoomInfo',t.underway?'这一局已开赛，下一局再一起玩吧。':full?'两位选手已就位，可先返回校园。':
+      duel?(!joined?'选好异能后加入，整场固定。':!host?'双方已就位，等待发起人开赛。':
+        t.names.length===2?'双方已就位。对决期间打开菜单仍会计时。':'约战已发出，等一位好友加入。'):
+      !joined?'加入后由发起人统一开赛。':host?
       (t.names.length<2?'邀请已发给房间里的好友，至少两人才能开赛。':t.mode==='race'?'可以开赛了，也可以再等几位朋友。':
         '可以开赛了。想轮换的话，点名字旁的按钮指定寻找者。'):'等待发起人开赛…');
     $('cupTeam').replaceChildren();
     t.names.forEach((name,i)=>{
       const row=document.createElement('div');
-      const role=t.mode==='race'?'赛车手':t.seeker===i?'寻找者':'躲藏者';
+      const role=duel?getSchool(t.powers[i]).name:t.mode==='race'?'赛车手':t.seeker===i?'寻找者':'躲藏者';
       row.textContent=name+(i===t.index?'（我）':'')+'　·　'+role+(i===0?'　/　发起人':'');
-      if(host&&!t.underway&&t.mode!=='race'&&i!==t.seeker&&t.ids?.[i]!=null){
+      if(host&&!t.underway&&!duel&&t.mode!=='race'&&i!==t.seeker&&t.ids?.[i]!=null){
         const button=document.createElement('button');
         button.textContent='设为寻找者';button.dataset.choose=i;
         button.setAttribute('aria-label','设'+name+'为寻找者');
@@ -139,8 +174,8 @@ export function partyBoard(network){
       $('cupTeam').append(row);
     });
     fill('cupBack',joined?'退出组队':'返回校园');
-    fill('cupGo',t.underway?'进行中':!joined?'加入比赛':host?'开始比赛':'已准备');
-    $('cupGo').disabled=t.underway||joined&&(!host||t.names.length<2);
+    fill('cupGo',t.underway?'进行中':full?'已满员':!joined?duel?'接受约战':'加入比赛':host?duel?'开始对决':'开始比赛':'已准备');
+    $('cupGo').disabled=t.underway||full||joined&&(!host||t.names.length<2);
   }
   function controls(g,p){
     if(g.kind==='race')return small()?'左手转向，右手长按油门，闪电加速。':'W 油门　S 倒车　A / D 转向　空格刹车　Shift 加速';
@@ -246,7 +281,7 @@ export function partyBoard(network){
       fill('cupPrompt',me.signalTime?me.signal:me.found?'':seek?art.target?'检查黄圈内的物件':'靠近物件 · 听声辨位':prep?'找个地方藏好':'');
     }
   }
-  return {dialog,setup,lobby,invitation,summary,pause,live,
+  return {dialog,setup,lobby,invitation,summary,pause,live,powerChoice,dueling:()=>tab('duel'),
     get view(){return view},
     error(text){fill('cupProblem',text)},
     start(g){

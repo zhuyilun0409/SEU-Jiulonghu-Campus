@@ -87,6 +87,16 @@ try{
   await p.waitForFunction(()=>!!window.qa&&!document.querySelector('#welcome:not([hidden]),#titleScreen'),null,{timeout:85000});
   await p.evaluate(()=>Object.assign(qa.state,{cycle:false,hour:14.6,weather:0}));
   await wait();
+  const spawn=await current();
+  await shot('shortcuts');
+  await tap('#quickParty');await tap('button[data-mode="duel"]');await shot('party');
+  await tap('#cupGo');await view('setup');await p.waitForSelector('#duelStart:enabled');
+  await tap('#duelSetup [data-duel-close]');await p.waitForSelector('#party[data-view="setup"]');
+  assert.equal(await p.getAttribute('button[data-mode="duel"]','aria-pressed'),'true');
+  await tap('#cupBack');await tap('#quickDuel');await view('setup');
+  assert(!await p.evaluate(()=>qa.party.active));
+  await tap('#duelSetup [data-duel-close]');await wait();await checkCampus(spawn);
+  console.log('PASS',mode,'campus shortcuts, third party event, selection and back');
   if(mobile)await tap('#blink');else await key('x');
   await p.fill('#blinkQuery','异能对决');
   await tap('.blinkItem[data-key="out-异能对决 · 湖畔石坪"]');await tap('#blinkGo');
@@ -223,7 +233,7 @@ try{
     await tap('#resume');
     await p.waitForFunction(()=>window.qa&&!document.querySelector('#titleScreen,#boot'),null,{timeout:85000});
     assert.deepEqual(await saved(),record);
-    console.log('PASS separate party menu and title reload with completed record');
+    console.log('PASS party input isolation and title reload with completed record');
   }
   assert.deepEqual(errors,[]);
   console.log('PASS',mode,'record persisted once, replay, exit and campus restored');

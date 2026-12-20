@@ -57,7 +57,8 @@ const profile=session?.saved.profile,names=namesFor(profile);
 const settings=session?.settings??phone?.settings??createSettings(key,{quality:phone?0:1});
 if(session)key=session.key;
 installJournal(profile);installBlink();installRide();installHandset();
-if(!network){installRange();installDuel()}
+if(!network)installRange();
+if(!network||network.duel)installDuel();
 if(network)session.roomUI();
 $('pause').insertAdjacentHTML('beforebegin','<button id="swapPlayer" aria-keyshortcuts="C"><i data-lucide="venus-and-mars"></i></button>');
 $('panel').querySelector('.top').insertAdjacentHTML('afterend',`<div class="row"><span id="roleName">主角</span><div id="playerChoice" role="group" aria-label="切换主角"><button data-gender="male">男生</button><button data-gender="female">女生</button></div></div>`);
@@ -456,16 +457,17 @@ async function main(){
  roadHud=vehicleHud({garage,$,keys,sounds,toggle:useStreetVehicle});
  let field=null;
  const range=network?null:targetPractice({$,state,renderer,camera,sounds,save,resize,redraw:()=>clockwork.redraw()});
- const match=network?null:duelSession({$,state,renderer,sounds,save,resize,redraw:()=>clockwork.redraw()});
+ const match=network&&!network.duel?null:duelSession({$,state,renderer,sounds,save,resize,network,redraw:()=>clockwork.redraw()});
  const gate=network?null:courtGate(scene);
- function openDuel(){
-   if(!match||match.active||paused()&&!$('panel').open)return;
+ function openDuel(leave){
+   if(network){party.open('duel');return}
+   if(!match||match.active||paused()&&!$('panel').open&&!leave)return false;
    if($('panel').open)$('panel').close();
    if(hall.busy||seat||bus.riding||flight.active||swim.active||garage.driving||activities.active||
-     reel.active||state.bike||state.skate){notify('先结束当前活动，步行时再开启异能对决');return}
-   resetInput();gum.cancel(true);arrival.stop();speed=footSpeed=0;save();match.open();
+     reel.active||state.bike||state.skate){if(!leave)notify('先结束当前活动，步行时再开启异能对决');return false}
+   resetInput();gum.cancel(true);arrival.stop();speed=footSpeed=0;save();match.open(leave);return true;
  }
- if(match)$('duelMenu').onclick=openDuel;
+ if(match)$('duelMenu').onclick=()=>openDuel();
  function showRange(day){
    const close=!hall.active&&Math.abs(foot.x-rangeOrigin[0])<155&&Math.abs(foot.z-rangeOrigin[1])<155;
    if(close){
@@ -873,11 +875,12 @@ async function main(){
    },'image/jpeg',.94);
  }
  $('shoot').onclick=capture;
- party=partySession({scene,camera,actor,peer,state,network,online,bus,makeActor,resetInput,notify,sounds,save,
+ party=partySession({scene,camera,actor,peer,state,network,online,bus,makeActor,resetInput,notify,sounds,save,duel:match,openDuel,
    paused,sky,update,render,daylight,resize,redraw:()=>clockwork.redraw(),
    blocked:()=>hall.busy||leaving||reel.active,
    prepare(){gum.cancel(true);arrival.stop();shadow(foot,ground,false,true)}
  });
+ $('quickDuel').onclick=()=>openDuel();
  addEventListener('keydown',e=>{
    if(party.active)return;
    if(study.dialog.open||dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
@@ -895,7 +898,7 @@ async function main(){
      if(pocket.dialog.open)pocket.dialog.close();else if(!paused())pocket.open();return;
    }
    if(pocket?.dialog.open)return;
-   if(match&&e.code==='KeyZ'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
+   if(e.code==='KeyZ'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){
      e.preventDefault();openDuel();return;
    }
    if(e.code==='KeyU'&&!e.repeat&&!e.target.matches?.('input,textarea,[contenteditable=true]')){

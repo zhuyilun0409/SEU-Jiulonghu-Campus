@@ -54,3 +54,34 @@ export const raceArt=campus('run',false)+`
  <path fill="#fff6c4" d="M76 130h52v10H76zM200 130h52v10h-52zM142 149h44v12h-44z"/>
  <path stroke="#fed077" stroke-width="7" d="M112 174l-33 39m145-37 11 35"/>
  </g></svg>`;
+
+// Moonlit lakeside ring, two students casting in opposite directions.
+function challenger(right){
+  const spark=right?'#ffc473':'#7ffff0',coat=right?'#ac395b':'#297ac4';
+  return `<g transform="${right?'translate(460 0) scale(-1 1)':''}">
+    <path fill="#142139" d="M99 129l36-4-3 15 32 32 17 4 1 7h-28l-42-32-31 31H53v-7l17-5z"/>
+    <path fill="${coat}" d="M100 85q-12 7-12 21l-15 16 9 8 23-16-13 20q21-4 43 2l-2-27 19-5 14-20-9-4-16 12-25-8z"/>
+    <path fill="#ffe2ae" d="M107 80l3 10 10 1 1-5 5-2 1-16-22-1zM151 86l10 3 10-4 1-5-8 1-2-6z"/>
+    <path fill="#142139" d="M99 84l4-11-5 1 6-9 8-7 16 2 6 11-12-2-1 6-6-2-4 9z"/>
+    <path fill="none" stroke="${spark}" stroke-width="3" d="M92 122l9-26 11-5m-30 76 24-25 33 18m-14-67 19 4 13-11"/>
+    <circle cx="175" cy="80" r="30" fill="${spark}" opacity=".18"/>
+    <circle cx="175" cy="80" r="17" fill="none" stroke="${spark}" stroke-width="3"/>
+    <path d="M20 143l84-39-17 16 89-46 18 5 45-8-24 17-43-2-98 48 15-17z" fill="${spark}" opacity=".8"/>
+    <circle cx="175" cy="80" r="9" fill="#fff9df"/>
+    <path d="M129 45l31 18-35-11zm36 5-8-25 17 27zm-1 65 39-24-25 23z" fill="${spark}"/>
+  </g>`;
+}
+export const duelArt=`<svg class="cupArt" viewBox="0 0 460 202" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="pvpDusk" x2="0" y2="1"><stop stop-color="#152b54"/><stop offset="1" stop-color="#bc7890"/></linearGradient></defs>
+  <path fill="url(#pvpDusk)" d="M0 0h460v202H0z"/>
+  <circle fill="#ffda9e" cx="231" cy="53" r="36"/><circle fill="#ffdfaf" opacity=".13" cx="231" cy="53" r="54"/>
+  <path fill="#333465" d="M0 94l61-30 38 37 70-11 67 21 76-36 68 8 80-37v93H0z"/>
+  <path fill="#23274a" d="M0 110q52-29 104 0l106 12 75-7 68-12 107-39v79H0z"/>
+  <path fill="#263e60" d="M0 126h460v76H0z"/>
+  <path fill="#fad8a9" opacity=".7" d="M190 129h78l-31 4h-41zm-18 9h68l-48 2zm66-2h53l-53 3z"/>
+  <ellipse cx="230" cy="178" rx="217" ry="34" fill="#354f76" stroke="#8ecee3" stroke-width="3"/>
+  <ellipse cx="230" cy="175" rx="180" ry="25" fill="none" stroke="#fff1b5" stroke-width="2"/>
+  ${challenger(false)}${challenger(true)}
+  <path fill="#fff6cc" d="M192 47l35 21 21-41-9 43 41-16-39 27 33 25-43-16-27 36 15-40-47 10 44-20z"/>
+  <path fill="#fff" d="M212 54l21 21 18-20-14 24 14 16-23-10-19 13 12-20z"/>
+</svg>`;

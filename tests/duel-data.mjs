@@ -182,7 +182,7 @@ for(const {id,moves} of schools){
   const g=start(id),[a,b]=g.fighters;
   bind(g);
   assert.equal(b.lockDuration,moves[0].stun);assert.equal(b.lock,b.lockDuration);
-  assert(b.lockDuration<a.comboTime);
+  assert(b.lockDuration<=a.comboTime);
   assert(!g.stats[0].bonusDamage&&!g.stats[0].followUps);
   assert(!canFollowUp(quick,b.lock)&&!canFollowUp(moves[0],b.lock));
   assert(canFollowUp(moves[1],b.lock));
@@ -193,6 +193,18 @@ for(const {id,moves} of schools){
   assert.equal(e.bonus,Math.round(moves[1].damage*.25));
   assert.equal(e.damage,moves[1].damage+1+e.bonus);
   assert.equal(g.stats[0].bonusDamage,e.bonus);
+}
+// After seeing the bind land, the player has a quarter second for nova.
+// It lands on tick 101 if pressed after 14 ticks, or at expiry after 15.
+for(const delay of [0,14,15]){
+  const g=start('flare'),[a,b]=g.fighters;
+  bind(g);
+  assert.equal(b.lock,102);assert.equal(a.kit[1].cd,348);
+  advance(g,delay);
+  assert.equal(canFollowUp(a.kit[3],b.lock),delay<15);
+  release(g,use(g,3));
+  const hit=g.events.at(-1);
+  assert.equal(hit.bonus,delay<15?8:0);assert.equal(hit.damage,delay<15?40:31);
 }
 for(const delta of [-1,0,1]){
   const g=start(),[a,b]=g.fighters;

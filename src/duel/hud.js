@@ -21,7 +21,7 @@ function health(el){
     if(el.dataset.id!==s.id){
       el.dataset.id=s.id;el.style.setProperty('--school',s.color);seal.innerHTML=icon(f.id);
     }
-    text(name,s.name);text(type,f.n?'人机 · '+ranks[g.rank]:'你');
+    text(name,s.name);text(type,f.n?g.peer?.rival??'人机 · '+ranks[g.rank]:'你');
     text(hp,String(f.hp));
     level.style.transform='scaleX('+f.hp/100+')';shield.style.width=f.shield+'%';
     record.forEach((v,i)=>v.classList.toggle('lit',g.wins[f.n]>i));
@@ -149,6 +149,8 @@ export function board($){
   }
   function play(g){
     view('play');
+    const school=getSchool(g.hero);
+    d.style.setProperty('--hero',school.color);d.style.setProperty('--rival',getSchool(g.rival).color);
     refresh=keys(g.fighters[0],$);
     $('duelGuide').innerHTML=skillList(getSchool(g.hero));
   }
@@ -192,7 +194,7 @@ export function board($){
   }
   function result(g){
     const {damage,dodges,best,interrupts,bonusDamage,followUps}=g.stats[0];
-    text($('duelMatchup'),getSchool(g.hero).name+'　对　'+getSchool(g.rival).name+'　/　'+ranks[g.rank]);
+    text($('duelMatchup'),getSchool(g.hero).name+'　对　'+getSchool(g.rival).name+'　/　'+(g.peer?.rival??ranks[g.rank]));
     text($('duelVictory'),g.winner===0?'对决胜利':'惜败');
     text($('duelScore'),g.wins.join('　∶　'));
     const report=$('duelBonus');

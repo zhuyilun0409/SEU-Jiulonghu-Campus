@@ -3,7 +3,7 @@ import {field,spawn,hideStep} from './square.js';
 
 export const tick=1/60;
 export const modes=['hide','race','cup'];
-export const titles={hide:'校园躲猫猫',race:'中央大道赛车',cup:'双项大乱斗'};
+export const titles={hide:'校园躲猫猫',race:'中央大道赛车',duel:'异能对决',cup:'双项大乱斗'};
 export const freshInput=()=>({x:0,y:0,yaw:0,act:0,fast:false,brake:false});
 export const validInput=v=>v&&[v.x,v.y,v.yaw].every(Number.isFinite)&&Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&
   Math.abs(v.yaw)<=3.142&&typeof v.fast==='boolean'&&typeof v.brake==='boolean'&&Number.isInteger(v.act)&&v.act>=0&&v.act<=3;
