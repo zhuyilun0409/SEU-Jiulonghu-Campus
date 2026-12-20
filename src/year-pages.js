@@ -4,6 +4,7 @@ import {semesters,byId,days} from './semester-data.js';
 import {events,eventNote} from './year-activities.js';
 import {schedule,venue,sports,pageFor} from './year-courses.js';
 import {destinations} from './term-plan.js';
+import {sessionHint} from './handset/model.js';
 
 // A folding map, with the four-season palette keyed to the journal chapter.
 function illustration(parent,tone){
@@ -80,8 +81,8 @@ export function yearPages(ctx,ui){
     }]);
     else options.push(['继续过假期',()=>ui.book.close()]);
     choices(entry,options);
-    if(g==='course')small(schedule(s)+'　'+venue(s));
-    if(g==='event')small(e.subtitle+'　·　'+e.time);
+    if(g==='course')small(schedule(s)+'　'+venue(s)+'　'+sessionHint(state,s));
+    if(g==='event')small(e.subtitle+'　·　'+e.time+'　'+sessionHint(state,e));
     if(g==='course'&&i)small('返校行李　/　'+mail(y,i-1));
     if(g==='holiday')row('这一学期留下了什么？',keepsake(y),'回看',()=>archive(i));
     note('到达后按 E 或点互动按钮。按 J 随时查看进度，只有你的选择会推进学期。');
@@ -126,7 +127,10 @@ export function yearPages(ctx,ui){
     text(p.title+'\n'+p.q);
     if(done)text('课堂笔记　/　'+p.note);
     const options=[];
-    if(access)options.push([done?'再去听课':!s.room?'到 C310 自修':sports(s)?'前往体育集合点':'前往 '+s.room,()=>goClass(s)]);
+    if(access){
+      small(sessionHint(state,s));
+      options.push([done?'再去听课':!s.room?'到 C310 自修':sports(s)?'前往体育集合点':'前往 '+s.room,()=>goClass(s)]);
+    }
     else small('推进到'+semesters[i].label+'后可前往上课。');
     if(access)options.push(['标记上课地点',()=>{y.enroute=s.id;point(ui.home(s))}]);
     options.push(['返回课表',()=>courses(i)]);choices(entry,options);
@@ -135,7 +139,7 @@ export function yearPages(ctx,ui){
 
   function house(filter=0){
     reset();heading('健雄书院　/　活动册');
-    small('只在书院内开展。预约时间按剧情安排，到场后按 E 参与。');
+    small('到场后按 E 参与。早到可以等候，错过的场次顺延到次日。');
     strip(['全部','人文讲座','特色课程','导师交流'],filter,house);
     const current=goal(y)==='event'?chapters[y.index].event:'';
     const list=Object.values(events).filter(e=>filter===0||e.type===filter-1).sort((a,b)=>
@@ -157,6 +161,7 @@ export function yearPages(ctx,ui){
     }else text(e.opening);
     const options=[];
     if(active()&&canJoin(y,e)){
+      small(sessionHint(state,e));
       options.push([record?'重返活动现场':'预约并前往',()=>goEvent(e)],['预约，自己走过去',()=>{y.booking=e.id;save();point(porch)}]);
       if(y.booking===e.id)options.push(['结束本场预约',()=>{y.booking='';save();house(filter)}]);
     }else text('到'+semesters[e.from].label+(e.main?'上完一门课':'开学')+'后，就可以预约。');

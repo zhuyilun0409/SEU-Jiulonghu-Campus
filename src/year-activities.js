@@ -1,3 +1,5 @@
+import {time} from './handset/model.js';
+
 // Titles / formats follow the college notices. All student experiences,
 // exercises, appointments and dialogue below are scripted for the game.
 export const spaces={
@@ -7,8 +9,9 @@ export const spaces={
 };
 function event(id,from,type,title,subtitle,opening,turns=[],wrap=[],main=false){
   const place=['hall','room','tutor'][type],space=spaces[place];
+  const [at,until]=[[840,960],[950,1045],[740,830]][type];
   return [id,{id,from,main,type,place,space,kind:['人文讲座','特色课程','导师交流'][type],title,subtitle,opening,turns,wrap,
-    time:['14:00 – 16:00','15:50 – 17:25','12:20 – 13:50'][type],hour:[14,15+50/60,12+20/60][type]}];
+    time:time(at)+' – '+time(until),at,until}];
 }
 export const events=Object.fromEntries([
   event('ten',0,0,'大学十问','江老师 主讲　·　如何度过我们人生的黄金时代',
