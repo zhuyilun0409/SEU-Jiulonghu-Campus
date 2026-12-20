@@ -14,7 +14,7 @@ import {restoreWardrobe} from './dressing/catalog.js';
 import {studio} from './dressing/studio.js';
 import {icon as wardrobeIcon} from './dressing/options.js';
 import {installHandset,handset} from './handset/main.js';
-import {restoreHandset,syncWeek,tickClock} from './handset/model.js';
+import {restoreHandset,syncWeek,tickClock,minute,time as clockTime} from './handset/model.js';
 import {phone,lightMode} from './web-bridge.js';
 import {installRide} from './ride-ui.js';
 import {rideGuide} from './ride-guide.js';
@@ -132,13 +132,14 @@ window.campusSave=()=>{
 function save(manual=false){
  if(network||leaving||!readyToSave)return;
  syncWeek(state.term,state.handset);
+ $('clock').textContent=clock(state.hour);
  const snapshot=window.campusSave();
  if(native){native.postMessage({type:'save',state:snapshot,manual});return}
  try{localStorage.setItem(key,snapshot);if(manual)notify('进度已保存')}
  catch{if(manual||!save.warned)notify('存档写入失败，请检查本地存储空间');save.warned=true}
 }
 window.campusNotice=notify;
-function clock(h){return [Math.floor(h),Math.floor(h*60)%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function clock(h){return clockTime(minute(h))}
 const dialogs=[...document.querySelectorAll('dialog'),settings.dialog];
 const paused=()=>dialogs.some(dialog=>dialog.open);
 const approach=(a,b,t)=>a+clamp(b-a,-t,t);

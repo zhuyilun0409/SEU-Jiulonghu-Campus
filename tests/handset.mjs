@@ -3,8 +3,8 @@ import {byId,semesters} from '../src/semester-data.js';
 import {events} from '../src/year-activities.js';
 import {restoreYear} from '../src/year-plan.js';
 import {meetings,rooms,hours,duration,classMemory} from '../src/handset/campus.js';
-import {advanceDay,atTime,attending,basketCost,brief,classUpdate,clean,closeMeeting,conflict,courseDay,current,end,
-  minute,openMotion,propose,ready,receiptCount,restoreHandset,rollMeeting,roomUse,start,syncWeek,
+import {advanceDay,atTime,attending,basketCost,brief,classUpdate,clean,closeMeeting,conflict,attendSession,current,end,
+  finishSession,minute,nextSession,openMotion,propose,ready,receiptCount,restoreHandset,rollMeeting,roomUse,start,syncWeek,
   tickClock,time,timetable,today,transact,unread,weekDay,weekday} from '../src/handset/model.js';
 
 const session=(phase='term',index=0,stage=3)=>{
@@ -56,6 +56,50 @@ for(const [index,term] of semesters.entries()){
   assert.deepEqual(roundTrip(s),p);
 }
 assert.equal(lessons,76);assert(clashes>0);
+// A room reservation doesn't advance the clock. Travelling, joining a
+// session already in progress, and completing it have distinct effects.
+for(const [i,t] of semesters.entries())for(const c of t.sessions){
+  const s=session('term',i);
+  attendSession(s,c);
+  assert.deepEqual([weekday(s.handset.day),minute(s.hour)],[c.day,start(c)]);
+  const day=s.handset.day;
+  s.hour+=(1.5/60);
+  const arrival=s.hour;
+  attendSession(s,c);
+  assert.equal(s.hour,arrival);
+  finishSession(s,c);
+  assert.deepEqual([s.handset.day,minute(s.hour)],[day,end(c)]);
+  assert(!nextSession(s,c).live);
+  attendSession(s,c);
+  assert.deepEqual([s.handset.day,minute(s.hour)],[day+7,start(c)]);
+}
+for(const e of Object.values(events)){
+  const s=session();
+  assert.equal(e.time,time(e.at)+' – '+time(e.until));
+  assert(!nextSession(s,e).live);
+  attendSession(s,e);
+  assert.equal(minute(s.hour),e.at);
+  assert(nextSession(s,e).live);
+  s.hour=(e.until-.5)/60;
+  attendSession(s,e);
+  assert.equal(s.hour,(e.until-.5)/60);
+  finishSession(s,e);
+  assert.equal(minute(s.hour),e.until);
+  assert(!nextSession(s,e).live);
+  attendSession(s,e);
+  assert.deepEqual([s.handset.day,minute(s.hour)],[1,e.at]);
+}
+{
+  const s=session();
+  assert(notice(s));
+  s.hour=952/60;
+  attendSession(s,events.life);
+  assert.equal(s.handset.day,1);
+  assert.equal(s.handset.meet.day,7);
+  assert.equal(minute(s.hour),740);
+  assert.deepEqual(roundTrip(s),s.handset);
+}
+console.log('PASS 76 weekly sessions, 12 academy windows, end boundaries, meeting rollover');
 {
   const s=session('drill'),p=s.handset;
   assert.equal(p.day,2);
@@ -116,7 +160,7 @@ for(const phase of ['drill','finish','holiday','senior','done']){
   assert.equal(rollMeeting(s),false);
   s.hour=770/60;
   assert(rollMeeting(s));assert.equal(m.day,8);assert(ready(m));assert(!m.called);
-  courseDay(s,semesters[0].sessions.find(c=>c.day===4));assert.equal(p.day,3);
+  attendSession(s,semesters[0].sessions.find(c=>c.day===4));assert.equal(p.day,3);
   assert.equal(m.day,8);assert(!rollMeeting(s));
   advanceDay(s,5);assert.equal(p.day,8);
   advanceDay(s);assert.equal(m.day,15);

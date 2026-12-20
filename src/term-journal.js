@@ -102,7 +102,10 @@ export function journalUI(ctx){
     if(n===2){if(!state.academy||progress.stage>=2)return false}
     else if(n!==progress.stage+1||n===3&&state.interior?.id!=='suite')return false;
     if(n===2)progress.resident=state.gender;
-    progress.stage=n;sounds.success();if(n<3)state.pin=nextPlace();save();
+    progress.stage=n;sounds.success();
+    if(n<3)state.pin=nextPlace();
+    else state.hour=7.75; // The calendar now shows the first morning of training.
+    save();
     return true;
   }
   function welcome(){
