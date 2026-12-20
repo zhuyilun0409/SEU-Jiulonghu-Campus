@@ -9,7 +9,7 @@ const A=new T.Vector3(),B=new T.Vector3();
 
 // Solve a two-link chain in the actor's coordinates. Use bind-pose length
 // and axis, including the slight lateral offset of the rest-pose ankles.
-function limb(hips,start,mid,end){
+export function limb(hips,start,mid,end){
   const u=mid.position.length(),v=end.position.length();
   const first=mid.position.clone().normalize(),second=end.position.clone().normalize();
   const ancestors=[];
@@ -31,7 +31,8 @@ function limb(hips,start,mid,end){
     a.setFromUnitVectors(first,A.normalize());b.setFromUnitVectors(second,B.normalize());
     start.quaternion.copy(rootRotation).invert().multiply(a);
     mid.quaternion.copy(a).invert().multiply(b);
-    end.quaternion.copy(b).invert().multiply(orientation);
+    if(orientation)end.quaternion.copy(b).invert().multiply(orientation);
+    else end.quaternion.identity();
   };
 }
 

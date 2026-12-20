@@ -39,7 +39,11 @@ try{
    await p.waitForFunction(()=>qa.party.table?.index===0&&qa.party.table.mode==='cup');
    assert(await p.isDisabled('#cupGo'));
    await p.click('#cupBack');await p.waitForFunction(()=>!qa.party.table&&!qa.party.active);
-   console.log('PASS macOS local party invitation and cancellation');
+   assert(await p.evaluate(()=>qa.online.room.duel));
+   await p.click('#quickDuel');await p.click('[data-power="flare"]');await p.click('#cupGo');
+   await p.waitForFunction(()=>qa.party.table?.index===0&&qa.party.table.mode==='duel'&&qa.party.table.powers[0]==='flare');
+   await p.click('#cupBack');await p.waitForFunction(()=>!qa.party.table&&!qa.party.active);
+   console.log('PASS macOS local party and duel invitations and cancellation');
  }
  await p.keyboard.press('Enter');
  await p.fill('#roomInput','北门集合');await p.press('#roomInput','Enter');

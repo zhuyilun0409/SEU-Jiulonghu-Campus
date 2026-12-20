@@ -71,7 +71,7 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       if(rooms.size>=maxRooms){reject('busy');return false}
       return true;
     }
-    function admit({name,outfit,v,party},room,lock=null){
+    function admit({name,outfit,v,party,duel},room,lock=null){
       if(!room){
         let id;do{id=code()}while(rooms.has(id));
         room={code:id,members:new Set(),lock};
@@ -82,8 +82,8 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       const others=Array.from(room.members,player);
       if(others.some(o=>o.name.toLowerCase()===name.toLowerCase()))return reject('name');
       let slot=0;while(others.some(o=>o.slot===slot))slot++;
-      Object.assign(p,{room,name,slot,outfit,party});clearTimeout(timeout);
-      send(ws,{t:'welcome',v,code:room.code,id:p.id,slot,others,locked:!!room.lock,...(party?{party:1}:{})});
+      Object.assign(p,{room,name,slot,outfit,party,duel});clearTimeout(timeout);
+      send(ws,{t:'welcome',v,code:room.code,id:p.id,slot,others,locked:!!room.lock,...(party?{party:1}:{}),...(duel?{duel:1}:{})});
       broadcast(room,{t:'enter',...player(p)});
       room.members.add(p);
       room.table.join(p);
@@ -123,7 +123,8 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       if(m.locked!==undefined&&typeof m.locked!=='boolean'||Object.hasOwn(m,'password'))return reject('invalid');
       const name=nickname(m.name),outfit=m.outfit??'campus';
       if(!name||!validOutfit(outfit)||m.code!==''&&!validCode(m.code))return reject('invalid');
-      const guest={name,outfit,v:m.v,party:m.v===protocol&&m.party===1};
+      const party=m.v===protocol&&m.party===1;
+      const guest={name,outfit,v:m.v,party,duel:party&&m.duel===1};
       if(!m.code){
         if(!canCreate(m.secret))return;
         if(!m.locked)return admit(guest,null);

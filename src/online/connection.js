@@ -59,7 +59,7 @@ export function connectRoom({url,code,name,outfit='campus',invite=url,secret='',
         self=m.id;slot=m.slot;room=m.code;clearTimeout(timer);
         signal?.removeEventListener('abort',cancel);
         party=m.party===1;
-        resolve({self,slot,code:room,name,players,embedded,locked,url,invite:invite+'#'+pretty(room),send,party,
+        resolve({self,slot,code:room,name,players,embedded,locked,url,invite:invite+'#'+pretty(room),send,party,duel:party&&m.duel===1,
           listenParty(fn){listener=fn;if(table)fn(table)},
           get connected(){return !closed},
           listen(fn){live=fn;history.splice(0).forEach(fn)},
@@ -89,7 +89,7 @@ export function connectRoom({url,code,name,outfit='campus',invite=url,secret='',
     }
     try{socket=subprotocol?new WebSocket(url,subprotocol):new WebSocket(url)}catch{stop();return}
     socket.onopen=()=>{
-      send({t:'join',v:protocol,name,outfit,code,locked,party:1,...(secret?{secret}:{})});
+      send({t:'join',v:protocol,name,outfit,code,locked,party:1,duel:1,...(secret?{secret}:{})});
       secret='';
     };
     socket.onmessage=e=>{

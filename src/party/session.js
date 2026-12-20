@@ -3,10 +3,12 @@ import {controls} from './controls.js';
 import {modes,solo,stepMatch,setInput,tick,skipCover,skipSpectating,freshInput} from './match.js';
 import {squareArt} from './square-art.js';
 import {raceArt} from './circuit-art.js';
+import {validPower} from '../duel/versus.js';
 
 const $=id=>document.getElementById(id);
 const tips={host:'只有发起人可以安排比赛。',few:'再等一位好友加入。',running:'这局已开始，请等待下一局。',invalid:'选项无效，请重新选择。',
-  timeout:'两分钟内未开赛，邀请已过期。',expired:'邀请已过期。',short:'人数不足或寻找者离开，本局结束。',cancel:'发起人已取消邀请。'};
+  timeout:'两分钟内未开赛，邀请已过期。',expired:'邀请已过期。',short:'人数不足或寻找者离开，本局结束。',cancel:'发起人已取消邀请。',
+  full:'这场对决的两个席位都已有人。',draw:'加时 30 秒仍平手，本场结束。',sync:'对决同步中断，请重新约战。'};
 export function restoreRecords(data){
   const out={};
   for(const key of ['lap1','lap2']){
@@ -47,7 +49,8 @@ function smooth(a,b,t){
 export function partySession(ctx){
   const {scene,camera,state,network,actor,peer,online,bus,resetInput,notify,save,sounds,redraw}=ctx;
   const board=partyBoard(network),{dialog}=board;
-  const config={mode:'hide',laps:1,seeker:0};
+  const config={mode:'hide',laps:1,seeker:0,power:'volt'};
+  let pending=0,claiming=false,duelTimer,lastDuelPacket=0;
   const art={},hidden=new Map();
   let game=null,table=null,index=0,playing=false,acc=0,clock=0,ack=null,received=0,interval=67,lastSend=0;
   let lastRound=-1,lastPhase='',lastGate=0,lastFound=0,lastCount=-1,lastBump=0,flash=0,lastId=0,scan=0;
@@ -74,18 +77,21 @@ export function partySession(ctx){
     playing=false;game=null;ack=null;index=0;lastRound=-1;lastPhase='';input.reset();
     sounds.frame(0,clock,0,false,true);
   }
-  function open(){
+  function open(mode){
     if(dialog.open||ctx.blocked())return;
     for(const d of [$('panel'),online?.dialog])if(d?.open)d.close();
     if(ctx.paused())return;
     resetInput();ctx.prepare();document.body.classList.add('partyOn');
     dialog.showModal();
-    if(network&&table)board.lobby(table);
+    if(mode==='duel')config.mode='duel';
+    if(network&&table)board.lobby(table,config.power);
     else board.setup(config,state.partyRecords);
     redraw();
   }
   function exit(){
     if(!dialog.open)return;
+    pending++;claiming=false;clearInterval(duelTimer);
+    if(board.view==='duel')ctx.duel?.cancel();
     if(table&&table.index>=0&&network?.connected)send('leave');
     restore();dialog.close();document.body.classList.remove('partyOn');resetInput();redraw();
   }
@@ -109,17 +115,51 @@ export function partySession(ctx){
     const player={id:'me',name:state.names[state.gender],female:state.gender==='female'};
     start(solo(config,player),0);
   }
+  function leaveDuel(menu){
+    clearInterval(duelTimer);
+    if(!menu){exit();return}
+    if(table)board.lobby(table,config.power);
+    else board.setup(config,state.partyRecords);
+    dialog.querySelector('[aria-pressed=true][data-mode]:not([hidden])')?.focus({preventScroll:true});
+    redraw();
+  }
+  async function takeSeat(op){
+    const ticket=++pending,room=table,power=config.power;
+    $('cupGo').disabled=true;
+    board.error('正在准备湖畔石坪…');
+    try{
+      await ctx.duel.prepare();
+      if(ticket!==pending||!dialog.open||room!==table)return;
+      board.error('');
+      claiming=send(op,{mode:'duel',power});
+      if(!claiming)$('cupGo').disabled=false;
+    }catch{
+      if(ticket===pending){board.error('擂台载入失败，请重试。');$('cupGo').disabled=false}
+    }
+  }
+  function watchDuel(){
+    lastDuelPacket=performance.now();
+    duelTimer=setInterval(()=>{
+      if(performance.now()-lastDuelPacket>6500){exit();notify(tips.sync)}
+    },500);
+  }
   function submit(){
     const view=board.view;
     if(view==='setup'){
-      if(network)send('create',config);else beginSolo();
+      if(config.mode==='duel'){
+        if(network)takeSeat('create');
+        else if(ctx.openDuel(leaveDuel))board.dueling();
+        else board.error('先结束当前活动，步行时再开始异能对决。');
+      }else if(network)send('create',{mode:config.mode,laps:config.laps,seeker:config.seeker});
+      else beginSolo();
     }else if(view==='ready'&&table){
-      send(table.index<0?'join':'start');
+      if(table.mode==='duel'&&table.index<0)takeSeat('join');
+      else send(table.index<0?'join':'start');
     }else if(view==='break')back();
     else if(view==='summary'&&game?.phase==='end'){
       restore();
       if(!network)beginSolo();
-      else if(table)board.lobby(table);
+      else if(table)board.lobby(table,config.power);
       else board.setup(config,state.partyRecords);
     }
   }
@@ -128,8 +168,13 @@ export function partySession(ctx){
     if(!b||b.disabled||!dialog.open)return;
     const action=b.dataset.action;
     if(action==='exit'||action==='back')exit();
+    else if(claiming)return;
     else if(action==='pause')back();
     else if(action==='go')submit();
+    else if(b.dataset.power&&!$('cupPower').hidden){
+      pending++;config.power=b.dataset.power;
+      board.powerChoice(config.power);board.error('');$('cupGo').disabled=false;
+    }
     else if(action==='skip'&&!network&&game)skipCover(game);
     else if(action==='finish'&&!network&&game){skipSpectating(game);phase()}
     else if(board.view==='ready'&&table&&'choose' in b.dataset){
@@ -137,12 +182,13 @@ export function partySession(ctx){
     }
     else if(board.view==='setup'){
       for(const k of ['mode','laps','seeker'])if(k in b.dataset){
+        pending++;
         config[k]=k==='mode'?b.dataset[k]:Number(b.dataset[k]);
         sounds.confirm();board.setup(config,state.partyRecords);
       }
     }
   });
-  $('partyMenu').onclick=open;
+  $('partyMenu').onclick=$('quickParty').onclick=()=>open();
   if(network)$('partyInvite').onclick=$('partyChat').onclick=open;
   function inactive(){
     if(!dialog.open||board.view!=='play')return;
@@ -156,23 +202,50 @@ export function partySession(ctx){
       table=null;board.invitation(null);exit();return;
     }
     if(m.op==='room'){
-      if(!modes.includes(m.mode)||!Number.isInteger(m.id)||!Array.isArray(m.names)||!m.names.every(n=>typeof n==='string')||
+      const duel=m.mode==='duel'&&network.duel;
+      if(!duel&&!modes.includes(m.mode)||!Number.isInteger(m.id)||!Array.isArray(m.names)||!m.names.every(n=>typeof n==='string')||
         !Number.isInteger(m.index)||m.index< -1||m.index>=m.names.length)return;
-      table=m;board.invitation(table);
+      if(duel&&(!Array.isArray(m.powers)||m.powers.length!==m.names.length||m.powers.length>2||!m.powers.every(validPower)||
+        m.underway&&(m.names.length!==2||!Array.isArray(m.female)||m.female.length!==2)))return;
+      claiming=false;table=m;board.invitation(table);
       // If the invite arrived after the player already dismissed the lobby,
       // release the seat instead of starting a match in the background.
       if(!dialog.open&&m.index>=0){send('leave');return}
-      if(dialog.open&&!playing)board.lobby(table);
+      if(dialog.open&&!playing&&board.view!=='duel'){
+        if(duel&&m.underway&&m.index>=0){
+          config.mode='duel';
+          const sendKey=data=>send('cast',data);
+          if(!ctx.duel.challenge(m,sendKey,leaveDuel)){exit();notify(tips.sync);return}
+          board.dueling();watchDuel();
+        }else board.lobby(table,config.power);
+      }
       return;
     }
     if(m.op==='error'){
-      if(dialog.open)board.error(tips[m.why]||'加入失败，请重试。');
+      claiming=false;
+      if(dialog.open){
+        if(board.view==='ready'&&table)board.lobby(table,config.power);
+        if(board.view==='setup')board.setup(config,state.partyRecords);
+        board.error(tips[m.why]||'加入失败，请重试。');
+      }
       return;
     }
     if(!table||m.id!==table.id)return;
+    if(m.op==='duel'){
+      if(table.mode!=='duel'||table.index<0||board.view!=='duel'||!ctx.duel.active)return;
+      if(!ctx.duel.receive(m)){exit();notify(tips.sync);return}
+      lastDuelPacket=performance.now();return;
+    }
     if(m.op==='left'){table.index=-1;return}
     if(m.op==='closed'){
-      table=null;board.invitation(null);
+      claiming=false;table=null;board.invitation(null);
+      if(dialog.open&&board.view==='duel'){
+        clearInterval(duelTimer);
+        if(ctx.duel.game.stage!=='done'){
+          exit();notify(m.why==='short'?'对手离开，约战已结束':tips[m.why]||tips.sync);
+        }
+        return;
+      }
       if(dialog.open&&game?.phase!=='end'){
         restore();board.setup(config,state.partyRecords);
         if(m.why!=='done')board.error(tips[m.why]||'本局已结束。');

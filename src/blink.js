@@ -42,7 +42,7 @@ export function installBlink(){
 
 export function instantTravel(ctx){
   const {map,places,foot,hall,state,social,flight,warp,resolve,save,notify,resetInput,sounds}=ctx;
-  const book=catalogue(places).filter(s=>social||!s.room),byKey=new Map(book.map(s=>[s.key,s]));
+  const book=catalogue(places).filter(s=>social||(!s.room&&!s.singlePlayer)),byKey=new Map(book.map(s=>[s.key,s]));
   const dialog=$('blinkWindow'),tabs=$('blinkTabs'),list=$('blinkPlaces'),query=$('blinkQuery');
   let marks=[],selected,landing,group='全部',air=false,previous,starred=[];
   function read(){

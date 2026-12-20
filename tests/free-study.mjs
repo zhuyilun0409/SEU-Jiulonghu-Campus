@@ -120,6 +120,16 @@ try{
       await p.setViewportSize({width,height});await wait();await checkButton();
       if(width===568)await shot('compact');
     }
+  }else{
+    for(const [width,height] of [[740,480],[790,590],[960,600],[1024,768],[1440,900]]){
+      await p.setViewportSize({width,height});await p.waitForTimeout(350);await checkButton();
+      for(const id of ['quickParty','quickDuel']){
+        assert(await visible('#'+id+' kbd'));
+        await p.click('#'+id,{trial:true});
+      }
+      await p.click('#handsetToggle',{trial:true});
+    }
+    console.log('PASS campus shortcuts beside study, navigation and phone controls');
   }
   await p.evaluate(()=>{qa.state.pin=null});
   if(mobile)await tap('#academyUse');else await p.keyboard.press('e');
