@@ -49,9 +49,12 @@ html.cover #game,html.cover #hud,html.cover #boot,html.cover #fps{visibility:hid
 .wbase a{pointer-events:auto;gap:6px;color:inherit;text-decoration:none;font:500 14px/1.5 Georgia,serif;padding:12px;margin:-12px}
 #welcome .wbase svg{height:12px;width:12px}
 #loading{width:min(302px,77vw);margin:12px 0}
-#loading>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;font-size:14px;font-weight:500;letter-spacing:.08em;text-shadow:0 1px 6px #0008}
-#meter{height:4px;border-radius:8px;overflow:hidden;background:#fff5}
-#meter div{transform-origin:left;transform:scaleX(0);background:#ffe0a0;height:100%;transition:transform .28s ease}
+#loading #campusRun{width:100%;--size:clamp(54px,11vh,80px);text-shadow:0 1px 6px #0008}
+@media(max-height:500px){
+ #loading #campusRun{--size:15vh}
+ #loading .runCaption{margin-top:6px}
+ #welcome #loading{margin:4px 0}
+}
 #percent{font-variant-numeric:tabular-nums;color:#ffe8ae}
 #phoneHelp,#oops{padding:0;border:none;border-radius:14px;text-align:left;background:#fffaf0;color:#193936;box-shadow:0 20px 50px #09202645;width:min(436px,91vw);overflow-y:auto;max-height:84vh;max-height:calc(100dvh - var(--top) - var(--below) - 8px);font-family:inherit;touch-action:pan-y;overscroll-behavior:contain}
 #phoneHelp::backdrop,#oops::backdrop{background:rgba(5,22,35,.59);backdrop-filter:blur(6px)}
@@ -132,7 +135,7 @@ html.cover #game,html.cover #hud,html.cover #boot,html.cover #fps{visibility:hid
  #welcome .campus-place svg{display:none}
  #welcome #how svg{display:none}
 }
-@media(prefers-reduced-motion:reduce){#welcome,#meter div,.scenePhoto{transition:none}}
+@media(prefers-reduced-motion:reduce){#welcome,.scenePhoto{transition:none}}
 
 /* Keep one row below the primary action, even with the landscape keyboard. */
 #weight{display:flex;align-items:center;justify-content:center;letter-spacing:.035em;white-space:nowrap;color:#fffaed;text-shadow:0 1px 4px #0a1725}

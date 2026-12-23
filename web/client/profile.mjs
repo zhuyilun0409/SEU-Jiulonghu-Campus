@@ -19,7 +19,7 @@ const touches=new Map();
 
 // Keep ground, steps and walkable roofs. High thin, near-vertical facade
 // ornament is visual only here. Rapier receives a compact indexed buffer.
-function collision(p,index,ids,styles,category){
+function collision(p,index,ids,styles,category,surface){
  const compact=new Uint32Array(ids.length);
  const used=new Uint32Array(index.length);
  let n=0,k=0;
@@ -40,12 +40,13 @@ function collision(p,index,ids,styles,category){
    }
  }
  if(!n)return;
- const positions=new Float32Array(k*3);
+ const positions=new Float32Array(k*3),floor=surface?new Uint8Array(k):null;
  for(let i=0;i<compact.length;i++)if(compact[i]){
+   if(floor)floor[compact[i]-1]=surface[i];
    const d=(compact[i]-1)*3;
    positions[d]=p[i*3];positions[d+1]=p[i*3+1];positions[d+2]=p[i*3+2];
  }
- return {positions,indices:used.subarray(0,n)};
+ return {positions,indices:used.subarray(0,n),floor};
 }
 // Some WebViews leave image decoding promises unsettled under memory
 // pressure. Losing one material should not cost the whole campus.
@@ -74,7 +75,9 @@ async function prepareView(renderer,scene,camera){
    jobs.push(job.catch(()=>null));
    await phone.stage('准备第一帧画面',.972+.02*(i+part.children.length)/items.length);
  }
- await limit(Promise.all(jobs),12000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
+ // A cold shader compile can exceed 12 s. Let the cover offer its 18 s
+ // slow-load prompt (wait or retry) before treating the GPU as unresponsive.
+ await limit(Promise.all(jobs),30000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
 }
 export const phone={
  settings:api.settings,collision,limit,
@@ -159,7 +162,7 @@ export const phone={
      return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
    };
    canvas.onpointerdown=e=>{
-     if(touches.size>=2||paused())return;
+     if(touches.size>=2||paused()||e.pointerType==='mouse'&&e.button===2)return;
      touches.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId);setDrag(e);
    };
    canvas.onpointermove=e=>{

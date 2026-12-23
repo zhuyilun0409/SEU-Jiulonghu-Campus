@@ -1,5 +1,6 @@
 import {bindFullscreen} from '../fullscreen.js';
 import {roomLobby} from '../online/lobby.js';
+import {showRunner} from '../loading.js';
 import {createSettings} from '../settings/index.js';
 import {isShortcut} from '../settings/keymap.js';
 import {createElement,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,
@@ -204,7 +205,8 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
     }
     const name=session.saved.profile.name;
     $('greeting').textContent=session.room?name+'，一起去逛校园吧':name+'，欢迎'+(session.saved.term?'回来':'来到九龙湖');
-    $(page).hidden=true;$('waiting').hidden=false;
+    showRunner(session.saved.gender,host);
+    $(page).hidden=true;$('desk').dataset.page='waiting';$('waiting').hidden=false;
     // A hidden WKWebView can suspend animation frames. Yield for a paint
     // while still allowing the game to start when the window is occluded.
     await new Promise(done=>{
@@ -217,7 +219,11 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
     const boot=document.getElementById('boot');
     const observer=new MutationObserver(()=>{
       if(!boot.isConnected||boot.innerText.includes('加载失败')){
-        observer.disconnect();host.remove();
+        observer.disconnect();
+        if(boot.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches){host.remove();return}
+        // Let the last stride finish over the live scene without blocking input.
+        host.inert=true;
+        host.animate([{opacity:1,offset:.5},{opacity:0}],420).finished.finally(()=>host.remove());
       }
     });
     observer.observe(document.body,{childList:true});

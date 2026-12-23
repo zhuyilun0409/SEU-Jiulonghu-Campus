@@ -152,7 +152,7 @@ export function athletics(ctx){
     const f=at(x,z,a);
     const w=z<0?101:90,d=len*2+88;
     put('运动场缓冲区',f.point(0,.14,0),f.yaw,w,.131,d,z<0?0x57b49a:0x568062);
-    solidBox(f,0,.104,0,w,.191,d);
+    solidBox(f,0,.104,0,w,.191,d,'rubber');
     for(const sign of [-1,1]){
       // Drainage run and service aprons in the four corners.
       bar(f,sign*(w/2-.47),.214,0,.16,.014,d-.42,0xaebcb4);

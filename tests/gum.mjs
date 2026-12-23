@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 await replay({width:1120,height:700},async p=>{
   p.on('pageerror',e=>console.error(e.stack?.slice(0,600)));
   const step=async(n=1,ms=1000/30)=>p.evaluate(async([n,ms])=>{while(n-->0)await advance(ms)},[n,ms]);
-  const key=p.keyboard,mouse=p.mouse,right={button:'right'};
+  const key=p.keyboard,mouse=p.mouse,middle={button:'middle'};
   const click=async()=>{await mouse.down();await mouse.up()};
   const group=await p.evaluate(()=>{
     const q=document.getElementById('quality');q.value=0;q.dispatchEvent(new Event('change'));
@@ -54,7 +54,7 @@ await replay({width:1120,height:700},async p=>{
   console.log('PASS straight flight at 20–60 fps, centre reticle, impact error',error.toFixed(6),'m');
 
   await key.press('c');await p.evaluate(()=>lawn(-.47));await step(4);
-  await mouse.move(539,348);await mouse.down(right);await step(17);
+  await mouse.move(539,348);await mouse.down(middle);await step(17);
   a=await read();assert(a.aim&&a.sight&&a.mode==='female'&&a.offset<.001,JSON.stringify(a));
   await mouse.move(565,342,{steps:4});await step(4);
   const moved=await read();assert(Math.abs(moved.target[0]-a.target[0])>.1);
@@ -63,10 +63,15 @@ await replay({width:1120,height:700},async p=>{
   await click();await step(6);assert.equal((await read()).count,2,'cooldown');
   await click();await step(6);b=await read();
   assert.equal(b.count,3);assert.equal(b.pads,1,'no stacked impulses');
-  await mouse.up(right);await step(1);assert(!(await read()).aim);
+  await mouse.up(middle);await step(1);assert(!(await read()).aim);
   await p.evaluate(()=>lawn(-.46));await key.press('r');await step(13);
   a=await read();assert.equal(a.pads,1);
-  await key.down('w');await step(54);await key.up('w');b=await read();
+  await key.down('w');
+  // Keep the height check relative to contact, independent of approach speed.
+  await p.evaluate(async()=>{
+    for(let i=0;i<130&&!qa.gum.read().lastBounce;i++)await advance(1000/30);
+  });
+  await key.up('w');await step(6);b=await read();
   assert(b.bounced&&!b.pads&&b.y>a.y+.48,JSON.stringify(b));
   console.log('PASS mouse aiming, re-fire, cooldown, tap, bounce, both playable characters');
 
@@ -86,10 +91,10 @@ await replay({width:1120,height:700},async p=>{
   assert(a.aim&&a.air&&a.offset<.001&&a.y>3);
   await key.up('r');await step(24);compare(a,await read(),'pad');
   await p.evaluate(()=>lawn(.49));await step(2);
-  await mouse.down(right);await step(12);
+  await mouse.down(middle);await step(12);
   for(let i=0;i<11;i++){await click();await step(11)}
   a=await read();assert(a.balls>0&&a.balls<=7&&a.batches===group,JSON.stringify(a));
-  await mouse.up(right);await step(102);a=await read();assert(!a.balls&&!a.active&&!a.splats);
+  await mouse.up(middle);await step(102);a=await read();assert(!a.balls&&!a.active&&!a.splats);
   console.log('PASS flight, finite range, bounded effects, expiry');
 
   await p.evaluate(()=>lawn(-.186,10.73,185));await step(6);
@@ -103,9 +108,9 @@ await replay({width:1120,height:700},async p=>{
     const t=a.lane.yaw+Math.PI,p=a.root.position;
     lawn(-.075,p.x+Math.sin(t)*5.5-.79*Math.cos(t),p.z+Math.cos(t)*5.5+.79*Math.sin(t),t);
   });
-  await step(5);await mouse.down(right);await step(18);await click();await step(8);
+  await step(5);await mouse.down(middle);await step(18);await click();await step(8);
   a=await read();assert(a.kind==='student'&&a.react===1,JSON.stringify(a));
-  await mouse.up(right);await step(45);assert.equal((await read()).react,0);
+  await mouse.up(middle);await step(45);assert.equal((await read()).react,0);
   await p.evaluate(()=>lawn(.18));await key.down('r');await step(16);
   await key.press('m');await key.up('r');
   // The render clock intentionally stops while a static map is open.

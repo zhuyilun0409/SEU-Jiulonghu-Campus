@@ -88,7 +88,8 @@
 <div class="row"><label for="frameLimit">帧率上限</label><select id="frameLimit"><option value="30">30 FPS · 省电</option><option value="60">60 FPS · 流畅</option><option value="0">不限帧</option></select></div>
 <div class="row"><label for="idleSaver">静止时降至 15 FPS</label><input id="idleSaver" type="checkbox"></div>
 <div class="row"><label for="stats">显示帧率</label><input id="stats" type="checkbox"></div>
-<div class="row"><label for="sound">环境与动作音效</label><input id="sound" type="checkbox"></div>
+<div class="row"><label for="sound">游戏声音</label><input id="sound" type="checkbox"></div>
+<button class="action" id="audioSettings" aria-haspopup="dialog">调节音量</button>
 <button class="action" id="academyLeave"><i data-lucide="log-out"></i>离开健雄书院</button>
 <button class="action" id="mapOpen"><i data-lucide="map"></i>校园地图</button>
 <div class="reels"><button class="action" id="nameReel" aria-keyshortcuts="I"><i data-lucide="feather"></i>题字特写 · 南门、图书馆与书院　I</button>
@@ -125,8 +126,85 @@
 </div></div>
 </dialog>
 <div id="boot" role="status" aria-live="polite">
-<div class="dispatch"><svg class="emblem" viewBox="0 0 90 72" aria-hidden="true"><circle cx="46" cy="27" r="17.6" fill="#ffdc91" stroke="none"/><g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 31H82M12 31l34 23 31-23M13 40l14 10-9 6M78 40 64 50l8 6M6 59H82M23 66h41"/><path d="M3 22h15m51-3h11"/></g></svg>
+<div class="dispatch">
+<div id="lakeMail" aria-hidden="true">
+  <div class="mailShadow"></div>
+  <div class="envelope">
+    <svg viewBox="0 0 200 144">
+      <path d="M40 63 94 24Q100 19 106 24L160 63V128H40Z" fill="#d39a53" stroke="#9b6633" stroke-width="2"/>
+      <path d="m42 64 58 40 58-40-58-41z" fill="#ac713e"/>
+    </svg>
+    <div class="letterLeaf">
+      <svg viewBox="0 0 200 144">
+        <rect x="49" y="10" width="102" height="87" rx="4" fill="#fffdf1" stroke="#c79251" stroke-width="1.8"/>
+        <path d="M54 94V16H146V94" fill="none" stroke="#ebd6ad"/>
+        <circle cx="120" cy="37" r="12" fill="#f6b653"/>
+        <g stroke="#376668" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M69 62H131M74 57H126M70 43H130M76 39H124M81 39A19 14 0 0 1 119 39M100 25V21M79 47V56M87 47V56M95 47V56M105 47V56M113 47V56M121 47V56"/>
+          <path d="M72 69H96M102 69H118M90 75H111" stroke-width="1.6" stroke="#74a4a0"/>
+        </g>
+      </svg>
+    </div>
+    <svg viewBox="0 0 200 144">
+      <path d="M40 63 100 101 160 63V126Q160 131 155 131H45Q40 131 40 126Z" fill="#f6cc83" stroke="#a4703d" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m41 65 56 36-56 25zm118 0-56 36 56 25z" fill="#ffe7af"/>
+      <path d="M42 128 94 92Q100 88 106 92L158 128Q157 130 154 130H46Q43 130 42 128Z" fill="#ffefc9" stroke="#c28a49" stroke-width="1.6"/>
+      <circle cx="100" cy="96" r="12.5" fill="#ae4835" stroke="#903a32" stroke-width="1.5"/>
+      <circle cx="100" cy="96" r="9" fill="none" stroke="#f6ae68"/>
+      <path d="M100 99C96 96 93 96 94 93Q96 90 99 92L100 95 101 92Q105 90 106 94C106 96 102 97 100 99V102" fill="#ffdfa2"/>
+    </svg>
+  </div>
+  <i></i><i></i><i></i>
+</div>
 <h1>九龙湖来信</h1><div class="foreign">Letters from Jiulonghu</div></div>
-<div class="mail"><i></i>正在拆开一封信<small>南京 · 东南大学九龙湖校区　 /　 单机版　·　非官方作品</small></div>
+<div class="mail">
+  <span id="bootStage">正在拆开一封信</span>
+  <div id="campusRun" slot="run" hidden>
+    <div id="meter" role="progressbar" aria-label="载入校园" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="distance"></div>
+      <div class="stride" aria-hidden="true">
+        <div class="runner">
+          <div class="arm far"></div>
+          <div class="thigh far"><div class="shin"></div></div>
+          <div class="thigh"><div class="shin"></div></div>
+          <svg viewBox="0 0 100 100">
+            <g stroke="#163744" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#183c50" d="M37 54l21 3-1 9-22-2z"/>
+              <path fill="#1c8c88" d="M48 34q-10 4-15 22l24 5 7-20z"/>
+              <path fill="#fcf4d9" d="M60 41l-7 18 5 1 6-17z" stroke="none"/>
+              <path d="M34 53l22 5" stroke="#ffcf68" stroke-width="3"/>
+              <path fill="#f4a433" d="M45 33l17 3-3 9-18-6z"/>
+              <path fill="#ffdbab" d="M43 16q3-12 27-6l5 16 3 3-4 2c0 10-21 10-26 3q-9 0-9-7z"/>
+              <g class="shortHair">
+                <path fill="#183948" d="M48 33q-9 0-12-10l-6-3 6-3-5-7 10 1q1-8 14-6l-3-4 13 4q11-1 14 11l-11-3 2 6-10-4q0 7-7 11l-2-5q-9-2-3 12z"/>
+                <path d="M43 14l9-4m4 0 4 1" stroke="#477183" stroke-width="3"/>
+              </g>
+              <g class="longHair" fill="#49324f" stroke="#30253f">
+                <g class="ponytail">
+                  <path d="M40 13Q25 1 18 21Q13 34 3 32Q10 40 20 34L16 38Q29 38 32 25Q34 19 40 20Z"/>
+                  <path d="M32 13Q26 12 22 23" fill="none" stroke="#79577a" stroke-width="3"/>
+                </g>
+                <path d="M40 12L37 21" stroke="#ffbf55" stroke-width="5"/>
+                <path d="M46 34Q33 29 39 13C46-3 74-1 76 18Q69 16 64 11Q62 17 53 22Q54 30 49 35L49 26Q45 21 44 27Z"/>
+                <path d="M46 15Q50 9 57 9" fill="none" stroke="#836185" stroke-width="3"/>
+                <path d="M68 22l3-1" stroke-width="2"/>
+                <g stroke="none" fill="#fff4cd">
+                  <circle cx="44" cy="18" r="3"/><circle cx="50" cy="18" r="3"/>
+                  <circle cx="47" cy="15" r="3"/><circle cx="47" cy="21" r="3"/>
+                  <circle cx="47" cy="18" r="2.2" fill="#ee9a26"/>
+                </g>
+              </g>
+              <path d="M69 22v4" stroke-width="3.6"/>
+              <path d="M61 30h4" stroke="#ed9974" stroke-width="3"/>
+            </g>
+          </svg>
+          <div class="arm"></div>
+        </div>
+      </div>
+    </div>
+    <div class="runCaption"><span id="stage">正在跑操</span><span id="percent" aria-hidden="true">0%</span></div>
+  </div>
+  <small>南京 · 东南大学九龙湖校区　 /　 单机版　·　非官方作品</small>
+</div>
 </div><output id="fps" hidden></output>
 <script>/*script*/</script></body></html>

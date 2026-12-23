@@ -1,5 +1,5 @@
 import {createElement,Keyboard,SlidersHorizontal,Mouse,MousePointer2,X,Monitor,Clock3,Volume2,Leaf,Activity,RotateCcw,Settings,Type,Check,Layers,Sparkles} from 'lucide';
-import {defaults,deviceOptions,cleanOptions,initialType,typefaces} from './preferences.js';
+import {defaults,deviceOptions,cleanOptions,initialType,typefaces,volumes} from './preferences.js';
 import {isShortcut} from './keymap.js';
 import {keyboard} from './keyboard.js';
 import style from './sheet.css';
@@ -13,8 +13,19 @@ const switches=[
   ['idleSaver',Leaf,'静止时省电','停下 4 秒后降至 15 FPS，移动时恢复。'],
   ['stats',Activity,'显示帧率','在画面左上方查看实时帧率，也可按 F3。'],
   ['motion',Sparkles,'界面动效','地图展开与日志翻页。系统开启「减少动态效果」时停用。'],
-  ['sound',Volume2,'环境与动作音效','控制风声、脚步、车铃等游戏音效。']
 ];
+const sliders=[
+  ['masterVolume','主音量','控制全部游戏声音'],
+  ['ambientVolume','背景音','风雨、鸟鸣、喷泉和校园人声'],
+  ['stepVolume','脚步声','行走、跑步和冲刺'],
+  ['effectVolume','动作音效','跳跃落地、入水、车辆和道具'],
+  ['noticeVolume','提示音','进入校园、操作确认和任务完成']
+];
+function toggle(name,glyph,title,hint){
+  return `<button role="switch" aria-label="${title}" data-option="${name}">
+    ${icon(glyph)}<span><strong>${title}</strong><span>${hint}</span></span><i></i>
+  </button>`;
+}
 const local=typeof __LOCAL_MENU__!=='undefined'&&__LOCAL_MENU__;
 const choices=[
   ['quality',Monitor,'画质',[[0,'轻量'],[1,'均衡'],[2,'精细']],'画面卡顿时，试试轻量画质。'],
@@ -95,11 +106,17 @@ export function createSettings(key,{quality=1}={}){
               <h3>${icon(glyph)}${title}</h3>
               <div class="choices">${items.map(([value,text])=>`<button data-option="${name}" data-value="${value}">${text}</button>`).join('')}</div>
               <p data-help="${name}">${hint}</p>
-            </div>`).join('')}</div>
-          <div class="switchList">${switches.map(([name,glyph,title,hint])=>`
-            <button role="switch" aria-label="${title}" data-option="${name}">
-              ${icon(glyph)}<span><strong>${title}</strong><span>${hint}</span></span><i></i>
-            </button>`).join('')}</div>
+            </div>`).join('')}
+            <div class="switchList">${switches.map(item=>toggle(...item)).join('')}</div>
+          </div>
+          <div id="mixer" role="group" aria-label="音量调节">
+            <div class="switchList">${toggle('sound',Volume2,'游戏声音','关闭声音会保留各项音量。')}</div>
+            ${sliders.map(([name,title,hint])=>`<div class="level">
+              <label for="${name}">${title}</label><output for="${name}" id="${name}Value"></output>
+              <p id="${name}Hint">${hint}</p>
+              <input id="${name}" aria-describedby="${name}Hint" type="range" min="0" max="100" step="1">
+            </div>`).join('')}
+          </div>
         </div>
         <div class="apply"><p id="saveHint" role="status"></p><button id="defaultSettings">${icon(RotateCcw)}恢复默认</button></div>
       </section>
@@ -117,8 +134,17 @@ export function createSettings(key,{quality=1}={}){
     }
     $('pages').scrollTop=0;
   }
+  function displayLevel(input){
+    const text=input.value+'%';
+    $(input.id+'Value').value=text;
+    input.setAttribute('aria-valuetext',text);
+  }
   function sync(){
     const options={...standard,...preferences.values,...cleanOptions(live.state),...(limited?safeStart:{})};
+    for(const [name] of sliders){
+      $(name).value=options[name];
+      displayLevel($(name));
+    }
     for(const b of controls){
       const {option,value}=b.dataset;
       if(value===undefined)b.setAttribute('aria-checked',String(options[option]));
@@ -157,7 +183,15 @@ export function createSettings(key,{quality=1}={}){
     const {option,value}=b.dataset;
     change({[option]:value===undefined?b.getAttribute('aria-checked')!=='true':Number(value)});
   };
-  $('defaultSettings').onclick=()=>change(limited?{sound:standard.sound,stats:standard.stats,motion:standard.motion}:standard);
+  for(const [name] of sliders){
+    const slider=$(name);
+    slider.oninput=()=>{
+      displayLevel(slider);
+      live.setVolumes?.({[name]:slider.valueAsNumber});
+    };
+    slider.onchange=()=>change({[name]:slider.valueAsNumber});
+  }
+  $('defaultSettings').onclick=()=>change(limited?{sound:standard.sound,stats:standard.stats,motion:standard.motion,...volumes}:standard);
   $('keyboardTab').onclick=()=>select('keyboard');
   $('displayTab').onclick=()=>select('display');
   $('typeTab').onclick=()=>select('type');
@@ -179,7 +213,7 @@ export function createSettings(key,{quality=1}={}){
   function input(e){
     if(!dialog.open)return;
     e.stopImmediatePropagation();
-    if(e.type!=='keydown'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+    if(e.type!=='keydown'||(e.ctrlKey&&e.code!=='ControlLeft')||e.metaKey||e.altKey||e.isComposing)return;
     if(e.code==='Escape'||isShortcut(e)){
       e.preventDefault();
       if(!e.repeat)close();
@@ -198,7 +232,7 @@ export function createSettings(key,{quality=1}={}){
     if(dialog.open)return;
     live=context;limited=!!context.limited;usingTab=false;
     board.show(context.scene||'all',context.desk);
-    sync();select('keyboard');
+    sync();select(context.audio?'display':'keyboard');
     dialog.showModal();
     $('pages').scrollTop=0;
   }
