@@ -1,5 +1,6 @@
 // Centre lines read from the nadir strip (1975, 1978, 1980) and snapped to
 // the playable shoreline. The shorter branches retain existing junctions.
+import {tagFloor} from './step-ground.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 
@@ -130,5 +131,6 @@ export function buildTrails(scene,world,light){
   };
   const m=new T.Mesh(g,mat);m.receiveShadow=true;m.name='月牙湾 · 临湖红色步道';scene.add(m);
   scene.userData.lakeTrails=meshData;
-  world.createCollider(R.ColliderDesc.trimesh(g.attributes.position.array,new Uint32Array(indices)));
+  const path=world.createCollider(R.ColliderDesc.trimesh(g.attributes.position.array,new Uint32Array(indices)));
+  tagFloor(path,'rubber');
 }

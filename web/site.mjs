@@ -54,7 +54,7 @@ async function site(online){
   let script;
   for(const file of menu.outputFiles){
     const path=relative(root,file.path);
-    if(path.endsWith('.js'))script=path;
+    if(path.endsWith('.js'))script=path.replaceAll('\\','/');
     write(path,file.contents);
   }
   assert(script);

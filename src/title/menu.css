@@ -119,11 +119,10 @@ dl div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1p
 dd{font:600 14px/1.6 system-ui;color:#835620}
 #alert{position:fixed;inset:auto 50% max(18px,3vh) auto;background:#813e2b;color:white;padding:12px 18px;box-shadow:0 8px 24px #321e1838;border-radius:4px;
   max-width:90vw;width:max-content;transform:translateX(50%);z-index:5}
-#waiting{display:flex;align-items:center;gap:16px;width:min(44vw,480px);font:650 clamp(20px,2vw,32px)/1.6 var(--song);animation:arrive .3s both;overflow-wrap:anywhere}
-#waiting svg{width:1.75em;height:1.75em;color:var(--gold)}
-#waiting span{display:block;font:14px/1.5 system-ui;letter-spacing:.19em}
-#waiting span:after{content:"";display:block;background:linear-gradient(90deg,transparent,#b28039,transparent);width:115px;height:2px;margin-top:9px;animation:post 1.7s infinite ease-in-out}
-@keyframes post{0%{transform:translateX(-14px);opacity:.3}50%{transform:translateX(60px);opacity:1}100%{transform:translateX(-14px);opacity:.3}}
+#waiting{display:grid;justify-items:center;width:min(38vw,500px);text-align:center;gap:12px;
+  font:650 clamp(21px,2vw,32px)/1.45 var(--song);animation:arrive .3s both;overflow-wrap:anywhere;
+  text-shadow:0 1px 6px #fff9e8,0 0 18px #fff9e8}
+#greeting{margin-top:10px;text-wrap:balance}
 [aria-busy=true] button{pointer-events:none}
 @media(max-aspect-ratio:3/2){
  .painting img{object-position:72% center}
@@ -146,6 +145,8 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
  #titleHome{padding-bottom:4vh}
 }
 @media(max-height:540px) and (orientation:landscape){
+ #waiting{width:44vw;font-size:clamp(16px,3.3vw,21px);gap:7px}
+ #greeting{margin-top:4px}
  #titleHome{padding-block:0;width:36vw}
  nav{gap:1px;margin-top:3vh}
  nav button{min-height:35px;font-size:16px;padding:.34em .72em}
@@ -175,7 +176,8 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
  nav button{font-size:18px;min-height:max(43px,6.1vh)}
  .foot{top:auto;bottom:0;left:0;width:100%;justify-content:center}
  .paper{max-width:100%;width:460px;max-height:calc(100dvh - 28px);padding:24px}
- #waiting{width:90%;margin-bottom:16vh}
+ #desk[data-page=waiting]{align-items:flex-end;padding-bottom:9vh}
+ #waiting{width:94%;gap:7px}
 }
 @media(orientation:portrait) and (max-height:690px){
  #titleHome{width:min(75vw,40vh)}

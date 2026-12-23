@@ -1,5 +1,6 @@
 // Run after npm run build: node tests/venues.mjs. Use --web after npm run build:web
 // to exercise the packaged low-memory touch client on the local test server.
+import {runSpeed} from '../src/on-foot.js';
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
@@ -45,10 +46,10 @@ async function shot(name){
   await p.screenshot({path:base+'/'+name+'.jpg',quality:93,style:'#notice{visibility:hidden}'});
 }
 async function walk(yaw,meters){
-  await p.evaluate(([a,m])=>{qa.state.yaw=a;qa.keys.add('KeyW');
+  await p.evaluate(([a,m,limit])=>{qa.state.yaw=a;qa.keys.add('KeyW');
     const x=qa.foot.x,z=qa.foot.z;
-    for(let i=0;i<Math.ceil((m+1)*60/1.9)&&Math.hypot(qa.foot.x-x,qa.foot.z-z)<m-.17;i++)qa.tick();
-    qa.keys.clear();for(let i=0;i<16;i++)qa.tick()},[yaw,meters]);await wait();
+    for(let i=0;i<limit&&Math.hypot(qa.foot.x-x,qa.foot.z-z)<m-.17;i++)qa.tick();
+    qa.keys.clear();for(let i=0;i<16;i++)qa.tick()},[yaw,meters,Math.ceil((meters+1)*60/runSpeed)]);await wait();
 }
 async function use(action){
   await room((await status())[0]?.id);assert.equal((await status())[2],action);

@@ -10,15 +10,85 @@
 #boot:after{opacity:.46;background:repeating-radial-gradient(ellipse at 50% -15%,transparent 0 18px,#f8f1c629 19px,transparent 21px);transform:scaleX(6)}
 #boot .dispatch{transform:translateY(-12%);width:min(88vw,680px);margin:auto}
 #boot h1{font:400 clamp(42px,11vw,90px)/1.15 var(--brush);margin:.18em 0 .12em .1em;letter-spacing:.1em;text-shadow:0 4px 22px #14435360}
-#boot .emblem{display:block;margin:auto;width:3em;height:2.4em;stroke:currentColor;fill:none}
+/* Animate the HTML layers, so the compositor can keep the letter moving
+   during a long scene build without a JS animation loop. */
+#lakeMail{position:relative;width:min(208px,35vw,28vh);aspect-ratio:200/156;margin:0 auto;pointer-events:none;flex:none}
+#boot[inert] #lakeMail,html.cover #boot #lakeMail,body:has(#titleScreen) #boot #lakeMail{display:none}
+#lakeMail .envelope,#lakeMail .letterLeaf,#lakeMail svg{position:absolute;inset:0;width:100%;height:100%}
+#lakeMail .envelope{height:92%;animation:mailFloat 2.7s ease-in-out infinite}
+#lakeMail .letterLeaf{animation:mailRead 2.7s ease-in-out infinite;transform-origin:50% 70%}
+#lakeMail svg,#welcome #lakeMail svg{fill:none;stroke:none;overflow:visible}
+#lakeMail .mailShadow{position:absolute;bottom:2%;left:25%;width:50%;height:5%;border-radius:50%;background:#092f37;opacity:.2;animation:mailShade 2.7s ease-in-out infinite}
+#lakeMail i{position:absolute;top:26%;left:9%;width:9%;aspect-ratio:1;clip-path:polygon(50% 0,63% 36%,100% 50%,64% 62%,50% 100%,36% 63%,0 50%,36% 36%);background:#f4ab38;animation:mailSpark 1.8s ease-in-out infinite}
+#lakeMail i:nth-of-type(2){left:81%;top:17%;width:7%;animation-delay:-.6s}
+#lakeMail i:nth-of-type(3){left:88%;top:52%;width:5%;animation-delay:-1.2s}
+@keyframes mailFloat{
+  0%,100%{transform:translateY(3%) rotate(-4deg)}
+  50%{transform:translateY(-4%) rotate(3deg)}
+}
+@keyframes mailRead{
+  0%,100%{transform:translateY(20%) rotate(2deg)}
+  43%,58%{transform:translateY(-2%) rotate(-5deg)}
+}
+@keyframes mailShade{50%{transform:scaleX(.66);opacity:.1}}
+@keyframes mailSpark{
+  0%,100%{transform:translateY(25%) scale(.35);opacity:.24}
+  50%{transform:translateY(-35%) scale(1.12) rotate(15deg);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){#lakeMail *{animation:none!important}}
 #boot .foreign{font:italic clamp(16px,3vw,25px) Georgia,serif;letter-spacing:.065em}
 #boot .mail{position:absolute;inset:auto 0 max(6%,16px);display:grid;justify-items:center;gap:.75em;font:400 clamp(12px,1.7vw,16px) system-ui,sans-serif;letter-spacing:.12em}
 #boot .mail small{font-size:.75em;letter-spacing:.14em;color:#e4f3e1ba}
-#boot .mail i{height:1px;width:11rem;background:#ffffff2e;position:relative;overflow:hidden;margin-bottom:.35em}
-#boot .mail i:after{content:"";position:absolute;inset:0 50% 0 0;background:linear-gradient(90deg,transparent,#ffe4ac,transparent);animation:posting 1.8s infinite ease-in-out}
-@keyframes posting{from{transform:translateX(-100%)}to{transform:translateX(200%)}}
-@media(prefers-reduced-motion: reduce){#boot .mail i:after{animation:none;left:15%;right:15%}}
-@media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot .emblem{height:12vh}}
+@media(max-height:480px){#boot h1{font-size:10vh}#boot .mail{font-size:11px;gap:.4em;bottom:4%}#boot #lakeMail{width:23vh}}
+/* Both the filled lane and the runner use the same fraction of the track width. */
+#campusRun{
+  --lap:0;--size:clamp(54px,12vh,90px);--lane:#ffffff50;--paint:#ffcf70;--edge:#fff6dd;
+  width:min(385px,82%,74vw);margin:0 auto;padding-top:var(--size);white-space:normal;
+  font:600 clamp(14px,1.2vw,18px)/1.5 var(--daily,system-ui,sans-serif);letter-spacing:.08em
+}
+#titleScreen #campusRun{--lane:#32636540;--paint:#117571;--edge:#fff9e7;color:#143e48}
+#boot #campusRun{width:min(360px,70vw);--size:clamp(40px,10vh,68px)}
+#meter{position:relative;height:9px;border-radius:10px;background:var(--lane);box-shadow:0 0 0 1px #fff9e28a,0 2px 4px #0a354318}
+#meter:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#fff9 55%,transparent 55%) 0 center/18px 1px repeat-x}
+#meter .distance,#meter .stride{position:absolute;inset:0;transition:transform .24s ease-out}
+#meter .distance{background:var(--paint);border-radius:inherit;transform-origin:left;transform:scaleX(var(--lap))}
+#meter .stride{transform:translateX(calc(var(--lap) * 100%))}
+#meter .stride:after{content:"";position:absolute;top:50%;left:0;width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid var(--edge);border-radius:50%;background:var(--paint);box-shadow:0 1px 4px #12354044}
+#campusRun .runCaption{display:flex;justify-content:space-between;margin-top:12px;align-items:center}
+#percent{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+/* One em is the height of the student. The two sides run half a cycle apart. */
+#meter .runner{position:absolute;bottom:calc(100% + 1px);left:-.5em;font-size:var(--size);width:1em;height:1em;
+  filter:drop-shadow(0 0 1px #fff5dc) drop-shadow(0 2px 1px #08373c30);animation:runBounce .32s ease-in-out infinite}
+#meter .runner svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none}
+#campusRun:not([data-gender=female]) .longHair,#campusRun[data-gender=female] .shortHair{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #meter .ponytail{transform-origin:38% 17%;animation:runPonytail .16s ease-in-out -.10s infinite alternate}
+}
+@keyframes runPonytail{from{transform:rotate(-12deg)}to{transform:rotate(24deg)}}
+#meter .runner :is(.arm,.thigh,.shin){position:absolute;transform-origin:50% .055em;border-radius:.065em;background:#143748;
+  animation:runLeg .64s linear infinite;animation-delay:var(--offset,0s)}
+#meter .far{--offset:-.32s;filter:brightness(.78)}
+#meter .thigh{left:.40em;top:.55em;width:.12em;height:.28em}
+#meter .runner .shin{left:.005em;top:.17em;width:.11em;height:.275em;background:linear-gradient(#153b4a 65%,#fff6de 65%);animation-name:runKnee}
+#meter .shin:after{content:"";position:absolute;top:.215em;left:-.01em;width:.20em;height:.085em;border-radius:.04em .09em .03em .035em;background:#f29437;box-shadow:inset 0 -.028em #fff7e1,0 0 0 .014em #133846}
+#meter .runner .arm{left:.44em;top:.365em;width:.115em;height:.245em;background:linear-gradient(#20a399 48%,#ffdb83 48% 62%,#157b7c 62%);box-shadow:0 0 0 .017em #143746;animation-name:runArm}
+#meter .arm:after{content:"";position:absolute;top:.14em;left:.005em;width:.105em;height:.24em;transform-origin:50% .05em;transform:rotate(-94deg);border-radius:.08em;background:linear-gradient(#1a8889 58%,#ffe1af 58%);box-shadow:0 0 0 .016em #153a45}
+@keyframes runBounce{0%,100%{transform:translateY(-4%)}50%{transform:translateY(0)}}
+@keyframes runLeg{
+  0%,100%{transform:rotate(-38deg)}12.5%{transform:rotate(-18deg)}25%{transform:rotate(4deg)}
+  37.5%{transform:rotate(24deg)}50%{transform:rotate(29deg)}62.5%{transform:rotate(9deg)}
+  75%{transform:rotate(-34deg)}87.5%{transform:rotate(-56deg)}
+}
+@keyframes runKnee{
+  0%,100%{transform:rotate(24deg)}12.5%{transform:rotate(35deg)}25%{transform:rotate(24deg)}
+  37.5%{transform:rotate(26deg)}50%{transform:rotate(61deg)}62.5%{transform:rotate(99deg)}
+  75%{transform:rotate(105deg)}87.5%{transform:rotate(65deg)}
+}
+@keyframes runArm{0%,100%{transform:rotate(62deg)}25%,75%{transform:rotate(8deg)}50%{transform:rotate(-46deg)}}
+@media(prefers-reduced-motion:reduce){
+  #meter .runner,#meter .runner :is(.arm,.thigh,.shin){animation-play-state:paused}
+  #meter .distance,#meter .stride{transition:none}
+}
 #journal #entry .fromLake{font:500 16px/1.8 "Songti SC",Songti,serif;white-space:pre-line;margin:0 0 14px;color:inherit}
 #boot .inkTitle{display:block;margin:auto;width:min(5.1em,80vw);height:auto;filter:drop-shadow(0 3px 7px #193d4c6b)}
 #area,#reel strong{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:0}
