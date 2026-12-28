@@ -1,0 +1,41 @@
+<dialog id="gaDesk" aria-labelledby="gaHeading">
+ <div class="gaBody">
+  <section id="gaLeft">
+   <header><span>九龙湖　/　金工实习台</span><b id="gaKind">课间锦标赛</b></header>
+   <div id="gaBrand"><strong>机巧<span>派对</span></strong><span class="gaCogs" aria-hidden="true"></span></div>
+   <div id="gaPhoto"><img id="gaPoster" alt=""><div id="gaSticker"><b id="gaNo">01</b><strong id="gaStation"></strong><span id="gaSeconds"></span></div></div>
+   <div id="gaChoices" aria-label="查看六项比赛"></div>
+   <div id="gaCaption"></div>
+  </section>
+  <article>
+   <div id="gaOverline"></div><h2 id="gaHeading">选择赛程</h2>
+   <button id="gaClose" type="button" aria-label="退出机巧派对">×</button>
+   <div id="gaForm">
+    <div id="gaPlayers" class="gaRow"></div>
+    <div id="gaRounds" class="gaRow"></div>
+    <div id="gaCount" class="gaRow"></div>
+    <div id="gaLevel" class="gaRow"></div>
+    <p id="gaExplain"></p>
+    <div id="gaPadGuide"></div>
+   </div>
+   <div id="gaTable" hidden></div>
+   <div id="gaManual" hidden></div>
+   <div id="gaFoot">
+    <div id="gaStatus" role="status"></div>
+    <div id="gaBtns"><button id="gaExit" hidden>离开</button><button id="gaGuide">规则</button><button id="gaPick" hidden>换项目</button><button id="gaGo">开始派对</button></div>
+   </div>
+  </article>
+ </div>
+</dialog>
+<div id="gaHud" hidden>
+ <canvas id="gaFX" aria-hidden="true"></canvas>
+ <div id="gaBoard">
+  <div id="gaScoreLeft" class="gaScores"></div>
+  <div id="gaTime"><small id="gaRound"></small><b id="gaClock"></b><span id="gaEvent"></span></div>
+  <div id="gaScoreRight" class="gaScores"></div>
+ </div>
+ <button id="gaPause" aria-label="暂停派对"><i></i><i></i></button>
+ <div id="gaAlert" hidden></div>
+ <div id="gaCue" hidden><div><span id="gaCueK"></span><b id="gaCueH" role="status"></b><p id="gaCueP"></p><div id="gaCueList"></div><strong id="gaCountIn"></strong></div></div>
+ <div id="gaHands"></div>
+</div>

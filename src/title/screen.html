@@ -8,13 +8,14 @@
     </div>
     <nav aria-label="游戏菜单">
       <button id="resume" hidden><i data-symbol="MailOpen"></i><span>继续游戏<small id="recent"></small></span><i data-symbol="ArrowRight"></i></button>
+      <button id="activityShortcut" hidden><i data-symbol="Gamepad2"></i><span>课余活动<small id="activityStudent"></small></span><i data-symbol="ArrowRight"></i></button>
       <button id="create"><i data-symbol="Feather"></i><span>单机模式</span><i data-symbol="ArrowRight"></i></button>
       <button id="online"><i data-symbol="Users"></i><span>联机模式</span><i data-symbol="ArrowRight"></i></button>
       <button id="load"><i data-symbol="FolderOpen"></i><span>读取存档</span><i data-symbol="ArrowRight"></i></button>
       <button id="guide"><i data-symbol="BookOpen"></i><span>游戏指南</span><i data-symbol="ArrowRight"></i></button>
       <button id="settings" aria-label="设置" aria-haspopup="dialog" aria-keyshortcuts="/ F1" title="设置 · 键盘概览、界面字体、画面与声音"><i data-symbol="Settings"></i><span>设置</span><kbd>/</kbd><i data-symbol="ArrowRight"></i></button>
     </nav>
-    <div class="foot"><i data-symbol="Monitor"></i>v2.0<span></span>非官方校园作品</div>
+    <div class="foot"><i data-symbol="Monitor"></i>v2.2<span></span>非官方校园作品</div>
   </section>
   <button id="titleWide" type="button" hidden><span>全屏</span></button>
   <section class="paper" id="onlinePage" hidden aria-label="联机模式">
@@ -24,44 +25,49 @@
         <button type="button" id="hostRoom" aria-pressed="true">创建房间</button>
         <button type="button" id="joinRoom" aria-pressed="false">加入房间</button>
       </div>
-      <div class="roomChoice" id="roomNetwork" hidden>
-        <span>连接方式</span>
-        <div role="group" aria-label="选择房间服务">
-          <button type="button" id="officialRelay" aria-pressed="true">互联网</button>
-          <button type="button" id="localHost" aria-pressed="false" hidden>局域网</button>
-          <button type="button" id="customRelay" aria-pressed="false">自建服务</button>
+      <div id="roomAvatar">
+        <div class="roomChoice" id="roomNetwork" hidden>
+          <span>连接方式</span>
+          <div role="group" aria-label="选择房间服务">
+            <button type="button" id="officialRelay" aria-pressed="true">互联网</button>
+            <button type="button" id="localHost" aria-pressed="false" hidden>局域网</button>
+            <button type="button" id="customRelay" aria-pressed="false">自建服务</button>
+          </div>
         </div>
-      </div>
-      <label for="nickname">房间昵称</label>
-      <div class="entry"><input id="nickname" placeholder="输入昵称，最多 12 个字" maxlength="24" spellcheck="false"><i data-symbol="Feather"></i></div>
-      <div id="roomLooks" role="group" aria-label="联机形象">
-        <button type="button" data-look="male" aria-pressed="true"><img alt="">男生<i data-symbol="Check"></i></button>
-        <button type="button" data-look="female" aria-pressed="false"><img alt="">女生<i data-symbol="Check"></i></button>
-      </div>
-      <div id="roomStyle" role="group" aria-label="本次联机服装"></div>
-      <div id="roomInvite" hidden><label for="invitation">好友邀请</label>
-        <div class="entry"><input id="invitation" spellcheck="false" placeholder="粘贴完整邀请，或输入 10 位房间码"></div>
-      </div>
-      <div id="roomPath" hidden><label for="roomAddress">房间服务器</label>
-        <div class="entry"><input id="roomAddress" spellcheck="false" inputmode="url" placeholder="wss://… 或局域网地址"></div>
-      </div>
-      <div class="roomChoice" id="roomAccess">
-        <span>加入方式</span>
-        <div role="group" aria-label="房间密码设置">
-          <button id="openRoom" type="button" aria-pressed="true"><i data-symbol="LockKeyholeOpen"></i>免密码</button>
-          <button id="protectRoom" type="button" aria-pressed="false"><i data-symbol="LockKeyhole"></i>需要密码</button>
+        <label for="nickname">房间昵称</label>
+        <div class="entry"><input id="nickname" placeholder="输入昵称，最多 12 个字" maxlength="24" spellcheck="false"><i data-symbol="Feather"></i></div>
+        <div id="roomLooks" role="group" aria-label="联机形象">
+          <button type="button" data-look="male" aria-pressed="true"><img alt="">男生<i data-symbol="Check"></i></button>
+          <button type="button" data-look="female" aria-pressed="false"><img alt="">女生<i data-symbol="Check"></i></button>
         </div>
+        <div id="roomStyle" role="group" aria-label="本次联机服装"></div>
       </div>
-      <div id="passwordBox" hidden>
-        <label for="roomPassword">房间密码 <small id="passwordNote"></small></label>
-        <div class="entry">
-          <input type="password" id="roomPassword" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="4" maxlength="4" pattern="[0-9A-Za-z]{4}" aria-describedby="passwordNote roomProblem">
-          <button id="showPassword" type="button" aria-label="显示密码" aria-pressed="false"><i data-symbol="Eye"></i><i data-symbol="EyeOff"></i></button>
+      <div id="roomAdmission">
+        <label id="phoneChoice" for="allowPhone" hidden><input type="checkbox" id="allowPhone"><span>允许同一 Wi-Fi 的手机扫码加入<small>仅在可信网络开启，关房后停止分享</small></span></label>
+        <div id="roomInvite" hidden><label for="invitation">好友邀请</label>
+          <div class="entry"><input id="invitation" spellcheck="false" placeholder="粘贴完整邀请，或输入 10 位房间码"></div>
         </div>
+        <div id="roomPath" hidden><label for="roomAddress">房间服务器</label>
+          <div class="entry"><input id="roomAddress" spellcheck="false" inputmode="url" placeholder="wss://… 或局域网地址"></div>
+        </div>
+        <div class="roomChoice" id="roomAccess">
+          <span>加入方式</span>
+          <div role="group" aria-label="房间密码设置">
+            <button id="openRoom" type="button" aria-pressed="true"><i data-symbol="LockKeyholeOpen"></i>免密码</button>
+            <button id="protectRoom" type="button" aria-pressed="false"><i data-symbol="LockKeyhole"></i>需要密码</button>
+          </div>
+        </div>
+        <div id="passwordBox" hidden>
+          <label for="roomPassword">房间密码 <small id="passwordNote"></small></label>
+          <div class="entry">
+            <input type="password" id="roomPassword" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="4" maxlength="4" pattern="[0-9A-Za-z]{4}" aria-describedby="passwordNote roomProblem">
+            <button id="showPassword" type="button" aria-label="显示密码" aria-pressed="false"><i data-symbol="Eye"></i><i data-symbol="EyeOff"></i></button>
+          </div>
+        </div>
+        <p id="roomInfo"></p>
+        <p id="roomProblem" role="alert" hidden></p>
+        <button class="main" id="roomGo" type="submit"><span>创建房间</span><i data-symbol="ArrowRight"></i></button>
       </div>
-      <p id="roomInfo"></p>
-      <p id="roomProblem" role="alert" hidden></p>
-      <button class="main" id="roomGo" type="submit"><span>创建房间</span><i data-symbol="ArrowRight"></i></button>
       <p class="transient">从北门出发，自由漫游与聊天。不会读写剧情进度。</p>
     </form>
   </section>
@@ -98,39 +104,277 @@
     <button class="main" id="another"><i data-symbol="Feather"></i>创建新游戏</button>
   </section>
   <section class="paper" id="guidePage" hidden aria-label="游戏指南">
-    <div class="heading"><button class="back" aria-label="返回标题"><i data-symbol="ArrowLeft"></i></button><h2>游戏指南</h2></div>
-    <div class="scroll">
-      <h3>开学第一天</h3>
-      <p>从北门进校，找红棚下的志愿者小程。到健雄书院一楼报到、领钥匙，再去桃八 C 放行李。</p>
-      <h3>去教学楼自由上课</h3>
-      <p>按 X 搜「自由上课」，或走到教一至教八、纪忠楼南门。点「自由上课」或按 Y，在浏览器里登录东大云课堂。回到游戏后点「继续漫游」。</p>
-      <h3>九龙湖大乱斗</h3>
-      <p>点校园右上角的「大乱斗」或按 O。躲猫猫和赛车支持单机对战三位电脑对手，好友房可供 2 至 6 人参赛。选「双项连赛」连续玩这两项，或选「异能对决」单挑。</p>
-      <p>好友房里，发起人可以指定寻找者，至少两人加入后即可开赛。比赛中按 Esc 查看操作。单机会暂停，好友房继续计时。</p>
-      <h3>桃园射箭场 · 单机</h3>
-      <p>按 X 搜「打靶」，在排球场北侧的白色遮棚前按 E。选反曲弓或运动手枪，进入第一人称靶位。WASD 走位，鼠标瞄准，按住右键放大。用弓时按住左键，满弓后松开，按 R 可以收弓。手枪用左键点射。按 Esc 暂停或返回校园。</p>
-      <h3>湖畔石坪 · 异能对决</h3>
-      <p>按 Z 或点「异能对决」。单机可选人机难度，好友房中选好异能发起约战，等同学接受后开赛。每人一种异能，三局两胜。1 控制、2 伤害、3 专属。点按 J 或鼠标左键打断蓄力，两掌后回气。A / D 左右闪身，冷却共用。Esc 打开菜单，好友房继续计时。</p>
-      <h3>在九龙湖走走</h3>
-      <dl>
-        <div><dt>移动 · 交互</dt><dd>W A S D　/　E</dd></div>
-        <div><dt>校园日志 · 地图</dt><dd>J　/　M</dd></div>
-        <div><dt>校园手机 · 瞬移</dt><dd>N　/　X</dd></div>
-        <div><dt>切换角色 · 交谈</dt><dd>C　/　L</dd></div>
-        <div><dt>造型室 · 改名</dt><dd>U</dd></div>
-        <div><dt>暂停 · 返回</dt><dd>Esc</dd></div>
-      </dl>
-      <button id="guideKeys" class="main"><i data-symbol="Keyboard"></i>查看完整键盘概览<i data-symbol="ChevronRight"></i></button>
-      <h3 data-rooms>联机漫游</h3>
-      <p data-rooms>从主菜单创建或加入好友房，最多 6 人在室外校园自由活动。按 Enter 聊天、挥手、复制邀请或到朋友身边会合。联机不触发剧情，也不会写入单机档案。</p>
-      <p data-rooms id="roomsGuide">默认直连互联网好友房。建房可免密，也可设置 4 位数字或英文字母，区分大小写。邀请不含密码，请私下另发。Mac 也能在局域网建房。</p>
-      <h3>切换材质</h3>
-      <p id="textureGuide">在「设置 → 画面与声音」或游戏中的暂停菜单选择标准或高清材质。高清需要将 packs 目录和游戏放在一起。</p>
-      <h3>单机存档</h3>
-      <p>每次登记都会创建独立的本地档案。两位主角共用校园进度，各自保留姓名、造型和三套收藏。单机游玩时，按 U 或在暂停菜单打开造型室即可修改。游戏定期自动保存，也可以在暂停菜单手动保存。</p>
-      <p id="storageTip"></p>
+    <div class="heading">
+      <button class="back" aria-label="返回标题"><i data-symbol="ArrowLeft"></i></button>
+      <h2>游戏指南</h2>
+      <button id="guideKeys" title="查看完整键盘概览" aria-haspopup="dialog"><i data-symbol="Keyboard"></i>键盘概览</button>
+    </div>
+    <div class="entry" id="guideSearch">
+      <i data-symbol="Search"></i>
+      <input id="guideFind" aria-label="搜索游戏指南" placeholder="搜玩法、地点或按键" maxlength="36" autocomplete="off" inputmode="search" enterkeyhint="search">
+      <button id="guideClear" hidden aria-label="清空搜索">清空</button>
+    </div>
+    <div id="guideShelf" role="group" aria-label="按主题浏览">
+      <button data-part="arrival">入校</button><button data-part="out">课余</button>
+      <button data-part="match">比赛</button><button data-part="cards">牌桌</button>
+      <button data-part="friends" data-rooms>好友</button>
+    </div>
+    <div class="scroll" id="guidePages" tabindex="0" aria-label="玩法和操作">
+      <div id="guideHits" role="status"></div>
+      <article data-topic="arrival" data-tags="报到 主线 新生 桃园 宿舍 志愿者 ESC 开始">
+        <h3>从北门报到</h3>
+        <p>找到红棚下的志愿者小程。先去健雄书院一楼报到领钥匙，再去桃八 C 放行李。靠近可互动的地方按 <kbd>E</kbd>。忘了下一步去哪里，按 <kbd>J</kbd> 看校园日志。</p>
+      </article>
+      <article data-topic="arrival" data-tags="控制 指令 移动 地图 载具 自行车 车子 飞翔">
+        <h3>在九龙湖走走</h3>
+        <dl>
+          <div><dt>行走 · 加速</dt><dd>W A S D　/　Shift</dd></div>
+          <div><dt>地图 · 瞬移</dt><dd>M　/　X</dd></div>
+          <div><dt>校园手机 · 暂停</dt><dd>N　/　Esc</dd></div>
+          <div><dt>换主角 · 交谈</dt><dd>C　/　L</dd></div>
+          <div><dt>上车、骑车 · 滑板</dt><dd>F　/　K</dd></div>
+          <div><dt>起飞、降落 · 升降</dt><dd>G　/　空格、Q</dd></div>
+        </dl>
+      </article>
+      <article data-topic="arrival" data-tags="换装 捏脸 档案 进度">
+        <h3>造型和存档</h3>
+        <p>按 <kbd>U</kbd> 进入造型室。两位主角共用校园进度，各自保留姓名、造型和三套收藏。游戏会定期保存，也能在暂停菜单手动保存。</p>
+        <p id="storageTip"></p>
+      </article>
+      <article data-topic="arrival" data-tags="性能 帧率 发烫 卡顿 分辨率 省电 高清">
+        <h3>画质和省电</h3>
+        <p id="textureGuide">在「设置 → 画面与声音」选择标准或高清材质。高清需要把 packs 文件夹和游戏放在一起。</p>
+        <p>高分屏可试 1080p 的 3D 分辨率上限，飞行不稳时打开动态分辨率。选 60 帧并开启「漫游限帧」，平时逛校园最高 30 帧，打比赛恢复所选上限。暂时不动时可开启「静止时省电」。</p>
+      </article>
+      <article data-topic="out" data-tags="成就 印章 徽章 纪念卡 明信片">
+        <h3>校园手机与集章册</h3>
+        <p>单机按 <kbd>Shift</kbd> + <kbd>O</kbd>，或在暂停菜单点「课余活动」。选一张实机图看玩法、成绩和印章目标。可以搜索、收藏、找回最近打开的活动，或从「继续」接着玩。</p>
+        <p>两个人在一台设备上玩，打开「课余活动」后选「同屏」。可以合投或竞速送信、各管一口锅、一起守灯、参加机巧派对、攀登书梯或打文具枪战，也能一起调度接驳车、打羽毛球、踢足球、打半场篮球或比异能。共用键盘或触屏都可以，成绩留在当前档案的同屏纪录里。</p>
+        <p>有存档后，主菜单「课余活动」用最近的档案进入。要换人，请先读取其他存档。按 <kbd>N</kbd> 打开校园手机，点「活动」也能游玩。两处共用收藏和印章，点亮印章后可以印在风筝上或导出纪念卡。</p>
+      </article>
+      <article data-topic="out" data-tags="猫咪 猫猫 摄影 姿势 动物 随行 小猫 委托">
+        <h3>寻猫手账</h3>
+        <p>步行时按 <kbd>H</kbd> 查找八只校园猫咪。用方向键或拖动取景，滚轮调焦。按 Z 找猫，Q / R 移机位，C 蹲下，E 轻唤，F 引蝶，空格拍照。</p>
+        <p>两星能请猫随行，也能挑选动作。试试每天三份委托。点「放进相册」后，在宿舍一角可以把照片放进相框。</p>
+      </article>
+      <article data-topic="out" data-tags="宿舍一角 书桌 摆放 装饰 整理 相框 C310 桃园八舍">
+        <h3>宿舍一角</h3>
+        <p>在课余活动里搜「书桌」。入住桃八 C310 后也可以在靠门左侧书桌按 <kbd>V</kbd>。拖动摆件，R 旋转，Z 撤销，Y 重做，T 换灯光，P 留影。</p>
+        <p>点「自由摆放」找六关挑战和每日整理。看清清单里的位置关系，相邻要求两件物品共边。摆好后可把布置用到自己的书桌上。</p>
+      </article>
+      <article data-topic="out" data-tags="大草坪 放风筝 画画 纸鸢">
+        <h3>风筝工坊</h3>
+        <p>按 <kbd>X</kbd> 搜「风筝」，到草坪按 <kbd>E</kbd>，也能从暂停菜单直接进入。选图案、换配色或自己画一只。可自由放飞，也可在 55 秒内连续穿圈。</p>
+        <p>用 W / S 升降、A / D 横移、Shift 借风、空格收线。自由放飞时按 V 切换视角。按 P 暂停拍照，Esc 收线。触屏可拖动控制。</p>
+      </article>
+      <article data-topic="out" data-tags="机巧派对 金工实习台 机器人 比赛 捣蛋三项 泡泡糖 弹簧 满电 喷泉抢位 磁吸快递 电容接力 钟楼扫针 九曲拉力 电路涂装">
+        <h3>机巧派对</h3>
+        <p>在室外按 <kbd>Shift + O</kbd> 搜「机巧」。点比赛台可玩单项，或选随机三项、捣蛋三项、全能六项。单人用 WASD 移动，E 冲撞，空格或 Q 使用本项动作。同屏第二人用方向键、J 和 K。触屏用摇杆和两个动作键。</p>
+        <p>进好友房后按回车，点「派对」可邀请 2 到 4 位玩家。剩余席位由电脑补齐。每项按名次得 5、3、2、1 分，总分相同时比单项第一的次数。</p>
+        <p>捣蛋赛中碰到零件就会触发。弹簧把对手弹开，电池加速并刷新冷却，泡泡糖黏住最近的对手。被黏住时用冲刺挣脱。捣蛋赛单独记录成绩。</p>
+      </article>
+      <article data-topic="out" data-tags="文具枪战 射击 乱斗 平台 粉笔 汽水 换枪 击飞 单挑 空投 跳跃 书羽 书签 书梯 滑翔 登顶 救援 纸翼 攀登 课本">
+        <h3>云上书梯 · 文具枪战与经典攀登</h3>
+        <p>室外步行时按 <kbd>Shift + O</kbd>，或打开手机「课余活动」。选「云上书梯」，可以试枪、和电脑单挑、四人混战或组队。落台赛用粉笔和空投武器把对手打出场外，失衡越高飞得越远。换枪赛每击飞一次换一把枪，先拿六次击飞获胜。一击赛的击退更强。</p>
+        <p><kbd>A / D</kbd> 移动和转身，<kbd>W</kbd> 或空格起跳，空中再按一次二段跳。<kbd>S</kbd> 下穿，<kbd>E</kbd> 连射，<kbd>Q</kbd> 扔汽水，再按引爆，<kbd>F</kbd> 冲刺或回场。试枪按 1 到 7 换武器，T 切换陪练。单人可选六关「课间闯关」，每关的额外目标可再得两颗星。</p>
+        <p>同屏时 2P 用方向键移动、跳跃和下穿，<kbd>J / K / L</kbd> 分别是射击、汽水、冲刺。触屏可按住方向和连射，轻点其他动作。单人和好友房都能点「自动」持续开火。</p>
+        <p>在局域网好友房按回车选「书梯」，每台设备都用 1P 的键位。单挑需要 2 人，混战和组队可选 2 至 4 名真人。按入场顺序，组队时 1P、2P 是蓝队，3P、4P 是橙队。满员自动开战，已有两人时发起人可以点「补电脑开战」。继续或再战需要所有选手确认。</p>
+        <p>选「经典攀登」继续旧书签。用 <kbd>A</kbd>、<kbd>D</kbd> 左右移动，靠近书边按空格。长按展开纸翼，松开提前落下。触屏可以按住方向键和向上的箭头。</p>
+        <p>踩在书上走近金色书羽就能收集。蓝书横移，金色弹簧本跳得更高，红色折页会暂时合拢。每四阶到达摊开的书会自动存档，掉下去或按 <kbd>R</kbd> 回到这里，计时增加 1.5 秒。从头挑战刷新个人最快用时，下一次就有纸飞机带路。</p>
+        <p>经典攀登的 2P 用左右方向键和回车。好友房也可以切换到经典攀登。两人在七分钟内一起登顶，每四阶都要会合。站在上方的同学可以拉人，两人先后按绳结，或同屏分别按 <kbd>E</kbd> 和 <kbd>M</kbd>。好友房双方都按 <kbd>E</kbd>。</p>
+      </article>
+      <article data-topic="out" data-tags="邮局 自行车 纸飞机 骑行 邮戳 寄信 邮差 慢邮 特快 双人 同投">
+        <h3>湖畔邮差</h3>
+        <p>在室外步行时，按 <kbd>Shift + O</kbd> 打开画册，选「湖畔邮差」。也可按 <kbd>X</kbd> 搜「邮筒」，到达后按 <kbd>E</kbd>。自行车沿邮路行驶。在圆圈收紧时按 <kbd>A</kbd> 向左投、<kbd>D</kbd> 向右投。也可以按方向键或点屏幕两侧。金色提示表示正中时机。</p>
+        <p>特快的签收件要提前按住，看到「松开」就放手。正中三次可按空格或点「顺风」，接下来两封的判定范围变大，送达即算正中。按 <kbd>P</kbd> 可暂停。</p>
+        <p>单人每段成功送达七成、九成和全部，各得一枚邮戳。好友房按回车选「邮差」。合投时一人命中就算送达，两人都命中且出手相差不超过 0.2 秒可额外得分。竞赛各自计分。</p>
+      </article>
+      <article data-topic="out" data-tags="守灯 纸灵 生存 冲刺 绝技 搭档 选修 纸鳐 割草 点灯">
+        <h3>湖心守灯</h3>
+        <p>按 <kbd>N</kbd> 进「活动」，先选「初灯」。用 WASD、方向键或拖动移动。靠近纸灵自动攻击，捡起金色灯火，送回中央的莲纹圈就能点灯、回血。空格冲刺可以穿过纸灵，绝技蓄满后按 <kbd>E</kbd>。</p>
+        <p>每盏灯点亮后选一门课，金色选项可以和之前的选课搭配。遇到纸鳐时注意红色区域，亮线到达边缘前闪开。三个专业各通关一次，集齐「流光满湖」金印。</p>
+        <p>在好友房按回车选「守灯」。两人各选专业、共同点灯。进入倒下搭档的光圈，停留一秒即可救起。选课限时 20 秒，超时自动选第一项。</p>
+      </article>
+      <article data-topic="out" data-tags="李文正图书馆 夜巡 比对 夜班 闭馆 找不同 找茬 观察 线索 回访">
+        <h3>图书馆夜巡</h3>
+        <p>按 <kbd>N</kbd> 进「活动」，或到图书馆二楼总服务台登记。先试四站见习。按住空格或「对照」看交接照，松开后点击画面中的变化。<kbd>Z</kbd> 放大，拖动画面查看，<kbd>H</kbd> 看线索。</p>
+        <p>夜班和每日各有 120 秒，八站里每站零到两处变化。完全相同就按回车确认。误报扣 4 秒，线索扣 6 秒。去「档案」回访，优先找未收录的变化。</p>
+        <p>在好友房按回车，选「夜巡」邀请一位搭档。两人共用时间，右键点画面或先点「标记」再点物件，搭档就能看到你的提示。</p>
+      </article>
+      <article data-topic="out" data-tags="做饭 厨房 帮厨 掌勺 双锅 点餐 食堂">
+        <h3>桃北午高峰</h3>
+        <p>在「活动」或桃北一楼「基本大伙」窗口帮厨。点小票选锅，按数字键或点食材下料。橙区点锅颠锅，绿区点锅出餐，金色中心额外加分。也可以用 <kbd>A</kbd> / <kbd>D</kbd> 选锅、空格操作、<kbd>F</kbd> 加餐。收录任意一种鱼，单人菜单里就有校庆鱼菜。</p>
+      </article>
+      <article data-topic="out" data-tags="垂钓 钓鱼 鱼群 图鉴 锦鲤 压竿">
+        <h3>湖畔垂钓与游鱼志</h3>
+        <p>用 <kbd>N</kbd> 打开「活动」，选「湖畔垂钓」。四个钓位和四种时段随你搭配，变换时段不影响校园时钟。打开「游鱼志」选一条鱼，点「去找它」会自动配好鱼饵和钓位。</p>
+        <p>点鱼群或用 A / D 瞄准。按住空格，绿区松开。轻点是试探，等金圈出现再按住提竿。收线时维持绿色张力，红区就松手，鱼向左冲时往右压竿。轻松模式会帮忙压竿。按 P 暂停。</p>
+        <p>自由垂钓随时可以放流，鱼种和纪录会记在游鱼志。90 秒挑战比积分，远水可能遇到珍稀鱼种，精准落点、及时提竿、连续钓获会加分。</p>
+      </article>
+      <article data-topic="out" data-tags="大草坪 扔飞盘 双人 接盘">
+        <h3>飞盘接力</h3>
+        <p>在中央大草坪按 <kbd>E</kbd>。用 A / D 把虚线末端对准搭档的白圈，按住空格，在绿区松开。回传时跑进地上的落点圈。先试试无风练习，再打 60 秒挑战。</p>
+      </article>
+      <article data-topic="out" data-tags="定向 方向 路线码 地图 猜位置 指路 找路 街景">
+        <h3>校园定向</h3>
+        <p>室外按 <kbd>Shift + O</kbd>，搜「定向」，打开看图猜校园，选「校园定向」。每局实景五站。可以玩随机题、每日路线，或把六位路线码给朋友比成绩。</p>
+        <p>拖动画面环顾，点地图标出自己所处的位置。再转动镜头朝向左上角的目的地，确认位置和朝向。相差 25 米以内得 700 分，方向在 8° 以内再得 300 分。揭晓后点「正确朝向」查看方位。</p>
+        <p>方向键转动镜头，I J K L 移针，按住 Shift 微调，M 收放地图，Z 望远，R 回正，H 提示。每站提交后自动保存，最后可以导出路线图。</p>
+      </article>
+      <article data-topic="out" data-tags="照片 拍照 截图 相册 快拍 定格摄影 照相 相机 壁纸">
+        <h3>定格摄影和看图猜校园</h3>
+        <p><kbd>P</kbd> 快拍。单机按 <kbd>Shift + P</kbd> 定格，拖动环绕人物，滚轮或双指变焦。篮球、异能、飞盘、风筝、钓鱼、跑酷、赛车、足球和羽毛球中也能暂停取景。看进球或羽球回放时点「定格」，可切换近景和门线或网边机位。</p>
+        <p>试试「看图猜校园」，每局五个地点。先看线索再答对可得 80 分，独立答对得 100 分。</p>
+      </article>
+      <article data-topic="out" data-tags="上课 云课堂 课程 教学楼 纪忠楼">
+        <h3>去教学楼自由上课</h3>
+        <p>按 X 搜「自由上课」，或到教一至教八、纪忠楼南门。点「自由上课」或按 <kbd>Y</kbd> 在浏览器里登录东大云课堂。回来后点「继续漫游」。</p>
+      </article>
+      <article data-topic="out" data-tags="泡泡糖 弹跳 口香糖 连跳">
+        <h3>泡泡糖连跳</h3>
+        <p>沿直线由远到近瞄准草地，按住 <kbd>R</kbd> 瞄准，松开发射。放好三颗后按住 W 依次踩上去，落地看连跳和最高高度。</p>
+      </article>
+      <article data-topic="match" data-tags="三分球 篮筐 篮球比赛 打篮球 投篮 上篮 单挑 1v1 1对1">
+        <h3>半场篮球和五点三分赛</h3>
+        <p>按 <kbd>O</kbd> 选「篮球 1 对 1」，或在体育馆、桃园和橘园球场按 E。按住 E，在绿区松开跳投。Shift 加速，切入篮下按 E 上篮。F 配方向键变向，V 切换视角。</p>
+        <p>想练远投，选「三分赛」。一分钟内投完五个点，每处两颗普通球和一颗金球。金球得两分，满分 20。</p>
+      </article>
+      <article data-topic="match" data-tags="九曲推杆 迷你高尔夫 球道 草坪 进洞 银杏 好友">
+        <h3>九曲推杆 · 中央大草坪</h3>
+        <p>打开 <kbd>N</kbd> → 活动 → 九曲推杆。点球道瞄准，调好力度后点推杆。也能向后拖动，松开击球，拖回起点取消。用 <kbd>A / D</kbd> 调角度，<kbd>W / S</kbd> 调力度，空格推杆，<kbd>V</kbd> 切俯视，<kbd>R</kbd> 对准旗杆。</p>
+        <p>练一洞能看完整预测线，九洞巡游逐洞保存。触碰银杏叶并进洞就能收集，掉进湖里回到本杆起点，每洞最多九杆。好友房按回车选「推杆」可两人同时打，每洞 55 秒，先比进洞数，再比杆数和用时。</p>
+      </article>
+      <article data-topic="match" data-tags="异能 回放 慢放 侧场 镜头 定格 摄影 复盘">
+        <h3>异能对决 · 回看招式</h3>
+        <p>打完单机对决，选「本场回放」。选人页可以看上场对决，至善试炼的战报里每场都能单独看。回放只在本地保存，不影响战绩。</p>
+        <p>空格暂停，左右方向键切招，逗号和句号逐帧看。<kbd>X</kbd> 换倍速，<kbd>V</kbd> 换机位，<kbd>F</kbd> 定格拍照。按 <kbd>H</kbd> 隐藏面板，再按一次或轻点画面找回。</p>
+      </article>
+      <article data-topic="match" data-tags="至善试炼 四场连战 挑战码 选牌 强化 异能">
+        <h3>至善试炼 · 四场连战</h3>
+        <p>在单机按 <kbd>Z</kbd> 选好异能和难度，点「至善试炼」。每场从强攻、身法和回转中选一项，强化一直保留。数字键选牌，回车开战。按 R 能换一组，每轮一次。</p>
+        <p>每场恢复满血，输一场可重试一次。中途离开会保存强化，回来从当前场次开头继续。想跟朋友比较，用相同的六位挑战码、难度和异能，分别在本机挑战。</p>
+      </article>
+      <article data-topic="match" data-tags="异能对战 专业 格斗 技能 连招 闪避 人机">
+        <h3>湖畔石坪 · 异能对决</h3>
+        <p>按 <kbd>Z</kbd> 选经典或校园异能。每人一种，三局两胜。用 1、2、3 施放招式。点 J 或鼠标左键打断蓄力，两掌后回气。A / D 闪身，共用冷却。</p>
+        <p>先在「招式练习」里试试连招和拆招，按 R 重试。比如选爆破，先用黏弹，命中后立刻接超新星。</p>
+      </article>
+      <article data-topic="match" data-tags="跑酷 赶铃 早八上课 障碍 影子陪跑 道具">
+        <h3>早八冲刺</h3>
+        <p>按 <kbd>O</kbd> 选「早八冲刺」。从桃园跑到纪忠楼，沿路收银杏章。A / D 换道，空格跳跃，可二段跳。S 下蹲或快速落地。触屏向对应方向滑动。</p>
+        <p>空单车能加速并挡一次碰撞，咖啡吸章，学分卡让收章积分翻倍。捡到怀表或纸翼后按 E，或点道具。单机跑完点「原路重跑」，挑战刚才的自己。</p>
+      </article>
+      <article data-topic="match" data-tags="跑酷 摄影 慢动作 录像 关键动作 重看 早八同跑 视角">
+        <h3>早八回放和拍照</h3>
+        <p>跑完点「本局回放」。拖时间条，或从「关键动作」跳到刚才的二段跳、滑翔或碰撞。按空格暂停，按 V 切换机位，按 P 拍照。联机完赛还能切换到其他完赛同学的视角。</p>
+        <p>左右方向键跳过 5 秒，按住 Shift 再按方向键可逐帧查看。H 隐藏面板，点画面恢复。离开本局后清除回放，已保存的照片仍在本机。</p>
+      </article>
+      <article data-topic="match" data-tags="运动会 四项赛 总分 计分 赛程 双人 同屏 赛果">
+        <h3>同屏四项赛</h3>
+        <p>在室外步行时按 <kbd>Shift + O</kbd>，点奖杯旁的「同屏四项赛」。两人各填昵称，选篮球场地和首项，依次比足球、羽毛球、篮球和异能。也可以打乱顺序。</p>
+        <p>胜一场得 2 分，平局各得 1 分。四项打平加赛羽毛球。打完点「查看总分」。每场结束自动保存，未打完的单项下次重赛。最近六届都能导出成绩单。</p>
+      </article>
+      <article data-topic="match" data-tags="足球 踢球 桃园 田径场 门将 传球 射门 进球 回放">
+        <h3>桃园三人足球</h3>
+        <p>在桃园田径场按 <kbd>E</kbd>，或从课余活动选足球。单人可以练射门或对抗人机。同屏和好友房都能同队或分队。好友房按回车，点「足球」。</p>
+        <p>WASD 移动，空格冲刺，F 变向。Q 传球，长按 E 选角，绿区松手。蓄力时按 Q 挑射，接球前点 E 凌空打门。防守时 E 抢断，Q 换人。2P 用方向键、I、L、J、K。</p>
+        <p>按 V 切机位，P 暂停。单人或同屏有进球后，在暂停或结算时按 R 看回放。左右选球，空格暂停，S 调速度，V 切镜头。</p>
+      </article>
+      <article data-topic="match" data-tags="手柄 操控 摇杆 Xbox 控制器 双手柄">
+        <h3>手柄与同屏操控</h3>
+        <p>先在系统中连接手柄，进校园后按一次按键再松开。暂停菜单里能测试摇杆和按键、调死区、交换座次。一个手柄同屏时默认控制 2P，键盘控制 1P。</p>
+        <p>按 View 打开课余活动，LB / RB 换分类，A 打开，X 换推荐，Y 收藏，LT 进同屏四项赛，B 返回。输入文字时请用键盘或触屏。</p>
+      </article>
+      <article data-topic="match" data-tags="同屏双人 单挑 1v1 篮球 街篮 异能 键盘 双人 同机 操作">
+        <h3>同屏单挑 · 篮球和异能</h3>
+        <p>按 <kbd>Shift + O</kbd> 选「同屏」。在屏幕上分别按两边的动作键，或共用键盘。两场都可以按 P 暂停，单人与同屏分开记成绩。</p>
+        <p>双人街篮里，1P 用 WASD 移动，左 Shift 冲刺，空格急停。2P 用方向键、U 和 I。分别按 E / K 投篮或封盖，Q / J 假投或抢断，F / L 配合方向变招。按住投篮，在绿区松手。再战轮换先攻。</p>
+        <p>异能对决里，1P 用 Q W E 放招、A / D 闪身、S 出掌。2P 用 U I O 放招、J / L 闪身、K 出掌。可以选同一种异能。打完点「回放」看双方出招，V 切换角度。</p>
+      </article>
+      <article data-topic="match" data-tags="接驳车 调度 校车 候车 教八 早八 同屏">
+        <h3>接驳值班室</h3>
+        <p>在地图的接驳线路页或课余活动中进入。每车每班接一到三组，沿途可以下车腾座。六个座位能送到九个人吗？先试跟班实习。</p>
+        <p>数字键选择同学，空格发车。同屏另一方用 Q W E R T Y U I 和回车。好友房按回车选择「调度」。</p>
+      </article>
+      <article data-topic="match" data-tags="体育馆 羽毛球 球拍 对打 单挑 三号馆 同屏 接力">
+        <h3>三号馆飞羽</h3>
+        <p>在课余活动搜索「羽毛球」，也可以按 X 搜「约球处」，在主馆南门外按 E。单人可选三档人机，同屏共用键盘或触屏。好友房按回车选「羽球」。</p>
+        <p>自动追球。来球时按 Q 高远、W 吊球、E 扣杀。横条进金区出拍更准。用 A 切换斜线，空格扑救。2P 用 U I O 出拍、J 变线、回车扑救。接低球会自动改用平抽或挑球。</p>
+        <p>抢五和十一分须领先两分，分别在 7 分或 15 分封顶。默契接力共三次机会，累计接回 18 拍，发球不计。局域网暂停与再战需要双方确认才能继续。</p>
+      </article>
+      <article data-topic="match" data-tags="捉迷藏 寻找者 飙车 双项连赛">
+        <h3>躲猫猫和中央大道赛车</h3>
+        <p>按 <kbd>O</kbd> 打开「九龙湖大乱斗」。躲猫猫可伪装成物件或寻找同学。赛车用 W 加速、A / D 转向、空格刹车、Shift 加速冲刺。选「双项连赛」连续玩这两项。</p>
+      </article>
+      <article data-topic="match" data-tags="射击 弓箭 打靶 枪 第一人称">
+        <h3>桃园射箭场</h3>
+        <p>按 <kbd>X</kbd> 搜「打靶」，在排球场北边的白色遮棚前按 E，选反曲弓或运动手枪。鼠标瞄准，右键放大。用弓时按住左键，满弓松开，R 收弓。手枪点按左键射击。</p>
+      </article>
+      <article data-topic="cards" data-tags="打牌 宿舍 桃园八舍 托管 续局 C310 存档">
+        <h3>到桃园八舍打牌</h3>
+        <p>在桃园八舍 C310 的书桌旁按 <kbd>E</kbd>，或从暂停菜单打开「宿舍牌桌」。单机退出时选保留，下次可接着打。想看电脑打几手，点「托管」，再点就能收回。</p>
+      </article>
+      <article data-topic="cards" data-tags="国标麻将 和牌 胡牌 算番 番数 花牌 听牌 8番 明暗杠 MCR">
+        <h3>国标麻将</h3>
+        <p>四人 144 张，8 番起和，花牌另算。东南西北四圈共 16 盘。点一张选中，再点一次打出。「进张」能比较打哪张更接近听牌，点听口可对照点和、自摸的番种。</p>
+        <p>「番种图鉴」有 81 个番种和明暗杠的牌例。换一张来牌试算，或点「认番五题」练一练。</p>
+      </article>
+      <article data-topic="cards" data-tags="斗地主 扑克 叫地主 出牌">
+        <h3>斗地主</h3>
+        <p>三人叫分，地主拿底牌。点选或横向划过多张牌，再点出牌。跟不上可以过牌，想看能怎么接就点提示。</p>
+      </article>
+      <article data-topic="cards" data-tags="回放 悔棋 复盘 试打 麻将 斗地主 残局">
+        <h3>残局、练习和复盘</h3>
+        <p>牌桌大厅里有 12 道明牌残局和 12 道国标练习。单机打完后可以逐手回放，再选一步试打，看看换个打法会怎样。试打不改原局成绩。</p>
+      </article>
+      <article data-topic="cards" data-tags="百团大战 卡牌 放置 牌桌 组牌 社团 招新 百团杯 残局 托管">
+        <h3>百团大战</h3>
+        <p>按 <kbd>Shift + O</kbd> 搜「百团」，也可以从中央大草坪的活动面板进入。第一次可选「残局练习」从第一棒开始。选择社团后可用推荐牌组直接开局，也能在图鉴里选 30 张牌，同名至多两张。</p>
+        <p>点选手牌后点亮起的位置，或者直接拖动。伙伴先去己方后排，移上草坪后可以向对方社长出击。让对方 20 点人气归零就赢。每轮的金星位会变，回合结束时占住可多攒一格灵感。</p>
+        <p>单人可随时托管、接管，离开后可续局。百团杯四轮争冠。同机双人轮流看牌。好友房内按回车，点「百团大战」开桌，对方选好社团即可加入。</p>
+      </article>
+      <article data-topic="out" data-tags="你画我猜 画猜社 画画 画板 传画 猜词 同机">
+        <h3>九龙湖画猜社</h3>
+        <p>在课余活动里搜「画猜」。单人可以边看笔画边用数字 1 到 6 速猜，也能打开画板自由画。同机传画支持 2 至 6 人轮流使用一块屏幕，画好后盖住答案再交棒。</p>
+        <p>好友房按 <kbd>Enter</kbd> 选「画猜」，2 至 6 人入座。每回合有 12 秒选词、60 秒画图。猜中越早分数越高，猜中的人越多画手得分越高。揭晓时可以保存画作。</p>
+      </article>
+      <article data-topic="friends" data-tags="联机 建房 加入 邀请 组队 局域网 开房 密码 一起玩">
+        <h3>加入好友房</h3>
+        <p>从主菜单创建或加入房间，最多六人在校园里自由活动。按 <kbd>Enter</kbd> 聊天、复制邀请或到朋友身边。好友房不触发剧情，也不写入单机档案。</p>
+        <p id="roomsGuide">和同学在同一网络时，在 Mac 上选「联机模式 → 创建房间 → 局域网」。如需密码，设 4 位数字或英文字母，区分大小写，另行告诉同学。</p>
+      </article>
+      <article data-topic="friends" data-tags="联机 手机 扫码 二维码 同一局域网 wifi Wi-Fi 无线 怎么联机" id="guideLAN">
+        <h3>手机扫码进 Mac 的房间</h3>
+        <p>房主建局域网房间时勾选「允许同一 Wi-Fi 的手机扫码加入」。进校园后按 Enter，点「手机扫码加入」。朋友连上同一可信 Wi-Fi，用系统相机扫码。游玩期间请保持 Mac 房主在线。</p>
+      </article>
+      <article data-topic="friends" data-tags="联机 跑酷 同跑 赛跑 竞速 积分 排名">
+        <h3>早八同跑 · 2 到 6 人</h3>
+        <p>新版局域网好友房按 O，选「早八冲刺 → 邀请同跑」。大家跑同一条路，各自收章、用道具。竞速赛比用时，碰撞罚时 1.5 秒。积分赛比积分，平分看用时。结算点「原路邀约」，好友重新入队后开赛。</p>
+      </article>
+      <article data-topic="friends" data-tags="联机 钓鱼 湖畔 垂钓 比赛">
+        <h3>双人掌勺</h3>
+        <p>在新版好友房按 <kbd>Enter</kbd>，点「掌勺」邀一位同学。双人共享小票、火候和加餐机会，随时可以帮搭档颠锅、出餐。各自出餐数单独展示，两人共同计分。</p>
+        <h3>双人钓鱼赛</h3>
+        <p>在新版好友房按 <kbd>Enter</kbd>，打开「钓鱼赛」选好钓位、时间和鱼饵，发起邀请。对方点「加入」后同时开赛，90 秒比积分。两人都确认后继续或再赛，联机成绩单独结算。</p>
+      </article>
+      <article data-topic="friends" data-tags="联机 合作 风筝 飞盘 麻将 斗地主 多人">
+        <h3>草坪合作和宿舍牌局</h3>
+        <p>好友房按 Enter，可以邀请一位同学接飞盘，或和大家一起放风筝。放飞时按 <kbd>G</kbd> 连星，飞到金圈后松手停稳，等同伴一起点亮图案。</p>
+        <p>打开「宿舍牌桌」发起邀请。麻将最多四人，斗地主最多三人，空位能由电脑补齐。</p>
+      </article>
+      <article data-topic="friends" data-tags="联机 再战 对决 篮球 异能 1v1">
+        <h3>原班再战</h3>
+        <p>篮球或异能打完后，45 秒内双方都点「原班再战」就能继续。篮球换另一位同学先发球，异能可重新选专业。比赛中按 Esc 看操作，好友房继续计时。</p>
+      </article>
     </div>
   </section>
   <div id="alert" role="alert" hidden></div>
-  <div id="waiting" role="status" hidden><i data-symbol="MailOpen"></i><div><b id="greeting"></b><span>正在准备校园</span></div></div>
+  <div id="waiting" role="status" hidden>
+    <i data-symbol="MailOpen"></i>
+    <div><b id="greeting"></b>
+      <div class="steps"><span id="arrivalStep">正在准备校园</span><small id="stepNumber"></small></div>
+      <slot name="run"></slot>
+      <p id="arrivalTip"></p>
+    </div>
+  </div>
 </main>

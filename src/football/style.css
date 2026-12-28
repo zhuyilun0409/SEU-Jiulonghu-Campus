@@ -1,0 +1,189 @@
+body.fcPlaying #hud,#fcHud[hidden],#fcHud [hidden],#fcDesk [hidden]{display:none!important}
+#fcDesk,#fcHud{
+ --paper:#fffcf2;--ink:#122f46;--mint:#afeed6;--teal:#0b685d;--amber:#ffce73;--card:#0b263bef;--line:#ffffff3c;
+ --sides:max(env(safe-area-inset-left),env(safe-area-inset-right),13px);
+ font:520 15px/1.48 system-ui,-apple-system,"PingFang SC",sans-serif;text-shadow:none;letter-spacing:0;color:var(--ink);
+ font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+#fcDesk *,#fcHud *{box-sizing:border-box}
+:is(#fcDesk,#fcHud) :is(h2,p,small,button){letter-spacing:0;margin:0;color:inherit}
+:is(#fcDesk,#fcHud) button{
+ display:flex;align-items:center;justify-content:center;width:auto;height:auto;min-width:0;padding:8px 15px;
+ text-align:center;background:#fffdfb;color:inherit;font:650 14px/1.35 system-ui,-apple-system,"PingFang SC",sans-serif;
+ border-radius:10px;border:1px solid #122f4633;box-shadow:none;white-space:normal;cursor:pointer;outline-offset:3px;touch-action:manipulation
+}
+#fcDesk{padding:0;margin:auto;background:var(--paper);width:min(690px,96vw);max-width:96vw;border:0;border-radius:21px;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+#fcDesk::backdrop{background:#061628ae;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#fcHead{position:relative;isolation:isolate;overflow:hidden;padding:22px 31px 24px;background:linear-gradient(103deg,#0c243d 25%,#075578 77%,#347b89);color:white}
+#fcHead h2{font:830 36px/1.26 system-ui,sans-serif;letter-spacing:.04em;margin:7px 0 5px}
+#fcHead small{color:var(--mint);letter-spacing:.13em;font-size:13px;font-weight:650}
+#fcSub{color:#ffdb92;font-size:15px}
+#fcHead svg{position:absolute;inset:0 29px 0 auto;width:39%;height:100%;z-index:-1}
+#fcDesk #fcLeaveMenu{position:absolute;right:17px;top:16px;width:36px;height:36px;border-radius:50%;background:#0920399e;border-color:#fff7;font-size:24px;padding:0}
+#fcContent{padding:21px 29px 26px}
+#fcBody{display:grid;gap:11px}
+#fcDesk .fcOpt,#fcDesk .fcActions{display:flex;align-items:center;gap:8px}
+#fcDesk .fcOpt b{width:47px}
+#fcDesk .fcOpt button{min-width:116px}
+#fcDesk button[aria-pressed=true]{color:#fffeef;background:var(--teal);border-color:transparent}
+#fcDesk button:disabled{opacity:.62;cursor:default}
+#fcDesk .fcBrief{display:grid;gap:6px;background:#e9eee8;padding:14px 17px;border-radius:13px;font-size:14px;line-height:1.55}
+#fcDesk .fcBrief b{font-size:16px;color:#0d6557}
+#fcDesk #fcNotice{margin:14px 0;color:#465865;font-size:14px}
+#fcDesk .fcActions button{min-height:45px;font-size:16px}
+#fcDesk #fcGo{flex:1;color:#122e42;background:var(--amber);border-color:#dea346}
+#fcDesk #fcReplay{color:white;background:#175d72}
+#fcDesk .fcStat,#fcDesk .fcFinal{display:grid;grid-template-columns:1fr 34% 1fr;text-align:center;align-items:center}
+#fcDesk .fcFinal{font-size:23px;color:var(--paper);padding:9px 0;border-radius:11px;background:linear-gradient(105deg,#0065a8,#173955 47%,#b33323)}
+#fcDesk .fcStat{padding-bottom:7px;border-bottom:1px dashed #09485330}
+#fcDesk .fcStat b:first-child{color:#075ea6}
+#fcDesk .fcStat b:last-child{color:#ad3e2d}
+@media(hover:hover){
+ #fcDesk button:enabled:hover{outline:2px solid #0d776f}#fcDesk #fcGo:hover{background:#ffdc8c}
+}
+#fcHud{position:fixed;inset:0;z-index:32;pointer-events:none;touch-action:none;color:white;overflow:hidden}
+#fcHud button{background:var(--card);color:white;border-color:var(--line);pointer-events:auto;touch-action:none}
+#fcBand,#fcHint,#fcBanner,#fcOps,#fcReview{position:absolute;display:flex;align-items:center;gap:8px}
+#fcBand,#fcHint,#fcBanner,#fcReview{left:50%;transform:translateX(-50%);white-space:nowrap}
+#fcOps,#fcBand{top:max(env(safe-area-inset-top),16px)}
+#fcOps{right:var(--sides);gap:7px}
+#fcBand{font-size:15px;gap:0;background:var(--card);border-radius:11px;box-shadow:0 6px 17px #10253039;overflow:hidden;isolation:isolate}
+#fcBand :is(span,strong,b){display:grid;place-items:center;text-align:center;height:43px;min-width:42px;padding:0 7px}
+#fcBand span{font-weight:700;padding:0 15px}
+#fcBlue{background:#08649c}
+#fcRed{background:#bf422d}
+#fcBand b{font:850 25px system-ui}
+#fcLeft{color:#8ae7ff}
+#fcRight{color:#ffb690}
+#fcClock{font-size:16px;min-width:87px!important;background:#061e32}
+#fcHint{top:max(calc(env(safe-area-inset-top) + 52px),66px);background:var(--card);color:#fff2c4;font-size:14px;padding:5px 13px;border-radius:25px}
+#fcBanner{top:23%;font-size:clamp(19px,2.5vw,34px);font-weight:830;padding:10px 27px;background:var(--card);color:var(--amber);border-radius:9px;box-shadow:0 6px 0 #7ceae382}
+#fcTargets{position:absolute;inset:0}
+#fcTargets .fcArrow{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;top:0;left:0;filter:drop-shadow(0 1px 2px #08191d80)}
+#fcTargets strong{font:780 13px/1.2 system-ui;background:var(--fcAccent);border-radius:6px;color:#082437;padding:2px 6px;white-space:nowrap}
+#fcTargets span{display:block;width:0;height:0;border:solid transparent;border-width:7px 6px 0;border-top-color:var(--fcAccent)}
+#fcTargets .fcAway span{display:none}
+#fcTargets em,#fcPlayerInfo em{position:relative;display:block;width:84px;height:7px;background:#ffffff47;border-radius:5px;overflow:hidden}
+#fcTargets em{height:9px;background:linear-gradient(to right,#152c41e6 43%,#39d79a 43% 70%,#eb6443 70%);border:1px solid #fff}
+#fcTargets em i,#fcPlayerInfo em i{display:block;width:100%;height:100%;transform-origin:left;background:#fff}
+#fcTargets em i{height:49%;margin-top:2px}
+#fcPlayerInfo{position:absolute;bottom:17px;display:flex;left:var(--sides);right:var(--sides);justify-content:space-between;align-items:flex-end}
+#fcPlayerInfo .fcPanel{display:grid;gap:3px;border:1px solid #fff3;border-radius:12px;background:var(--card);padding:9px 14px}
+#fcPlayerInfo .fcPanel div{display:flex;align-items:center;gap:14px}
+#fcPlayerInfo :is(em i){background:var(--fcAccent)}
+#fcPlayerInfo b{color:var(--fcAccent);font-size:14px}
+#fcPlayerInfo small{font-size:13px;color:white}
+#fcRadar{position:absolute;right:var(--sides);bottom:17px;width:158px;padding:4px;background:#0c2634c4;border-radius:10px}
+#fcRadar #fcMap{display:block;position:static;width:100%;height:auto;inset:auto;pointer-events:none}
+#fcHud.fcShared #fcRadar{right:50%;transform:translateX(50%);width:126px}
+#fcScreen{display:none}
+#fcHud.fcViewing :is(#fcTargets,#fcScreen,#fcRadar,#fcPlayerInfo,#fcOps,#fcHint,#fcBanner){display:none}
+#fcReview{bottom:max(12px,env(safe-area-inset-bottom));max-width:96%;width:min(600px,94vw);display:grid;gap:7px;padding:11px 16px;border-radius:16px;background:var(--card);pointer-events:auto}
+#fcReview>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#fcReview button{background:#ffffff10;flex:1;padding:7px}
+#fcReview input{width:100%;margin:0;accent-color:var(--amber)}
+#fcReview b{color:var(--amber)}
+
+@media(max-width:940px){
+ #fcHud.fcShared #fcRadar{display:none}
+ #fcDesk .fcOpt button{min-width:0;flex:1}
+ #fcHud:not(.fcShared) #fcRadar{width:123px}
+ #fcPlayerInfo small{font-size:12px}
+}
+@media(max-width:580px),(max-height:520px){
+ #fcDesk{max-height:96dvh}
+ #fcHead{padding:12px 18px}
+ #fcHead h2{font-size:25px}
+ #fcHead small{font-size:11px}
+ #fcSub{font-size:13px}
+ #fcHead svg{width:31%;right:33px}
+ #fcDesk #fcLeaveMenu{top:9px;right:10px}
+ #fcContent{padding:13px 14px}
+ #fcBody{gap:8px}
+ #fcDesk .fcOpt,#fcDesk .fcActions{gap:5px}
+ #fcDesk .fcOpt b{font-size:14px;width:33px}
+ #fcDesk .fcOpt button,#fcDesk .fcActions button{padding:7px 6px;font-size:13px}
+ #fcDesk .fcActions button{min-height:38px}
+ #fcDesk .fcBrief{padding:10px 13px;font-size:13px;gap:5px;line-height:1.38}
+ #fcDesk .fcBrief b{font-size:14px}
+ #fcDesk #fcNotice{margin:10px 0;font-size:13px}
+ #fcDesk .fcFinal{font-size:18px}
+ #fcHud #fcBand,#fcOps{top:max(8px,env(safe-area-inset-top))}
+ #fcHud #fcBand :is(span,strong,b){min-width:23px;padding:0 6px;height:33px;font-size:12px}
+ #fcHud #fcBand b{font-size:17px}
+ #fcHud #fcClock{min-width:58px!important}
+ #fcHud #fcOps button{padding:5px 8px;font-size:12px}
+ #fcHud #fcHint{top:max(45px,env(safe-area-inset-top) + 38px);font-size:12px}
+ #fcReview{padding:8px 10px;font-size:12px}
+ #fcReview button{padding:6px 1px;font-size:12px}
+}
+@media(max-width:580px){
+ #fcHud #fcOps{top:max(51px,env(safe-area-inset-top) + 42px);gap:4px}
+ #fcHud #fcHint{top:calc(91px + env(safe-area-inset-top));max-width:92%}
+}
+
+@media(pointer:coarse),(max-width:560px){
+ #fcScreen{position:absolute;inset:0;display:block;touch-action:none;--pad:clamp(84px,min(29vw,26vh),128px);--base:max(15px,env(safe-area-inset-bottom));--key:clamp(42px,16vw,62px)}
+ #fcScreen .fcPad{position:absolute;inset:0;pointer-events:none;touch-action:none}
+ #fcScreen .fcStick,#fcScreen .fcKeys{position:absolute;bottom:var(--base);height:var(--pad);touch-action:none}
+ #fcScreen .fcStick{pointer-events:auto;left:calc(var(--sides) + 8px);width:var(--pad);display:grid;place-items:center;border-radius:50%;background:#13243785;border:1px solid #fff9;box-shadow:inset 0 0 0 7px #ffffff22}
+ #fcScreen .fcStick i{height:40%;width:40%;border-radius:50%;background:#fdfff9d9;box-shadow:0 4px 8px #123c4b61}
+ #fcScreen .fcKeys{right:var(--sides);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5px;width:calc(var(--key)*2.18)}
+ #fcScreen .fcKeys button{width:100%;height:100%;border-radius:24px;padding:0 3px;min-height:36px;font-size:14px;line-height:1.12;background:#071c36c9;color:#fff;border-color:#fff7}
+ #fcScreen .fcKeys button[data-fck="32"]{color:#102f44;background:var(--fcAccent);font-size:16px}
+ #fcScreen .fcKeys button.held{background:#ffda88;color:#213943}
+ #fcPlayerInfo{bottom:auto;top:max(62px,env(safe-area-inset-top) + 52px);left:var(--sides);right:var(--sides)}
+ #fcPlayerInfo .fcPanel{padding:5px 7px;border:0;background:#112e46c9}
+ #fcPlayerInfo .fcPanel div{gap:5px}
+ #fcPlayerInfo small{display:none}#fcPlayerInfo b{font-size:11px}
+ #fcPlayerInfo em{width:41px;height:5px}
+ #fcHud:not(.fcShared) #fcRadar{width:clamp(78px,22vw,128px);right:50%;transform:translateX(50%);bottom:max(env(safe-area-inset-bottom),10px)}
+ #fcHud.fcShared #fcRadar{display:none}
+ #fcHud.fcShared .fcPad{width:50%;right:auto}
+ #fcHud.fcShared #fcScreen{--pad:clamp(74px,14vw,119px);--key:clamp(36px,8.3vw,54px)}
+ #fcHud.fcShared .fcP0.fcPad{left:0}
+ #fcHud.fcShared .fcP1.fcPad{left:50%}
+ #fcHud.fcShared #fcScreen .fcP1 .fcStick{left:10px}
+ #fcHud.fcShared #fcScreen .fcP0 .fcKeys{right:10px}
+ #fcHud.fcShared .fcKeys button{font-size:12px}
+}
+@media(orientation:portrait) and (max-width:580px){
+ #fcHud.fcShared #fcScreen{--pad:clamp(76px,23vw,104px);--key:clamp(37px,10vw,50px)}
+ #fcHud.fcShared #fcScreen .fcPad{top:auto;bottom:0}
+ #fcHud.fcShared #fcScreen .fcPad .fcStick{bottom:calc(var(--base) + var(--pad) + 10px);left:50%;transform:translateX(-50%)}
+ #fcHud.fcShared #fcScreen .fcPad .fcKeys{left:50%;right:auto;transform:translateX(-50%)}
+ #fcHud.fcShared #fcPlayerInfo{top:max(84px,env(safe-area-inset-top) + 78px)}
+ #fcHud.fcShared #fcHint{top:max(126px,env(safe-area-inset-top) + 115px)}
+ #fcHud #fcOps{max-width:60%}
+ #fcHud #fcRadar{width:68px;bottom:17px}
+ #fcTargets strong{font-size:11px}
+ #fcBanner{top:29%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #fcHud #fcOps{top:max(8px,env(safe-area-inset-top))}
+ #fcHud #fcPlayerInfo{top:max(44px,env(safe-area-inset-top) + 37px)}
+ #fcPlayerInfo small{display:none}
+ #fcDesk{width:100%;max-height:100dvh}
+ #fcHead{padding:8px 19px}#fcHead small{display:none}
+ #fcHead h2{font-size:22px;margin:3px 0}
+ #fcHead svg{right:42px}
+ #fcBody{gap:6px}
+ #fcDesk .fcOpt button{padding:6px 4px}
+ #fcContent{padding:9px 17px}
+ #fcDesk .fcActions{position:sticky;bottom:0;padding:5px 0;background:var(--paper)}
+ #fcDesk .fcBrief{padding:7px 11px;font-size:12px;line-height:1.32}
+ #fcDesk .fcStat{padding-bottom:4px}
+ #fcDesk #fcNotice{margin:6px 0}
+ #fcHud #fcScreen{--pad:clamp(81px,24vh,122px);--key:clamp(41px,7.2vw,56px)}
+ #fcHud #fcRadar{width:86px}
+}
+
+
+#fcDesk:not([data-phase="pause"],[data-phase="end"]) #fcFreezePlay{display:none}
+#fcDesk #fcFreezePlay{width:100%;background:#e5f2ef;color:#0d514c;min-height:34px;font-size:14px;margin:9px 0 2px;padding:5px}
+#fcHud #fcSnap{flex:0 0 auto;padding:3px 10px;color:#fcda91}
+@media(max-width:400px){
+ #fcHud #fcReview{font-size:11px;padding:7px 8px}
+ #fcHud .fcReviewButtons{gap:3px}
+ #fcHud #fcSnap{padding:4px 6px}
+}

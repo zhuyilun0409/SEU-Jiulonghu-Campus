@@ -2,6 +2,7 @@ import {leavesGLSL} from './season.js';
 import {landscapeGLSL} from './landscape-light.js';
 import * as T from 'three';
 import {swardGLSL,clearWetRoots} from './lawn-profile.js';
+import {meadowVisibility} from './meadow-visibility.js';
 
 // One travelling front shared by stems, canopy silhouettes, leaf sprays and shadows.
 export const windGLSL=`
@@ -147,31 +148,42 @@ export function meadow(scene,light,bytes,random){
   grass.userData.mirrorSkip=true;
   grass.frustumCulled=false;grass.receiveShadow=true;grass.name='草坪 · 风动草叶';
   scene.add(grass);
-  let lastX=Infinity,lastZ=Infinity,lastQuality=-1;
-  return (pos,quality)=>{
-    radius.value=[9,16,20][quality];
-    origin.value.copy(pos);
-    if(pos.y>=10){grass.visible=false;return}
-    // The GPU still wraps the tufts and animates wind at full cadence.
-    // Avoid submitting clusters that are guaranteed to be under paving.
-    if(lastQuality!==quality||(pos.x-lastX)**2+(pos.z-lastZ)**2>1.44){
-      lastQuality=quality;lastX=pos.x;lastZ=pos.z;
+  const view=meadowVisibility(),before=scene.onBeforeRender;
+  let quality=1;
+  scene.onBeforeRender=function(renderer,world,camera){
+    before.apply(this,arguments);
+    // Mirror passes temporarily hide grass. Only inspect the final camera
+    // when Three has updated it, before it uploads this frame's attributes.
+    if(!grass.visible)return;
+    const pos=origin.value;
+    if(view.change(camera,pos,radius.value)){
       let n=0;
       const max=[2540,13312,count][quality],out=roots.array;
       for(let i=0;i<max;i++){
         const j=i*4,wider=i%2,span=radius.value*(wider?1:.49),w=span*2;
         const x=(seeds[j]+Math.round(pos.x/w-seeds[j]))*w;
         const z=(seeds[j+1]+Math.round(pos.z/w-seeds[j+1]))*w;
-        const edge=span-1.3;
-        if(Math.abs(x-pos.x)<edge&&Math.abs(z-pos.z)<edge){
+        const dx=x-pos.x,dz=z-pos.z,limit=span+view.travel+.01;
+        if(dx*dx+dz*dz>limit*limit)continue;
+        const edge=span-view.travel-.01;
+        if(Math.abs(dx)<edge&&Math.abs(dz)<edge){
           const u=(x+900)*2,v=(z+800)*2,ix=Math.floor(u),iz=Math.floor(v);
-          if(ix>=0&&ix<size&&iz>=0&&iz<size&&!bytes[iz*size+ix]&&
-             u-ix>.001&&ix+1-u>.001&&v-iz>.001&&iz+1-v>.001)continue;
+          if(ix>=0&&ix<size&&iz>=0&&iz<size&&
+             u-ix>.001&&ix+1-u>.001&&v-iz>.001&&iz+1-v>.001){
+            const h=bytes[iz*size+ix];
+            if(!h||view.culled(x,(h-1)*.01,z))continue;
+          }
         }
         out[n++]=seeds[j];out[n++]=seeds[j+1];out[n++]=seeds[j+2];out[n++]=seeds[j+3]+wider*2;
       }
-      geom.instanceCount=n/4;roots.clearUpdateRanges();roots.addUpdateRange(0,n);roots.needsUpdate=true;
+      geom.instanceCount=n/4;
+      if(n){roots.clearUpdateRanges();roots.addUpdateRange(0,n);roots.needsUpdate=true}
     }
     grass.visible=geom.instanceCount>0;
+  };
+  return (pos,level)=>{
+    quality=level;
+    radius.value=[9,16,20][level];
+    origin.value.copy(pos);grass.visible=pos.y<10;
   };
 }

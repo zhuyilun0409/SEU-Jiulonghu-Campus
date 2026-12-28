@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import {drawingBuffer,resolutionBudget} from '../src/draw-budget.js';
+import {cleanOptions,defaults} from '../src/settings/preferences.js';
+import {frameMeter} from '../src/frame-meter.js';
+
+assert.equal(defaults.adaptiveScale,true);
+assert.deepEqual(cleanOptions({adaptiveScale:0}),{});
+assert.deepEqual(cleanOptions({adaptiveScale:false}),{adaptiveScale:false});
+const budget=resolutionBudget();
+let now=0;
+function run(fps,seconds,skip=false){
+  let changes=0;
+  for(let i=0;i<Math.round(seconds*fps);i++)changes+=Number(budget.step(now+=1000/fps,skip));
+  return changes;
+}
+for(const target of [30,60]){
+  budget.configure(target);
+  assert.equal(run(target,14),0);assert.equal(run(target*2,7),0);
+  for(const delay of [81,145,235,1000]){
+    budget.step(now+=delay);
+    assert.equal(run(target,4),0);
+  }
+  assert.equal(run(15,60,true),0,'idle and pause');
+  assert.equal(run(target*.9,2),0);
+  assert.equal(run(target,4),0);
+  assert.equal(budget.scale,1);
+  budget.configure(target);
+  assert.equal(run(target*.5,2),1);
+  assert.equal(budget.scale,.84);
+  assert.equal(run(target*.7,1.7),1);
+  assert.equal(budget.scale,.69);
+  assert.equal(run(target*.92,8),0);
+  assert.equal(run(target,46),4);
+  assert.equal(budget.scale,1);
+  budget.configure(target);
+  run(target*.5,2);assert.equal(budget.scale,.84);
+  run(target*.5,2);assert.equal(budget.scale,1,'no improvement on CPU-limited frames');
+  assert.equal(run(target*.5,13),0,'no repeated downscaling');
+  budget.configure(target);
+  run(target*.91,3.6);
+  assert.equal(budget.scale,.92);
+  run(target,10.2);assert.equal(budget.scale,1);
+  run(target*.89,1.8);assert.equal(budget.scale,.92);
+  assert.equal(run(target,12),0,'avoid fast oscillation');
+  budget.configure(target);run(target*.87,2);run(target*.87,1,true);
+  assert.equal(run(target*.87,2),0,'pause discards incomplete window');
+}
+budget.configure(0);assert.equal(run(14,60),0);
+const canvas={width:300,height:150};let ratio=1,writes=0;
+const r={domElement:canvas,getPixelRatio:()=>ratio,setDrawingBufferSize(w,h,s){
+  writes++;ratio=s;canvas.width=Math.floor(w*s);canvas.height=Math.floor(h*s);
+}};
+Object.assign(globalThis,{innerWidth:1440,innerHeight:900,devicePixelRatio:2});
+const state={quality:2,frameLimit:60,adaptiveScale:true};
+const desktop=drawingBuffer(r);
+desktop.resize(state);const base=ratio;
+for(let i=0;i<20;i++)desktop.resize(state);
+assert.equal(writes,1);
+assert.equal(base,Math.sqrt(4050000/(1440*900)));
+for(let i=0;i<60;i++)desktop.sample(i*1000/30,false);
+assert.equal(ratio,.84*base);assert.equal(writes,2);
+desktop.resize(state);assert.equal(writes,2);
+state.adaptiveScale=false;desktop.resize(state);
+assert.equal(ratio,base);assert.equal(writes,3);
+for(let i=0;i<70;i++)desktop.sample(i*1000/30,false);
+assert.equal(writes,3);
+innerWidth=900;innerHeight=1440;
+desktop.resize(state);assert.equal(writes,4);
+canvas.width=0;desktop.resize(state);assert.equal(writes,5);
+state.frameLimit=0;state.adaptiveScale=true;desktop.resize(state);
+for(let i=0;i<60;i++)desktop.sample(i*1000/15,false);
+assert.equal(writes,5);
+const mobile=drawingBuffer(r,{ratio:()=>1.35});
+mobile.resize(state);
+for(let i=0;i<30;i++)mobile.sample(i*1000/15,false);
+assert.equal(ratio,1.35*.84);
+mobile.still();assert.equal(ratio,1.35);
+mobile.sample(4000,false);assert.equal(ratio,1.35*.84);
+state.quality=1;mobile.resize(state);assert.equal(ratio,1.35);
+
+const host=()=>({append(n){n.parentNode=this}});
+globalThis.document={body:host()};
+const n={setAttribute(){},classList:{toggle(){}}},game=host();
+const meter=frameMeter(n,canvas,null);
+for(let i=0;i<=36;i++)meter(i*1000/30,document.body,1,false,i===0);
+assert.equal(n.textContent,'30 FPS');
+for(let i=0;i<=75;i++)meter(1350+i*1000/60,game,.69,false,false);
+assert.equal(n.parentNode,game);
+assert.equal(n.textContent,'60 FPS · 69%');
+for(let i=0;i<=20;i++)meter(3000+i*1000/15,document.body,1,true,false);
+assert.equal(n.textContent,'15 FPS · 省电');
+console.log('Adaptive resolution PASS · 30/60, CPU guard, idle, hysteresis, DPR, phone rotation and frame meter');
+
+assert.deepEqual(cleanOptions({renderCap:1080,walkSaver:true}),{renderCap:1080,walkSaver:true});
+assert.deepEqual(cleanOptions({renderCap:500,walkSaver:1}),{});
+innerWidth=1512;innerHeight=982;
+const limitState={quality:2,renderCap:720,frameLimit:60,adaptiveScale:true};
+const limited=drawingBuffer(r);limited.resize(limitState);
+const low=ratio;
+assert(low<1&&limited.capped);
+assert(canvas.width*canvas.height<=1280*720);
+for(let i=0;i<125;i++)limited.sample(i*1000/30,false,true);
+assert.equal(low,ratio,'the intentional cap must not cause adaptive downscaling');
+limited.still();assert(ratio>low);assert(canvas.width*canvas.height<=4050000);
+limited.sample(4801,false,true);assert.equal(low,ratio);
+for(let i=0;i<74;i++)limited.sample(5000+i*1000/30,false,false);
+assert(ratio<low,'slow gameplay must still adapt');
+limited.sample(7600,false,true);assert.equal(low,ratio);
+limitState.renderCap=1080;limited.resize(limitState);assert(ratio>low);assert(canvas.width*canvas.height<=2073600);
+limitState.renderCap=0;limited.resize(limitState);assert(!limited.capped);
+console.log('Pixel ceilings and separate roaming refresh rate PASS');

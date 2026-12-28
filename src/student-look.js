@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {phone} from './web-bridge.js';
+import {fitPortrait} from './portrait-detail.js';
 import {loadPortrait} from './portrait.js';
 import {paint,outline} from './student-material.js';
 import {looseHair,comb} from './loose-hair.js';
@@ -18,6 +19,7 @@ let scholarBase,scholarTask,studentTextures;
 // Keep the original neutral face for classmates, independent of the player.
 export function scholarPortrait(){
   const copy=scholarBase.clone(true);
+  fitPortrait(copy,'female');
   copy.traverse(o=>{
     if(!o.morphTargetDictionary)return;
     const keys=o.morphTargetDictionary,w=o.morphTargetInfluences;
@@ -159,6 +161,7 @@ export function classmatePortrait(avatar){
 // Both appearances ride the same skeleton. Swapping the render meshes keeps
 // the gait phase, hand IK, camera, flight trails, and seat anchors intact.
 export function installLook(avatar,root,{girl:portrait,boy,jacket,plumSheen,blueSheen}){
+  fitPortrait(portrait.scene,'heroine');fitPortrait(boy.scene,'male');
   const male=[],female=[],clothes=[];
   const head=avatar.getObjectByName('J_Bip_C_Head');
   avatar.traverse(o=>{

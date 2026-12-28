@@ -1,0 +1,95 @@
+<dialog id="lawnHub" aria-labelledby="lawnTitle">
+  <div class="lf-head">
+    <svg class="lf-back" viewBox="0 0 810 195" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="lawn-sky" x2="0.74" y2="1"><stop stop-color="#116460"/><stop offset=".68" stop-color="#24847b"/><stop offset="1" stop-color="#c1c78a"/></linearGradient>
+        <linearGradient id="lawn-hill" x2=".9" y2="-.45"><stop stop-color="#286454"/><stop offset="1" stop-color="#9dae52"/></linearGradient>
+        <pattern id="lawn-bay" width="12" height="44" patternUnits="userSpaceOnUse"><path fill="#28736a" d="M0 0h7v44H0z"/><path stroke-width=".72" stroke="#c3cc94" d="M0 12h7M0 23h7M0 34h7"/></pattern>
+      </defs>
+      <path fill="url(#lawn-sky)" d="M0 0h810v195H0z"/>
+      <circle fill="#f2cf79" cx="698" cy="121" r="54"/>
+      <path fill="#fff1bd" opacity=".63" d="M227 92q27-8 73-8 36-28 80-7 35-4 59 8l53 7ZM673 102q23-7 49-7 24-24 53-9 26-4 59 16Z"/>
+      <path fill="#2d7059" d="M148 166Q156 133 222 151Q236 122 257 147Q285 115 330 148Q365 120 382 151Q426 109 498 165L610 166Q636 132 647 148Q660 103 690 125Q704 93 729 120Q764 95 820 126V197H150Z"/>
+      <g fill="#d8cb8f">
+        <path d="M392 160V127L428 125V114L613 123V127L641 128V160Z"/>
+        <path fill="url(#lawn-bay)" d="M399 160V131H426V160ZM436 160V120L609 128V160ZM615 160V132H635V160Z"/>
+        <path d="M503 158V141H549V158Z"/><path fill="#28736a" d="M510 158V145H543V158Z"/>
+      </g>
+      <path fill="url(#lawn-hill)" d="M0 158Q400 145 811 157V195H0Z"/>
+      <path fill="#efd38b" opacity=".48" d="M608 155Q618 163 896 187H818Q618 168 606 155ZM512 155 288 195H250Z"/>
+      <path fill="#275c46" d="M-10 146Q371 150 726 191L810 195H0Z"/>
+      <g fill="none" stroke="#fff7cf" opacity=".72">
+        <path d="M222 140Q344 31 530 70T878 -52" stroke-dasharray="1 6" stroke-linecap="round"/>
+        <path d="M346 133Q442 78 549 92" stroke-width="1.3"/>
+        <path d="M514 81Q446 70 417 91" stroke-width=".8"/>
+      </g>
+      <g id="lfPlate" transform="translate(540 64) rotate(-15)">
+        <path fill="var(--plate-edge)" d="M-97 0V12C-97 52 97 52 97 12V0Z"/>
+        <ellipse cy="0" rx="97" ry="28" fill="var(--plate-base)"/>
+        <g transform="scale(1 .278)" fill="none" stroke="var(--plate-trim)">
+          <circle r="84" style="stroke-width:9px"/><circle r="68" style="stroke-width:3px"/>
+          <path fill="var(--plate-trim)" d="M-52 -14Q-26 -28 0 -5Q23 -25 51 -18Q25 -9 1 24Q-32 -10 -52 -14Z"/>
+        </g>
+        <path fill="none" stroke="#fffbd6" opacity=".8" d="M-84 22Q-54 38 18 33"/>
+      </g>
+    </svg>
+    <div class="lf-brand"><small>九龙湖　 /　 中央大草坪</small><h2 id="lawnTitle">飞盘接力</h2><p id="lfLine">两人一盘，沿风传接</p></div>
+    <button id="lfClose" aria-label="返回校园">×</button>
+  </div>
+  <section id="lfSetup" class="lf-main">
+    <div class="lf-modes" role="group" aria-label="选择玩法">
+      <button data-relay="challenge"><strong>限时接力</strong><span>60 秒 · 风向和距离会变化</span></button>
+      <button data-relay="practice"><strong>自由练习</strong><span>无风 · 不限时，慢慢找手感</span></button>
+    </div>
+    <div class="lf-tips">
+      <div><b>传</b><span id="lfHowThrow"></span></div>
+      <div><b>接</b><span id="lfHowCatch"></span></div>
+    </div>
+    <div class="lf-custom">
+      <div class="lf-skins" role="group" aria-label="选择飞盘"><button data-skin="0" aria-label="落日橙"></button><button data-skin="1" aria-label="湖水青"></button><button data-skin="2" aria-label="紫藤花"></button><span id="lfTone"></span></div>
+      <div id="lfRecord"></div>
+    </div>
+    <div class="lf-actions">
+      <button id="lfFair">百团大战</button>
+      <button id="lfPutt">九曲推杆</button>
+      <button id="lfKite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 10-4 7 7-11 9ZM3 6l17 3M13 2 9 18q-3 5-7 2"/></svg>去放风筝</button>
+      <button class="lf-gold" id="lfStart">去草坪 <span>↗</span></button>
+    </div>
+  </section>
+  <section id="lfRecap" class="lf-main" hidden>
+    <div class="lf-numbers">
+      <div><span id="lfResultLabel">本局得分</span><strong id="lfResultScore"></strong></div>
+      <div><span>成功往返</span><strong id="lfResultCatch"></strong></div>
+      <div><span>最长连击</span><strong id="lfResultChain"></strong></div>
+      <div><span>精准传盘</span><strong id="lfResultPerfect"></strong></div>
+    </div>
+    <p id="lfComment"></p>
+    <button id="discFreeze" hidden class="fc-trigger">定格摄影</button>
+    <div class="lf-actions">
+      <button id="lfHome">返回草坪</button>
+      <button id="lfAgain">重新开始</button>
+      <button class="lf-gold" id="lfContinue">继续传接</button>
+    </div>
+  </section>
+</dialog>
+<section id="discHud" hidden aria-label="飞盘接力">
+  <div id="discPad"></div>
+  <div class="lf-top">
+    <div class="lf-board">
+      <div><small id="lfMode">飞盘接力</small><strong id="lfScore"></strong></div>
+      <div><small>连击</small><strong id="lfChain"></strong></div>
+      <div><small id="lfTimerName">剩余</small><strong id="lfClock"></strong></div>
+    </div>
+    <div class="lf-wind"><span id="lfWindArrow">➝</span><b id="lfWind"></b><i></i><span id="lfDistance"></span></div>
+    <button id="lfPause" aria-label="暂停飞盘接力"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+  </div>
+  <div id="lfResponse" role="status"></div>
+  <div class="lf-bottom">
+    <div id="lfSteer"><button data-dir="-1" aria-label="左移">‹</button><button data-dir="1" aria-label="右移">›</button></div>
+    <div id="lfMeter"><div id="lfTip"></div>
+      <div id="lfGauge"><i id="lfGood"></i><i id="lfSweet"></i><i id="lfPointer"></i></div>
+      <div id="lfAssist"></div>
+    </div>
+    <button id="lfThrow">蓄力</button>
+  </div>
+</section>

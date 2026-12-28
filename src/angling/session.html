@@ -1,0 +1,78 @@
+<dialog id="fishClub" aria-labelledby="afTitle">
+ <header class="af-mast">
+  <svg viewBox="0 0 820 154" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <defs>
+    <linearGradient id="afLight" x2=".92" y2="0"><stop stop-color="#0a383e"/><stop offset=".52" stop-color="#156267"/><stop offset="1" stop-color="#6fa895"/></linearGradient>
+    <linearGradient id="afShore"><stop stop-color="#164d52"/><stop offset="1" stop-color="#308578"/></linearGradient>
+    <linearGradient id="afGlow" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#ffdb94"/><stop offset="1" stop-color="#ffaf65"/></linearGradient>
+   </defs>
+   <path d="M0 0h820v154H0z" fill="url(#afLight)"/>
+   <circle cx="604" cy="81" r="65" fill="none" stroke="#ffe29b" opacity=".32"/>
+   <circle cx="604" cy="81" r="54" fill="url(#afGlow)"/>
+   <path d="M152 115L370 92 490 52 568 93 609 80 698 35 751 60 820 34V150H150" fill="#8bb79d" opacity=".42"/>
+   <path d="M0 121H256L361 91L407 95L449 77L510 92L543 80L595 102L740 65L820 68V154H0Z" fill="#428574"/>
+   <path d="M386 110V93h27V82h50v11h25v17M633 111V79h7V68h32V53h72V71h23v10h9v31" fill="#266664"/>
+   <path stroke="#266664" stroke-width="6" d="M669 51h78M639 67h41M408 80h59"/>
+   <g fill="none" stroke="#ffc87e" opacity=".9"><path d="M679 60v16m9-16v16m9-16v16m9-16v16m9-16v16m9-16v16m9-16v16M423 87h28"/><path d="M650 76h14m-10 7h7"/></g>
+   <path d="M0 108l390 2 90-6 96 5 47-2 67-7 68 4 42-15 20 4v61H0" fill="url(#afShore)"/>
+   <g stroke="#ffe6ac" opacity=".65"><path d="M498 115h74m12 0h25m-40 6h73m-61 4h39m-70 5h43m34 0h13m-62 6h53m-43 6h19m-51 6h39"/><path d="M699 112h55m-49 7h33m-10 10h58m-406-2h48m-119 8h78m57 5h105"/></g>
+   <g fill="none" stroke="#fce6b4" stroke-width="1.6" stroke-linecap="round"><path d="M432 36q9-4 15 2q3-9 11-11M471 43q5-2 10 2q1-5 7-6M400 55q6-2 9 1q3-5 7-5"/></g>
+   <path d="M340 154Q394 98 475 107T622 140Q707 162 820 101V154" fill="#135453"/>
+   <path d="M388 146Q436 107 510 127M629 146Q712 159 778 127" fill="none" stroke="#f9d18a"/>
+  </svg>
+  <canvas id="afHero" aria-hidden="true"></canvas>
+  <div class="af-intro"><small id="afSub">九龙湖　 /　水岸活动</small><h2 id="afTitle">湖畔垂钓</h2><span id="afLine"></span></div>
+ </header>
+ <button type="button" id="afClose" aria-label="关闭">×</button>
+ <div class="af-sheet" id="afMain">
+  <nav id="afModes" class="af-line"></nav>
+  <div id="afSetup">
+   <div class="af-row"><strong>钓位</strong><div id="afBanks" class="af-line"></div></div>
+   <div class="af-row"><strong>时段</strong><div id="afSlots" class="af-line"></div></div>
+   <div class="af-row"><strong>鱼饵</strong><div id="afBaits" class="af-line"></div></div>
+   <div id="afAdvice"></div>
+   <div class="af-lessons">
+    <span><b>1</b><strong>抛竿</strong>按住蓄力，绿区松开</span>
+    <span><b>2</b><strong>提竿</strong>等浮漂下沉，金圈出现</span>
+    <span><b>3</b><strong>收线</strong>按住收，红区及时松</span>
+   </div>
+   <div class="af-actions"><button id="afAssist" type="button">轻松模式</button><button id="afLaunch" class="af-go">前往湖畔</button></div>
+   <div id="afPeers" hidden></div>
+  </div>
+  <div id="afBook" hidden>
+   <div id="afSpecies"></div>
+   <div class="af-detail"><div><strong id="afName"></strong><span id="afHint"></span><span id="afProfile"></span></div><button id="afTrack" class="af-go">去找它</button></div>
+  </div>
+ </div>
+ <div class="af-sheet" id="afRecap" hidden>
+  <div class="af-stats" id="afStats"></div>
+  <div id="afTop"></div>
+  <p id="afTips"></p>
+  <div class="af-actions"><button id="afQuit">回到校园</button><button id="afAgain">更换钓位</button><button class="af-go" id="afContinue">继续</button></div>
+ </div>
+</dialog>
+<section id="fishHud" hidden aria-label="湖畔垂钓">
+ <div class="af-place">
+  <strong id="afWhere"></strong><span id="afHaul"></span>
+ </div>
+ <div id="afCount" hidden></div>
+ <div class="af-tray"><button id="afLure"></button><button id="afPause" aria-label="暂停与离开"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="5" y="3" width="5" height="18" rx="1.5"/><rect x="14" y="3" width="5" height="18" rx="1.5"/></svg></button></div>
+ <div id="afLive" hidden></div>
+ <div id="afAim">
+  <button id="afNear" data-fish-zone="0"></button><button id="afFar" data-fish-zone="1"></button>
+  <i id="afReticle"></i>
+ </div>
+ <div id="afCue" hidden><div></div><b>提竿</b></div>
+ <div id="afPrize" hidden>
+  <small id="afNews"></small><strong id="afFish"></strong><span id="afMeasure"></span><span id="afMedal"></span>
+ </div>
+ <div id="afPanel">
+  <div id="afSignal" aria-live="polite"></div>
+  <div id="afGauge"><div class="af-measure"><span id="afText"></span><b id="afValue"></b></div>
+   <div id="afBar"><i id="afGood"></i><i id="afDot"></i></div>
+   <div id="afLineLeft"><i></i></div>
+  </div>
+ </div>
+ <div class="af-dpad"><button id="afLeft" aria-label="向左"><span>‹</span><kbd>A</kbd></button><button id="afRight" aria-label="向右"><span>›</span><kbd>D</kbd></button></div>
+ <button id="afPress"><span id="afAct">抛竿</span><kbd>空格</kbd></button>
+</section>

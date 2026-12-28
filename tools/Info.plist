@@ -7,9 +7,9 @@
 <key>CFBundleIdentifier</key><string>local.jiulonghu.letters.roam</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>5</string>
-<key>CFBundleShortVersionString</key><string>2.0.0</string>
+<key>CFBundleShortVersionString</key><string>2.2.0</string>
 <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
-<key>NSLocalNetworkUsageDescription</key><string>创建或加入好友房间时，在同一局域网内同步角色位置和消息。</string>
+<key>NSLocalNetworkUsageDescription</key><string>在同一局域网与好友玩游戏。房主可选开放手机扫码，分享本局的网页和邀请。</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>

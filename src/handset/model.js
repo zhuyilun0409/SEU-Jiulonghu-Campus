@@ -87,6 +87,8 @@ export function restoreHandset(raw,t){
     likes:cleanSet(r.likes,x=>between(x,0,feeds.length-1)),
     reminders:cleanSet(r.reminders,id=>byId.has(id),76),study:scrub(r.study,0,2),quiet:r.quiet===true,
     dark:['light','dark','auto'].includes(r.dark)?r.dark:'auto',
+    starredGames:cleanSet(r.starredGames,n=>typeof n==='string'&&n.length<24),
+    recentGames:cleanSet(r.recentGames,n=>typeof n==='string'&&n.length<24,8),
     sent:cleanSet(r.sent,id=>typeof id==='string'&&id.length<60),stars:cleanSet(r.stars,n=>typeof n==='string'&&n.length<20,4)};
   syncWeek(t,p);
   if(p.meet&&!p.meet.startedOn){

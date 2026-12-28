@@ -1,3 +1,4 @@
+import './chrome-shutdown.mjs';
 // Drive the packaged game with a disposable offline browser profile. This
 // exercises the real renderer, title/save library, phone and companion NPC.
 import assert from 'node:assert/strict';

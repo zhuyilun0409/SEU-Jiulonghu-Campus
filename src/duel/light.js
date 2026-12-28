@@ -48,9 +48,9 @@ export function lightBrush(scene){
   const basis=new T.Object3D();
   const eye=vec(),right=vec(),above=vec(),delta=vec(),p=vec(),q=vec(),prev=vec(),next=vec();
   const cache=new Map();
-  let n=0,k=0;
-  function begin(camera){
-    n=k=0;eye.copy(camera.position);
+  let n=0,k=0,soft=false;
+  function begin(camera,reduced){
+    n=k=0;soft=reduced;eye.copy(camera.position);
     right.setFromMatrixColumn(camera.matrixWorld,0);
     above.setFromMatrixColumn(camera.matrixWorld,1);
   }
@@ -60,6 +60,8 @@ export function lightBrush(scene){
   }
   function quad(a,b,offset,r,c,opacity,uvY,end=r){
     if(n>=max*4)return;
+    // Soft halos stack additively. Dim them more than the readable edges.
+    if(soft)opacity*=uvY?.23:.63;
     const col=color(c);
     for(let i=0;i<4;i++){
       const pt=i<2?a:b,s=(i%3===0?1:-1)*(i<2?r:end);

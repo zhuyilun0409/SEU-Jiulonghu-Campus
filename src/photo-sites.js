@@ -15,7 +15,7 @@ import {academics} from './academics.js';
 const cream=0xe4dfd1,iron=0x25333c,zinc=0x8a979b,gold=0xc69a61;
 const up=new T.Vector3(0,1,0),tau=Math.PI*2;
 
-export async function photoSites(scene,world,light,seats){
+export async function photoSites(scene,world,light,seats,renderer){
   const loader=new T.TextureLoader(),maps={},normals={};
   await Promise.all(Object.entries(photos).map(async ([name,source])=>{
     const tex=await (phone?phone.texture(loader,source.image,source.mean?.map(x=>Math.round(255*x))):loader.loadAsync(source.image));
@@ -140,13 +140,30 @@ export async function photoSites(scene,world,light,seats){
     }
     assemble(...args);
   }
+  // A facade can reveal several 512px colour and normal maps on one frame.
+  // Spread the first uploads over the approach. Leave teleportation, mobile,
+  // movement away from the site and the initial scene on the normal path.
+  const previous=new T.Vector3();
+  let tracked=false;
   return (pos,quality)=>{
+    const moved=previous.distanceToSquared(pos);
+    const approaching=tracked&&!phone&&renderer&&moved>.0001&&moved<64;
+    let lead=36,texture=null;
     for(const mat of lights)mat.emissiveIntensity=.14+(1-light.day.value)*2.25;
     for(const {mesh,center,radius,close} of groups){
       const distance=center.distanceTo(pos)-radius;
-      mesh.visible=distance<(close?[40,82,125]:[130,270,450])[quality];
+      const gap=distance-(close?[40,82,125]:[130,270,450])[quality];
+      mesh.visible=gap<0;
+      if(approaching&&gap>=0&&gap<lead&&center.distanceToSquared(previous)>(distance+radius)**2){
+        const {map,normalMap}=mesh.material;
+        const next=map&&!renderer.properties.has(map)?map:
+          normalMap&&!renderer.properties.has(normalMap)?normalMap:null;
+        if(next){texture=next;lead=gap}
+      }
       mesh.castShadow=mesh.visible&&distance<91&&!['lamp','taobeiGlass'].includes(mesh.material.name);
     }
+    previous.copy(pos);tracked=true;
+    if(texture)renderer.initTexture(texture);
   };
 }
 

@@ -1,0 +1,99 @@
+#party .rrExtras{display:flex;align-items:stretch;gap:8px}
+#party .rrExtras #rushPace{flex:1;padding-inline:10px;gap:8px}
+#party #rrOpen{margin-top:9px;height:38px;gap:7px;justify-content:center;flex:1 1 auto;
+  color:var(--mint);font-size:14px;padding-inline:13px;border:1px solid #80efd471;background:#5acfbb16}
+#rrOpen svg{width:18px}
+#party[data-view=review]::backdrop{background:transparent;backdrop-filter:none}
+#party[data-view=review] #cupBoard{display:none}
+#rrHud{--edge:max(var(--p),env(safe-area-inset-left),env(safe-area-inset-right));--h:44px;--rr:#0e2331ef;
+  position:absolute;inset:0;pointer-events:auto;user-select:none;touch-action:none;font-variant-numeric:tabular-nums}
+#rrHud.rrClean>*{display:none}
+#rrTop{position:absolute;left:var(--edge);right:var(--edge);top:var(--top);display:flex;justify-content:space-between;align-items:start;gap:10px}
+#rrTop .rrWho,#party #rrClose,#rrBar{background:var(--rr);border:1px solid #fff5d532;box-shadow:0 4px 28px #03162538}
+#rrTop .rrWho{display:flex;align-items:center;gap:16px;padding:5px 9px 5px 16px;border-radius:15px;min-height:46px}
+#rrTop .rrWho>div{display:flex;align-items:center;gap:9px;line-height:1.4}
+#rrTop i{display:block;width:9px;height:9px;border-radius:50%;background:var(--runner);box-shadow:0 0 9px var(--runner)}
+#rrTop b{color:#fff1c3;letter-spacing:.08em}
+#rrDetails{color:#ddf5ec;font-size:14px}
+#party #rrHud :is(button,select){display:flex;align-items:center;justify-content:center;gap:6px;min-width:var(--h);height:var(--h);
+  border:1px solid #c4e5e82b;border-radius:11px;padding:0 11px;color:#f5f6e7;line-height:1;font-size:15px}
+#party #rrHud svg{width:20px;height:20px;stroke-width:2;flex:none}
+#party #rrHud select{font:550 14px/1.2 system-ui,"PingFang SC",sans-serif;cursor:pointer;background-color:#24414c;
+  color:#f8f4e4;max-width:210px;overflow:hidden;text-overflow:ellipsis;appearance:auto;touch-action:manipulation}
+#party #rrHud :focus-visible{outline:2px solid #ffcf80;outline-offset:2px}
+#party #rrHud #rrSeat{height:36px;color:var(--runner);max-width:min(210px,34vw)}
+#party #rrHud #rrClose{padding-inline:15px}
+#rrBar{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);width:min(658px,100% - 2 * var(--edge));
+ border-radius:20px;padding:6px 14px 14px;display:grid;gap:3px}
+.rrTrack,.rrButtons{display:flex;align-items:center;gap:9px;justify-content:center;min-width:0}
+.rrTrack>div{position:relative;flex:1;height:33px}
+.rrTrack time{flex:none;color:#e9f5e3;font:600 13px/1.2 system-ui;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+#party #rrRange{position:absolute;inset:0;display:block;margin:0;width:100%;min-width:0;height:100%;opacity:1;
+  border:none;padding:0;cursor:pointer;accent-color:var(--runner);touch-action:none}
+#rrDots{position:absolute;inset:0 9px;pointer-events:none}
+#rrDots i{height:5px;width:3px;border-radius:3px;position:absolute;top:2px;background:#ffe0a0}
+#rrDots .rrHit{background:#ff7b79}
+#party #rrHud #rrMarks{flex:1;color:#ffdea2;min-width:94px}
+#party #rrHud #rrPlay{background:var(--mint);color:#0d323a}
+#party #rrHud :is(#rrPrev,#rrNext,#rrPlay,#rrHide){width:var(--h);padding-inline:0}
+#party #rrHud #rrSpeed{width:64px}
+@media(min-width:601px){
+ #party #rrHud .rrButtons button{flex:none}
+ #party #rrHud #rrView{min-width:84px;width:auto}
+}
+#rrPlay svg{display:none}
+#rrPlay[data-mode=hold] svg:first-child,#rrPlay[data-mode=run] svg:nth-child(2),#rrPlay[data-mode=end] svg:last-child{display:block}
+@media(max-width:640px),(max-height:480px){
+ #rrHud{--h:37px}
+ #rrBar{border-radius:15px;gap:0;padding:3px 9px 9px}
+ #rrTop .rrWho{font-size:14px;padding:4px 7px 4px 11px}
+ #party #rrHud :is(button,select){font-size:13px;padding-inline:6px;gap:4px}
+ #party #rrHud svg{width:17px;height:17px}
+ #party #rrHud #rrClose{padding-inline:10px}
+ .rrButtons,.rrTrack{gap:6px}
+ #rrDetails{font-size:12px}
+ #party #rrHud #rrSpeed{width:52px}
+}
+@media(max-width:600px){
+ #rrTop .rrWho{align-items:flex-start;flex-direction:column;gap:4px;min-height:38px;padding:7px 10px}
+ #party #rrHud #rrSeat{height:32px;max-width:52vw;width:100%}
+ #party #rrHud #rrView svg{display:none}
+ #party #rrHud #rrSpeed{min-width:48px}
+ #party #rrHud #rrMarks{max-width:none;min-width:0;width:100%;grid-area:marks}
+ .rrButtons{display:grid;grid-template-areas:"marks marks marks speed view hide" "prev play next speed view hide";
+   grid-template-columns:1fr 1fr 1fr 1fr 1fr var(--h);gap:5px}
+ #party #rrHud #rrPrev{grid-area:prev;width:100%}
+ #party #rrHud #rrPlay{grid-area:play;width:100%}
+ #party #rrHud #rrNext{grid-area:next;width:100%}
+ #party #rrHud #rrView{grid-area:view;width:100%}
+ #party #rrHud #rrSpeed{grid-area:speed;width:100%;padding:0}
+ #party #rrHud #rrHide{grid-area:hide}
+}
+@media(max-height:620px){
+ #party #rrOpen{height:33px;margin-top:6px}
+}
+@media(max-width:480px){
+ #party .rrExtras .rrLong{display:none}
+ #party .rrExtras #rushPace{font-size:12px}
+ #party #rrOpen{padding:0 7px;font-size:13px}
+ #party #rrOpen svg{display:none}
+}
+@media(max-width:359px){
+ #rrDetails{font-size:11px}
+ #rrTop b{letter-spacing:0}
+ #rrTop .rrWho>div{gap:5px}
+ #rrTop .rrWho{padding-inline:7px}
+ #party #rrHud #rrClose{padding-inline:6px}
+ .rrButtons{grid-template-columns:repeat(3,1fr) 49px var(--h) var(--h);gap:4px}
+}
+
+
+.rrTools{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#party #rrHud #rrSnap{background:var(--rr);width:var(--h);padding:0}
+#rrPhoto{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#071a25ed;
+  padding:var(--top) var(--edge) var(--bottom);touch-action:manipulation}
+#rrImage{min-height:0;max-height:calc(100% - 90px);max-width:100%;object-fit:contain;border-radius:4px;box-shadow:0 4px 19px #0310165c;
+  pointer-events:auto;touch-action:manipulation;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#rrPhoto>div{display:flex;gap:10px;flex:none}
+#party #rrHud #rrSave{background:#ffdc95;color:#0a3042}
+#rrStatus{min-height:22px;color:#c4e3df;text-align:center;font-size:13px}

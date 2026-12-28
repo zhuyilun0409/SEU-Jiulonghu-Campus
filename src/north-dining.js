@@ -20,7 +20,7 @@ export function diningAction(id,x,z){
   if(z< -8.18&&z> -11.22&&x> -21.93&&x<22.08)return x>14?(top?'buffet':'halal'):(top?'flavour':'daily');
   return '';
 }
-export function orderFood(opt,{state,save,sounds,notify},journal,label=diningLabels[opt]){
+export function orderFood(opt,{state,save,sounds,notify,openKitchen},journal,label=diningLabels[opt]){
   const term=state.term;
   if(opt==='returnTray'){
     if(!term.meal){notify('没有需要归还的餐盘');return}
@@ -35,6 +35,7 @@ export function orderFood(opt,{state,save,sounds,notify},journal,label=diningLab
       if(!transact(state,where+' · '+dishes[i],-mealPrices[dishes[i]])){notify('余额不足 · 打开手机里的校园卡免费充值');return}
       term.meal=dishes[i];sounds.porcelain();save();notify('已取餐 · '+term.meal+'　−¥'+mealPrices[dishes[i]]);
     }]),
+    ...(openKitchen&&opt==='daily'&&where==='桃园北食堂'?[['来窗口帮厨',()=>{journal.close();openKitchen()}]]:[]),
     ['再看看',journal.close]],where+'　/　今日供应');
 }
 function windows(k,top){

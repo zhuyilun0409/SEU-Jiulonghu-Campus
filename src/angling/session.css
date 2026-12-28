@@ -1,0 +1,222 @@
+:is(#fishClub,#fishHud) [hidden],#fishHud[hidden],body.fishing #hud{display:none!important}
+:is(#fishClub,#fishHud){--af-deep:#103f42;--af-ink:#163f3c;--af-gold:#ffd183;--af-shade:#072933e6;--af-mint:#85f9c7;--af-glass:0 4px 22px #061e2930,inset 0 0 0 1px #fffad32a;font-variant-numeric:tabular-nums;line-height:1.45;letter-spacing:.02em}
+:is(#fishClub,#fishHud) button{font:inherit;color:inherit;line-height:1.25;display:flex;align-items:center;justify-content:center;letter-spacing:.03em;cursor:pointer;box-sizing:border-box;appearance:none;min-width:0;height:auto;gap:0;transition:background .13s,color .13s,border-color .13s}
+:is(#fishClub,#fishHud) button:focus-visible{outline:3px solid #ffad41;outline-offset:2px}
+#fishClub{padding:0;width:min(800px,95vw);max-width:none;max-height:94dvh;overflow:auto;scrollbar-width:thin;background:#fcf7ea;color:var(--af-ink);border:0;border-radius:22px;box-shadow:0 20px 90px #081a27a1}
+#fishClub::backdrop{background:linear-gradient(160deg,#061e2b58,#0e222ed6)}
+#fishClub .af-mast{height:clamp(121px,20vh,154px);position:relative;inset:auto;display:block;isolation:isolate;overflow:hidden;background:#115155}
+.af-mast>svg,.af-mast:before{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-2}
+.af-mast:before{content:'';background:linear-gradient(96deg,#0d3d42 0%,#0d3d42a6 27%,transparent 59%);z-index:-1}
+#afHero{position:absolute;right:13%;width:28.1%;top:47%;transform:translateY(-50%) rotate(22deg);filter:drop-shadow(0 6px 1px #14474854)}
+.af-intro{position:relative;padding:0 4.65%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:100%;gap:4px;color:#e0f2df;font-size:14px;font-weight:570}
+.af-intro small{color:var(--af-gold);font-weight:750;letter-spacing:.19em}
+#afTitle{font:900 clamp(34px,5.7vw,48px)/1.24 system-ui;letter-spacing:.062em;margin:0;color:#fdf3d9;text-shadow:0 3px #04292e40}
+#fishClub button{border:1px solid #bdd0c5;background:#ffffff60;font-weight:660;font-size:15px;border-radius:11px;color:#335953;min-height:43px;padding:6px 12px}
+#fishClub button:hover{background:#e6f3e8}
+#fishClub button:active{transform:scale(.985)}
+#fishClub button[aria-pressed=true]{color:#0d594f;background:#e0f1db;box-shadow:inset 0 0 0 .5px #2b7967;border-color:#297462}
+#fishClub button.af-go,#fishClub #afModes button[aria-pressed=true]{border-color:#0c514c;background:linear-gradient(115deg,#135653,#127566);color:#fffaef;box-shadow:0 2px 5px #1044421a}
+#fishClub button.af-go:hover{background:#0b4845}
+#fishClub #afClose{position:absolute;width:36px;min-height:36px;height:36px;top:14px;right:14px;border-radius:50%;background:#0d3945ad;border:1px solid #fcf3da80;font:23px/1 system-ui;padding:0 0 3px;color:#fff}
+#fishClub .af-sheet{padding:22px 4.65% 26px}
+.af-line,.af-actions,.af-row,.af-lessons,.af-stats,.af-detail{display:flex;gap:10px}
+.af-line,.af-line>*,.af-lessons>*,.af-stats>*{flex:1;min-width:0}
+#afModes{margin-bottom:21px;gap:6px;padding:4px;background:#e6e9dc;border-radius:15px}
+#fishClub #afModes button{border-color:transparent;background:transparent;gap:7px}
+#afModes b{font-size:.83em;font-weight:600;opacity:.83}
+.af-row{align-items:center;margin:11px 0}
+.af-row strong{width:50px;flex:none;font-size:14px;letter-spacing:.15em}
+#afBanks button:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--af-bank);margin-right:8px}
+#afAdvice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:550;font-size:13px;color:#527168;min-height:25px;margin:9px 0 17px}
+#afAdvice strong{color:#9a5627}
+#fishClub #afAdvice button{min-height:21px;text-decoration:underline;padding:1px 3px;font-size:13px;border:0;background:transparent}
+.af-lessons{padding:17px 0;border-block:1px solid #244f4c29;font-size:13px;font-weight:560;color:#516b64}
+.af-lessons b{display:inline-flex;margin-right:7px;width:25px;height:25px;justify-content:center;align-items:center;border-radius:50%;background:#f6deae;color:#724718}
+.af-lessons strong{color:var(--af-ink);margin-right:8px;font-size:15px}
+.af-actions{margin-top:20px}
+.af-actions button{flex:1}
+#fishClub .af-actions .af-go,#fishClub #afTrack{font-size:16px;font-weight:760;min-height:49px;letter-spacing:.08em;flex:1.5}
+#fishClub #afAssist:before{content:'';display:block;background:radial-gradient(circle at 25% center,#fff 5.8px,transparent 6.5px),#a3b8ac;width:33px;height:19px;border-radius:20px;margin-right:8px}
+#fishClub #afAssist[aria-pressed=true]:before{transform:rotate(180deg);background-color:#178875}
+#fishClub #afAssist[disabled]{opacity:.55;cursor:default}
+#afSpecies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#fishClub #afSpecies button{position:relative;flex-direction:column;padding:6px 2px 7px;background:#f0f1e5}
+#fishClub #afSpecies button[aria-pressed=true]{background:#e2f0db;box-shadow:inset 0 0 0 1px #1f7264}
+#afSpecies canvas{width:min(87%,128px);height:auto;align-self:center}
+#afSpecies b{font-size:13px;letter-spacing:.04em}
+#afSpecies i{font:670 11px/1 system-ui;color:#8e4919;position:absolute;top:7px;left:8px}
+#afSpecies span{font-size:11px;color:#607d6c;margin-left:7px}
+.af-detail{align-items:center;margin-top:18px;gap:16px;border-top:1px solid #174e4438;padding-top:16px}
+.af-detail>div{flex:4.7;min-width:0;font-size:13px;color:#4b7066}
+.af-detail strong{margin-right:10px;color:var(--af-ink);font-size:17px}
+#afProfile{display:block;margin-top:4px}
+.af-stats{margin-top:6px;padding-bottom:15px;justify-content:space-evenly;text-align:center;border-bottom:1px solid #49635736}
+.af-stats span{font-size:14px;font-weight:600}
+.af-stats b{display:block;font-size:32px;font-weight:850}
+#afTop{margin:16px 0 7px;font-size:16px;font-weight:700}
+#afTips{font-size:14px;color:#517067;line-height:1.7;margin:0;white-space:pre-line}
+@media(max-width:690px){
+ #fishClub{border-radius:17px;max-height:97dvh}
+ #fishClub .af-sheet{padding:14px 3.8% 18px}
+ #fishClub .af-mast{height:118px}
+ #afHero{width:36%;right:7%;top:52%}
+ .af-mast>svg{width:127%;left:-22%}
+ .af-intro{font-size:12px}
+ #afTitle{font-size:32px}
+ .af-line,.af-actions,.af-row,.af-detail{gap:6px}
+ #fishClub button{padding:7px 3px;font-size:13px;min-height:41px;border-radius:9px}
+ #fishClub #afClose{top:8px;right:8px;width:30px;height:30px;min-height:30px}
+ #afModes{margin-bottom:12px}
+ #fishClub #afModes button{font-size:14px;gap:4px}
+ .af-row{margin:8px 0}
+ .af-row strong{width:34px;font-size:12px}
+ #afBanks button:before{display:none}
+ .af-lessons{padding:10px 0;flex-direction:column;gap:5px}
+ .af-lessons b{width:21px;height:21px}
+ .af-lessons strong{font-size:13px}
+ #afAdvice{font-size:12px;gap:4px;margin-bottom:10px}
+ .af-actions{margin-top:13px}
+ #fishClub #afAssist:before{margin-right:5px}
+ #fishClub .af-actions .af-go,#fishClub #afTrack{font-size:14px;letter-spacing:.03em;min-height:46px}
+ #afSpecies{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #afSpecies b{font-size:12px}
+ #afSpecies span{display:block;font-size:11px;margin:1px 0 0}
+ #afSpecies i{font-size:9px;top:5px;left:5px}
+ .af-detail{padding-top:11px;margin-top:13px}
+ .af-detail strong{display:block;font-size:14px}
+ .af-detail>div{font-size:12px;flex:3.7}
+ .af-stats b{font-size:24px}
+ .af-stats span{font-size:12px}
+}
+@media(max-width:375px){
+ #fishClub button,#fishClub #afModes button{font-size:12px;padding-inline:1px}
+ #fishClub #afModes b{font-size:10px}
+ #fishClub #afModes{gap:2px}
+ .af-row strong{width:28px;letter-spacing:0}
+}
+@media(max-height:690px) and (min-width:691px){
+ #fishClub .af-mast{height:100px}
+ #afHero{width:23%}
+ #fishClub .af-sheet{padding-block:12px 14px}
+ .af-actions{margin-top:11px}
+ #afModes{margin-bottom:13px}
+ #afAdvice{margin-block:7px}
+ .af-lessons{padding:11px 0}
+ #afSpecies canvas{width:97px}
+}
+
+
+#fishHud{--af-edge:max(22px,env(safe-area-inset-left),env(safe-area-inset-right));--af-y:max(24px,env(safe-area-inset-bottom));--af-top:max(21px,env(safe-area-inset-top));position:fixed;inset:0;z-index:1599;color:#fffcec;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;font-weight:650;isolation:isolate}
+#fishHud:before{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#08222a51,transparent 21%,transparent 68%,#0317275e)}
+#fishHud button{background:var(--af-shade);border:1px solid #fff6d985;border-radius:30px;touch-action:none;box-shadow:var(--af-glass);padding:0}
+.af-place,#afCount,.af-tray{position:absolute;top:var(--af-top);z-index:4}
+.af-place,#afCount,#afSignal,#afGauge,#afPrize{background:var(--af-shade);box-shadow:var(--af-glass)}
+.af-place{left:var(--af-edge);padding:12px 18px;border-radius:16px;display:flex;flex-direction:column;gap:2px}
+.af-place strong{color:#fff5d3;font-size:18px}
+.af-place span{font-size:13px;color:#c7e5db}
+#afCount{left:50%;transform:translateX(-50%);font-size:21px;padding:9px 18px;border-radius:32px;color:var(--af-gold);font-weight:800}
+#afCount[data-hurry=true]{background:#923923;color:#fff}
+.af-tray{right:var(--af-edge);display:flex;gap:10px}
+#fishHud #afPause{width:46px;height:46px}
+#fishHud #afLure{min-height:42px}
+#fishHud #afLure{font-size:14px;min-width:115px;padding:0 16px}
+#afAim{position:absolute;inset:0;pointer-events:none}
+#afAim button,#afReticle,#afCue{position:absolute;left:0;top:0;will-change:transform}
+#fishHud #afAim button{pointer-events:auto;font-size:13px;line-height:1.4;padding:7px 13px;white-space:nowrap;box-shadow:0 2px 8px #1831395a;background:#174948e8;border:1px solid #97efcd}
+#fishHud #afAim button[aria-pressed=true]{background:#104a3f;border-color:#ffdf94;color:#ffebaf}
+#afAim button:after{content:'';position:absolute;left:50%;bottom:-7px;border-top:7px solid #154643;border-inline:5px solid transparent;transform:translateX(-50%)}
+#afReticle{width:11px;height:11px;border-radius:50%;border:2px solid #051e2dc7;background:#ffeea7;box-shadow:0 0 0 2px #fff8ca,0 1px 6px 3px #061d3985;pointer-events:none}
+#afCue{width:82px;height:82px;pointer-events:none}
+#afCue div{width:100%;height:100%;border-radius:50%;border:2px solid #fffdf0;background:conic-gradient(#ffe997 0 var(--left),transparent var(--left));box-shadow:0 0 24px #ffbc51;mask:radial-gradient(closest-side,transparent 78%,#000 80%)}
+#afCue b{position:absolute;left:50%;transform:translateX(-50%);bottom:109%;background:#ffcc67;font-size:18px;line-height:1.4;color:#472e15;border-radius:20px;padding:5px 16px;white-space:nowrap;box-shadow:var(--af-glass)}
+#afPanel{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--af-y);width:min(480px,calc(100vw - 420px));display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;text-align:center}
+#afSignal{padding:9px 20px;border-radius:25px;font-size:16px;white-space:pre-line;line-height:1.5}
+#afSignal[data-tone=gold]{color:#332505;background:linear-gradient(105deg,#ffe4a1,#ffc86a)}
+#afSignal[data-tone=bad]{background:#913828;color:white}
+#afSignal[data-tone=good]{background:#0e6052f0;color:#caffdc}
+#afGauge{padding:12px 20px 17px;border-radius:17px;width:100%;box-sizing:border-box}
+.af-measure{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.af-measure b{color:var(--af-gold)}
+#afBar{position:relative;height:12px;border-radius:9px;background:#122326;box-shadow:0 0 0 1px #fffffc39,inset 0 1px 3px #00151e7d}
+#afGood,#afDot{display:block;position:absolute}
+#afGood{background:repeating-linear-gradient(115deg,#52dfab,#52dfab 6px,#85eac0 6px,#85eac0 11px);border-radius:6px;inset-block:0}
+#afDot{height:24px;top:-6px;border-radius:5px;box-shadow:0 2px 5px #0008;background:#fff8da;border:2px solid #265343;width:10px;box-sizing:border-box;transform:translateX(-50%)}
+#fishHud[data-phase=fight] #afBar{background:linear-gradient(90deg,#5689b3 0%,#92d4e8 21%,#97edc7 24%,#44cc94 79%,#ffc05c 82%,#ff6649 94%)}
+#fishHud[data-phase=fight] #afGood{display:none}
+#afLineLeft{height:4px;background:#ffffff20;border-radius:4px;margin-top:13px}
+#afLineLeft i{display:block;background:#fbe0a3;height:100%;border-radius:4px;transform-origin:left center}
+#afPrize{position:absolute;left:max(5%,var(--af-edge));top:39%;transform:translateY(-35%);padding:21px 27px 25px;border-radius:19px;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-width:205px;max-width:36%;pointer-events:none;animation:af-show .34s ease-out}
+@keyframes af-show{from{opacity:0;transform:translateY(-25%)}}
+#afPrize:before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--af-gold)}
+#afNews,#afMedal{font-size:14px;color:var(--af-gold)}
+#afFish{font-size:36px;color:#fffaeb;letter-spacing:.08em;font-weight:850}
+#afMeasure{font-size:17px}
+#afMedal{color:#adf6d7;font-size:14px}
+.af-dpad,#fishHud #afPress{position:absolute;display:flex;align-items:center;bottom:var(--af-y)}
+.af-dpad{left:var(--af-edge);gap:12px}
+#fishHud .af-dpad button{width:73px;height:73px;border-radius:50%;font-size:35px;gap:6px}
+#fishHud kbd{color:inherit;font:700 14px/1 system-ui;opacity:.86}
+#fishHud #afPress{right:var(--af-edge);width:110px;height:110px;border-radius:50%;flex-direction:column;gap:4px;font-size:20px;font-weight:760;letter-spacing:.08em;background:linear-gradient(135deg,#ffe3a8,#ffc76c);color:#372811;border:2px solid #fff2c8;box-shadow:var(--af-glass),0 0 0 5px #0b303b5e,inset 0 0 0 4px #fff4bd63}
+#fishHud #afPress:active,#fishHud #afPress.af-hold,#fishHud .af-dpad button.af-hold{background:#15534c;color:#edfff1;transform:scale(.964)}
+#fishHud .af-dpad button.af-help{box-shadow:0 0 0 3px #ffda87,0 0 26px #ffbc58}
+#fishHud[data-phase=bite] #afPress{box-shadow:0 0 0 6px #fff6c291,0 0 38px #ffbc58}
+#fishHud[data-phase=catch] .af-dpad,#fishHud[data-phase=wait] .af-dpad,#fishHud[data-phase=land] .af-dpad,#fishHud[data-phase=lost] .af-dpad,#fishHud[data-phase=bite] .af-dpad{visibility:hidden}
+@media(pointer:coarse){#fishHud kbd{display:none}}
+@media(max-width:840px),(max-height:520px){
+ #fishHud{--af-edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));--af-y:max(14px,env(safe-area-inset-bottom));--af-top:max(12px,env(safe-area-inset-top))}
+ #afPanel{width:min(420px,calc(100vw - 316px));gap:6px}
+ #afSignal{font-size:13px;padding:6px 12px}
+ #afGauge{padding:8px 13px 13px;border-radius:13px;font-size:13px}
+ #afBar{height:9px}
+ #afDot{height:21px;width:9px}
+ .af-dpad{gap:9px}
+ #fishHud .af-dpad button{width:56px;height:56px;font-size:30px}
+ #fishHud #afPress{width:80px;height:80px;font-size:17px}
+ #afCount{font-size:16px;padding:8px 12px}
+ .af-place{padding:8px 13px;border-radius:13px}
+ .af-place strong{font-size:14px}
+ .af-place span{font-size:11px}
+ .af-tray{gap:6px}
+ #fishHud #afLure{font-size:12px;min-width:62px;padding:0 12px}
+ #fishHud #afPause{width:42px;height:42px}
+ #fishHud #afAim button{font-size:11px;padding:5px 9px}
+ #afPrize{padding:13px 16px 16px;min-width:160px;gap:3px}
+ #afNews,#afMedal{font-size:12px}
+ #afFish{font-size:26px}
+ #afMeasure{font-size:14px}
+ #afCue{width:58px;height:58px}
+ #afCue b{font-size:14px;padding:4px 11px}
+}
+@media(max-width:610px){
+ #afPanel{bottom:calc(var(--af-y) + 99px);width:min(95vw,355px)}
+ #afPrize{top:auto;left:50%;bottom:calc(var(--af-y) + 103px);transform:translateX(-50%);max-width:none;text-align:center;width:min(74vw,295px);animation:none}
+ #fishHud[data-phase=catch] #afPanel{bottom:calc(var(--af-y) + 14px);left:var(--af-edge);width:calc(100vw - 132px);transform:none}
+ .af-dpad{gap:15px;bottom:calc(var(--af-y) + 6px)}
+ #fishHud .af-dpad button{width:65px;height:65px}
+ #fishHud #afPress{width:87px;height:87px}
+ #afCount{left:auto;right:calc(var(--af-edge) + 52px);transform:none}
+ #afLure{max-width:86px}
+ #fishHud[data-race=true] #afLure{display:none}
+}
+@media(max-height:429px) and (min-width:510px){
+ #afPanel{bottom:var(--af-y);width:calc(100vw - 293px);transform:translateX(-45%)}
+ #afSignal{font-size:12px;line-height:1.35;padding:4px 10px}
+ #afGauge{font-size:12px;padding:4px 13px 11px}
+ #afLineLeft{margin-top:9px}
+ #fishHud[data-phase=catch] #afPanel{left:50%;transform:translateX(-50%);width:60%}
+ #afPrize{top:43%;bottom:auto;left:var(--af-edge);transform:translateY(-28%);max-width:30%;width:auto;min-width:125px;padding:9px 12px 12px;text-align:left}
+ #fishHud .af-dpad button{width:51px;height:51px}
+ #fishHud #afPress{width:72px;height:72px}
+}
+
+
+#fishClub button:disabled{opacity:.65;cursor:default}
+#fishClub #afLaunch:disabled{color:#fff7d6;background:#46655d}
+#afLive{position:absolute;left:var(--af-edge);top:calc(var(--af-top) + 84px);font-size:14px;color:#ffedc4;background:#143842ec;border-left:3px solid #efbc70;box-shadow:var(--af-glass);min-width:125px;max-width:40vw;padding:8px 14px;white-space:pre-line;line-height:1.5;overflow-wrap:anywhere;border-radius:4px 13px 13px 4px}
+#fishHud[data-counting=true] #afPanel{bottom:38%}
+#fishHud[data-counting=true] #afSignal{font-size:23px;font-weight:760;padding:14px 23px}
+#fishHud[data-counting=true] :is(.af-dpad,#afPress,#afGauge,#afAim){visibility:hidden}
+@media(max-width:840px),(max-height:520px){
+ #afLive{top:calc(var(--af-top) + 60px);font-size:11px;line-height:1.35;padding:6px 9px;max-width:min(35vw,190px);min-width:90px}
+ #fishHud[data-counting=true] #afSignal{font-size:17px;padding:10px 15px}
+}

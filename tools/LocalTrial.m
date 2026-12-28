@@ -229,7 +229,7 @@ static NSDictionary *loadSite(void) {
     self.linkButton.title=@"复制链接";
     self.interface.enabled=NO;self.refresh.enabled=NO;self.linkButton.enabled=YES;
     self.toggle.title=@"停止扫码";
-    self.hint.stringValue=@"用手机系统相机扫左边的二维码。请保持此窗口开启，首次载入约 12.3 MB。扫码失败可以复制链接。";
+    self.hint.stringValue=@"用手机系统相机扫左边的二维码。请保持此窗口开启，手机首次下载量见封面。扫码失败可以复制链接。";
     self.address.stringValue=[NSString stringWithFormat:@"已开启　·　%@　·　仅限同一子网",self.interfaces[i][@"ip"]];
     self.code.image=self.qrImage;
 }
@@ -264,7 +264,7 @@ static NSDictionary *loadSite(void) {
     self.code.image=NSApp.applicationIconImage;
     [paper addSubview:self.code];
     [self label:@"九龙湖来信" frame:NSMakeRect(289,278,292,42) point:29 bold:YES];
-    [self label:@"v2.0　·　同一 Wi-Fi 扫码试玩" frame:NSMakeRect(290,256,290,24) point:13 bold:YES];
+    [self label:@"v2.2　·　同一 Wi-Fi 扫码试玩" frame:NSMakeRect(290,256,290,24) point:13 bold:YES];
     self.hint=[self label:@"" frame:NSMakeRect(290,177,290,68) point:14 bold:NO];
     self.interface=[[NSPopUpButton alloc] initWithFrame:NSMakeRect(286,145,225,31) pullsDown:NO];
     [content addSubview:self.interface];

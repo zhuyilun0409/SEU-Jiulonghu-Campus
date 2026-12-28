@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {shells} from './parked.js';
 import {cityCycle} from './city-cycle.js';
 import {compact} from './web-bridge.js';
+import {instanceWindow} from './instance-window.js';
 
 const tau=Math.PI*2;
 const standard=(roughness,metalness)=>new T.MeshStandardMaterial({vertexColors:true,roughness,metalness});
@@ -66,6 +67,7 @@ export function bays(scene,vehicles){
     const batch=new T.InstancedMesh(geometry,material,capacity);
     batch.count=0;batch.name='路边 · 停放车辆';
     batch.castShadow=casts;batch.receiveShadow=casts;
+    if(casts)instanceWindow(scene,batch,.15);
     batch.visible=false;scene.add(batch);batches.push(batch);
     return batch;
   }

@@ -1,0 +1,34 @@
+<dialog id="padDesk" aria-labelledby="padTitle">
+ <div class="padHead"><div><small>九龙湖　/　操控设置</small><h2 id="padTitle">手柄</h2></div>
+ <button id="padEnabled" aria-pressed="true"></button><button id="padClose" aria-label="关闭手柄设置">×</button></div>
+ <div id="padPage">
+  <section>
+   <div id="padSeats" role="group" aria-label="测试手柄"></div>
+   <div id="padTester">
+    <svg viewBox="0 0 400 208" aria-hidden="true">
+     <path d="M46 73Q56 33 100 32L130 35Q200 44 270 35L300 32Q344 33 354 73L375 166Q377 206 347 199Q336 198 312 173L283 147Q200 162 117 147L88 173Q64 198 53 199Q23 206 25 166Z" fill="#22465e" stroke="#54708a" stroke-width="2"/>
+     <g id="padSticks"></g><g id="padKeys"></g>
+    </svg>
+    <output id="padSeen">请按手柄上的任意键</output>
+   </div>
+   <p id="padState" role="status"></p>
+   <div class="pdRow"><label for="padMode">同屏一只手柄</label>
+    <select id="padMode"><option value="0">控制 2P</option><option value="1">控制 1P</option></select></div>
+   <div class="pdRow"><label for="padSwap">同屏两只手柄</label>
+    <select id="padSwap"><option value="0">按连接顺序</option><option value="1">交换左右</option></select></div>
+   <div class="pdRow"><label for="padZone">摇杆死区</label>
+    <select id="padZone"><option value="0.14">小　14%</option><option value="0.21">标准　21%</option><option value="0.31">大　31%</option><option value="0.42">防漂移　42%</option></select></div>
+   <div class="pdRow"><label for="padGain">漫游视角速度</label>
+    <select id="padGain"><option value="0.65">慢</option><option value="1">标准</option><option value="1.42">快</option><option value="1.9">很快</option></select></div>
+   <div class="pdRow"><label for="padInvert">上下看</label>
+    <select id="padInvert"><option value="0">正常</option><option value="1">反转</option></select></div>
+  </section>
+  <section>
+   <label id="pdMode" for="padMap">按键指南</label>
+   <select id="padMap"></select>
+   <p>按实体位置对照。右侧四个键由下、右、左、上依次对应 A、B、X、Y。按下摇杆是 L3、R3。</p>
+   <div id="padLegend"></div>
+   <p>按 Menu 暂停。课余画册用摇杆或方向键选活动，LB、RB 换分类，A 打开，B 返回。部分菜单仍需鼠标或触屏。</p>
+  </section>
+ </div>
+</dialog>

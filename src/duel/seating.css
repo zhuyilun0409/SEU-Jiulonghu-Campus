@@ -1,0 +1,275 @@
+#duelSession[data-view=pairs] #sdRoster{
+ position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ color:#f5f5f1;letter-spacing:0;
+ background:radial-gradient(ellipse 52% 72% at 95% 49%,#9c484e50,transparent),radial-gradient(ellipse 53% 72% at 5% 47%,#29758d6e,transparent),
+ linear-gradient(155deg,#08101e,#172c47 60%,#110f23)
+}
+#sdRoster *{touch-action:pan-y}
+#sdLayout{margin:auto;width:min(1150px,100% - var(--edge)*2);padding:var(--top) 0 var(--base);display:grid;gap:clamp(12px,2.8vh,28px)}
+.sdLine,#sdBottom{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.sdLine{text-align:center}
+.sdLine div span{font-size:13px;color:#e4d1a5;letter-spacing:.16em}
+#duelSession .sdLine h2{font:700 clamp(32px,4.5vh,54px)/1.23 var(--serif);letter-spacing:.18em;margin:6px -.18em 0 0}
+#duelSession .sdLine button{border-color:#cbdaee4f;width:124px;border-radius:9px;font-size:14px}
+#duelSession #sdBack{background:#0a1a2e47}
+#duelSession #sdLast:disabled{opacity:.49;cursor:default}
+#sdGrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.2vw,30px)}
+#sdGrid article{
+ min-width:0;position:relative;padding:clamp(18px,2.8vh,30px) clamp(15px,2vw,34px) 17px;overflow:hidden;
+ isolation:isolate;border-radius:16px;border:1px solid #aac1de45;
+ background:linear-gradient(125deg,#152b46,#0d1a31 74%);
+ box-shadow:0 15px 25px #02091536,inset 0 1px 0 #fcfaff14
+}
+#sdGrid article:before,#sdGrid article:after{content:'';position:absolute;z-index:-1;pointer-events:none}
+#sdGrid article:before{background:var(--ink);inset:0 0 auto;height:3px;opacity:.92}
+#sdGrid article:after{inset:0;opacity:.17;background:radial-gradient(ellipse 64% 40% at 84% -4%,var(--ink),transparent)}
+#sdSeat0,.sdDeck:first-child{--seat:#9ae7ff}
+#sdSeat1,.sdDeck:last-child{--seat:#ffba8e}
+.sdAccent{position:relative}
+.sdAccent>div{display:flex;align-items:center;gap:16px}
+.sdAccent .sdNum{font:italic 850 22px/1.1 system-ui;color:var(--seat);font-style:italic}
+.sdAccent b{color:var(--ink);font:700 clamp(25px,3.4vh,38px)/1.28 var(--serif);letter-spacing:.06em}
+.sdAccent em{font:600 13px/1.2 system-ui;letter-spacing:.09em;color:var(--soft);border-left:1px solid #e5f2ff42;padding-left:14px}
+.sdAccent>i{position:absolute;color:var(--ink);right:.25rem;top:-1.2rem;font-size:60px;opacity:.21;transform:rotate(-15deg);z-index:-1}
+#duelSession #sdGrid button{height:auto;padding:8px;min-width:0;border-color:#bed3e63b;border-radius:8px}
+.sdGroups{display:grid;grid-template-columns:1fr 1fr;margin:clamp(12px,2vh,23px) 0 10px;padding:3px;background:#070f1e9e;border-radius:8px}
+#duelSession #sdGrid .sdGroups button{padding:7px 2px;border:none;background:none;color:#bbd2ea;font-size:14px}
+#duelSession #sdGrid .sdGroups button[aria-pressed=true]{background:#354e6b;color:white;box-shadow:0 1px 6px #0a162c44}
+.sdPowers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.sdPowers[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#duelSession #sdGrid .sdPowers button{padding:9px 4px;height:clamp(48px,6.7vh,64px);gap:7px;background:#1b355345}
+#duelSession #sdGrid .sdPowers button[aria-pressed=true]{background:#ffffff18;color:var(--skill);border-color:var(--skill);box-shadow:inset 0 -3px 0 var(--skill)}
+#sdGrid .sdPowers svg{color:var(--skill)}
+.sdMoves{margin:clamp(10px,1.9vh,20px) 0 10px;padding:8px 0;border-block:1px solid #d0e6fd30}
+.sdMoves div{display:grid;grid-template-columns:26px max-content minmax(0,1fr);align-items:center;column-gap:10px;min-height:39px;padding:4px 0}
+#duelSession .sdMoves kbd,#duelSession .sdCap kbd{display:inline-grid;place-items:center;background:#213957;border:1px solid #bbc7d54f;
+ color:var(--white);font:700 13px/1.1 system-ui;padding:4px;min-width:24px;border-radius:4px}
+.sdMoves b{font-size:15px;min-width:5em;color:var(--ink)}
+.sdMoves span,.sdCap{font-weight:500;font-size:14px;line-height:1.5;color:#d4dfec}
+#duelSession p.sdCap{margin:0;display:flex;gap:7px;align-items:center;font-size:13px;color:#c6d8ed}
+.sdCap kbd:nth-child(3){margin-left:13px}
+#sdBottom{justify-content:flex-end}
+#sdBottom div{margin-right:auto;display:grid;gap:2px}
+#sdBottom b{color:var(--gold);font-size:15px}
+#sdBottom span{color:var(--soft);font-size:14px}
+#duelSession #sdBottom button{border-radius:9px;letter-spacing:.08em;height:50px;padding:0 24px}
+#duelSession #sdStart{width:auto;min-width:26%;color:#1b202a;font-weight:780;font-size:18px;background:linear-gradient(115deg,#f0bd6e,#ffe9b7 56%,#e3b368)}
+#duelSession #sdStart:disabled{opacity:.55}
+#duelSession #sdRoster button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(hover:hover){
+ #duelSession #sdGrid .sdPowers button:not([aria-pressed=true]):hover{background:#294359;border-color:var(--skill)}
+ #duelSession #sdBottom button:not(:disabled):hover{filter:brightness(1.13)}
+}
+#sdDecks,.sdActive #duelPlay :is(#duelHand,#duelTarget,.duelHelp,#duelTell),
+.sdActive :is(.duelKeys,.duelTouch){display:none!important}
+#duelSession.sdActive[data-view=play] #sdDecks{
+ display:grid!important;grid-template-columns:1fr 1fr;column-gap:max(6vw,34px);position:absolute;align-items:end;
+ bottom:var(--base);left:50%;transform:translateX(-50%);width:min(1330px,100% - 2*var(--edge));
+ font:650 14px/1.4 -apple-system,"PingFang SC",sans-serif;text-align:center;pointer-events:none
+}
+.sdDeck{min-width:0;border-radius:13px;display:grid;gap:8px;justify-items:stretch}
+.sdSignal{display:flex;align-items:center;gap:9px;justify-self:start;isolation:isolate;
+ border:1px solid #c6e2fa5c;background:#071427d9;padding:4px 13px 4px 6px;border-radius:7px}
+.sdDeck:last-child .sdSignal{flex-direction:row-reverse;justify-self:end;padding:4px 6px 4px 13px}
+.sdSignal b{font:italic 900 14px/1.35 system-ui;background:var(--seat);color:#11203a;min-width:35px;border-radius:4px}
+.sdSignal span[data-flag=link],.sdSignal span[data-flag=palm]{color:#ffdf7e}
+.sdSignal span[data-flag=hurt]{color:#ff9aa2}
+.sdSignal span[data-flag=slip]{color:#92fff1}
+.sdRack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#duelSession .sdRack button{
+ display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative;isolation:isolate;user-select:none;
+ touch-action:none;min-width:0;pointer-events:auto;padding:6px 1px 7px;background:#081831eb;height:92px;
+ border-radius:9px;color:var(--ink);border-color:#c4deee5e;line-height:1.25;transition:none
+}
+#duelSession .sdRack button .duelFace{display:grid;place-items:center;position:relative;
+ width:46px;height:46px;border-radius:50%;border:1px solid currentColor;background:#132842}
+#duelSession .sdRack button[data-duel-key="4"] .duelFace{color:var(--seat)}
+#duelSession .sdRack button[data-side="-1"] svg{transform:scaleX(-1)}
+#duelSession .sdRack .duelFace svg{width:64%;height:64%}
+#duelSession .sdRack .duelFace b{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;color:white;font-size:17px}
+#duelSession .sdRack .duelSpell{font-size:clamp(11px,1.05vw,14px);width:100%;color:var(--white);letter-spacing:0;white-space:normal;line-height:1.1}
+#duelSession .sdRack .duelSpell small{display:none}
+#duelSession .sdRack kbd{position:absolute;top:-5px;right:3px;border:1px solid #dcedff6b;padding:2px 5px;border-radius:4px;line-height:1.2;font-size:12px;background:#1a304c;color:var(--white)}
+#duelSession .sdRack .duelAmmo{position:absolute;top:9px;left:5px;display:flex;flex-direction:column;gap:3px}
+#duelSession .sdRack .duelAmmo i{width:5px;height:5px;border-radius:50%;background:#ffffff45}
+#duelSession .sdRack .duelAmmo i.lit{background:#ffdf82;box-shadow:0 0 4px #ffda8a8f}
+#duelSession .sdRack .waiting .duelFace b{background:conic-gradient(#031020ec var(--wait),#0a1d2e99 var(--wait))}
+#duelSession .sdRack :is(.waiting,.sealed) .duelFace>svg{opacity:.32}
+#duelSession .sdRack .sealed{filter:saturate(.25)}
+#duelSession .sdRack .duelLink{border-color:#ffdd84;box-shadow:0 0 0 2px #ffcf6e,inset 0 0 12px #ffce5275}
+#duelSession .sdRack :is(.casting,:active){background:#2e5378;border-color:var(--ink);box-shadow:0 0 17px #b1f3ff60}
+
+#duelSession.sdActive #duelPaused .duelSheet{width:min(710px,100% - var(--edge)*2)}
+#duelSession.sdActive #duelGuide{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:13px 0;padding:13px 0}
+#duelSession .sdGuide>b{color:var(--ink)}
+#duelSession .sdGuide p{font-size:12px;font-weight:500;color:var(--soft);line-height:1.5;margin:9px 0}
+#duelSession .sdGuide strong{display:block;color:white;font-size:14px}
+#duelSession .sdGuide small{display:block;color:var(--gold);font-size:12px}
+#duelSession.sdActive #duelResult .duelSheet{padding:clamp(16px,3vh,30px);display:block}
+#duelSession.sdActive #duelStats{display:grid;gap:2px;grid-template-columns:1fr;padding:8px 0;margin:10px 0}
+#duelSession.sdActive #duelStats div{display:grid;grid-template-columns:1fr 1.7fr 1fr;font-size:13px;justify-items:center}
+#duelSession.sdActive #duelStats b{font-size:17px}
+#duelSession.sdActive #duelStats :first-child b:first-child{color:#9ae7ff}
+#duelSession.sdActive #duelStats :first-child b:last-child{color:#ffba8e}
+#duelSession.sdActive #duelStats b[data-lead=true]{color:var(--gold)}
+#duelSession.sdActive #duelVictory{font-size:30px;margin:6px 0}
+#duelSession.sdActive #duelScore{margin:2px 0 9px}
+#duelSession.sdActive .duelRow{margin-top:7px}
+@media(max-width:1090px),(max-height:710px){
+ #sdLayout{gap:13px}
+ #sdGrid{gap:14px}
+ .sdPowers{gap:5px}
+ #sdGrid article{padding:15px}
+ #duelSession #sdGrid .sdPowers button{font-size:14px;gap:5px;height:42px}
+ #sdGrid .sdPowers svg{width:18px;height:18px}
+ .sdAccent b{font-size:26px}
+ .sdMoves{margin:10px 0;padding:5px 0}
+ .sdMoves div{min-height:33px;column-gap:6px}
+ .sdMoves span{font-size:12px}
+ .sdMoves b{font-size:14px;min-width:4.25em}
+ #duelSession #sdBottom button{height:43px;font-size:15px}
+ .sdGroups{margin:10px 0}
+ #duelSession .sdLine h2{font-size:28px;margin-top:3px}
+ #duelSession.sdActive[data-view=play] #sdDecks{column-gap:3.5vw}
+ .sdDeck{gap:6px}
+ .sdRack{gap:4px}
+ #duelSession .sdRack button{height:73px;padding:3px 1px}
+ #duelSession .sdRack button .duelFace{width:36px;height:36px}
+ #duelSession .sdRack .duelFace b{font-size:14px}
+ #duelSession .sdRack .duelSpell{font-size:11px}
+ #duelSession .sdRack kbd{right:-1px;padding:1px 4px;font-size:11px}
+}
+@media(max-width:840px){
+ #duelSession #sdGrid .sdPowers button{gap:3px;font-size:12px;height:50px;flex-direction:column}
+ #sdGrid article{padding:13px}
+ .sdMoves div{grid-template-columns:20px minmax(0,1fr);padding:2px 0}
+ .sdMoves b{font-size:13px}
+ .sdMoves span{grid-column:1/-1}
+ #duelSession .sdMoves kbd{min-width:17px;padding:2px}
+ #sdBottom b,#sdBottom span{font-size:13px}
+ #duelSession .sdLine button{width:auto;min-width:98px}
+ #duelSession #sdBottom button{padding:0 14px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:540px){
+ #duelSession.sdActive{--edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--base:max(10px,env(safe-area-inset-bottom))}
+ #sdLayout{gap:9px;padding-top:12px}
+ #sdGrid{grid-template-columns:1fr;gap:10px}
+ #duelSession .sdLine h2{font-size:22px;letter-spacing:.09em;margin-top:0}
+ .sdLine div span{font-size:11px;letter-spacing:0}
+ #duelSession .sdLine button{font-size:12px;padding:0 6px;min-width:72px;height:36px}
+ .sdLine,#sdBottom{gap:8px}
+ .sdAccent b{font-size:22px}
+ .sdAccent .sdNum{font-size:18px}
+ .sdAccent em{font-size:12px}
+ .sdAccent>i{font-size:47px}
+ #sdGrid article{padding:12px}
+ #duelSession #sdGrid .sdGroups button{font-size:13px;padding:5px 1px}
+ #duelSession #sdGrid .sdPowers button{height:41px;gap:4px;flex-direction:row;font-size:12px}
+ #sdGrid .sdPowers svg{width:16px;height:16px}
+ .sdGroups{margin:7px 0 6px}
+ .sdMoves{margin:6px 0 4px;padding:4px 0}
+ .sdMoves div{grid-template-columns:19px 4.8em 1fr;font-size:12px;gap:6px;min-height:28px}
+ .sdMoves span{grid-column:auto;font-size:12px;line-height:1.42}
+ .sdMoves b{font-size:13px}
+ #duelSession .sdCap{font-size:12px}
+ #sdBottom{position:sticky;bottom:0;border-radius:10px 10px 0 0;background:#0e2036f5;padding:8px 5px calc(var(--base)*.9);
+   flex-wrap:wrap;box-shadow:0 -3px 16px #101c3954;z-index:3}
+ #sdBottom div{flex:1 0 100%;align-items:center;justify-content:space-between;display:flex}
+ #sdBottom b,#sdBottom span{font-size:11px}
+ #duelSession #sdBottom button{height:41px}
+ #duelSession #sdStart{flex:1}
+ #duelSession.sdActive[data-view=play] #sdDecks{column-gap:13px}
+ .sdSignal{font-size:11px;padding:3px 6px;gap:5px}
+ .sdSignal b{font-size:12px;min-width:27px}
+ .sdRack{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #duelSession .sdRack button{height:clamp(47px,7.7vh,65px);gap:1px}
+ #duelSession .sdRack button .duelFace{width:30px;height:30px}
+ #duelSession .sdRack button .duelSpell{font-size:10px}
+ #duelSession .sdRack .duelAmmo{top:5px;left:3px}
+ #duelSession.sdActive #duelGuide{grid-template-columns:1fr;gap:6px}
+ #duelSession.sdActive #duelTop .duelWho em{display:block;font-size:11px}
+}
+@media(max-width:355px){
+ #duelSession #sdGrid .sdPowers button{gap:1px;padding:2px}
+ #duelSession #sdGrid .sdPowers svg{width:12px}
+ .sdMoves span{font-size:11px}
+ #sdBottom div span{display:none}
+ .sdMoves div{grid-template-columns:18px 4.7em 1fr}
+ #duelSession .sdLine button{min-width:66px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #duelSession.sdActive{--top:max(7px,env(safe-area-inset-top));--base:max(7px,env(safe-area-inset-bottom));--edge:max(13px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #sdLayout{gap:7px}
+ #sdGrid{gap:10px}
+ #duelSession .sdLine h2{font-size:21px}
+ .sdLine div span{display:none}
+ #duelSession .sdLine button{height:34px;font-size:12px}
+ .sdAccent .sdNum{font-size:14px}
+ .sdAccent b{font-size:19px}
+ .sdAccent em{font-size:11px}
+ #sdGrid article{padding:8px 10px}
+ .sdGroups{margin:5px 0}
+ #duelSession #sdGrid .sdGroups button{font-size:12px;padding:4px 1px}
+ #duelSession #sdGrid .sdPowers button{height:32px;gap:4px;font-size:12px;flex-direction:row}
+ #sdGrid .sdPowers svg{width:15px;height:15px}
+ .sdMoves{margin:5px 0;padding:2px}
+ .sdMoves div{grid-template-columns:17px 4.7em 1fr;gap:5px;min-height:23px;font-size:11px}
+ .sdMoves span{grid-column:auto;font-size:11px;line-height:1.32}
+ .sdMoves b{font-size:12px}
+ #duelSession .sdMoves kbd{min-width:0;padding:1px;font-size:10px}
+ #duelSession p.sdCap{font-size:11px}
+ #sdBottom{gap:9px}
+ #sdBottom b,#sdBottom span{font-size:11px}
+ #duelSession #sdBottom button{height:36px;font-size:13px}
+ .sdDeck{gap:5px}
+ .sdSignal,.sdDeck:last-child .sdSignal{font-size:11px;padding:2px 6px;gap:5px}
+ .sdSignal b{font-size:12px;min-width:27px}
+ #duelSession .sdRack button{height:52px;gap:2px}
+ #duelSession .sdRack button .duelFace{width:29px;height:29px}
+ #duelSession .sdRack button .duelSpell{font-size:10px}
+ #duelSession .sdRack .duelAmmo{top:5px;left:2px}
+ #duelSession.sdActive #duelResult .duelSheet{max-width:490px}
+}
+@media(max-width:665px) and (orientation:landscape){
+ #sdGrid .sdPowers svg{display:none}
+ #duelSession #sdGrid .sdPowers button{font-size:11px}
+ .sdMoves div{font-size:11px;display:block}
+ .sdMoves div b{margin-inline:4px}
+ #duelSession p.sdCap{display:none}
+ #duelSession .sdRack button .duelSpell{font-size:9px}
+}
+@media(pointer:coarse){
+ #duelSession .sdRack kbd{display:none}
+}
+
+@media(orientation:landscape) and (max-height:420px){
+ #duelSession #sdBottom{position:sticky;bottom:0;background:linear-gradient(#12243aee,#0a172b);padding:5px 8px;z-index:4}
+ #duelSession.sdActive #duelPaused .duelSheet{padding:12px 18px}
+ #duelSession.sdActive #duelPaused .duelGold{display:none}
+ #duelSession.sdActive #duelPaused h2{font-size:19px;margin:0}
+ #duelSession.sdActive #duelGuide{gap:12px;margin:2px 0 5px;padding:4px 0}
+ #duelSession .sdGuide p{font-size:10px;margin:3px 0;line-height:1.3}
+ #duelSession .sdGuide strong{font-size:11px;display:inline-block;padding-right:5px}
+ #duelSession .sdGuide p small{font-size:11px}
+ #duelSession.sdActive #duelPaused .duelLesson{margin:3px 0;font-size:11px}
+ #duelSession.sdActive #duelPaused :is(button,.duelGo){height:35px;font-size:14px}
+ #duelSession.sdActive #duelResult .duelSheet{display:grid;grid-template-columns:1fr 1.35fr;column-gap:12px;row-gap:5px;padding:11px 16px}
+ #duelSession.sdActive #duelResult :is(#duelMatchup,#duelBonus,.duelRow){grid-column:1/-1;margin:0;letter-spacing:.02em;font-size:12px}
+ #duelSession.sdActive #duelResult #duelStats{grid-column:2;grid-row:2/6;padding:4px 0;margin:0;gap:1px}
+ #duelSession.sdActive #duelResult :is(button,.duelGo){height:35px;margin:0;font-size:13px}
+ #duelSession.sdActive #duelResult :is(#duelScore,#duelVictory){grid-column:1;margin:0;font-size:20px}
+ #duelSession.sdActive #duelStats div{font-size:11px}
+ #duelSession.sdActive #duelStats b{font-size:14px}
+}
+
+@media(orientation:landscape) and (max-height:420px){
+ #duelSession.sdActive #duelResult .duelSheet{grid-template-rows:auto auto auto minmax(30px,1fr) auto auto}
+ #duelSession.sdActive #duelResult #duelMatchup{grid-row:1}
+ #duelSession.sdActive #duelResult #duelStats{grid-row:2/5;grid-column:2}
+ #duelSession.sdActive #duelResult #duelVictory{grid-row:2;align-self:end}
+ #duelSession.sdActive #duelResult #duelScore{grid-row:3;font-variant-numeric:tabular-nums}
+ #duelSession.sdActive #duelResult #duelBonus{grid-column:1;grid-row:4;align-self:center}
+ #duelSession.sdActive #duelWatch{grid-row:5;grid-column:1}
+ #duelSession.sdActive #duelReplay{grid-row:5;grid-column:2}
+ #duelSession.sdActive #duelResult .duelRow{grid-row:6}
+}

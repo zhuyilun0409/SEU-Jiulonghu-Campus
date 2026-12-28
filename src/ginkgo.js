@@ -2,6 +2,7 @@ import {lightMode} from './web-bridge.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {windGLSL} from './wind.js';
+import {instanceWindow} from './instance-window.js';
 import {driftingLeaves} from './ginkgo-leaves.js';
 
 const tau=2*Math.PI;
@@ -241,6 +242,7 @@ export function ginkgoGrove(scene,world,light,planting,water,level,rand){
       if(k===1||k===2)mesh.customDepthMaterial=leaf.depth;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       mesh.setColorAt(0,new T.Color());mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+      instanceWindow(scene,mesh,.75);
       scene.add(mesh);return mesh;
     });
     batches.push({trees,parts});

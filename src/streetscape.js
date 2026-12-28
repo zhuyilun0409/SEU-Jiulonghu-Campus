@@ -1,3 +1,5 @@
+import {staticRegion} from './static-region.js';
+import {tagFloor} from './step-ground.js';
 import {leavesGLSL} from './season.js';
 import {phone,lightMode} from './web-bridge.js';
 import {commons} from './commons.js';
@@ -106,7 +108,18 @@ export function streetMaterial(mat,light,wind=0,surface=''){
       `);
       if(m===depth)return;
       s.uniforms.lampGrid=light.lampGrid;
-      s.fragmentShader=leavesGLSL+landscapeGLSL+'uniform vec3 solar;uniform float overcast;uniform float day,wet;uniform sampler2D districtMap;varying vec3 streetsPos;varying vec2 uvM;\n'+s.fragmentShader
+      s.fragmentShader=leavesGLSL+landscapeGLSL+`\n
+        float streetHash(vec2 p){
+          vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+          q+=dot(q,q.yzx+33.33);
+          return fract((q.x+q.y)*q.z);
+        }
+        float streetNoise(vec2 p){
+          vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          return mix(mix(streetHash(i),streetHash(i+vec2(1.,0.)),f.x),
+            mix(streetHash(i+vec2(0.,1.)),streetHash(i+vec2(1.)),f.x),f.y);
+        }
+      `+'uniform vec3 solar;uniform float overcast;uniform float day,wet;uniform sampler2D districtMap;varying vec3 streetsPos;varying vec2 uvM;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`
         #include <color_fragment>
         vec2 st=(streetsPos.xz+vec2(870.,880.))/2048.;
@@ -115,6 +128,18 @@ export function streetMaterial(mat,light,wind=0,surface=''){
           float h=fract(uvM.x/1.04);
           float joint=1.-smoothstep(.004,.013+fwidth(uvM.x)*.6,min(h,1.-h));
           diffuseColor.rgb*=(.93+.13*fract(sin(floor(uvM.x/1.04)*53.2)*8.1))*(1.-joint*.36);
+          `:''}
+        ${surface==='road'?`
+          // Stable aggregate variation and repaired seams give the asphalt
+          // a lived-in scale without adding a texture package.
+          vec2 asphalt=uvM*vec2(.71,1.87);
+          float aggregate=streetNoise(asphalt*3.6+vec2(streetsPos.x*.017,streetsPos.z*.013));
+          float repair=1.-smoothstep(.008,.035,abs(fract(asphalt.y*.117+asphalt.x*.031)-.5));
+          diffuseColor.rgb*=.925+.095*aggregate-.032*repair;
+          if(wet>.42){
+            float sheen=smoothstep(.31,.72,streetNoise(asphalt*.33)+.24*streetNoise(asphalt*2.1));
+            totalEmissiveRadiance+=mix(vec3(.008,.015,.023),vec3(.047,.071,.083),sheen)*wet*.18;
+          }
           `:''}
         ${surface==='stone'?`
           // Decode the real plaza photograph at metre scale.
@@ -264,8 +289,9 @@ export async function streetscape(scene,world,light,planting,random,fronts,seats
     transform.scale.set(w,h,d);transform.updateMatrix();
     list.push(...transform.matrix.elements,...temp.set(hex).toArray());
   }
-  function solidBox(f,x,y,z,w,h,d){
-    world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(...f.point(x,y,z).toArray()).setRotation(f.rot));
+  function solidBox(f,x,y,z,w,h,d,floor){
+    const collider=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(...f.point(x,y,z).toArray()).setRotation(f.rot));
+    if(floor)tagFloor(collider,floor);
   }
   const ray=new R.Ray({x:0,y:2.36,z:0},{x:0,y:-1,z:0});
   function level(p){
@@ -346,6 +372,7 @@ export async function streetscape(scene,world,light,planting,random,fronts,seats
       if(depth)mesh.customDepthMaterial=depth;
       mesh.computeBoundingSphere();mesh.boundingSphere.radius+=.28;
       group.add(mesh);items.push({mesh,range,cast});
+      staticRegion(scene,mesh);
     }
     zones.push({group,items});
   }

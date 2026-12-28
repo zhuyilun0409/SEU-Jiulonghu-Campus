@@ -1,4 +1,5 @@
 import {welcomeTent} from './north-arrival.js';
+import {counter} from './shuttle/pin.js';
 import * as T from 'three';
 import {title,nameLine,sans,roman} from './lettering.js';
 import R from '@dimforge/rapier3d-compat';
@@ -204,6 +205,28 @@ export function outdoorSigns(scene,world,ground){
       c.fillStyle='#1e3543';c.fillRect(0,0,1000,h);c.fillStyle='#ffe4ae';
       title(c,'九龙湖体育馆',359,h/2,463,71,9);title(c,'主馆  /  SOUTH',744,h/2,292,33,1,sans,550);
     });
+  });
+  display(...counter,(g,b)=>{
+    g.name='三号馆飞羽 · 约球处';
+    const centre=g.localToWorld(V(0,.585,0));
+    world.createCollider(R.ColliderDesc.cuboid(.83,.6,.345)
+      .setTranslation(centre.x,centre.y,centre.z).setRotation(g.quaternion));
+    b(0x164254,0,.48,0,1.6,.94,.61);
+    b(0x15927d,0,.54,.315,1.53,.77,.04);
+    b(0xd7ac6b,0,1,0,1.72,.105,.7);
+    for(const d of [-1,1])b(0x22465b,d*.722,1.61,-.242,.073,1.27,.071);
+    b(0x183a4a,0,2.08,-.197,1.74,.46,.1);
+    print(g,0,2.08,-.139,1.725,.445,0,(c,h)=>{
+      c.fillStyle='#123d50';c.fillRect(0,0,1000,h);
+      c.fillStyle='#ffde96';c.font='800 129px system-ui';c.textBaseline='middle';c.textAlign='center';
+      c.fillText('03',141,h*.5);
+      c.fillStyle='#fff4ce';c.font='bold 76px system-ui';c.fillText('BADMINTON',613,h*.5);
+    });
+    for(const d of [-1,1]){
+      const hoop=new T.Mesh(new T.TorusGeometry(.146,.013,6,26),new T.MeshStandardMaterial({color:d===1?0xffba5e:0x88fff2}));
+      hoop.scale.y=1.24;hoop.position.set(d*.298,1.611,-.131);g.add(hoop);
+      b(0xe7f0de,d*.298,1.226,-.132,.029,.423,.032);
+    }
   });
   const tent=display(...welcomeTent,(g,b)=>{
     g.name='北门 · 迎新引导处';

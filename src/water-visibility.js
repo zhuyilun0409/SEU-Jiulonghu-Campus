@@ -115,7 +115,7 @@ export function lakeBounds(triangles){
           }
           if(outside)continue;
           visible=true;
-          crop.include(a);crop.include(b);crop.include(c);
+          crop.triangle(a,b,c);
           if(crop.full())return true;
         }
       }

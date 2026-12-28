@@ -99,7 +99,8 @@ function stationSigns(scene,ground){
     const [u,v]=route.path[index+1]||route.path[index-1];
     const yaw=Math.atan2(u-x,v-z),px=x+Math.cos(yaw)*4.7,pz=z-Math.sin(yaw)*4.7;
     const y=ground(px,pz,2.1)??.11;
-    const post=new T.Mesh(pole,metal);post.position.set(px,y+1.43,pz);scene.add(post);
+    const sign=new T.Group();sign.name='接驳站牌 · '+label;scene.add(sign);
+    const post=new T.Mesh(pole,metal);post.position.set(px,y+1.43,pz);sign.add(post);
     const c=document.createElement('canvas');c.width=768;c.height=384;
     const ctx=c.getContext('2d');
     ctx.fillStyle='#f5efdc';ctx.fillRect(0,0,768,384);
@@ -120,10 +121,10 @@ function stationSigns(scene,ground){
     const casework=new T.Mesh(new T.BoxGeometry(1.906,1.011,.15),metal);
     casework.name='接驳站 · '+label;
     casework.rotation.y=yaw;casework.position.set(px,y+2.48,pz);
-    casework.castShadow=true;casework.receiveShadow=true;scene.add(casework);
+    casework.castShadow=true;casework.receiveShadow=true;sign.add(casework);
     for(const d of [-1,1]){
       const face=new T.Mesh(panel,mat);face.rotation.y=yaw+(d===1?0:Math.PI);
-      face.position.set(px+.08*d*Math.sin(yaw),y+2.48,pz+.08*d*Math.cos(yaw));scene.add(face);
+      face.position.set(px+.08*d*Math.sin(yaw),y+2.48,pz+.08*d*Math.cos(yaw));sign.add(face);
     }
   }
 }

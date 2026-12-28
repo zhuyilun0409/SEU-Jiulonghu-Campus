@@ -1,5 +1,8 @@
 #import "HandsetPhotos.h"
 
+// A long-running campus save can now contain both replay and activity data.
+// Keep the same bounded JSON format. Photos remain in a separate album.
+
 // Per-student storage for the offline game. Read the original single save in
 // place and copy its album only when the student actually opens that entry.
 static BOOL StudentID(NSString *value) {
@@ -10,14 +13,14 @@ static BOOL StudentID(NSString *value) {
 
 static NSString *StudentProgress(NSURL *dir) {
     NSData *data=[NSData dataWithContentsOfURL:[dir URLByAppendingPathComponent:@"progress.json"]];
-    if (!data || data.length > 65536) return nil;
+    if (!data || data.length > (512 * 1024)) return nil;
     return [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
 }
 
 static BOOL WriteStudentProgress(NSURL *dir, NSString *json) {
-    if (!dir || ![json isKindOfClass:NSString.class] || json.length>65536) return NO;
+    if (!dir || ![json isKindOfClass:NSString.class] || json.length>(512 * 1024)) return NO;
     NSData *data=[json dataUsingEncoding:NSUTF8StringEncoding];
-    if (!data || data.length>65536) return NO;
+    if (!data || data.length>(512 * 1024)) return NO;
     id s=[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
     if (![s isKindOfClass:NSDictionary.class] || ![s[@"pos"] isKindOfClass:NSArray.class] ||
         ![s[@"profile"] isKindOfClass:NSDictionary.class] ||

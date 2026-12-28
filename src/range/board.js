@@ -1,10 +1,17 @@
 import {paper} from './targets.js';
 import {roundSize,equipment,events,markKey} from './match.js';
+import {reviewRound,roundHistory} from './review.js';
 
-function plot(canvas,shots){
+function plot(canvas,shots,prior=[]){
   const ctx=canvas.getContext('2d'),r=canvas.width*.448;
   ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);ctx.translate(canvas.width/2,canvas.height/2);
   paper(ctx,r,false);
+  for(const hit of prior){
+    const limit=Math.max(1,Math.hypot(hit.x,hit.y)/1.025);
+    ctx.beginPath();ctx.arc(r*hit.x/limit,-r*hit.y/limit,r*.083,0,Math.PI*2);
+    ctx.lineWidth=r*.045;ctx.strokeStyle='#fff9';ctx.stroke();
+    ctx.lineWidth=r*.03;ctx.strokeStyle='#2c53ccdf';ctx.stroke();
+  }
   for(const hit of shots){
     const latest=hit===shots.at(-1),limit=Math.max(1,Math.hypot(hit.x,hit.y)/1.025);
     ctx.beginPath();ctx.arc(r*hit.x/limit,-r*hit.y/limit,r*(latest?.065:.043),0,Math.PI*2);
@@ -15,6 +22,7 @@ function plot(canvas,shots){
 }
 const hitStyle=n=>n===10?'rgTen':n?'rgHit':'rgMiss';
 export function rangeBoard($,dialog){
+  const remember=roundHistory();
   const touch=()=>matchMedia('(any-pointer:coarse),(max-width:830px)').matches;
   const fill=(id,txt)=>{
     const el=$(id);
@@ -99,7 +107,17 @@ export function rangeBoard($,dialog){
       item.textContent=s?s.points:'–';item.className=s?hitStyle(s.points):'';
       item.title='第 '+(i+1)+' 发 · '+(!s?'未发射':s.wrong?'错靶':s.points+' 环');
     });
-    plot($('rangePlot'),g.shots);
+    const last=remember(g),compare=$('rangeCompare');
+    fill('rangeNote',reviewRound(g));
+    compare.hidden=!last;
+    function draw(compareOn){
+      plot($('rangePlot'),g.shots,compareOn?last.shots:[]);
+      compare.setAttribute('aria-pressed',String(compareOn));
+      const delta=last?g.score-last.score:0;
+      fill('rangeCompare',compareOn?'蓝圈为上轮 · '+(delta===0?'持平':(delta>0?'+':'')+delta+' 环'):'叠看上轮落点');
+    }
+    compare.onclick=()=>draw(!!last&&compare.getAttribute('aria-pressed')!=='true');
+    draw(false);
     $('rangeReplay').focus({preventScroll:true});
   }
   return {show,choices,progress,frame,begin,result,guide};

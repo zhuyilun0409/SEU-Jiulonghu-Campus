@@ -1,0 +1,67 @@
+<dialog id="kiteSession" aria-labelledby="kiteTitle">
+  <div class="kite-shell">
+    <div class="kite-top"><div><small>九龙湖来信　·　校园活动</small><h2 id="kiteTitle">风起九龙湖</h2></div><button id="kiteClose" aria-label="关闭放风筝"><span>×</span></button></div>
+    <section id="kiteWorkshop" data-kite-view="workshop">
+      <div class="kite-tabs"><button data-kite-tab="workshop" aria-pressed="true">风筝工坊</button><button data-kite-tab="fly" aria-pressed="false">放飞挑战</button></div>
+      <div class="kite-workspace">
+        <div class="kite-preview"><canvas id="kiteEditor" width="640" height="640" aria-label="风筝绘制画布"></canvas>
+        <button type="button" hidden id="kiteMark" aria-expanded="false" aria-controls="kiteShelf">加印章</button>
+        <div id="kiteShelf" hidden role="group" aria-label="给风筝加印章"></div>
+        <div class="kite-canvas-note">拖动画笔，带着自己的风筝去大草坪</div></div>
+        <div class="kite-tools">
+          <label class="kite-name">风筝名称<input id="kiteName" maxlength="24" placeholder="给它起个名字"></label>
+          <div class="kite-tool-group"><b>默认图案</b><div id="kitePatterns"></div></div>
+          <div class="kite-tool-group"><b>风筝形状</b><div class="kite-shapes"><button data-kite-shape="diamond">菱形</button><button data-kite-shape="butterfly">蝴蝶</button><button data-kite-shape="swallow">燕子</button></div></div>
+          <div class="kite-tool-group">
+            <div class="kite-ink-tools"><b>颜色</b><button data-kite-part="brush" aria-pressed="true">画笔</button><button data-kite-part="base" aria-pressed="false">布面</button><button data-kite-part="tail" aria-pressed="false">飘带</button></div><div id="kitePalette"></div></div>
+          <label class="kite-size">画笔大小<input id="kiteBrush" type="range" min="3" max="32" value="10"><output id="kiteBrushValue">10</output></label>
+          <div class="kite-tool-row"><button id="kiteUndo">撤销</button><button id="kiteRedo">重做</button><button id="kiteClear">清空涂鸦</button></div>
+          <div class="kite-tool-row"><button class="kite-primary" id="kiteSave">保存设计</button><button id="kiteFlyFromWorkshop">平面练习</button></div>
+          <div class="kite-length"><label for="kiteLength">尾带长度</label><input id="kiteLength" type="range" min="25" max="100" value="70"><output id="kiteTailValue" for="kiteLength">70%</output></div>
+          <div class="kite-to-lawn"><button id="kiteFree">自由放飞<small>不限时</small></button><button class="kite-primary" id="kiteLaunch3D">草坪穿圈<small>55 秒</small></button></div>
+          <p id="kiteNotice" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="kiteFly" data-kite-view="fly" hidden>
+      <div class="kite-tabs"><button data-kite-tab="workshop" aria-pressed="false">风筝工坊</button><button data-kite-tab="fly" aria-pressed="true">放飞挑战</button></div>
+      <div class="kite-flight-wrap">
+        <canvas id="kiteFlight" width="1100" height="620" aria-label="拖动控制风筝"></canvas>
+        <i class="kiteStick" id="kiteStick" hidden><i></i></i>
+        <div class="kite-flight-hud">
+          <span>剩余 <b id="kiteTime">55</b> s</span><span>高度 <b id="kiteAltitude">12</b> m</span>
+          <span id="kiteWind">微风</span><span>稳定 <b id="kiteStability">100</b>%</span>
+          <span>风圈 <b id="kiteRings">0</b></span><span>得分 <b id="kiteScore">0</b></span>
+        </div>
+      </div>
+      <div class="kite-flight-controls">
+        <p id="kiteFlightHint"></p>
+        <div><button id="kiteStart" class="kite-primary">开始放飞</button><button id="kiteBoost">借风</button><button id="kiteReel">收线</button><button id="kiteEnd">落地</button><button id="kiteBack">回工坊</button></div>
+      </div>
+    </section>
+  </div>
+</dialog>
+<div id="kite3dHud" hidden>
+  <div id="kite3dPad" aria-label="拖动控制风筝"></div>
+  <i class="kiteStick" id="kite3dStick" hidden><i></i></i>
+  <div class="kite3d-panel">
+    <div class="kite3d-title"><small id="kite3dMode">中央大草坪　·　穿圈</small><b id="kite3dName"></b></div>
+    <div class="kite3d-stats">
+      <span><em id="kiteClockLabel">剩余</em> <b id="kite3dTime">55</b> s</span><span>高度 <b id="kite3dAltitude">12</b> m</span>
+      <span id="kite3dWind">微风</span><span>稳定 <b id="kite3dStability">100</b>%</span>
+      <span id="kiteCountBox">风圈 <b id="kite3dRings">0</b></span><span id="kiteScoreBox">得分 <b id="kite3dScore">0</b></span>
+    </div>
+    <div id="kiteAction"><button id="kiteStars" hidden aria-pressed="false" title="与同伴点亮五幅星图 · G">连星</button><button id="kite3dView" hidden>全景</button><button id="kite3dPause">暂停</button><button id="kite3dExit">收线</button></div>
+  </div>
+  <p id="kite3dHint"></p>
+  <div id="kite3dLift"><button id="kite3dBoost">借风 <small>Shift</small></button><button id="kite3dReel">收线 <small>空格</small></button></div>
+</div>
+
+<dialog id="kiteBreak" aria-labelledby="kiteBreakTitle">
+  <small id="kiteBreakMode">中央大草坪</small><h2 id="kiteBreakTitle">放飞暂停</h2>
+  <p id="kiteBreakText"></p>
+  <button id="kiteFreeze" hidden class="fc-trigger">定格摄影</button>
+  <div class="kb-data"><div><span>高度</span><b id="kiteBreakAlt"></b></div><div><span>线长</span><b id="kiteBreakLine"></b></div><div><span>时长</span><b id="kiteBreakTime"></b></div></div>
+  <div class="kb-buttons"><button id="kite3dContinue">继续放飞</button><button id="kite3dNext">重新放飞</button><button id="kite3dPhoto">存到游戏相册</button><button id="kite3dEdit">回工坊</button></div>
+  <button id="kite3dReturn">回到草坪</button>
+</dialog>

@@ -1,0 +1,48 @@
+
+#padDesk{--pd:#163449;--dark:#102e43;--accent:#0a655c;--edge:clamp(14px,3vw,28px);
+ position:fixed;overflow:auto;box-sizing:border-box;max-height:94dvh;max-width:95vw;width:min(880px,96vw);margin:auto;
+ padding:0;border:1px solid #fff9;box-shadow:0 22px 70px #02172c57;border-radius:23px;color:var(--pd);background:#f7f6ef;
+ font:500 14px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif;letter-spacing:0;text-shadow:none;text-align:left;
+ -webkit-user-select:none;user-select:none;overscroll-behavior:contain;font-variant-numeric:tabular-nums
+}
+#padDesk::backdrop{background:#021423b8;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#padDesk :is(button,select){box-shadow:none;font:inherit;color:inherit;width:auto;height:auto;margin:0;min-height:37px;
+ cursor:pointer;border:1px solid #16344936;padding:6px 10px;display:block;border-radius:10px;white-space:normal;
+ background:transparent;text-shadow:none;letter-spacing:0}
+#padDesk *{box-sizing:border-box}
+#padDesk :is(button,select):focus-visible{outline:3px solid #f6bf6f;outline-offset:1px}
+#padDesk select{color:var(--dark);background:#fff;padding:6px 10px;min-width:40%;max-width:65%}
+#padDesk .padHead{display:flex;align-items:center;gap:13px;color:#fff;background:linear-gradient(104deg,#102c42,#155d62 82%,#107867);padding:13px var(--edge)}
+#padDesk .padHead small{font-size:12px;letter-spacing:.08em;color:#a0f6e0}
+#padDesk #padEnabled{margin-left:auto;border:1px solid #b4fff54f;border-radius:25px;font-weight:660}
+#padDesk #padEnabled[aria-pressed=true]{color:#103743;background:#95f3cd}
+#padDesk #padClose{font:400 25px/1 system-ui;color:#fff;border-color:#ffffff45;background:#18313c33;border-radius:50%;width:40px;height:40px}
+#padDesk h2{margin:0;font-size:26px;color:white;font-weight:770;line-height:1.35}
+#padDesk p{margin:10px 0;font:inherit;font-size:13px;color:#3c5364;line-height:1.72;text-wrap:pretty}
+#padPage{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:22px var(--edge) 24px}
+#padPage>section{min-width:0}
+#padSeats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#padDesk #padSeats button[aria-pressed=true]{color:white;background:var(--pd);font-weight:680}
+#padSeats button:disabled{opacity:.58;cursor:default}
+#padTester{border-radius:15px;background:radial-gradient(ellipse at 46% 65%,#153f54,#0d263b);padding:12px 6px 9px;text-align:center}
+#padTester svg{display:block;width:100%;height:auto;max-height:209px;overflow:visible}
+#padTester text{font:620 12px system-ui;fill:#d6e2eb;text-anchor:middle}
+#padTester [data-key] :is(circle,rect){fill:#102738;stroke:#728da1;stroke-width:1.3px}
+#padTester .pdHit :is(circle,rect){fill:#92f5cd;stroke:#c9fff4}
+#padTester .pdHit text{fill:#122c43}
+#padTester output{display:block;color:#b3f3e9;margin:2px 4px;font-size:13px;min-height:20px}
+#padPage .pdRow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;gap:8px}
+#padDesk #padMap{max-width:100%;width:100%;font-size:16px;font-weight:680;color:var(--accent)}
+#pdMode{display:block;font-size:15px;font-weight:660;margin-bottom:8px}
+#padLegend{border-top:1px solid #25405422}
+#padLegend>div{display:grid;align-items:center;grid-template-columns:30% 1fr;gap:7px;padding:10px 0;border-bottom:1px solid #25405422}
+#padLegend b{color:var(--accent)}
+@media(max-width:690px){
+ #padPage{display:block;padding:16px var(--edge)}
+ #padPage>section+section{margin-top:18px}
+ #padDesk h2{font-size:21px}
+ #padDesk .padHead{gap:7px}
+ #padDesk .padHead small{font-size:10px}
+ #padDesk :is(button,select){font-size:13px}
+ #padDesk select{font-size:16px}
+}

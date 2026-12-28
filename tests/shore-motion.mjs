@@ -30,7 +30,8 @@ try{
  const config=await page.evaluate(({fps,quality,duration})=>{
    const {renderer:r,camera,scene,state:s}=qa;
    const control=document.getElementById('quality');control.value=quality;control.dispatchEvent(new Event('change'));
-   Object.assign(s,{frameLimit:fps,idleSaver:false,cycle:false,weather:0});
+   Object.assign(s,{frameLimit:fps,idleSaver:false,adaptiveScale:false,cycle:false,weather:0});
+   dispatchEvent(new Event('resize'));
    const render=r.render;
    let measured=false,metrics=[];
    r.render=function(sceneArg,eye){
@@ -69,6 +70,14 @@ try{
  const trace=env.TRACE==='1';
  console.log(config,'entry',startup);
  const paths=[
+   ...(process.argv.includes('--activities')?[
+     ['lawn',courtPin('草坪',-17,299),-.095,0,17.25],
+     ['disc',courtPin('飞盘区',18.5,311),-.095,0,16.8],
+     ['courts',['桃园球场',898,-149,.035],-.13,0,15.8],
+     ['westcourt',['橘园球场',-325.6,642,.04],-.14,0,15.95],
+     ['night',courtPin('草坪',-13,282),-.12,0,19.75],
+     ['arrival',['北门',372.957897946,-647.48857315,Math.PI+.245],-.09,0,14.3]
+   ]:[]),
    ['library',courtPin('台阶',-2,91),.039,0,15.12],
    ['pool',courtPin('喷泉',7,166),-.055,0,19.18],
    ['bridge',bridgePin,-.148,0,14.53],

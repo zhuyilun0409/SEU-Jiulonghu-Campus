@@ -25,6 +25,7 @@ export function reflectionSky(light,camera){
 // still animate every frame. A lens, lighting or abrupt pose change always
 // wins over scheduling. Keep two nearby mirrors off the same frame when safe.
 const waterRefresh=new WeakMap();
+export const lastWaterPass=scene=>waterRefresh.get(scene);
 export function waterSchedule(plane,light){
   const eye=plane.position.clone(),rotation=plane.quaternion.clone();
   let last=-Infinity,skyState='',size=0;

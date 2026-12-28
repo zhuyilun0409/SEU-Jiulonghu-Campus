@@ -14,7 +14,11 @@ const gzip=b=>gzipSync(b,{level:9});
 const loader={'.html':'text','.css':'text','.svg':'text','.jpg':'file','.ttf':'binary','.gz':'binary','.geojson':'json'};
 const bundle={bundle:true,minify:true,write:false,loader,target:'es2022',legalComments:'inline',
   logOverride:{'import-is-undefined':'error'},define:{__LOCAL_MENU__:'true'}};
-const engine=await build({...bundle,outdir:'output/site',format:'esm',entryPoints:['src/session.js'],plugins:[plugin]});
+// desktop.mjs imports the compressed game from a blob URL, so relative
+// image files in the game engine cannot resolve against the site root.
+// Keep all gallery and card art with the engine. Menu art stays separately cacheable.
+const engine=await build({...bundle,loader:{...loader,'.jpg':'dataurl'},
+  outdir:'output/site',format:'esm',entryPoints:['src/session.js'],plugins:[plugin]});
 assert.equal(engine.outputFiles.length,1);
 // Keep full desktop scene textures and building detail. Use the same
 // optimized character models, lossless mesh and baked light on both devices.
@@ -54,7 +58,7 @@ async function site(online){
   let script;
   for(const file of menu.outputFiles){
     const path=relative(root,file.path);
-    if(path.endsWith('.js'))script=path;
+    if(path.endsWith('.js'))script=path.replaceAll('\\','/');
     write(path,file.contents);
   }
   assert(script);

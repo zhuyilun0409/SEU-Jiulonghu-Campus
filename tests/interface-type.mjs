@@ -1,3 +1,4 @@
+import './chrome-shutdown.mjs';
 // Check the fonts used for actual glyphs, including the journal, dialogue,
 // phone, and in-game HUD. A matching CSS family alone cannot detect fallback.
 import {chromium} from 'playwright-core';

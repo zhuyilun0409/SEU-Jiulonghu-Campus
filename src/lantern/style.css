@@ -1,0 +1,303 @@
+body.llPlaying #hud,#lanternHud[hidden],#lanternDoor [hidden],#lanternHud [hidden]{display:none!important}
+#lanternDoor,#lanternHud{
+ --ll-edge:max(18px,env(safe-area-inset-left),env(safe-area-inset-right));--ll-white:#fff9e9;--ll-dim:#c2d5df;--ll-gold:#ffdc8d;--ll-life:#68ffdc;--ll-tint:#80ffea;
+ --ll-line:#b1d8e338;--ll-head:var(--daily,"Kaiti SC","STKaiti","Songti SC",serif);
+ font:500 15px/1.46 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;color:var(--ll-white);text-shadow:none;letter-spacing:0;
+ user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+#lanternDoor *,#lanternHud *{box-sizing:border-box}
+:is(#lanternDoor,#lanternHud) button{font:inherit;color:inherit;cursor:pointer;box-shadow:none;margin:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--ll-line);background:#143047;transition:background .14s,border-color .14s;white-space:normal;width:auto;height:auto;line-height:1.4;letter-spacing:0;outline-offset:3px;text-shadow:none}
+:is(#lanternDoor,#lanternHud) button:disabled{cursor:default}
+:is(#lanternDoor,#lanternHud) button:focus-visible{outline:2px solid #fff3bb}
+:is(#lanternDoor,#lanternHud) p,:is(#lanternDoor,#lanternHud) h2,:is(#lanternDoor,#lanternHud) h3{margin:0}
+:is(#lanternDoor,#lanternHud) svg{width:26px;height:26px;flex:none}
+#lanternDoor::backdrop{background:#061023a8;backdrop-filter:blur(6px)}
+#lanternDoor{margin:auto;padding:0;border:1px solid #a7cbde61;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ width:min(804px,calc(100vw - 2 * var(--ll-edge)));max-width:none;max-height:calc(100dvh - max(19px,env(safe-area-inset-top)) - max(18px,env(safe-area-inset-bottom)));
+ background:linear-gradient(129deg,#1a3952,#102436 74%,#122941);box-shadow:0 28px 90px #0008;border-radius:22px}
+#llMoon{position:absolute;right:0;top:0;width:63%;height:183px;pointer-events:none;overflow:hidden;mask-image:linear-gradient(black 69%,transparent)}
+#llMoon svg{width:100%;height:auto;margin-top:-15px}
+#lanternDoor .llContent{position:relative;z-index:1;padding:31px 37px 29px}
+#lanternDoor #llClose{position:absolute;right:18px;top:15px;z-index:2;width:35px;height:35px;border-radius:50%;font-size:23px;padding:0 0 3px;background:#0c2339b8}
+#llEyebrow,#llStepName{font-size:13px;font-weight:650;letter-spacing:.09em;color:var(--ll-gold)}
+#lanternDoor h2{font:750 46px/1.29 var(--ll-head);letter-spacing:.1em;margin:6px 0 5px;color:#fff4cd;text-shadow:0 2px 10px #122b41}
+#llCaption{position:relative;max-width:68%;line-height:1.55;color:#dce7ed;text-shadow:0 1px 3px #071623}
+#llRoute,:is(#llMajors,#llPairMajors),#llResults{display:grid;gap:9px}
+#llRoute,#llResults{grid-auto-flow:column;grid-auto-columns:1fr;margin:23px 0 20px}
+#lanternDoor #llRoute button{flex-direction:column;gap:4px;background:#0b1d2d9e;border-radius:11px;padding:11px 5px}
+#llRoute span,:is(#llMajors,#llPairMajors) small{font-size:13px;color:var(--ll-dim)}
+#llRoute b,:is(#llMajors,#llPairMajors) b{font-size:17px}
+#lanternDoor #llRoute button[aria-pressed=true]{color:var(--ll-gold);background:#b080392e;border-color:#f8d583}
+#lanternDoor #llRoute button[aria-pressed=true] span{color:#f6e4b8}
+#lanternDoor .llLine{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#dcebf5}
+#llBest{font-size:13px;color:var(--ll-dim)}
+:is(#llMajors,#llPairMajors){grid-template-columns:repeat(3,1fr)}
+#lanternDoor :is(#llMajors,#llPairMajors) button{position:relative;background:#173249b0;border-radius:11px;padding:15px 8px;gap:16px;text-align:left}
+:is(#llMajors,#llPairMajors) i,#llCards i{color:var(--ll-tint);display:flex;align-items:center;justify-content:center}
+:is(#llMajors,#llPairMajors) svg{width:39px;height:39px}
+:is(#llMajors,#llPairMajors) span{display:grid;gap:3px}
+#lanternDoor :is(#llMajors,#llPairMajors) button[aria-pressed=true]{border-color:var(--ll-tint);background:#1e4157}
+#lanternDoor :is(#llMajors,#llPairMajors) button[aria-pressed=true]::after{content:"";position:absolute;right:10px;top:10px;width:7px;height:7px;background:var(--ll-tint);transform:rotate(45deg)}
+#llDetail{margin:15px 0 11px;display:grid;gap:6px;color:#f5f5ed;font-size:14px}
+#llDetail p{display:flex;gap:12px;line-height:1.58}
+#llDetail b{color:#8ef7e6;flex:none}
+#llNotes,#llAdvice{font-size:14px;color:var(--ll-dim);line-height:1.64}
+#llStatus{font-size:14px;color:var(--ll-gold)}
+#llStatus:not(:empty){margin-top:10px}
+#lanternDoor footer{display:flex;gap:10px;align-items:center;border-top:1px solid var(--ll-line);margin-top:21px;padding-top:20px}
+#lanternDoor footer button{padding:11px 24px;border-radius:10px;font-weight:680;background:#213c50;min-height:49px}
+#lanternDoor footer #llGo{margin-left:auto;min-width:41%;background:linear-gradient(112deg,#ffd782,#ffebbb 69%,#f0c575);border-color:#ffeaab;color:#1c2b3c;font-size:17px;box-shadow:inset 0 -2px 0 #dfa25d76}
+#lanternDoor #llGo:disabled{opacity:.65}
+#llResults{background:#05172c9e;padding:19px 4px;border-radius:12px}
+#llResults span{display:grid;gap:6px;text-align:center;color:var(--ll-dim);font-size:14px}
+#llResults span+span{border-left:1px solid var(--ll-line)}
+#llResults b{font-size:25px;color:var(--ll-gold)}
+#llList{display:flex;flex-wrap:wrap;gap:11px;font-size:14px;margin-bottom:17px}
+#llList span{display:flex;align-items:center;gap:6px}
+#llList svg{color:var(--ll-life);width:20px;height:20px}
+#llList .llLinked{color:var(--ll-gold)}
+
+
+#lanternHud{position:fixed;inset:0;overflow:hidden;z-index:19;touch-action:none;pointer-events:none;background:linear-gradient(#020d21ac,transparent 18%,transparent 80%,#040e21a3)}
+#llTouch,#llStudy{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#lanternHud button{pointer-events:auto;touch-action:manipulation}
+#llTop{position:absolute;left:var(--ll-edge);right:var(--ll-edge);top:max(16px,env(safe-area-inset-top));display:flex;align-items:start;justify-content:space-between}
+#llTrack,#llSelf,#llOther,#lanternHud #llPause{background:#06192ced;border:1px solid #9fdbec4f;box-shadow:0 5px 19px #030f214a}
+#llSelf,#llOther{display:flex;padding:10px 14px;gap:11px;border-radius:13px;align-items:center}
+#llParty{display:grid;gap:5px;width:clamp(160px,19vw,215px)}
+#llParty :is(#llSelf,#llOther)>div{flex:1;min-width:0}
+#llParty i{display:flex;color:var(--ll-life)}
+#llParty b{font-size:15px}
+#llParty em{float:right;line-height:22px;color:#e2faff;font-style:normal;font-size:13px}
+#llOther{--ll-life:#8dbfff}
+#llTrack{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(395px,45vw);padding:11px 19px 13px;border-radius:15px;--ll-life:#ffd06d}
+#llTrack>div:first-child{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;font-weight:650}
+#llTrack #llTitle{font-size:17px;white-space:pre;color:var(--ll-life)}
+#llTime{font-size:16px;font-weight:650}
+#llTime.urgent{color:#ff9682}
+#llTrack.llBoss{--ll-life:#ff859f}
+#lanternHud .llBar{height:6px;border-radius:8px;overflow:hidden;background:#96b5c143;margin-top:6px}
+#lanternHud .llBar i{display:block;background:var(--ll-life);height:100%;border-radius:inherit}
+#lanternHud #llPause{width:46px;height:46px;border-radius:50%;padding:0}
+#llPause svg{stroke-width:4.5;width:22px;height:22px}
+#llBag,#llDown{position:absolute;top:0;left:0;text-align:center;color:#fef2b6;font:bold 13px/1.4 -apple-system,'PingFang SC',sans-serif;letter-spacing:.04em;text-shadow:0 2px 4px #07101c}
+#llBag:not(:empty),#llDown{border-radius:12px;padding:1px 8px;background:#031726e6}
+#llBag::after{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px #051d2c);content:"";border:6px solid transparent;border-top:7px solid var(--ll-life)}
+#llDown{color:#e7edff}
+#llPilot,#llFooter,:is(#llSpells,#llSpells2){position:absolute;bottom:max(25px,env(safe-area-inset-bottom))}
+#llPilot{left:calc(var(--ll-edge) + 21px);display:grid;justify-items:center;gap:7px;font-size:13px;text-shadow:0 1px 6px #04132a}
+#llMove,#llHelp{background:#061729db;border:1px solid var(--ll-line);border-radius:22px;padding:7px 17px;font-weight:630}
+#llFooter{left:50%;transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:6px;width:max-content;max-width:48%;white-space:nowrap}
+#llHelp{font-size:14px;color:#ffebbf}
+#llLessons{display:flex;gap:6px}
+#llLessons i{width:28px;height:28px;border-radius:50%;background:#0f243ee6;box-shadow:0 0 0 1px #acdbef55;display:grid;place-items:center}
+#llLessons svg{color:var(--ll-life);width:18px;height:18px}
+:is(#llSpells,#llSpells2){right:calc(var(--ll-edge) + 10px);display:flex;align-items:flex-end;gap:18px;--size:85px}
+:is(#llSpells,#llSpells2) button{background:conic-gradient(var(--ll-tint) var(--ll-fill,0deg),#18304c 0);border:2px solid #06152c;box-shadow:0 4px 17px #0011238c;border-radius:50%;width:var(--size);height:var(--size);position:relative;flex-direction:column;gap:0;isolation:isolate;padding:0;font-size:14px;color:#aebfd5}
+:is(#llSpells,#llSpells2) :is(#llStep,#llStep2){width:calc(var(--size) * .89);height:calc(var(--size) * .89)}
+:is(#llSpells,#llSpells2) button:before{position:absolute;content:"";z-index:-1;inset:4px;background:#101f35;border-radius:50%}
+:is(#llSpells,#llSpells2) button:active{transform:scale(.94)}
+:is(#llSpells,#llSpells2) .llReady:before{background:radial-gradient(ellipse at 50% 0,#376880,#0c263e)}
+:is(#llSpells,#llSpells2) .llReady{color:var(--ll-white)}
+:is(#llSpells,#llSpells2) :is(#llSkill,#llSkill2).llReady{box-shadow:0 0 21px #fff7c49c,0 2px 13px #001631}
+:is(#llSpells,#llSpells2) span{display:flex}
+:is(#llSpells,#llSpells2) .llReady span{color:var(--ll-tint)}
+:is(#llSpells,#llSpells2) small{position:absolute;top:-12px;right:2px;font-size:12px;color:var(--ll-white);padding:2px 6px;background:#0a182a;border:1px solid var(--ll-line);border-radius:6px}
+:is(#llJoystick,#llStick2),#llPad{width:101px;height:101px;border-radius:50%;border:2px solid #eaffffe3;display:grid;place-items:center;background:#0e2239ad;box-shadow:inset 0 0 18px #63deda5e}
+:is(#llJoystick,#llStick2){position:absolute;left:0;top:0}
+:is(#llJoystick,#llStick2) i,#llPad i{background:#f3fffbe6;box-shadow:0 1px 9px #0a2639a1;width:42px;height:42px;border-radius:50%}
+#llPad{display:none;opacity:.5}
+:is(#llJoystick,#llStick2):not([hidden])~#llPilot{opacity:0}
+#llAlert{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);display:grid;text-align:center;filter:drop-shadow(0 2px 6px #08162e)}
+#llAlert strong{font:800 42px/1.1 var(--ll-head);letter-spacing:.1em;color:#fff2c5;white-space:nowrap}
+#llAlert span{padding:5px 17px;font-size:15px;font-weight:650;background:linear-gradient(90deg,transparent,#081931ad 14%,#081931ad 86%,transparent);margin-top:7px}
+#llStudy{background:#030c1fa1;backdrop-filter:blur(5px);display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:center;z-index:6}
+#llStudy section{width:min(798px,95%);margin:auto;padding:20px 3px}
+#llStudy h3{font:700 38px/1.35 var(--ll-head);color:#fff4da;letter-spacing:.11em}
+#llStudy p{font-size:14px;color:#e3edf3}
+#llCards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 11px}
+#llCards button{display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:flex-start;border-radius:18px;padding:18px 20px;border:1px solid #a7e6e38c;background:linear-gradient(140deg,#1d4760,#11273f);box-shadow:0 9px 34px #001022a8}
+#llCards button.linked{background:linear-gradient(138deg,#4e4554,#262139);border-color:#ffd47e;--ll-tint:#ffdc95}
+#llCards button.picked{outline:2px solid #a4fdcf}
+#llCards span{display:flex;justify-content:space-between;width:100%;align-items:center;color:var(--ll-tint);font-size:14px}
+#llCards kbd{font:650 14px/1.1 system-ui;border:1px solid var(--ll-line);border-radius:6px;padding:3px 7px;background:#021f3042}
+#llCards i{background:#091c2db0;box-shadow:inset 0 0 0 1px var(--ll-line);border-radius:50%;width:72px;height:72px}
+#llCards svg{width:44px;height:44px}
+#llCards b{font-size:21px;letter-spacing:.04em}
+#llCards p{text-align:left;line-height:1.7;min-height:66px;width:100%}
+#llCards small{margin-top:auto;font-size:13px;line-height:1.58;color:var(--ll-tint);border-top:1px solid var(--ll-line);padding-top:11px;text-align:left;width:100%}
+#llCards strong{display:block}
+#llWait:empty{display:none}
+@media(hover:hover){
+ #llCards button:not(:disabled):hover,#lanternDoor button:not(:disabled):hover{filter:brightness(1.21);border-color:#ffe3a9}
+}
+
+
+@media(any-pointer:coarse){
+ #llPad{display:grid}
+ :is(#llSpells,#llSpells2) small{display:none}
+ #llPilot{left:calc(var(--ll-edge) + 5px);bottom:max(26px,env(safe-area-inset-bottom))}
+ #llFooter{bottom:max(13px,env(safe-area-inset-bottom))}
+}
+@media(max-width:760px),(max-height:630px){
+ #lanternDoor,#lanternHud{--ll-edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #lanternDoor .llContent{padding:18px}
+ #llMoon{width:57%;height:130px}
+ #llMoon svg{margin:0}
+ #llRoute,#llResults{margin:14px 0}
+ #llRoute span{display:none}
+ #lanternDoor h2{font-size:34px}
+ #llCaption,#llNotes,#llAdvice,#llDetail{font-size:13px}
+ #llRoute b,:is(#llMajors,#llPairMajors) b{font-size:15px}
+ #lanternDoor :is(#llMajors,#llPairMajors) button{padding:12px 4px;gap:5px}
+ #lanternDoor footer{padding-top:13px;margin-top:13px;gap:6px}
+ #lanternDoor footer button,#lanternDoor footer #llGo{padding:9px 12px;min-height:43px;font-size:14px}
+ :is(#llSpells,#llSpells2){--size:72px;gap:10px;right:var(--ll-edge)}
+ #llCards button{padding:11px;gap:7px}
+ #llCards i{width:45px;height:45px}
+ #llCards svg{width:31px;height:31px}
+ #llCards b{font-size:17px}
+ #llCards p,#llCards small{font-size:13px;min-height:0}
+ #llHelp{font-size:12px;white-space:normal;text-align:center}
+ #llPilot{left:var(--ll-edge)}
+ #llMove{font-size:12px;padding:5px 12px}
+ #llParty{width:137px}
+ #llTop{top:max(9px,env(safe-area-inset-top))}
+ #llSelf,#llOther{padding:6px 9px;gap:6px}
+ #llParty svg{width:20px;height:20px}
+ #llParty b,#llParty em{font-size:12px;line-height:18px}
+ #llTrack{padding:8px 13px;width:42vw}
+ #llTrack>div:first-child,#llTime{font-size:12px}
+ #llTrack #llTitle{font-size:14px}
+ #llBag,#llDown{font-size:11px}
+ #llAlert strong{font-size:29px}
+ #llAlert span{font-size:13px}
+ #llLessons i{width:24px;height:24px}
+}
+@media(max-width:585px){
+ #llMoon{width:53%;height:114px}
+ #llCaption{max-width:77%}
+ #lanternDoor .llContent{padding:20px 13px}
+ #lanternDoor #llClose{top:9px;right:9px;width:29px;height:29px}
+ #llRoute,:is(#llMajors,#llPairMajors),#llResults{gap:6px}
+ #llDetail p{gap:8px}
+ #llEyebrow,#llBest,:is(#llMajors,#llPairMajors) small{font-size:12px}
+ :is(#llMajors,#llPairMajors) svg{height:31px;width:31px}
+ #lanternDoor :is(#llMajors,#llPairMajors) button{flex-direction:column;text-align:center}
+ #llResults{padding:15px 0}
+ #llResults span{font-size:12px}
+ #llResults b{font-size:19px}
+ #llTrack{top:57px;width:93%;max-width:365px}
+ #llParty{grid-template-columns:repeat(2,minmax(0,1fr));width:calc(100% - 51px);gap:6px}
+ #lanternHud #llPause{width:41px;height:41px}
+ #llFooter{bottom:24%;max-width:94%}
+ #llPilot,:is(#llSpells,#llSpells2){bottom:max(26px,env(safe-area-inset-bottom))}
+ #llPad{width:84px;height:84px}
+ #llPad i{width:34px;height:34px}
+ :is(#llSpells,#llSpells2){--size:78px;gap:9px}
+ #llStudy section{padding:14px 3px}
+ #llCards{grid-template-columns:1fr;gap:8px;margin:11px 0}
+ #llCards button{display:grid;grid-template-columns:44px 1fr auto;gap:5px 12px;grid-template-rows:auto auto 1fr;text-align:left;padding:13px 14px}
+ #llCards span{grid-area:1/3;gap:7px;font-size:12px}
+ #llCards i{grid-area:1/1/3/2}
+ #llCards b{grid-area:1/2}
+ #llCards p{grid-area:2/2/3/-1;line-height:1.45}
+ #llCards small{grid-area:3/1/4/-1;padding-top:6px;font-size:12px}
+ #llCards strong{display:inline}
+ #llStudy h3{font-size:28px}
+}
+@media(min-width:586px) and (max-height:515px){
+ #llTrack{width:36vw;padding:3px 12px 7px}
+ #llSelf,#llOther{width:120px}
+ #llParty{width:120px}
+ #llParty :is(#llSelf,#llOther)>i{display:none}
+ #lanternHud .llBar{height:4px;margin-top:3px}
+ :is(#llSpells,#llSpells2){--size:62px;gap:3px;bottom:12px;flex-direction:column-reverse;align-items:center}
+ :is(#llSpells,#llSpells2) button{font-size:12px}
+ :is(#llSpells,#llSpells2) svg{width:18px;height:18px}
+ :is(#llSpells,#llSpells2) small,#llMove,#llLessons{display:none}
+ #llPad{width:74px;height:74px}
+ #llPad i{width:30px;height:30px}
+ #llFooter{bottom:5px}
+ #llHelp{padding:3px 13px}
+ #llCards{margin:7px 0;gap:9px}
+ #llStudy section{padding:8px 0}
+ #llStudy h3{font-size:22px}
+ #llStudyTip,#llStepName{display:none}
+ #llCards button{padding:10px}
+ #llCards i{position:absolute;width:32px;height:32px;margin-top:3px}
+ #llCards svg{width:22px;height:22px}
+ #llCards small{padding-top:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(#lanternDoor,#lanternHud) button{transition:none}
+}
+
+
+@media(min-width:586px) and (max-height:515px){
+ #lanternDoor .llContent{padding:13px 20px}
+ #lanternDoor h2{font-size:25px;line-height:1.16;margin:2px 0 3px}
+ #llEyebrow{font-size:11px}
+ #llCaption{max-width:78%}
+ #llMoon{height:104px;width:34%}
+ #llResults,#llRoute{margin:9px 0 7px}
+ #llResults{padding:8px 0}
+ #llResults b{font-size:21px}
+ #llResults span{gap:1px;font-size:12px}
+ #llList{margin-bottom:6px}
+ #lanternDoor #llRoute button{padding:6px 3px}
+ #lanternDoor .llLine{font-size:13px;margin:0 0 5px}
+ #lanternDoor :is(#llMajors,#llPairMajors) button{padding:6px}
+ :is(#llMajors,#llPairMajors) svg{width:32px;height:32px}
+ :is(#llMajors,#llPairMajors) span{display:flex;align-items:center;gap:5px}
+ #llDetail{font-size:12px;gap:2px;margin:7px 0 3px}
+ #llNotes{font-size:12px}
+ #llStatus:not(:empty){margin-top:4px;font-size:12px}
+ #lanternDoor footer{padding-top:7px;margin-top:7px}
+ #lanternDoor footer button,#lanternDoor footer #llGo{padding:6px 12px;min-height:37px}
+}
+
+
+#lanternDoor.llDual #llPairLine{margin-top:11px}
+#llSecondHint{font-size:13px;color:#b9d5ff}
+#lanternDoor.llDual :is(#llPairMajors,#llMajors) button{padding:10px}
+#lanternDoor.llDual #llDetail b{min-width:81px}
+#lanternHud.llDual #llPilot,#lanternHud.llDual #llLessons{display:none}
+#lanternHud.llDual #llSpells{left:var(--ll-edge);right:auto}
+#lanternHud.llDual #llSpells2{right:var(--ll-edge)}
+#lanternHud.llDual :is(#llSpells,#llSpells2)::before{content:"1P";font:800 14px system-ui;color:#91ffe6;background:#061729;padding:4px 8px;border-radius:9px}
+#lanternHud.llDual #llSpells2::before{content:"2P";color:#a8caff}
+#lanternHud.llDual #llBag{color:#91ffe6}
+#lanternHud.llDual #llDown{color:#a8caff}
+#lanternHud.llDual #llCards{gap:11px;margin:11px 0}
+#lanternHud.llDual #llCards button{padding:14px 17px;gap:5px}
+#lanternHud.llDual #llCards button[data-seat="1"]:not(.linked){--ll-tint:#c1daff;background:linear-gradient(145deg,#253d63,#1a2446)}
+#lanternHud.llDual #llCards kbd{background:#061527ab}
+#lanternHud.llDual #llCards button:disabled:not(.picked){opacity:.46}
+#lanternHud.llDual #llCards i{display:none}
+#lanternHud.llDual #llCards p{min-height:0;line-height:1.53}
+#lanternHud.llDual #llCards small{padding-top:6px}
+@media(max-width:960px){
+ #lanternHud.llDual :is(#llSpells,#llSpells2){--size:65px;gap:5px}
+ #lanternHud.llDual :is(#llSpells,#llSpells2)::before{font-size:12px;padding:3px 5px}
+}
+@media(max-width:640px){
+ #llSecondHint{font-size:11px}
+ #lanternDoor.llDual :is(#llPairMajors,#llMajors) button{padding:9px 4px}
+ #lanternHud.llDual #llCards button{grid-template-columns:1fr auto;gap:3px 8px;padding:9px 12px}
+ #lanternHud.llDual #llCards span{grid-area:1/2}
+ #lanternHud.llDual #llCards b{grid-area:1/1}
+ #lanternHud.llDual #llCards p{grid-area:2/1/3/3}
+ #lanternHud.llDual #llCards small{grid-area:3/1/4/3}
+ #lanternHud.llDual :is(#llSpells,#llSpells2){--size:min(17vw,73px);gap:4px}
+ #lanternHud.llDual #llSpells{left:7px}
+ #lanternHud.llDual #llSpells2{right:7px}
+ #lanternHud.llDual #llSpells::before,#lanternHud.llDual #llSpells2::before{position:absolute;bottom:100%;left:calc(50% - 16px)}
+ #lanternHud.llDual #llFooter{bottom:max(112px,14%)}
+}
+@media(max-height:515px) and (min-width:641px){
+ #lanternHud.llDual :is(#llSpells,#llSpells2){--size:57px;gap:3px}
+ #lanternHud.llDual #llCards button{padding:7px 9px}
+ #lanternHud.llDual #llCards p,#lanternHud.llDual #llCards small{font-size:12px;line-height:1.35}
+}

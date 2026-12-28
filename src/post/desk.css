@@ -1,0 +1,120 @@
+body.pmPlaying #hud,#postHud[hidden],#postHud [hidden],#postDesk [hidden]{display:none!important}
+#postDesk,#postHud{
+ --pm-deep:#113630;--pm-accent:#04675d;--pm-edge:max(20px,env(safe-area-inset-left),env(safe-area-inset-right));
+ font:500 15px/1.46 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+ color:var(--pm-deep);font-variant-numeric:tabular-nums;letter-spacing:0;text-shadow:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+:is(#postHud,#postDesk) *{box-sizing:border-box}
+:is(#postHud,#postDesk) button{
+ flex:none;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;margin:0;padding:0;
+ width:auto;height:auto;min-height:0;color:inherit;font:inherit;letter-spacing:0;box-shadow:none;border:0;background:none
+}
+:is(#postHud,#postDesk) button:focus-visible{outline:3px solid #efad53;outline-offset:2px}
+:is(#postHud,#postDesk) button:disabled{cursor:default}
+:is(#postHud,#postDesk) :is(h2,p){margin:0;letter-spacing:0}
+#postDesk::backdrop{background:#061c21ab;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#postDesk{width:min(950px,94vw);max-width:none;max-height:min(94dvh,870px);margin:auto;padding:0;border:0;
+ border-radius:21px;box-shadow:0 19px 70px #08242682;background:#fffaf0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#pmSheet{display:grid;grid-template-columns:41% 1fr;min-height:512px}
+#pmCover{position:relative;color:#fff9e6;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+ isolation:isolate;background:#316d6a center center/cover}
+#pmCover:before{content:"";position:absolute;inset:0;background:linear-gradient(#041b27b8,transparent 30%,transparent 53%,#051f2efa 97%);z-index:-1}
+#pmCover:after{content:"";position:absolute;right:-5px;width:12px;top:0;height:100%;background:radial-gradient(circle at 7px 8px,#fffaf0 4px,transparent 5px) 0 0/12px 16px}
+#pmPrint,#pmLand{margin:26px;position:relative}
+#pmPrint{display:flex;align-items:start;justify-content:space-between;font-size:13px;font-weight:650;text-shadow:0 1px 3px #09161269}
+#pmPrint .pmSeal{display:grid;place-items:center;text-align:center;transform:rotate(14deg);font:700 16px/1.2 "Songti SC",serif;
+ width:69px;height:69px;flex:none;border:4px double;border-radius:50%;background:#1d373a32}
+#pmMark{color:#ffe59b;font-size:15px}
+#pmLand #pmPlace{font-size:clamp(28px,3vw,42px);font-family:var(--daily,"Songti SC",serif);margin:6px 0;line-height:1.15}
+#pmLand p,#pmLand #pmPlace,#pmMark{text-shadow:0 2px 5px #041e21bf}
+#pmSheetBody{min-width:0;display:flex;flex-direction:column;padding:24px 33px 31px;align-items:stretch;background:linear-gradient(136deg,#fffaf0 65%,#f0efe1)}
+#postDesk .pmTop{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#96623d;font-size:14px}
+#postDesk #pmClose{height:37px;width:37px;font-size:26px;border:1px solid #1c534b44;background:#ffffff88;border-radius:50%;color:#183948}
+#pmSheetBody #pmHeading{font:750 clamp(30px,4vw,46px)/1.34 var(--daily,"Songti SC",serif);margin:4px 0 21px;letter-spacing:.1em}
+#pmLegs,#pmModes,#pmTeam,#pmActions,#pmFigures{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+#pmModes,#pmTeam{margin-top:11px}
+#pmLegs{grid-template-columns:1fr 1fr;grid-auto-flow:row}
+#postDesk #pmSetup button,#postDesk #pmActions button{
+ height:44px;min-width:0;white-space:nowrap;border:1px solid #23595640;background:#fffff6a0;border-radius:9px;font-weight:610;color:#24534e}
+#postDesk #pmSetup button[aria-pressed=true],#postDesk #pmActions #pmGo{background:#0b675c;color:#fff9dd;border-color:transparent;box-shadow:0 2px 2px #11423816}
+#postDesk #pmSetup button[aria-pressed=true]:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:#f9d491}
+#postDesk #pmSetup button:disabled[aria-pressed=false],#postDesk #pmActions #pmGo:disabled{opacity:.62}
+#pmTip{margin:19px 0 8px;line-height:1.75;color:#355c56}
+#pmTip b{margin-right:8px;color:#94561e}
+#pmTip p+p{margin-top:5px}
+#postDesk #pmStatus{margin:auto 0 13px;min-height:21px;color:#8a5521;font-size:14px;padding-top:5px}
+#pmActions{grid-auto-columns:auto;gap:12px}
+#postDesk #pmActions #pmGo{height:49px;letter-spacing:.07em;font-size:17px}
+#postDesk #pmActions button{height:49px}
+#pmGrade{display:block;font:italic 800 70px/1.2 system-ui;color:#c87432}
+#pmFigures{margin:22px 0;gap:10px}
+#pmFigures span{font-size:13px;color:#557168}
+#pmFigures b{display:block;font-size:20px;line-height:1.6;color:#105044}
+#pmReport #pmSummary{margin:18px 0}
+@media(hover:hover){
+ #postDesk #pmSetup button:hover:enabled,#postDesk #pmActions button:hover:enabled,#postDesk #pmClose:hover{border-color:#186558;filter:brightness(.94)}
+}
+@media(max-width:800px){
+ #pmSheet{grid-template-columns:37% 1fr}
+ #pmSheetBody{padding:17px 21px 22px}
+ #pmPrint,#pmLand{margin:19px}
+ #pmPrint .pmSeal{display:none}
+}
+@media(max-width:650px) and (min-height:531px){
+ #pmSheet{display:flex;flex-direction:column;min-height:0}
+ #pmCover{height:clamp(119px,22dvh,202px)}
+ #pmCover:after{display:none}
+ #pmCover:before{background:linear-gradient(90deg,#062833ba 0%,transparent 98%)}
+ #pmSheetBody{padding:10px 18px 19px}
+ #pmPrint,#pmLand{margin:9px 18px}
+ #pmLand #pmPlace{font-size:24px;margin:2px 0}
+ #pmLand p,#pmMark,#pmNo,#pmTip,#pmSheetBody .pmTop,#pmSheetBody #pmStatus{font-size:13px}
+ #pmSheetBody #pmHeading{font-size:29px;margin:0 0 12px}
+ #pmModes,#pmTeam{margin-top:7px}
+ #postDesk #pmSetup button{height:40px;font-size:14px}
+ #pmTip{margin:11px 0 5px;line-height:1.55}
+ #pmGrade{font-size:45px}
+ #pmFigures{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+ #pmActions{gap:6px}
+ #postDesk #pmActions button,#postDesk #pmActions #pmGo{height:43px;font-size:14px;letter-spacing:0}
+}
+@media(max-height:530px){
+ #postDesk{width:min(820px,96vw);max-height:96dvh;font-size:13px}
+ #pmSheet{min-height:0;grid-template-columns:32% 1fr}
+ #pmPrint,#pmLand{margin:13px}
+ #pmLand #pmPlace{font-size:22px}
+ #pmPrint .pmSeal{display:none}
+ #pmSheetBody{padding:10px 17px 13px;position:relative}
+ #pmSheetBody .pmTop{position:absolute;right:12px;top:7px;font-size:11px}
+ #pmSheetBody #pmHeading{font-size:22px;margin:0 0 7px}
+ #pmLegs{grid-template-columns:repeat(4,1fr)}
+ #pmLegs,#pmModes,#pmTeam{gap:4px}
+ #pmModes,#pmTeam{margin-top:6px}
+ #pmTip{line-height:1.42;margin:7px 0 2px}
+ #postDesk #pmActions button,#postDesk #pmSetup button{font-size:13px;height:34px}
+ #postDesk #pmActions #pmGo{font-size:15px;height:34px}
+ #pmSheetBody #pmStatus{font-size:12px;margin-bottom:5px}
+ #pmGrade{font-size:36px}
+ #pmFigures{margin:6px 0}
+ #postDesk #pmSetup button[aria-pressed=true]:before{display:none}
+}
+
+
+@media(max-width:360px) and (min-height:531px){
+ #pmSheetBody{padding:7px 14px 11px}
+ #pmSheetBody #pmOverline{max-width:calc(100% - 40px);font-size:11px;white-space:nowrap;letter-spacing:0}
+ #pmSheetBody #pmHeading{font-size:25px;margin-bottom:6px}
+ #pmTip{margin-top:8px;line-height:1.45}
+ #pmSheetBody #pmStatus{margin-bottom:7px}
+ #pmCover{height:112px}
+ #pmTeam,#pmModes,#pmLegs{gap:5px}
+}
+@media(max-height:610px) and (orientation:portrait){
+ #pmCover{height:103px}
+ #pmPrint{display:none}
+ #pmLand{margin-top:auto}
+ #pmSheetBody .pmTop{min-height:34px}
+ #pmSheetBody #pmHeading{font-size:23px;line-height:1.14}
+ #pmSetup #pmTeam,#pmSetup #pmModes{margin-top:5px}
+ #postDesk #pmSetup button{height:35px}
+}

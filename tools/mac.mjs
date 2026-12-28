@@ -2,6 +2,7 @@ import {mkdirSync,copyFileSync,existsSync,unlinkSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {resolve,dirname} from 'node:path';
 import './rooms.mjs';
+import {phonePack} from './phone-pack.mjs';
 // Repackage an already tested offline file without regenerating its assets.
 if(!process.argv.includes('--from-web'))await import('./build.mjs');
 
@@ -18,12 +19,14 @@ copyFileSync(runtime,d+'/Helpers/CampusRooms');
 copyFileSync(license,d+'/Resources/node-LICENSE.txt');
 copyFileSync('output/联机服务/room.cjs',d+'/Resources/room.cjs');
 copyFileSync('output/联机服务/ws-LICENSE.txt',d+'/Resources/ws-LICENSE.txt');
+const {dest}=await import('../web/build.mjs?guest');
+phonePack(dest,d+'/Resources/phone.pack');
 run('codesign','--force','--sign','-','--timestamp=none',d+'/Helpers/CampusRooms');
 copyFileSync('tests/native.mjs',d+'/Resources/diagnostics.js');
 copyFileSync('hd/lib/JLH.icns',d+'/Resources/JLH.icns');
 copyFileSync('tools/Info.plist',d+'/Info.plist');
 copyFileSync('output/九龙湖来信.html',d+'/Resources/campus.html');
-run('clang','-fobjc-arc','-mmacosx-version-min=14','-O2','-framework','Cocoa','-framework','WebKit','tools/Campus.m','-o',d+'/MacOS/Campus');
+run('clang','-fobjc-arc','-mmacosx-version-min=14','-O2','-framework','Cocoa','-framework','WebKit','-framework','CoreImage','tools/Campus.m','-o',d+'/MacOS/Campus');
 // On ExFAT the compiler can leave an AppleDouble sidecar beside the executable.
 for(const p of ['._Contents','Contents/._Info.plist','Contents/._MacOS','Contents/._Resources','Contents/MacOS/._Campus','Contents/Resources/._campus.html','Contents/.__CodeSignature','Contents/_CodeSignature/._CodeResources']){
   const metadata=app+'/'+p;

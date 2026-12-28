@@ -1,7 +1,7 @@
 import {duel,stepDuel} from './battle.js';
-import {schools} from './powers.js';
+import {allSchools} from './powers.js';
 
-export const validPower=id=>schools.some(s=>s.id===id);
+export const validPower=id=>allSchools.some(s=>s.id===id);
 
 // Always render behind the local student. Room seats remain fixed, so even
 // simultaneous interrupts, reflected shots and knockouts have one ordering.

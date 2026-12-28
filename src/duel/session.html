@@ -8,6 +8,10 @@
         <span class="duelMeta">单人挑战　·　三局两胜</span>
       </header>
       <div class="duelCap">选择你的异能 <small>每人一种，整场固定</small></div>
+      <div id="duelCategories" role="group" aria-label="异能类别">
+        <button type="button" data-duel-category="classic" aria-pressed="true">经典异能</button>
+        <button type="button" data-duel-category="campus" aria-pressed="false">校园专业</button>
+      </div>
       <div id="duelPowers" role="group" aria-label="我的异能"></div>
       <div id="duelSkills"></div>
       <div class="duelOptions">
@@ -16,7 +20,10 @@
         <div class="duelCap">人机难度</div>
         <div id="duelRanks" role="group" aria-label="人机难度"></div>
       </div>
-      <button class="duelGo" id="duelStart" disabled>准备擂台…</button>
+      <div id="duelLaunch">
+        <button id="duelLearn" disabled>招式练习</button>
+        <button class="duelGo" id="duelStart" disabled>准备擂台…</button>
+      </div>
       <div id="duelHistory"></div>
     </div>
     <div class="duelCaption"><div id="duelCrest"></div><strong id="duelSchool"></strong><span id="duelType"></span></div>
@@ -33,6 +40,9 @@
       <div id="duelCPU" class="duelBar"></div>
     </div>
     <div id="duelTell"></div>
+    <div id="duelDrill" role="group" aria-label="招式练习" hidden>
+      <button data-drill="chain">连招</button><button data-drill="counter">拆招</button><button id="duelRetry">重来 <span>R</span></button>
+    </div>
     <button id="duelPause" class="duelBack" aria-label="暂停对决"><i></i><i></i></button>
     <div id="duelHand"></div>
     <div class="duelHelp">A / D 左右闪身<span></span>点按 J 或左键发掌打断蓄力<span></span>两掌后回气</div>
@@ -46,6 +56,7 @@
       <p class="duelTouch">点左闪、右闪躲开来招，冷却共用。点掌击打断蓄力，两掌后回气。</p>
       <p class="duelLesson">看受控倒计时，接金边招式。控制结束前命中，技能伤害额外提高 <span id="duelRate"></span>。</p>
       <button class="duelGo" id="duelResume">继续对决</button>
+      <button id="duelFreeze" hidden class="fc-trigger">定格摄影</button>
       <div class="duelRow"><button data-duel-reset>重新选人</button><button data-duel-close>返回校园</button></div>
     </div>
   </section>

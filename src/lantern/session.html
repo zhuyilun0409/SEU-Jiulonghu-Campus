@@ -1,0 +1,70 @@
+<dialog id="lanternDoor" aria-labelledby="llHeading">
+ <div id="llMoon" aria-hidden="true">
+  <svg viewBox="0 0 460 200">
+    <defs>
+     <radialGradient id="llMoonlight"><stop stop-color="#81dfea" stop-opacity=".45"/><stop offset="1" stop-color="#539dcb" stop-opacity="0"/></radialGradient>
+     <linearGradient id="llSilk" x1="0" x2=".76" y1="0" y2="1"><stop stop-color="#f6cc9a"/><stop offset="1" stop-color="#bc7da4"/></linearGradient>
+     <g id="llWing"><path d="M0 -12L15 -19 28 -3 106 -26 76 7 20 12 0 34Z" fill="#422c65"/><path d="M0 -12L16 1 28 -3 15 -19Z" fill="#ad74b1"/><path d="M0 -12L0 34 16 1Z" fill="#815ca2"/><path d="M28 -3L106 -26 48 7 15 1Z" fill="url(#llSilk)"/><path d="M5 -5 14 -9 10 -1Z M106 -26L54 -3 77 -15Z" fill="#fff2b7"/></g>
+    </defs>
+    <circle cx="288" cy="118" r="158" fill="url(#llMoonlight)"/>
+    <circle cx="288" cy="118" r="68" stroke="#fdf3bb" fill="none" opacity=".6"/>
+    <circle cx="288" cy="118" r="57" fill="#ffdf9d"/>
+    <g transform="translate(280 97) rotate(-11)"><path d="M0 28Q-22 61 3 72T4 130" stroke="#e3989f" stroke-width="2.4" fill="none"/><use href="#llWing"/><use href="#llWing" transform="scale(-1 1)"/></g>
+    <path fill="#214761" d="M0 139 40 131 124 175 167 147 182 151 225 162 270 180 337 151 356 135 387 144 412 125 460 103V200H0Z"/>
+    <path fill="#162f47" d="M0 157 105 151 158 166 269 184 328 173 388 156 430 141 460 151V200H0Z"/>
+    <g fill="#ffe3ae"><path d="m122 63 3 7 7 3-7 2-3 9-3-9-7-2 7-3Z M373 45l3 7 6 2-6 2-3 6-2-6-7-2 7-2Z"/><circle cx="159" cy="118" r="2"/><circle cx="171" cy="36" r="1.7"/><circle cx="412" cy="87" r="1.7"/><circle cx="349" cy="126" r="1.7"/></g>
+  </svg>
+ </div>
+ <button id="llClose" aria-label="关闭">×</button>
+ <div class="llContent">
+  <div id="llEyebrow"></div>
+  <h2 id="llHeading">湖心守灯</h2>
+  <p id="llCaption"></p>
+  <section id="llStart">
+   <div id="llRoute" aria-label="挑战难度"></div>
+   <div class="llLine"><b id="llFirst">起始专业</b><span id="llBest"></span></div>
+   <div id="llMajors"></div>
+   <div id="llPairLine" class="llLine" hidden><b>2P 专业</b><span id="llSecondHint"></span></div>
+   <div id="llPairMajors" hidden></div>
+   <div id="llDetail"></div>
+   <p id="llNotes"></p>
+  </section>
+  <section id="llEnd" hidden>
+   <div id="llResults"></div>
+   <div id="llList"></div>
+   <p id="llAdvice"></p>
+  </section>
+  <p id="llStatus" role="status"></p>
+  <footer><button id="llReturn">回到校园</button><button id="llMenu">重选专业</button><button id="llGo">开始守灯</button></footer>
+ </div>
+</dialog>
+<div id="lanternHud" hidden>
+ <div id="llTouch"></div>
+ <div id="llTop">
+  <div id="llParty"><div id="llSelf"></div><div id="llOther"></div></div>
+  <section id="llTrack">
+   <div><span id="llWave"></span><b id="llTitle"></b><span id="llTime"></span></div>
+   <div class="llBar"><i id="llProgress"></i></div>
+  </section>
+  <button id="llPause" aria-label="暂停"></button>
+ </div>
+ <div id="llBag"></div><div id="llDown" hidden></div>
+ <div id="llJoystick" hidden><i></i></div>
+ <div id="llStick2" hidden><i></i></div>
+ <div id="llPilot"><div id="llPad"><i></i></div><span id="llMove"></span></div>
+ <div id="llFooter"><div id="llHelp"></div><div id="llLessons"></div></div>
+ <div id="llSpells">
+  <button id="llStep"><span></span><b></b><small>空格</small></button>
+  <button id="llSkill"><span></span><b></b><small>E</small></button>
+ </div>
+ <div id="llSpells2" hidden>
+  <button id="llStep2"><span></span><b></b><small>回车</small></button>
+  <button id="llSkill2"><span></span><b></b><small>M</small></button>
+ </div>
+ <div id="llAlert" hidden><strong></strong><span></span></div>
+ <div id="llStudy" hidden>
+  <section><div id="llStepName"></div><h3>选一门课</h3><p id="llStudyTip"></p>
+   <div id="llCards"></div><p id="llWait"></p>
+  </section>
+ </div>
+</div>

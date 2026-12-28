@@ -1,3 +1,4 @@
+import './chrome-shutdown.mjs';
 // End-to-end test of the two deployment artifacts in disposable game profiles.
 import {strict as assert} from 'node:assert';
 import {once} from 'node:events';
@@ -61,6 +62,38 @@ async function ready(p){
   assert(status.position<-625);
   return status;
 }
+// The game is imported from a blob. The desktop title can work even when
+// images referenced by the in-game gallery cannot resolve from that URL.
+async function checkArtwork(p,touch){
+  const tap=selector=>touch?p.tap(selector):p.click(selector);
+  if(touch){await tap('#pause');await tap('#openGallery')}
+  else await p.keyboard.press('Shift+o');
+  await p.waitForSelector('#activityBook[open]');
+  const cards=await p.locator('#gbList img').evaluateAll(async images=>{
+    for(const img of images)img.loading='eager';
+    await Promise.all(images.map(img=>img.decode()));
+    return images.every(img=>img.naturalWidth>0)&&images.length;
+  });
+  assert(cards>=28,'missing activity covers: '+cards);
+  await p.fill('#gbQuery','百团');
+  await tap('#gbList [data-game="fair"]');await tap('#gbLaunch');
+  await p.waitForSelector('#fairDesk[open]');
+  const ok=await p.locator('#fairDesk').evaluate(async root=>{
+    const style=getComputedStyle(root);
+    const atlases=Array.from({length:8},(_,i)=>{
+      const img=new Image();
+      const value=style.getPropertyValue('--sheet'+i).trim();
+      if(!value.startsWith('url("'))throw Error('missing atlas '+i);
+      img.src=value.slice(5,-2);
+      return img;
+    });
+    await Promise.all(atlases.map(img=>img.decode()));
+    return atlases.every(img=>img.naturalWidth>0);
+  });
+  assert(ok);
+  await snap(p,touch?'mobile-fair':'desktop-fair');
+  console.log('PASS',touch?'mobile':'desktop',cards,'activity covers and 8 card atlases');
+}
 async function solo(base,hasRooms){
   const p=await create(base);
   assert.equal(await p.isVisible('#online'),hasRooms);
@@ -68,6 +101,7 @@ async function solo(base,hasRooms){
   await p.click('#create');await p.fill('#studentName','北门来客');await p.click('#begin');
   assert.equal((await ready(p)).online,false);
   await snap(p,'north');
+  await checkArtwork(p,false);
   assert(!urls.get(p).some(x=>x.includes('/packs/')));
   await p.reload();await p.waitForSelector('#resume');
   await p.close();
@@ -80,7 +114,7 @@ async function solo(base,hasRooms){
   await phone.waitForFunction(()=>document.querySelector('#oops')?.open||
     (window.qa&&document.getElementById('welcome').hidden),null,{timeout:120000});
   assert(await phone.evaluate(()=>!!window.qa&&qa.renderer.getContext().getError()===0));
-  await snap(phone,'mobile');await phone.close();
+  await snap(phone,'mobile');await checkArtwork(phone,true);await phone.close();
   console.log('PASS mobile redirect, WebView touch controls, WebGL render');
 }
 async function pair(base){

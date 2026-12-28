@@ -1,0 +1,95 @@
+<dialog id="booksDesk" aria-labelledby="sbTitle">
+ <section id="baMenu" hidden>
+  <div id="baCover">
+   <div id="baFlag"><b>SEU</b> 九龙湖　/　课间联赛</div>
+   <h2 id="baTitle">云上书梯</h2>
+   <strong id="baTag">文具枪战</strong>
+   <div id="baPhoto"><img id="baArt" alt=""><div id="baSeal"></div></div>
+   <div id="baCaption"></div>
+   <div id="baCoverBottom"><button id="baManual">武器与操作</button><button id="baClassic">经典攀登　↗</button></div>
+  </div>
+  <article>
+   <button id="baClose" aria-label="关闭">×</button>
+   <div id="baKicker"></div>
+   <strong id="baHeading"></strong>
+   <section id="baSetup">
+    <div id="baSeats" class="baField"><span>人数</span><div><button>单人挑战</button><button>双人同屏</button></div></div>
+    <div id="baModes" class="baField"></div>
+    <div id="baHumans" class="baField" hidden></div>
+    <div id="baRules" class="baField"></div>
+    <div id="baMaps" class="baField"></div>
+    <div id="baStars" class="baField"></div>
+    <div id="baCPU" class="baField"></div>
+    <div id="baTips"></div>
+   </section>
+   <section id="baLessons" hidden>
+    <div id="baGrid"></div>
+    <p id="baModifier"></p>
+    <div id="baGoals"></div>
+   </section>
+   <section id="baRecap" hidden>
+    <div id="baWin"></div><div id="baSheet"></div>
+    <p id="baBreak"></p>
+   </section>
+   <section id="baHelp" hidden>
+    <div id="baHelpList"></div><button id="baPrev">‹</button><span id="baPage"></span><button id="baNext">›</button>
+   </section>
+   <div id="baNote" role="status"></div>
+   <div id="baButtons">
+    <button id="baExit">返回校园</button><button id="baSwap">换场</button>
+    <button id="baWatch">回看击飞</button><button id="baCourse">闯关</button><button id="baTry">试枪</button><button id="baRedo">重打</button>
+    <button id="baGo">开战　→</button>
+   </div>
+  </article>
+ </section>
+ <section id="sbWrap">
+  <button id="sbBattle" hidden>‹　文具枪战</button>
+  <div id="sbCover">
+   <img id="sbPoster" alt="">
+   <div id="sbBadge">九龙湖 · 浮空图书馆</div>
+   <div id="sbBook"><span id="sbChapter"></span><strong id="sbSubtitle"></strong></div>
+  </div>
+  <button id="sbClose" aria-label="关闭">×</button>
+  <article>
+   <div id="sbByline"></div>
+   <h2 id="sbTitle">云上书梯</h2>
+   <div id="sbSetup">
+    <div id="sbRoutes" aria-label="选择路线"></div>
+    <div id="sbCommands"></div>
+    <div id="sbStory"></div>
+    <button id="sbGhost" aria-pressed="true"><i></i><span>用纸飞机显示个人最快路线</span></button>
+   </div>
+   <div id="sbRecap" hidden>
+    <div id="sbScore"></div><div id="sbNumbers"></div>
+    <p id="sbComment"></p>
+   </div>
+   <p id="sbNote" role="status"></p>
+   <footer><button id="sbExit">返回校园</button><button id="sbChange">换路线</button><button id="sbNew">从头开始</button><button id="sbGo">开始攀登</button></footer>
+  </article>
+ </section>
+</dialog>
+<div id="booksHud" hidden>
+ <div id="baOverlay" hidden>
+  <canvas id="baFx"></canvas>
+  <div id="baScores"></div>
+  <div id="baClock"><b></b><span></span></div>
+  <button id="baPause" aria-label="暂停对战"><i></i><i></i></button>
+  <div id="baCue" hidden><small></small><b></b><span></span></div>
+  <div id="baTicker" hidden></div>
+  <div id="baRack" hidden></div>
+  <div id="baHands"></div>
+  <button id="baFast" hidden>观战　× 1</button>
+  <button id="baReturn" hidden>慢放中　·　返回战报</button>
+ </div>
+ <header>
+   <strong id="sbBand"></strong>
+   <section id="sbRail"><b id="sbSteps"></b><div id="sbTicks"></div></section>
+   <div id="sbTimer"><b></b><span></span></div>
+   <button id="sbPause" aria-label="暂停攀登"><i></i><i></i></button>
+ </header>
+ <div id="sbBeacon" hidden><b></b><em></em></div>
+ <div id="sbNames"><i></i><i></i></div>
+ <div id="sbGuide" hidden><b></b><span></span></div>
+ <div id="sbHands"></div>
+ <p id="sbHint"></p>
+</div>

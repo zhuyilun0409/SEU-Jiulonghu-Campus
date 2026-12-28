@@ -35,10 +35,11 @@ cd SEU-Jiulonghu-Campus
 git switch --track origin/feat/campus
 git merge --ff-only origin/dev
 npm ci
+npm ci --prefix web
 npm run check:pr
 ```
 
-打开 `output/九龙湖来信.html` 即可试玩，无需高清包。上述命令只在本地运行，依次检查基础逻辑、造型数据、好友房通信和桌面构建。专项实机测试需要先构建游戏并安装 Chrome。
+打开 `output/九龙湖来信.html` 即可试玩，无需高清包。`check:pr` 会检查基础逻辑、构建桌面和手机版，再验证风筝、看图猜校园、造型数据与好友房通信。实机部分需要安装 Chrome。
 
 ## 日常开发 · 功能分支 → dev
 
@@ -51,7 +52,7 @@ npm run check:pr
    git merge --ff-only origin/dev
    ```
 
-2. **开发和自测。** 先跑 `npm run check:pr`，再按上表做专项检查。网页改动还需执行 `npm ci --prefix web`、`npm run build:web` 和 `npm run test:web`。用 `git diff` 确认内容，只提交自己的文件。
+2. **开发和自测。** 先跑 `npm run check:pr`，再按上表做专项检查。基础检查会先构建本机版和网页版，再用 Chrome 检验。网页改动还需执行 `npm run test:web`。用 `git diff` 确认内容，只提交自己的文件。
 
    ```sh
    git add src/academy-interior.js
@@ -73,6 +74,7 @@ git switch dev
 git pull --ff-only origin dev
 git rev-parse --short HEAD
 npm ci
+npm ci --prefix web
 npm run check:pr
 ```
 

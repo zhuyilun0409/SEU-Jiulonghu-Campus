@@ -89,6 +89,23 @@ export function studentPose(person,t,out,offset){
     }else if(i&&books){shoulder=-.212;fore=1.348;wrist=.204;spread=.089}
     else if(person.speaking&&i){shoulder=.182;fore=1.158+.17*breath;spread=.258}
     else if(!walk){shoulder=.018*breath-.081;fore=.194+.05*breath;spread=sign*.138}
+    if(person.activityPose==='kite'){
+      shoulder=i?1.79+.1*breath:.89;fore=i?.47:1.075;
+      spread=sign*.105;wrist=-.14;
+    }else if(person.activityPose==='disc'){
+      const ext=person.reach;
+      shoulder=i?.57+.83*ext:.22+.87*ext;fore=i?1.29-.98*ext:.6-.17*ext;
+      spread=sign*(.27-.3*ext);wrist=-.16;
+    }else if(person.activityPose==='shoot'){
+      const h=person.atChest,lift=person.release||0,push=person.pass||0;
+      const dribble=i?(person.bounce||0)*(1-h):0;
+      shoulder=.042+.23*dribble+.681*h+(i?1.51:1.35)*lift+.615*push;
+      fore=.39+.61*dribble+.761*h-.94*lift-.89*push;
+      wrist=-.14-.44*lift;spread=sign*(.17-.33*h+.188*lift);
+    }else if(person.activityPose==='basket'&&i){
+      shoulder=.044+.199*person.bounce;fore=.52+.535*person.bounce;
+      wrist=-.13-.28*person.bounce;spread=.225;
+    }
     if(surprise){
       shoulder+=(.58-shoulder)*surprise;fore+=(1.54-fore)*surprise;
       spread+=sign*.52*surprise;

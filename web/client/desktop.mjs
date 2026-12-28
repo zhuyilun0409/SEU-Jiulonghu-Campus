@@ -1,4 +1,5 @@
 import {title} from '../../src/title/menu.js';
+import {runProgress} from '../../src/loading.js';
 import {normalizeCode,validCode} from '../../src/online/protocol.js';
 import {meshOrder} from './mesh-order.mjs';
 
@@ -50,7 +51,6 @@ async function download(file,progress){
 }
 
 async function loadGame(session){
-  const label=document.getElementById('titleScreen').shadowRoot.querySelector('#waiting span');
   const queue=files.slice(),total=files.reduce((sum,f)=>sum+f.bytes,0);
   const data=new Map(),counts=new Map();
   let engine,terrain,failed=false;
@@ -61,7 +61,7 @@ async function loadGame(session){
       const bytes=await download(file,count=>{
         counts.set(file.key,count);
         const sum=[...counts.values()].reduce((a,b)=>a+b,0);
-        label.textContent='载入校园　'+(sum/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB';
+        runProgress('载入校园　'+(sum/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB',.75*sum/total);
       });
       if(file.type==='dictionary'){
         for(const [k,v] of Object.entries(await unpack(bytes).json()))data.set(k,v);
@@ -77,7 +77,7 @@ async function loadGame(session){
       session.room?.close();fail('当前浏览器缺少 3D 支持，请使用新版浏览器或轻量试玩中的极速飞览。');return;
     }
     await Promise.all([next(),next(),next(),next()]);
-    label.textContent='正在布置校园';
+    runProgress('正在布置校园',.77);
     data.set('campus.bin.gz',meshOrder(terrain,data.get('campus.json').groups,true).buffer);
     globalThis.__lettersAsset=id=>{
       if(!data.has(id))throw Error('missing '+id);
@@ -85,7 +85,7 @@ async function loadGame(session){
     };
     script=URL.createObjectURL(new Blob([engine],{type:'text/javascript'}));
     const {startGame}=await import(script);
-    startGame(session);
+    startGame({...session,hosted:true});
   }catch(err){
     failed=true;session.room?.close();console.error(err);
     fail('请检查网络后重试，原有进度仍保存在本机。');

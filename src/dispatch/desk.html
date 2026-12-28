@@ -1,0 +1,51 @@
+<dialog id="dbDesk" aria-labelledby="dbTitle">
+ <div id="dbHead">
+  <div id="dbLogo"></div>
+  <div id="dbHeading"><small>九龙湖　/　校园交通</small><h2 id="dbTitle">接驳值班室</h2></div>
+  <div id="dbInfo"></div>
+  <button id="dbHelp" aria-label="值班说明">?</button>
+  <button id="dbClose" aria-label="关闭">×</button>
+ </div>
+ <div id="dbSheet">
+  <div id="dbLeft">
+   <div id="dbBoard"></div>
+   <div id="dbCards"></div>
+  </div>
+  <div id="dbRight">
+   <div id="dbOptions">
+    <div id="dbPlayers">
+     <button data-db-pair="0">一人值班</button><button data-db-pair="1">双人同屏</button>
+    </div>
+    <div id="dbJobs"></div>
+    <div id="dbBrief"></div>
+    <div id="dbButtons">
+     <button id="dbNew" hidden>重新排班</button>
+     <button id="dbGo" class="dbMain">开始值班</button>
+    </div>
+   </div>
+   <div id="dbWork" hidden>
+    <div id="dbWait"><b>候车名单</b><span id="dbCount"></span></div>
+    <div id="dbQueue"></div>
+    <div id="dbHint" role="status"></div>
+   </div>
+   <div id="dbSummary" hidden>
+    <small id="dbRank"></small><h3 id="dbResult"></h3>
+    <div id="dbMetrics"></div>
+    <div id="dbReceipt"></div>
+    <div id="dbEndNote" role="status"></div>
+    <div id="dbCommands">
+     <button id="dbExit">回到校园</button><button id="dbChange">换班</button><button id="dbStart" class="dbMain"></button>
+    </div>
+   </div>
+  </div>
+ </div>
+ <section id="dbGuide" hidden>
+  <h3>值班说明</h3>
+  <p>选 1 至 3 组同学，系统会排出最短路线。六座校车可以沿途下客腾座，但同一组要一起走。明亮的线是本班路线。</p>
+  <p>每班最多 8 段，空驶也占用路段。每车有 2 张加班券，走 9 至 11 段时会在发车后自动用一张。排不下就取消一组。</p>
+  <p>红色「末班」表示这班不接就会离开。每送到 1 人加 10 分，每合乘一段加 3 分，每省一段加 2 分。每位超时扣 5 分。</p>
+  <p>星级按送达人数评定。每 2 人超时抵扣 1 人，末班结束后仍有余期的同学免扣。双人共用候车名单，双方都确认才发车。</p>
+  <p>单人用数字选单，空格发车。同屏另一位用 Q W E R T Y U I 和回车。按 P 暂停。离开会保留已完成的班次，好友房除外。</p>
+  <button id="dbKnow" class="dbMain">回值班室</button>
+ </section>
+</dialog>

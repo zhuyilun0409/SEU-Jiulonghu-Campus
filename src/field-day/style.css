@@ -1,0 +1,103 @@
+#gbBar #gbMeet{background:#164c55;color:#fff5ce;white-space:nowrap;font-weight:720;padding:0 12px;height:35px;margin-left:auto;flex:none}
+#gbBar #gbMeet:hover{background:#0e3746}
+#gbBar #gbMeet svg{color:#ffe18f;width:17px}
+#dayMeet{--navy:#102e41;--teal:#266965;--amber:#ffdc8b;width:min(1000px,96vw);max-width:none;max-height:94dvh;margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #c6dcce77;box-shadow:0 28px 90px #05152280;border-radius:18px;background:var(--navy);color:#183642;box-sizing:border-box;letter-spacing:0;scrollbar-width:thin;touch-action:pan-y}
+#dayMeet::backdrop{background:#05151fc9}
+#dayMeet *{box-sizing:border-box}
+#dayMeet .dmPaper{--pad:clamp(15px,2vw,30px);background:#f8f6ea;padding:0 var(--pad) var(--pad);line-height:1.45;text-align:left;font:normal 14px/1.45 system-ui,"PingFang SC",sans-serif}
+#dayMeet button{margin:0;padding:0 13px;min-width:0;width:auto;height:36px;border:1px solid #b9c9bf;background:transparent;box-shadow:none;color:inherit;border-radius:8px;cursor:pointer;font:inherit;font-weight:650;letter-spacing:0;white-space:nowrap;flex:none}
+#dayMeet button:disabled{opacity:1;cursor:default}
+#dayMeet button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+#dayMeet button:focus-visible,#dayMeet input:focus-visible{outline:3px solid #eba129;outline-offset:2px}
+#dayMeet :is(header,.dmOrder,.dmTools,footer,nav,.dmSeat){display:flex;align-items:center;gap:8px;justify-content:space-between}
+#dayMeet header{position:static;inset:auto;pointer-events:auto;padding:20px var(--pad) 45px;margin:0 calc(-1 * var(--pad));color:#fffde9;background:repeating-radial-gradient(circle at 78% -150%,transparent 0 310px,#608b9144 311px 312px,transparent 313px 327px,#608b9155 328px 329px,transparent 330px 343px,#608b9155 344px 345px,transparent 346px 360px,#608b9166 361px 362px,transparent 363px 450px),var(--navy)}
+#dayMeet h2{font-size:clamp(25px,3.2vw,36px);color:inherit;font-weight:810;line-height:1.15;margin:6px 0 0}
+#dayMeet header small,#dayMeet .dmSeat small{font-size:12px;letter-spacing:2px;color:var(--amber);font-weight:700}
+#dayMeet #dmClose{background:#0002;color:#fff;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;border-color:#fff4;align-self:flex-start}
+#dayMeet #dmClose svg{width:20px;height:20px}
+#dayMeet .dmSeats{display:grid;grid-template-columns:1fr 1fr;gap:9px;position:relative;margin-top:-26px}
+#dayMeet .dmSeat{border-radius:10px;background:linear-gradient(118deg,#145f86,#183d65);color:#fff;min-width:0;padding:14px 40px 14px 23px}
+#dayMeet .dmSeat:last-child{background:linear-gradient(118deg,#a04431,#c75831);flex-direction:row-reverse;text-align:right;padding:14px 23px 14px 40px}
+#dayMeet .dmSeats i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-size:19px;font-weight:850;background:#f8f6ea;border-radius:50%;width:48px;line-height:48px;text-align:center}
+#dayMeet .dmSeat>div{flex:auto;min-width:0}
+#dayMeet .dmSeat strong{font-size:clamp(32px,4.6vw,54px);font-weight:830;line-height:1.1}
+#dayMeet .dmSeat :is(input,b){display:block;font:700 21px/1.3 system-ui;color:white;text-align:inherit;width:100%;margin-top:2px;overflow-wrap:anywhere}
+#dayMeet input{background:#fffeef15;border:1px solid #ffffff40;box-shadow:none;max-width:239px;padding:4px 9px;user-select:text;outline-offset:0;border-radius:6px;min-width:30px;height:38px}
+#dayMeet .dmSeat:last-child input{margin-left:auto}
+#dayMeet .dmOrder{margin:18px 0 12px}
+#dayMeet :is(.dmTools,nav) span{color:#647268;white-space:nowrap;font-size:13px;letter-spacing:.4px;margin-right:4px}
+#dayMeet .dmTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#dayMeet .dmExtra{grid-template-columns:repeat(5,1fr)}
+#dayMeet .dmTile{position:relative;background:#142d3d;overflow:hidden;border:0;height:auto;border-radius:10px;min-height:140px;aspect-ratio:1.35;width:100%;color:white;white-space:normal;text-align:left;padding:0}
+#dayMeet .dmTile img,#dayMeet .dmTile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#dayMeet .dmTile:after{content:"";background:linear-gradient(#08192644,#08192625 28%,#071b2bf5 96%)}
+#dayMeet .dmTile :is(div,span,strong){position:absolute;z-index:1}
+#dayMeet .dmTile span{left:10px;top:9px;padding:2px 6px;background:#07202db5;font-size:12px;border-radius:5px}
+#dayMeet .dmTile strong{top:8px;right:8px;color:white;background:#0d2637cf;line-height:24px;font-size:13px;padding:0 8px;border-radius:5px}
+#dayMeet .dmTile div{bottom:13px;left:14px;right:5px}
+#dayMeet .dmTile b{font-size:19px;display:block}
+#dayMeet .dmTile small{font-size:12px;font-weight:530;color:#ffefbe}
+#dayMeet .dmHere{box-shadow:0 0 0 3px #e0a53b}
+#dayMeet .dmHere strong{background:var(--amber);color:#2a2619}
+#dayMeet .dmRules{color:#50645e;padding:13px 0;font-size:13px}
+#dayMeet footer{background:var(--navy);color:white;padding:15px 19px;gap:20px;border-radius:11px}
+#dayMeet footer b{font-size:17px;color:var(--amber)}
+#dayMeet footer p{margin:4px 0 0;color:#dfebec;max-width:600px}
+#dayMeet #dayAdvance{background:var(--amber);color:#122738;border:0;font-weight:800;font-size:17px;padding:0 24px;height:50px}
+#dayMeet nav{justify-content:flex-start;flex-wrap:wrap;padding-top:15px}
+#dayMeet nav button{font-size:13px;padding:0 9px;height:31px}
+@media(hover:hover){
+ #dayMeet button:enabled:hover{box-shadow:0 0 0 2px #c88b30}
+ #dayMeet .dmTile:enabled:hover img{filter:brightness(1.2)}
+}
+@media(max-height:690px),(max-width:920px){
+ #dayMeet .dmPaper{--pad:15px;font-size:13px}
+ #dayMeet header{padding-top:11px;padding-bottom:37px}
+ #dayMeet h2{font-size:25px;margin-top:1px}
+ #dayMeet .dmSeat,#dayMeet .dmSeat:last-child{padding-block:8px}
+ #dayMeet .dmOrder{margin:11px 0}
+ #dayMeet .dmTile{min-height:114px;aspect-ratio:1.75}
+ #dayMeet .dmTile div{left:10px;bottom:7px}
+ #dayMeet .dmTile b{font-size:16px}
+ #dayMeet .dmRules{padding:8px 0}
+ #dayMeet footer{padding:11px 13px}
+}
+@media(max-width:735px),(max-height:500px){
+ #gbBar #gbMeet{font-size:13px;gap:5px;padding:0 8px;height:31px}
+ #dayMeet{width:98vw;max-height:98dvh;border-radius:12px}
+ #dayMeet .dmSeat{padding:7px 21px 7px 9px}
+ #dayMeet .dmSeat:last-child{padding:7px 9px 7px 21px}
+ #dayMeet .dmSeat :is(input,b){font-size:16px}
+ #dayMeet .dmSeat input{height:30px}
+ #dayMeet .dmSeat small{letter-spacing:0;font-size:11px}
+ #dayMeet .dmSeats i{font-size:13px;width:34px;line-height:34px}
+ #dayMeet .dmOrder{flex-wrap:wrap;gap:6px}
+ #dayMeet button{padding:0 8px;height:32px}
+ #dayMeet .dmTools{gap:5px}
+ #dayMeet .dmPaper{--pad:10px}
+ #dayMeet footer{flex-wrap:wrap;gap:8px}
+ #dayMeet footer>div{flex:1 0 50%}
+ #dayMeet #dayAdvance{padding:0 15px;height:41px;font-size:15px}
+ #dayMeet footer p,#dayMeet .dmRules{font-size:12px}
+}
+@media(max-width:599px){
+ #dayMeet .dmTiles{grid-template-columns:repeat(2,1fr);gap:8px}
+ #dayMeet .dmExtra button:last-child{grid-column:1/-1;aspect-ratio:auto;min-height:101px}
+ #dayMeet .dmSeat strong{font-size:26px}
+ #dayMeet footer>div{flex:1 0 100%}
+ #dayMeet #dayAdvance{flex:1}
+}
+@media(max-height:500px) and (min-width:600px){
+ #dayMeet header{padding:7px 10px 26px}
+ #dayMeet header small{display:none}
+ #dayMeet h2{font-size:19px}
+ #dayMeet #dmClose{height:29px;width:29px}
+ #dayMeet .dmOrder{margin:6px 0}
+ #dayMeet .dmTiles .dmTile{min-height:90px;aspect-ratio:2.3}
+ #dayMeet .dmRules{padding:5px 0}
+ #dayMeet .dmSeat,#dayMeet .dmSeat:last-child{padding-block:5px}
+ #dayMeet .dmSeat small{display:none}
+ #dayMeet footer{padding:6px 12px}
+ #dayMeet footer p{margin-top:1px}
+ #dayMeet footer b{font-size:14px}
+}

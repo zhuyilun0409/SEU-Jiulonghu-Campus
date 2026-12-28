@@ -1,5 +1,5 @@
 import {meshOrder} from './mesh-order.mjs';
-import {BufferAttribute,DataTexture,Frustum,Matrix4,Scene} from 'three';
+import {DataTexture,Frustum,Matrix4,Scene} from 'three';
 import css from './play.css';
 
 export const compact=true;
@@ -14,12 +14,11 @@ const frame=()=>new Promise(done=>{
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const api=globalThis.__lettersPage;
 export const lightMode=!!api.light;
-let resolution=1,began=0,n=0,pending=0;
 const touches=new Map();
 
 // Keep ground, steps and walkable roofs. High thin, near-vertical facade
 // ornament is visual only here. Rapier receives a compact indexed buffer.
-function collision(p,index,ids,styles,category){
+function collision(p,index,ids,styles,category,surface){
  const compact=new Uint32Array(ids.length);
  const used=new Uint32Array(index.length);
  let n=0,k=0;
@@ -40,12 +39,13 @@ function collision(p,index,ids,styles,category){
    }
  }
  if(!n)return;
- const positions=new Float32Array(k*3);
+ const positions=new Float32Array(k*3),floor=surface?new Uint8Array(k):null;
  for(let i=0;i<compact.length;i++)if(compact[i]){
+   if(floor)floor[compact[i]-1]=surface[i];
    const d=(compact[i]-1)*3;
    positions[d]=p[i*3];positions[d+1]=p[i*3+1];positions[d+2]=p[i*3+2];
  }
- return {positions,indices:used.subarray(0,n)};
+ return {positions,indices:used.subarray(0,n),floor};
 }
 // Some WebViews leave image decoding promises unsettled under memory
 // pressure. Losing one material should not cost the whole campus.
@@ -74,7 +74,9 @@ async function prepareView(renderer,scene,camera){
    jobs.push(job.catch(()=>null));
    await phone.stage('准备第一帧画面',.972+.02*(i+part.children.length)/items.length);
  }
- await limit(Promise.all(jobs),12000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
+ // A cold shader compile can exceed 12 s. Let the cover offer its 18 s
+ // slow-load prompt (wait or retry) before treating the GPU as unresponsive.
+ await limit(Promise.all(jobs),30000,'等待显卡响应超时，请关闭其他页面再试，或先体验极速飞览。');
 }
 export const phone={
  settings:api.settings,collision,limit,
@@ -107,41 +109,9 @@ export const phone={
    api.progress(name,fraction);
    await frame();await new Promise(done=>setTimeout(done,0));
  },
- optimize(scene){
-   // Outdoor normal vectors are read-only. Store normalized signed bytes
-   // in the GPU attribute. Positions, object transforms and collision stay intact.
-   const packed=new WeakMap();
-   scene.traverse(o=>{
-     if(o.isSkinnedMesh||!o.geometry)return;
-     const g=o.geometry,a=g.attributes.normal;
-     if(!a||a.isInterleavedBufferAttribute||a.itemSize!==3||!(a.array instanceof Float32Array)||a.count<128)return;
-     if(a.usage!==35044||g.morphAttributes.normal?.length)return;
-     let attr=packed.get(a);
-     if(!attr){
-       const data=new Int8Array(a.array.length);
-       for(let i=0;i<data.length;i++)data[i]=Math.round(clamp(a.array[i],-1,1)*127);
-       attr=new BufferAttribute(data,3,true);packed.set(a,attr);
-     }
-     g.setAttribute('normal',attr);
-   });
- },
  ratio(level){
    const cap=(lightMode?[374000,580000,810000]:[530000,820000,1260000])[level];
-   return Math.min(devicePixelRatio,[1.35,1.65,2][level],Math.sqrt(cap/Math.max(1,innerWidth*innerHeight)))*resolution;
- },
- monitor(now,skip,state,resize){
-   if(skip||document.hidden||now<began||now-began>4100){began=now;n=0;return}
-   if(!began){began=now;return}
-   n++;
-   if(now-began<2300)return;
-   const fps=n*1000/(now-began);
-   n=0;began=now;
-   const previous=resolution;
-   if(fps<23){resolution=Math.max(.68,resolution-.16);pending=0}
-   else if(fps>29&&resolution<1){
-     if(++pending>=5){resolution=Math.min(1,resolution+.16);pending=0}
-   }else pending=0;
-   if(previous!==resolution)resize();
+   return Math.min(devicePixelRatio,[1.35,1.65,2][level],Math.sqrt(cap/Math.max(1,innerWidth*innerHeight)));
  },
  vehicle(state){
    const b=$('jump');
@@ -159,7 +129,7 @@ export const phone={
      return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
    };
    canvas.onpointerdown=e=>{
-     if(touches.size>=2||paused())return;
+     if(touches.size>=2||paused()||e.pointerType==='mouse'&&e.button===2)return;
      touches.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId);setDrag(e);
    };
    canvas.onpointermove=e=>{
@@ -192,6 +162,7 @@ export const phone={
    $('jump').insertAdjacentHTML('beforeend','<span>刹</span>');
    $('legal').insertAdjacentHTML('beforebegin','<button class="action" id="phoneTips">操作说明</button><button class="action" id="returnHome">保存并返回封面</button>');
    $('phoneTips').onclick=()=>api.help();
+   if(api.guest)$('returnHome').hidden=true;
    $('returnHome').onclick=()=>{
      save(true);
      try{if(localStorage.getItem('jiulonghu-letters-v1')===window.campusSave()){location.reload();return}}catch{}
@@ -200,14 +171,18 @@ export const phone={
    $('quality').options[0].text=lightMode?'省内存 · 推荐':'轻量 · 推荐';
    await phone.stage('走进九龙湖',lightMode?.972:.985);
  },
- async ready(){
+ async ready(afterFirstDraw){
    try{
      // In a covered WebView the clock deliberately waits for visibility.
      if(lightMode&&!firstFrame&&document.hidden)await new Promise(resolve=>{
        const check=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',check);resolve()}};
        document.addEventListener('visibilitychange',check);
      });
-     await frame();await firstFrame;await frame();api.ready();
+     await frame();await firstFrame;
+     // A static activity may already be open by the end of shader warm-up.
+     // Give it the last draw before revealing the interactive canvas.
+     afterFirstDraw?.();
+     await frame();api.ready();
    }catch(e){api.fail(e)}
  },
  fail(e){api.fail(e)}

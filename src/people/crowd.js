@@ -4,7 +4,9 @@ import * as T from 'three';
 import {studentMesh} from './mesh.js';
 import {studentPose} from './pose.js';
 
-const rows=38,columns=104,stride=columns*4;
+// Four reserved activity seats share the shader, draw calls and depth
+// pass of daily walkers. The lawn and the two courts are far apart.
+const walkers=38,rows=walkers+4,columns=104,stride=columns*4;
 const header=/* glsl */`
   attribute vec4 seuJoint;
   attribute float seuRow;
@@ -43,13 +45,18 @@ const styles=[
 ];
 const tone=new T.Color();
 export function dress(r){
-  const j=r.id,swatches=styles[(j*7+Math.floor(j/5))%styles.length];
+  const j=r.id,swatches=styles[r.swatch??(j*7+Math.floor(j/5))%styles.length];
   const skin=[0xf2bd98,0xeeb18f,0xffd6bc,0xc58963,0xffccb0][(j*3)%5];
   const hair=[0x342830,0x28242b,0x5e3f36,0x1b2130,0x432e28][(j*7+1)%5];
   const shoe=j%3?0xdcd8c9:swatches[1],bike=[0x068dbc,0xe7a428,0x128d7e,0xe6902d][j%4];
   r.colors=new Float32Array(36);
   [0xffffff,skin,hair,...swatches,shoe,bike].forEach((color,i)=>tone.set(color).toArray(r.colors,i*4));
   r.size=(r.look%2?.883:.956)+((j*37)%23)*.0044;
+}
+export function guestStudent(id,look,swatch,activity){
+  const lane={id,look,swatch,role:'walk',activity,cruise:1.5};
+  dress(lane);
+  return {root:new T.Group(),lane,stride:0,speed:0,lean:0,motion:0,gaze:0,size:lane.size};
 }
 function contact(){
   const pixels=new Uint8Array(32*32*4);
@@ -84,7 +91,7 @@ export function crowd(scene,lightPeople){
   lightPeople(group,scene);
   const shade=contact(),dummy=new T.Object3D();
   group.add(shade);
-  const pool=Array.from({length:rows},(_,i)=>({
+  const pool=Array.from({length:walkers},(_,i)=>({
     root:new T.Group(),lane:null,slot:i,stride:0,speed:0,odometer:0,lean:0,gaze:0,motion:0,speaking:false
   }));
   function begin(){
@@ -111,5 +118,6 @@ export function crowd(scene,lightPeople){
       m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();
     }
   }
-  return {pool,begin,add,finish,group};
+  function guest(a,i,t){a.slot=walkers+i;add(a,t)}
+  return {pool,begin,add,finish,group,guest};
 }

@@ -2,11 +2,11 @@ import {compact,lightMode,phone} from './web-bridge.js';
 import * as T from 'three';
 import maps from '../assets/surfaces.json';
 import layers from '../assets/district.json';
+import {bakeDistrict} from './district-baker.js';
 
 // Pack four finishes in one array sampler. Each texel holds relative luminance,
 // normal XY and roughness, avoiding eight more samplers on mobile devices.
-async function districtSurfaces(){
-  const names=['roof','tile','wood','road'],size=lightMode?256:compact?512:2048;
+async function readLayers(names,size){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   const c=canvas.getContext('2d',{willReadFrequently:true});
   c.translate(0,size);c.scale(1,-1);
@@ -34,25 +34,44 @@ async function districtSurfaces(){
     }
   }
   canvas.width=canvas.height=1;
+  return buffer;
+}
+
+async function districtSurfaces(){
+  const names=['roof','tile','wood','road'],size=lightMode?256:compact?512:2048;
+  const job=phone?null:await bakeDistrict(layers,names,size);
+  const buffer=job??await readLayers(names,size);
   const t=new T.DataArrayTexture(buffer,size,size,names.length);
+  t.userData.background=!!job;
   t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;
   t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;
   t.name='建筑 · 青瓦 / 陶砖 / 木饰 / 沥青';t.needsUpdate=true;
   return t;
 }
 
-export async function loadSurfaces(){
+export function loadSurfaces(renderer){
+  // Uniform objects are shared by every outdoor material. Keep their identity
+  // while the geometry, collision mesh and desktop layers load in parallel.
+  const uniforms={districtLayers:{value:null}};
   const loader=new T.TextureLoader();
-  const entries=await Promise.all(Object.entries(maps).map(async ([name,url])=>{
+  const entries=Promise.all(Object.entries(maps).map(async ([name,url])=>{
+    const slot=uniforms[name]={value:null};
     const tex=await (phone?phone.texture(loader,url,name.endsWith('Detail')?[128,128,191]:[130,130,130]):loader.loadAsync(url));
+    if(!phone&&tex.image.decode)await tex.image.decode().catch(()=>{});
     tex.name=name;
     tex.wrapS=tex.wrapT=T.RepeatWrapping;
     tex.anisotropy=4;
     // Both maps contain numeric data: relative albedo and packed XY/roughness.
     tex.colorSpace=T.NoColorSpace;
-    return [name,{value:tex}];
+    // Upload the decoded bitmap once, before it can be evicted and decoded
+    // a second time in the middle of the first outdoor frame.
+    if(!phone)renderer.initTexture(tex);
+    slot.value=tex;
   }));
-  return {...Object.fromEntries(entries),districtLayers:{value:await districtSurfaces()}};
+  const district=phone?entries.then(districtSurfaces):districtSurfaces();
+  const ready=Promise.all([entries,district]).then(([,t])=>{uniforms.districtLayers.value=t});
+  ready.catch(()=>{}); // Observed by loadCampus before the first draw.
+  return {uniforms,ready};
 }
 
 export const surfacesGLSL=`

@@ -1,5 +1,6 @@
 import {marginField,waterMargin} from './cove-water.js';
 import {lakeBounds,waterVisibility} from './water-visibility.js';
+import {shoreIndex} from './shore-index.js';
 import {reflectScene,waterSchedule} from './planar.js';
 import {compact} from './web-bridge.js';
 import {cloudGLSL} from './cloud-layer.js';
@@ -137,11 +138,7 @@ export function lake(scene,geo,light,desktop){
   }
   const budget=lakeBounds(triangles);
   const level=waterLevel;
-  const surface=new Path2D(),test=document.createElement('canvas').getContext('2d');
-  for(const {a,b,c} of triangles){
-    surface.moveTo(a.x,a.z);surface.lineTo(b.x,b.z);surface.lineTo(c.x,c.z);surface.closePath();
-  }
-  const contains=(x,z)=>test.isPointInPath(surface,x,z);
+  const contains=shoreIndex(triangles);
   geo.translate(0,-level,0).rotateX(Math.PI/2);
   const water=new Reflector(geo,{shader:desktop?{...shader,fragmentShader:desktop.fragmentShader}:shader,textureWidth:640,textureHeight:384,multisample:0});
   water.name='九龙湖 · 水光';

@@ -1,0 +1,204 @@
+#inkDesk{
+ --paper:#fffdf4;--deep:#17374b;--faded:#52707b;--pine:#095d61;--amber:#ffcb68;
+ --rule:#0b4a5724;--shade:#d9e9e4;--gap:clamp(14px,2.4vw,32px);
+ position:fixed;margin:auto;border:0;border-radius:22px;width:min(1160px,96vw);max-width:96vw;
+ max-height:96vh;max-height:96dvh;padding:0;overflow:auto;overscroll-behavior:contain;
+ color:var(--deep);background:var(--paper);font:500 15px/1.47 system-ui,-apple-system,"PingFang SC",sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:0;text-align:left;user-select:none;-webkit-user-select:none;
+ -webkit-tap-highlight-color:transparent;box-shadow:0 28px 120px #001e2587;text-shadow:none;
+}
+#inkDesk::backdrop{background:#061d30bc;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#inkDesk,#inkDesk *{box-sizing:border-box}
+#inkDesk [hidden]{display:none!important}
+#inkDesk :is(h2,h3,p,button){margin:0;letter-spacing:0;color:inherit}
+#inkDesk button{
+ display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;gap:6px;min-width:0;width:auto;height:auto;
+ padding:9px 14px;min-height:40px;cursor:pointer;border:1px solid var(--rule);border-radius:12px;
+ background:#fffefd;box-shadow:0 2px #436a7410;white-space:normal;text-align:center;touch-action:manipulation;
+ font:650 14px/1.35 system-ui,-apple-system,"PingFang SC",sans-serif;text-shadow:none;transition:background .12s ease,border-color .12s ease
+}
+#inkDesk svg{width:1.3em;height:1.3em;flex:none;position:static}
+#inkDesk button:disabled{opacity:.45;cursor:default}
+#inkDesk button:focus-visible{outline:3px solid #f07543;outline-offset:1px}
+#inkDesk button.ikGo,#inkDesk button.ikSel{color:#fffeef;background:var(--pine);border-color:var(--pine)}
+#inkDesk button.ikGo{font-size:16px;min-height:46px}
+#inkDesk button.ikDone{background:#ddf4e2;color:#00584c}
+@media(hover:hover){
+ #inkDesk button:enabled:hover{border-color:#1b8178;background:#daf0e7;color:#164653}
+ #inkDesk button.ikGo:hover{border-color:#064342;background:#0c7470;color:white}
+}
+#inkDesk .ikTop{
+ position:static;display:flex;align-items:center;gap:12px;padding:15px var(--gap);background:#fffdf4;
+ border:0;border-bottom:1px solid var(--rule);color:var(--deep)
+}
+#ikBrand{display:grid;place-items:center;background:var(--amber);width:36px;height:36px;border-radius:50%;transform:rotate(-8deg)}
+#inkDesk .ikTop h2{font:800 23px/1.24 "Songti SC","Noto Serif CJK SC",serif;white-space:nowrap;letter-spacing:.05em}
+#ikTag{font-size:13px;color:var(--faded);letter-spacing:.08em;border-left:1px solid var(--rule);padding-left:14px}
+#inkDesk #inkHome{margin-left:auto}
+#inkDesk #inkClose{width:39px;min-height:39px;padding:0;background:transparent;border-radius:50%}
+#inkHome[hidden]+#inkClose{margin-left:auto}
+#inkDesk .ikLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(332px,33%,404px);align-items:stretch}
+#inkDesk .ikWork{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:12px;padding:16px var(--gap);
+ background-color:#0a555d;background-image:radial-gradient(#bce4d22b 1px,transparent 1.5px),linear-gradient(105deg,#006262,#104857);
+ background-size:18px 18px,100% 100%;color:white
+}
+#ikTray{width:min(100%,max(336px,calc(144dvh - 300px)));position:relative}
+#ikTray::before{content:"";pointer-events:none;position:absolute;inset:6px -4px -4px 6px;background:#f0c266;transform:rotate(1.15deg);border-radius:13px;box-shadow:0 15px 24px #001e2e52}
+#ikTray::after{content:"";pointer-events:none;position:absolute;left:37%;top:-9px;width:26%;height:20px;background:repeating-linear-gradient(-40deg,#ffca69d9 0 6px,#ffd480c9 6px 12px);transform:rotate(-1deg)}
+#ikBoard{width:100%;aspect-ratio:3/2;background:#fffcf3 radial-gradient(#b78e551b 1px,transparent 1.3px) 50% 50%/20px 20px;position:relative;border-radius:12px;overflow:hidden}
+#ikPaper{display:block;position:absolute;top:0;left:0;width:100%;height:100%;touch-action:auto;background:transparent}
+#ikPaper.draw{cursor:crosshair;touch-action:none}
+#ikVeil{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--deep)}
+#ikVeil strong{font-size:24px}
+#ikVeil>svg{width:54px;height:54px;color:var(--pine)}
+#ikBanner,#ikNote,#ikCrowd{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;gap:9px}
+#ikBanner{letter-spacing:.07em;min-height:34px;padding-bottom:6px}
+#ikBanner b{font-size:17px}
+#ikNote{margin-top:5px;min-height:38px;line-height:1.45;font-size:14px}
+#ikNote b{color:#ffe297;white-space:nowrap}
+#ikNote>span{min-width:0;text-align:right}
+#inkDesk #ikNote button{padding:7px 12px;min-height:36px;border-color:#ffffff38;background:#ffffff17;color:white}
+#ikMeter{position:absolute;bottom:0;left:0;width:100%;height:3px;overflow:hidden;background:#fff2;border-radius:4px}
+#ikMeter i{display:block;width:100%;height:100%;background:#ffcc68;transform-origin:left}
+#ikSide{
+ display:flex;flex-direction:column;justify-content:center;min-width:0;gap:13px;padding:var(--gap);
+ background:linear-gradient(90deg,#f2f0df90,transparent 14px),var(--paper)
+}
+#inkDesk .ikHeading{margin:0 0 6px}
+#inkDesk .ikHeading small{display:block;font-size:14px;letter-spacing:.08em;color:var(--pine);font-weight:650}
+#inkDesk .ikHeading h3{font-size:clamp(22px,2vw,29px);margin-top:4px;font-weight:780;line-height:1.32;overflow-wrap:anywhere}
+#ikSide p{font-size:14px;line-height:1.6;color:var(--faded)}
+#inkDesk .ikMenu,#inkDesk .ikChoice{font-size:17px;display:flex;justify-content:flex-start;padding:12px 15px;gap:15px}
+#inkDesk .ikMenu span,#inkDesk .ikChoice span{text-align:left}
+#inkDesk .ikMenu svg{width:27px;height:27px}
+#inkDesk .ikMenu small{display:block;margin-top:3px;font-size:13px;opacity:.83;font-weight:500}
+#inkDesk .ikRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#inkDesk .ikRow button{flex:1;padding-left:4px;padding-right:4px}
+#inkDesk .ikList{display:grid;gap:0}
+#inkDesk .ikList .ikRow{padding:8px 0;border-bottom:1px dashed var(--rule);font-size:15px}
+#inkDesk .ikList .ikRow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#inkDesk .ikList b,#ikCrowd b{color:var(--pine)}
+
+#inkDesk .ikAnswers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#inkDesk .ikAnswers button{flex-direction:column;position:relative;min-height:69px;font-size:16px;padding:6px 5px}
+#inkDesk .ikAnswers i{font-size:12px;font-style:normal;color:var(--faded);line-height:1}
+#inkDesk button.ikPicked{opacity:1;background:#ffe0a8;color:#62381c}
+#inkDesk .ikPair{display:grid;gap:11px}
+#inkDesk .ikChoice{padding:19px;background:#ffedbf}
+#inkDesk .ikPages{font-size:13px}
+#inkDesk .ikPages div{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:4px}
+#inkDesk .ikPages button{padding:0;font-size:13px;min-height:31px;border-radius:8px}
+#inkDesk .ikColors{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#inkDesk .ikSizes{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:5px;margin-top:9px}
+#inkDesk .ikPaint button{padding:4px;min-height:45px}
+#inkDesk .ikPaint i{width:29px;height:29px;border-radius:50%;background:currentColor}
+#inkDesk .ikPaint .ikSel i{box-shadow:0 0 0 2px white}
+#ikCrowd{font-size:15px;background:#dfeddf;padding:11px 16px;border-radius:12px}
+#ikWarn{position:absolute;left:50%;top:12%;transform:translateX(-50%);max-width:94%;white-space:nowrap;padding:10px 18px;color:white;background:#17374b;box-shadow:0 6px 21px #0003;border-radius:12px}
+#ikModal{position:absolute;inset:0;display:grid;place-items:center;background:#03202dbd;z-index:3}
+#ikModal section{width:min(370px,90%);border-radius:18px;padding:24px;display:grid;gap:17px;background:var(--paper)}
+#ikModal section div{display:flex;gap:12px;justify-content:flex-end}
+@media(max-height:700px),(max-width:930px){
+ #inkDesk{--gap:16px;font-size:14px}
+ #inkDesk .ikLayout{grid-template-columns:minmax(0,1fr) clamp(290px,38%,364px)}
+ #inkDesk .ikTop{padding:8px var(--gap)}
+ #inkDesk .ikTop h2{font-size:20px}
+ #inkDesk .ikWork{padding:10px var(--gap);gap:8px}
+ #ikBanner b{font-size:15px}
+ #ikSide{gap:9px}
+ #ikNote,#ikSide p{font-size:13px}
+ #inkDesk .ikMenu{font-size:16px;padding:9px 13px}
+ #inkDesk .ikHeading{margin:0}
+ #inkDesk .ikList .ikRow{padding:5px 0}
+ #inkDesk .ikAnswers button{min-height:53px;font-size:15px;gap:4px}
+ #ikTray{width:min(100%,max(318px,calc(144dvh - 269px)))}
+ #inkDesk button{padding:7px;font-size:14px;min-height:36px}
+ #inkDesk .ikPages div{margin-top:0}
+}
+@media(max-width:705px) and (orientation:portrait),(max-width:529px){
+ #inkDesk{width:100%;max-width:100vw;max-height:100dvh;border-radius:0;--gap:clamp(10px,4.2vw,18px)}
+ #inkDesk .ikLayout{display:flex;flex-direction:column}
+ #inkDesk #ikBrand{width:27px;height:27px}
+ #inkDesk .ikTop{padding:6px 12px;gap:7px;position:sticky;top:0;z-index:2}
+ #ikTag{display:none}
+ #inkDesk .ikTop h2{font-size:18px}
+ #inkDesk .ikWork{gap:4px;padding:6px var(--gap)}
+ #ikBanner,#ikNote{font-size:12px;min-height:25px}
+ #ikNote b{margin-right:4px}
+ #ikNote>span{flex:1}
+ #ikBanner b{font-size:14px}
+ #ikTray{width:min(100%,max(228px,51dvh))}
+ #ikTray::after{height:13px;top:-6px}
+ #ikSide{padding:12px var(--gap) max(env(safe-area-inset-bottom),14px)}
+ #inkDesk .ikHeading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;flex-direction:row-reverse}
+ #inkDesk .ikHeading h3{font-size:19px;margin:0}
+ #inkDesk .ikHeading small{font-size:12px;letter-spacing:0}
+ #inkDesk .ikAnswers{gap:7px;grid-template-columns:repeat(3,1fr)}
+ #inkDesk .ikAnswers i{display:none}
+ #inkDesk .ikAnswers button{font-size:14px;padding:6px}
+ #inkDesk .ikMenu{font-size:15px;padding:8px 13px;gap:10px}
+ #inkDesk .ikMenu span{display:flex;align-items:center;justify-content:space-between;flex:1}
+ #inkDesk .ikMenu small{margin:0}
+ #inkDesk .ikMenu svg{width:22px;height:22px}
+ #inkDesk .ikPaint button{min-height:36px}
+ #inkDesk .ikPaint i{width:23px;height:23px}
+ #inkDesk .ikSizes{margin-top:6px}
+ #inkDesk .ikPaint .ikSel i{box-shadow:0 0 0 1px white}
+ #inkDesk .ikRow button{min-height:40px}
+ #inkDesk[data-phase="album"] #ikSide{gap:5px}
+}
+@media(max-height:540px) and (orientation:landscape) and (min-width:530px){
+ #inkDesk{--gap:12px;width:100vw;max-width:100vw;border-radius:0;max-height:100dvh;font-size:13px}
+ #inkDesk .ikLayout{grid-template-columns:minmax(0,1fr) clamp(250px,39vw,350px)}
+ #inkDesk .ikTop{padding:3px max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left));gap:9px}
+ #inkDesk .ikTop h2,#inkDesk .ikHeading h3{font-size:18px}
+ #ikBrand{width:26px;height:26px}
+ #inkDesk #inkClose{width:32px;min-height:32px}
+ #ikSide{padding:8px max(11px,env(safe-area-inset-right)) 8px 11px;gap:6px}
+ #ikSide p{font-size:12px;line-height:1.4}
+ #inkDesk .ikWork{padding:3px 12px 4px max(12px,env(safe-area-inset-left));gap:4px}
+ #ikTray{width:min(100%,max(200px,calc(150dvh - 181px)))}
+ #ikTray::after{top:-6px;height:12px}
+ #ikNote,#ikBanner,#ikCrowd{min-height:24px;font-size:12px}
+ #ikBanner b{font-size:13px}
+ #inkDesk button,#inkDesk .ikMenu,#inkDesk #ikNote button,#inkDesk button.ikGo{font-size:14px;min-height:32px;padding:5px 9px}
+ #inkDesk .ikMenu{gap:9px}
+ #inkDesk .ikMenu svg{width:17px;height:17px}
+ #inkDesk .ikMenu span{flex:1;display:flex;gap:6px;align-items:center;justify-content:space-between}
+ #inkDesk .ikMenu small{font-size:11px;margin:0}
+ #inkDesk .ikHeading{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:8px}
+ #inkDesk .ikHeading small{font-size:11px;letter-spacing:0}
+ #inkDesk .ikHeading h3{margin:0;font-size:16px}
+ #inkDesk .ikAnswers,#inkDesk .ikColors,#inkDesk .ikSizes{gap:5px}
+ #inkDesk .ikSizes{margin-top:5px}
+ #inkDesk .ikAnswers button{min-height:42px;font-size:14px}
+ #inkDesk .ikAnswers i{display:none}
+ #inkDesk .ikPaint button{min-height:34px}
+ #inkDesk .ikPaint i{width:21px;height:21px}
+ #inkDesk .ikList .ikRow{font-size:13px;padding:4px 0}
+ #ikCrowd{padding:6px 9px}
+ #inkDesk[data-phase="album"] #ikSide{max-height:calc(100dvh - 44px);overflow:auto;justify-content:start}
+}
+@media(max-height:620px) and (orientation:portrait),(max-height:340px) and (orientation:landscape){
+ #inkDesk .ikTop{padding-top:2px;padding-bottom:2px}
+ #inkDesk .ikAnswers button{min-height:35px;padding:3px}
+ #inkDesk .ikPaint button,#inkDesk button.ikGo{min-height:33px;padding:4px 7px}
+ #inkDesk .ikMenu{min-height:37px;padding:6px 9px}
+ #inkDesk .ikRow button{min-height:33px}
+ #inkDesk #ikSide{gap:5px;padding-top:8px;padding-bottom:8px}
+ #inkDesk .ikList .ikRow{padding:3px 0}
+ #inkDesk .ikHeading h3{font-size:16px}
+ #inkDesk .ikWork #ikTray{width:min(100%,max(222px,45dvh))}
+ #inkDesk .ikWork #ikNote{min-height:22px}
+ #inkDesk .ikPaint i{width:19px;height:19px}
+ #ikModal section{padding:16px}
+}
+@media(max-height:340px) and (orientation:landscape){
+ #inkDesk .ikWork #ikTray{width:min(100%,calc(150dvh - 181px))}
+}
+
+#inkDesk .ikMenu small,#inkDesk .ikList small{color:var(--faded);opacity:1}
+#inkDesk button.ikMenu.ikGo small{color:#ebfffd}
+#inkDesk button.ikMenu.ikGo svg{color:var(--amber)}
+#inkDesk .ikList small{font-size:13px}

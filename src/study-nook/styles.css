@@ -1,0 +1,227 @@
+body.nkEditing #hud,body:has(dialog[open]) #nkVisit,#nkStudio [hidden],#nkVisit[hidden]{display:none!important}
+#nkStudio,#nkVisit{--pine:#214a45;--ink:#243c39;--base:#fffaf0;--muted:#677269;--rule:#d3cdbd;--peach:#be482f;--shadow:0 4px 15px #201f221a,0 2px 3px #1519230c;font-size:14px;line-height:1.42;letter-spacing:.016em;font-variant-numeric:tabular-nums;text-align:left;text-shadow:none}
+#nkStudio[open]{display:grid}
+#nkStudio{position:fixed;inset:0;max-height:none;max-width:none;width:100%;height:100%;margin:0;overflow:hidden;color:var(--ink);border:0;border-radius:0;background:none;backdrop-filter:none;box-shadow:none;--gap:clamp(10px,1.2vw,19px);padding:max(var(--gap),env(safe-area-inset-top)) max(var(--gap),env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left));box-sizing:border-box;grid-template-columns:minmax(0,1fr) clamp(284px,25vw,386px);grid-template-rows:auto 1fr auto;gap:var(--gap)}
+#nkStudio::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#nkStudio *{box-sizing:border-box}
+#nkStudio :is(header,aside,nav,footer,article,section){position:relative;inset:auto;margin:0;background:none;padding:0;height:auto;min-width:0;min-height:0;pointer-events:auto}
+#nkStudio :is(h2,h3,h4,p,small,span){margin:0;color:inherit;letter-spacing:inherit}
+#nkStudio small{font:inherit;font-size:12px}
+#nkStudio button,#nkVisit{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;margin:0;cursor:pointer;appearance:none;min-width:0;width:auto;min-height:39px;height:auto;padding:8px 11px;text-shadow:none;box-shadow:none;background:#fffaf0;border:1px solid var(--rule);border-radius:12px;color:var(--ink);font:inherit;font-weight:600;line-height:1.31;text-align:center;letter-spacing:.01em;touch-action:manipulation;transition:background .13s,border-color .14s}
+#nkStudio button:disabled{opacity:.45;cursor:default}
+#nkStudio button[aria-pressed=true]{background:#fff0ce;color:#914021;border-color:#d69663}
+#nkStudio button:focus-visible,#nkVisit:focus-visible{outline:3px solid #ffb944;outline-offset:2px}
+#nkStudio svg{flex:none}
+#nkStudio button.nkGo{background:var(--pine);color:#fffaf0;border-color:transparent;padding-inline:18px}
+@media(hover:hover){#nkStudio button:enabled:hover{border-color:var(--peach);color:#973921;background:#ffe7cd}}
+#nkVisit{position:fixed;left:50%;bottom:max(155px,23%);transform:translateX(-50%);background:var(--pine);border-color:#fee4ac92;color:var(--base);border-radius:32px;padding:10px 18px;box-shadow:var(--shadow);z-index:13;white-space:nowrap}
+#nkVisit b{color:#ffce86}
+#nkStudio :is(#nkMast,#nkBag,#nkAction){background:var(--base);box-shadow:var(--shadow);border:1px solid #fff5d9bd;border-radius:18px}
+#nkStudio #nkMast{grid-column:1/-1;display:flex;align-items:center;padding:9px 13px 9px 19px;gap:13px}
+#nkBrand{display:flex;align-items:center;gap:11px}
+#nkBrand svg{width:26px;height:26px;color:var(--peach)}
+#nkTitle{font:400 29px/1.12 var(--brush);white-space:nowrap}
+#nkStudio #nkModes{background:var(--pine);color:var(--base);min-width:129px;justify-content:space-between;border-color:transparent}
+#nkTools{display:flex;align-items:center;gap:6px;margin-left:auto}
+#nkStudio #nkClose{border-radius:50%;padding:8px;min-width:38px}
+#nkStudio #nkScene{grid-column:1;grid-row:2;z-index:1}
+#nkField{position:absolute;inset:0;cursor:grab;outline:none;touch-action:none}
+#nkField:active{cursor:grabbing}
+#nkNotice{position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);background:#183632ed;color:#fff8df;max-width:94%;padding:8px 14px;text-align:center;white-space:nowrap;border-radius:22px;font-size:13px;box-shadow:var(--shadow);pointer-events:none;z-index:1}
+#nkStudio #nkBag{display:flex;flex-direction:column;grid-column:2;grid-row:2/4;gap:9px;padding:13px;overflow:hidden}
+#nkStudio #nkTabs{display:flex;align-items:center;gap:4px;flex:none}
+#nkTabs button{flex:1;white-space:nowrap;padding:6px;min-height:37px;border:0;color:var(--muted)}
+#nkTabs button[aria-pressed=true]{background:#dfebdd;color:var(--pine)}
+#nkTabs button b{font-size:12px}
+#nkRack{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow-y:auto;overflow-x:hidden;gap:7px;align-content:start;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y;padding:2px}
+#nkRack button{flex-direction:column;padding:0;gap:0;position:relative;background:#fffdf7;border-radius:11px;overflow:hidden;touch-action:pan-y}
+#nkRack button i{display:block;aspect-ratio:4/3;width:100%;background-image:url("%%NKSPRITE%%");background-size:600% 400%;background-repeat:no-repeat;pointer-events:none}
+#nkRack button span{font-size:clamp(11px,1.03vw,13px);line-height:1.3;padding:5px 0;white-space:nowrap}
+#nkRack button small{position:absolute;top:3px;right:3px;border-radius:6px;background:#fffdf0e8;color:#716457;line-height:1.4;display:flex;justify-content:center;align-items:center;font-size:10px;min-width:21px;padding:1px 3px;pointer-events:none}
+#nkRack button small svg{width:14px;height:14px}
+#nkRack button[data-on=true] small{background:var(--pine);color:white}
+#nkRack button[data-lock=true] i{filter:grayscale(.87);opacity:.61}
+#nkRack button[data-lock=true] small{background:#645c54;color:#fffef6}
+#nkRack button[aria-pressed=true]{background:var(--peach);color:white;border-color:#ab3d25;box-shadow:0 0 0 1px var(--peach)}
+#nkStudio #nkShelfTools{display:flex;gap:5px}
+#nkShelfTools button{font-size:13px;min-height:36px;gap:3px;flex:auto;padding:7px 3px}
+#nkShelfTools svg{width:15px;height:15px}
+#nkStudio #nkAction{display:flex;align-items:center;grid-column:1;grid-row:3;gap:7px;justify-content:space-between;padding:10px 13px 10px 19px}
+#nkIdle,#nkEdit{display:flex;align-items:center;gap:6px}
+#nkMessage{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;min-height:42px;position:relative;min-width:0}
+#nkMessage b{line-height:1.25}
+#nkMessage span,#nkMessage small{font-size:12px;color:var(--muted);white-space:nowrap}
+#nkMessage span[data-error=true]{color:var(--peach)}
+#nkMessage:has(#nkPick){padding-right:80px}
+#nkMessage #nkPick{position:absolute;right:0;padding:6px;min-height:34px;color:var(--peach);font-size:13px}
+#nkStudio #nkNext[data-finish=true]{background:var(--peach);color:var(--base)}
+
+
+#nkGoals{flex:none;padding:3px 1px 10px;border-bottom:1px dashed var(--rule)}
+#nkStudio .nkLead,#nkStudio .nkDetails{display:flex;align-items:center;gap:6px}
+#nkStudio .nkLead{margin-bottom:7px}
+#nkStudio #nkClue{min-height:30px;font-size:12px;margin-left:auto;padding:4px 9px}
+#nkStudio .nkStars{font-size:16px;color:#da912e;white-space:nowrap;letter-spacing:.08em;line-height:1.2}
+#nkStudio .nkStars i{color:#d6cdbd;font-style:normal}
+#nkStudio .nkDetails{gap:3px 6px;flex-wrap:wrap}
+#nkStudio .nkDetails span{color:#6b5545;font-size:12px;background:#f5ecdc;border-radius:5px;padding:3px 6px}
+#nkStudio .nkDetails [data-pass=true]{color:var(--pine);background:#dcebd6}
+#nkShade{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1327278c;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#nkStudio #nkPanel{width:min(732px,94vw);max-height:92dvh;background:var(--base);border-radius:20px;overflow:auto;overscroll-behavior:contain;padding:0 20px 20px;box-shadow:0 16px 72px #13272770}
+#nkTop{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--base);padding:15px 0;z-index:2}
+#nkTop h3{font:400 28px/1.3 var(--brush);color:var(--pine)}
+#nkStudio #nkBack{min-height:36px;border-radius:50%;padding:8px}
+#nkPanel .nkList{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#nkPanel .nkList button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-content:start;gap:9px;min-height:81px;padding:9px 12px;text-align:left;border-radius:14px}
+#nkPanel .nkList button span{font:600 15px Georgia,serif;color:var(--peach);min-width:29px;display:block}
+#nkPanel .nkList strong{display:block;font-size:16px;margin-bottom:6px}
+#nkPanel .nkList small{color:var(--muted);font-weight:500;font-size:12px}
+#nkPanel .nkList .nkStars{font-size:13px}
+#nkPanel .nkFoot{text-align:center;padding-top:16px;color:var(--muted);font-size:13px}
+#nkPanel .nkButtons{display:flex;justify-content:center;gap:9px;margin:19px auto 0}
+#nkStudio .nkResults{text-align:center;padding:6px 0 14px}
+#nkStudio .nkResults .nkStars{font-size:41px}
+#nkStudio h4{font-size:19px;color:var(--pine);margin:14px 0 6px}
+#nkStudio #nkContent p{color:#57665f;line-height:1.7}
+#nkPreview{display:block;width:100%;max-height:60dvh;object-fit:contain;border-radius:13px}
+#nkPanel .nkPhotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#nkPanel .nkPhotos button{flex-direction:column;padding:7px}
+#nkPanel .nkPhotos img{width:100%;aspect-ratio:1.56;object-fit:cover;border-radius:8px}
+@media(max-width:1050px),(max-height:640px){
+ #nkStudio{font-size:13px;--gap:9px;grid-template-columns:minmax(0,1fr) 268px}
+ #nkStudio #nkMast,#nkStudio #nkAction{padding:6px 9px;gap:8px}
+ #nkBrand{gap:6px}
+ #nkTitle{font-size:24px}
+ #nkBrand svg{width:21px;height:21px}
+ #nkStudio #nkBag{padding:9px;gap:6px}
+ #nkStudio button{min-height:35px;padding:7px 9px}
+ #nkStudio #nkModes{min-width:105px}
+ #nkStudio #nkClose{min-width:35px;padding:6px}
+ #nkStudio :is(#nkAction,#nkMast,#nkBag){border-radius:14px}
+ #nkRack{gap:5px}
+ #nkRack button{padding:0}
+ #nkRack button span{font-size:11px;padding:3px 0}
+ #nkTabs button,#nkShelfTools button{font-size:12px;min-height:33px;padding:6px 3px}
+ #nkAction button span{display:none}
+ #nkStudio .nkGo{padding:8px 12px}
+ #nkMessage span{font-size:11px}
+ #nkStudio .nkDetails span{font-size:11px;padding:2px 3px}
+ #nkGoals{padding:0 0 5px}
+ #nkStudio .nkLead{margin-bottom:3px}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #nkStudio{--gap:6px;grid-template-columns:minmax(0,1fr) clamp(194px,30vw,269px);font-size:12px}
+ #nkStudio #nkMast,#nkStudio #nkAction{padding:4px 8px;gap:4px}
+ #nkStudio #nkBag{padding:5px;gap:3px}
+ #nkTools{gap:5px}
+ #nkAction button,#nkStudio #nkModes,#nkTools button,#nkStudio #nkClose{padding:5px 8px;min-height:31px;border-radius:9px}
+ #nkRack{gap:4px}
+ #nkRack button{padding:0;border-radius:9px}
+ #nkRack button span{font-size:10px}
+ #nkAction button svg,#nkTools button svg,#nkClose svg{width:16px;height:16px}
+ #nkShelfTools button,#nkTabs button{min-height:29px;font-size:11px;padding:4px 3px}
+ #nkShelfTools button svg,#nkMessage span:not([data-error=true]){display:none}
+ #nkMessage{min-height:30px;font-size:11px}
+ #nkMessage #nkPick{font-size:11px;min-height:28px}
+ #nkMessage:has(#nkPick){padding-right:56px}
+ #nkIdle,#nkEdit{gap:4px}
+ #nkStudio .nkDetails{gap:2px 4px;max-height:62px;overflow:auto}
+ #nkStudio .nkDetails span{font-size:10px;padding:1px 2px}
+ #nkStudio #nkGoals+#nkTabs{display:none}
+ #nkStudio #nkGoals[hidden]+#nkTabs{display:flex}
+ #nkStudio #nkClue{font-size:11px;min-height:26px}
+ #nkTop{padding:5px 0}
+ #nkPanel .nkList{gap:5px}
+ #nkPanel .nkList button{min-height:53px;padding:6px 8px}
+ #nkPanel .nkList strong{margin-bottom:2px;font-size:14px}
+ #nkPanel .nkList small{font-size:11px}
+ #nkPanel .nkFoot{padding-top:7px}
+ #nkNotice{font-size:11px;padding:5px 10px}
+ #nkShade[data-page=save] #nkPanel{display:grid;grid-template-columns:auto 1fr;gap:9px;padding:8px 15px;width:min(690px,95vw)}
+ #nkShade[data-page=save] #nkTop{flex-direction:column}
+ #nkShade[data-page=save] #nkContent{display:grid;grid-template-columns:1fr auto;gap:8px}
+ #nkShade[data-page=save] .nkButtons{flex-direction:column}
+ #nkPreview{max-height:84dvh}
+}
+@media(max-width:725px){
+ #nkTools button span,#nkBrand svg{display:none}
+ #nkTitle{font-size:20px}
+ #nkStudio #nkControls{gap:2px}
+ #nkStudio #nkModes{min-width:0;font-size:12px;padding:5px 6px;gap:1px}
+ #nkStudio #nkModes svg{width:14px}
+ #nkStudio #nkMast{padding-inline:6px;gap:5px}
+ #nkTools{gap:3px}
+ #nkTools button,#nkStudio #nkClose{padding:6px;min-width:30px}
+ #nkMessage:has(#nkPick) span,#nkEdit button svg:not(#nkDiscard svg){display:none}
+ #nkPanel .nkList{grid-template-columns:1fr}
+}
+@media(max-width:725px) and (min-height:526px),(orientation:portrait) and (max-width:920px){
+ #nkStudio{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto minmax(155px,32dvh);--gap:7px}
+ #nkStudio #nkAction{grid-column:1;grid-row:3;padding:6px 8px}
+ #nkStudio #nkBag{grid-column:1;grid-row:4;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;gap:6px;padding:6px 8px}
+ #nkStudio #nkRack{grid-area:2/1/3/3;grid-template-columns:repeat(5,minmax(0,1fr));height:100%}
+ #nkStudio #nkBag:has(#nkGoals:not([hidden])){grid-template-rows:auto 1fr}
+ #nkStudio #nkBag:has(#nkGoals:not([hidden])) #nkTabs{display:none}
+ #nkStudio #nkGoals{grid-area:1/1/2/3;padding-bottom:3px}
+ #nkStudio #nkShelfTools{grid-column:2;grid-row:1;gap:4px}
+ #nkStudio #nkShelfTools button{padding:4px 6px;min-height:32px}
+ #nkStudio #nkShelfTools svg{display:none}
+ #nkStudio #nkGoals:not([hidden])~#nkShelfTools{justify-content:end;margin-right:83px;align-self:start}
+ #nkStudio #nkGoals:not([hidden])~#nkShelfTools button{font-size:11px;min-height:27px;padding:3px 4px}
+ #nkStudio .nkLead{font-size:11px}
+ #nkStudio .nkLead .nkStars{font-size:11px}
+ #nkStudio .nkDetails span{padding:1px 3px}
+ #nkTabs button{min-height:31px;font-size:11px;padding:4px 2px;gap:4px}
+ #nkTabs button b{font-size:10px}
+ #nkRack button small{font-size:9px;min-width:18px;padding:0 3px}
+ #nkRack button span{font-size:10px}
+ #nkIdle,#nkEdit{gap:4px}
+ #nkStudio #nkAction button{padding:6px 8px;font-size:12px}
+ #nkStudio #nkMessage{min-height:37px;font-size:12px}
+ #nkMessage small,#nkMessage span{font-size:10px}
+ #nkMessage:has(#nkPick){padding-right:50px}
+ #nkStudio #nkMessage #nkPick{padding:4px 3px;min-height:30px}
+ #nkStudio #nkNotice{font-size:11px;white-space:normal;width:max-content;max-width:96%}
+ #nkPanel .nkButtons{gap:6px;flex-wrap:wrap}
+ #nkPanel .nkButtons button{padding:7px 9px}
+ #nkPanel .nkList button{min-height:63px}
+ #nkStudio #nkPanel{padding:0 12px 15px}
+ #nkStudio #nkField{inset:-3px}
+}
+@media(max-width:385px){
+ #nkTitle{font-size:18px}
+ #nkTools button,#nkStudio #nkClose{padding:4px;min-width:25px}
+ #nkTools button svg,#nkClose svg{width:16px;height:16px}
+ #nkStudio #nkRack{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #nkStudio #nkShelfTools button{padding:4px 3px;font-size:11px}
+ #nkStudio #nkGoals:not([hidden])~#nkShelfTools button{padding:2px}
+ #nkStudio #nkMessage{font-size:11px}
+ #nkStudio #nkAction button{font-size:11px;padding:5px}
+}
+
+
+/* A rack row always keeps a full, uncropped 4:3 icon and its label.
+   On small screens the tray scrolls instead of squeezing the item cards. */
+#nkStudio #nkRack{grid-auto-rows:max-content}
+#nkRack button i,#nkRack button span{flex:none}
+#nkRack button{min-height:max-content}
+#nkRack button[data-lock=false]{cursor:grab}
+#nkRack button[data-lock=false]:active{cursor:grabbing}
+#nkStudio #nkField{border-radius:9px}
+@media(max-width:357px){
+ #nkTools{gap:1px}
+ #nkStudio #nkMast{gap:3px;padding-inline:4px}
+ #nkStudio #nkModes{font-size:11px;padding:4px}
+ #nkStudio #nkBrand h2{font-size:16px}
+ #nkStudio #nkTools button,#nkStudio #nkClose{padding:3px;min-width:23px}
+ #nkStudio #nkShelfTools:not(:only-child){gap:2px}
+}
+@media(max-height:455px) and (orientation:landscape){
+ #nkStudio #nkRack button span{font-size:10px;line-height:1.15;padding:3px 0}
+ #nkStudio #nkRack button{border-radius:7px}
+ #nkStudio #nkRack button small{top:1px;right:1px;font-size:9px;padding:1px 2px;min-width:15px}
+ #nkStudio #nkRack button small svg{width:11px;height:11px}
+ #nkStudio .nkDetails{max-height:56px}
+}
+
+#nkStudio #nkRack button:focus{outline:2px solid #bd532e;outline-offset:0}

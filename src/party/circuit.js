@@ -120,14 +120,18 @@ function drive(p,input,dt,laps,time){
   if(p.d<=-19&&p.speed<0)p.speed=p.accel=p.slip=0;
   const pad=strips[p.strip%strips.length],line=pad.d+lap*Math.floor(p.strip/strips.length);
   if(p.d>=line){
-    if(abs(p.lane-pad.lane)<1.52){p.energy=min(100,p.energy+38);p.flash=.92}
+    const hit=abs(p.lane-pad.lane)<1.52;
+    if(p.sectors)p.sectors.pads[p.strip]=hit;
+    if(hit){p.energy=min(100,p.energy+38);p.flash=.92}
     p.strip++;
   }
   const next=gates[p.gate%gates.length].d+lap*Math.floor(p.gate/gates.length);
   if(p.d>=next){
+    const crossing=max(.001,time-dt*(p.d-next)/max(.0001,distance));
+    if(p.sectors)p.sectors.times[p.gate]=Math.round(crossing*1000);
     p.gate++;
     if(p.gate===laps*gates.length){
-      p.finish=max(.001,time-dt*(p.d-next)/max(.0001,distance));
+      p.finish=crossing;
       p.d=next;p.speed=p.slip=0;p.boost=false;
     }
   }

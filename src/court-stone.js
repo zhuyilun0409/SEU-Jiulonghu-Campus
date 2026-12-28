@@ -93,6 +93,13 @@ function stoneMaterial(light){
       float lightPool=texture2D(postGlow,vec2(lUv.x,1.-lUv.y)).r;
       diffuseColor.rgb*=1.-.59*mask.g;
       diffuseColor.rgb*=1.-.29*rain;
+      // Rain leaves a thin reflective film on the large library forecourt.
+      // Break it with the same tile seed used by the joints so the sheen
+      // follows the paving scale instead of reading as a flat overlay.
+      float wetFilm=rain*(.42+.58*detail)*(1.-.22*max(mask.g,lightPool));
+      float wetStreak=pow(max(0.,sin(p.x*.61+p.y*.17+tile*4.7)),18.)*.5+.5;
+      diffuseColor.rgb*=1.+wetFilm*.055;
+      totalEmissiveRadiance+=mix(vec3(.015,.029,.041),vec3(.082,.126,.142),wetStreak)*wetFilm*.23;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.90,.92),frost*clamp(.67-grain,0.,1.));
       totalEmissiveRadiance+=(vec3(.48,.281,.119)*mask.r+vec3(.22,.104,.036)*lightPool)*(1.-nightfall);
     `).replace('#include <roughnessmap_fragment>',`

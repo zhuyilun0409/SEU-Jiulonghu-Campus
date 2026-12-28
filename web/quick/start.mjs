@@ -94,6 +94,7 @@ function move(dt){
 function error(reason){
  active=false;release();q('main').hidden=true;$('load').hidden=false;
  q('h1').textContent='暂时无法飞览';$('again').hidden=false;q('progress').hidden=true;
+ q('.glider').hidden=true;
  $('note').textContent=reason;
 }
 $('retry').onclick=()=>location.reload();
@@ -164,6 +165,7 @@ async function main(){
        if(first&&triangles>0){
          first=false;
          if(renderer.gl.getError()!==0){error('图形资源不足，请关闭其他页面重试。');return}
+         $('flight').style.visibility='visible';
          q('main').hidden=false;$('load').hidden=true;
          setTimeout(()=>{$('hint').style.opacity='0'},6100);
        }

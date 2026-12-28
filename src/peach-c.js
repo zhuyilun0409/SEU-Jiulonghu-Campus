@@ -62,7 +62,24 @@ function bunk(k,d,z,i,resident){
   books(k,d*2.09,1.353,z-.561,7+i,true);books(k,d*2.088,.986,z+.33,7,true);
   for(const [j,c] of [fabric,0xfff5dd,0x854e45].entries())box(c,d*2.063,.999+j*.045,z-.347,.271,.039,.347,'paint',false,.073*j);
   box(0xfaf3d9,d*1.989,1.285,z+.09,.119,.035,1.43,'light');
-  if(i!==1){
+  if(i===2){
+    // A little felt mat faces the aisle below the upper bunk.
+    box(0x196353,1.691,.787,z+.137,.48,.012,1.095);
+    for(const s of [-1,1])box(0xd7ae5f,1.691,.795,z+.137+s*.52,.47,.004,.01);
+    for(let n=0;n<9;n++){
+      const a=1.592,b=z-.28+n*.054;
+      box(0xfff8dd,a,.83,b,.032,.069,.05);
+      box(0x379279,a+.017,.83,b,.012,.069,.05);
+      box(n%3?0x9a3625:0x334577,a-.017,.83,b,.003,.031,.013);
+    }
+    for(let n=0;n<3;n++){
+      const b=z+.324+n*.091;
+      box(0xebe5d0,1.673,.8+n*.008,b,.161,.009,.109,'paint',false,.32*n-.28);
+      box(n===1?0x263b57:0xc93435,1.673,.806+n*.008,b,.042,.003,.032,'paint',false,.35*n);
+    }
+    box(0xffefdb,1.781,.826,z+.001,.14,.067,.102);
+    box(0xb54332,1.781,.86,z+.001,.126,.004,.092);
+  }else if(i!==1){
     box(0x354052,d*1.933,.884,z+.146,.066,.307,.528);box(0x5d8089,d*1.89,.912,z+.146,.022,.227,.479);
     box(ink,d*1.736,.803,z+.128,.24,.03,.532);
   }else{

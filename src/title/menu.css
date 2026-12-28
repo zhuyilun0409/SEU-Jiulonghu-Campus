@@ -57,7 +57,7 @@ nav:has(button:hover,button:focus-visible) button.first:not(:hover,:focus-visibl
 nav:has(button:hover,button:focus-visible) button.first:not(:hover,:focus-visible)>svg:last-child{opacity:0}
 nav:has(button:hover,button:focus-visible) button.first:not(:hover,:focus-visible)>svg:first-child{color:#966626}
 nav button span{min-width:0;overflow:hidden}
-#recent{display:block;font:450 clamp(11px,.88vw,15px)/1.3 var(--daily,system-ui,sans-serif);opacity:.88;letter-spacing:.04em;margin-top:.33em;text-overflow:ellipsis;overflow:hidden}
+#recent,#activityStudent{display:block;font:450 clamp(11px,.88vw,15px)/1.3 var(--daily,system-ui,sans-serif);opacity:.88;letter-spacing:.04em;margin-top:.33em;text-overflow:ellipsis;overflow:hidden}
 .foot{position:absolute;top:calc(100% + 4vh);left:5px;color:#345454;gap:.78em;letter-spacing:.11em;font-size:clamp(11px,.88vw,15px);text-shadow:0 1px 5px white}
 .paper{width:clamp(436px,34vw,572px);max-width:96%;max-height:calc(100dvh - 54px);display:flex;flex-direction:column;
   padding:clamp(24px,2.3vw,40px);background:linear-gradient(142deg,#fffefafe,#fffaf1f7);border:1px solid #fffefa;border-radius:8px;
@@ -119,11 +119,18 @@ dl div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1p
 dd{font:600 14px/1.6 system-ui;color:#835620}
 #alert{position:fixed;inset:auto 50% max(18px,3vh) auto;background:#813e2b;color:white;padding:12px 18px;box-shadow:0 8px 24px #321e1838;border-radius:4px;
   max-width:90vw;width:max-content;transform:translateX(50%);z-index:5}
-#waiting{display:flex;align-items:center;gap:16px;width:min(44vw,480px);font:650 clamp(20px,2vw,32px)/1.6 var(--song);animation:arrive .3s both;overflow-wrap:anywhere}
-#waiting svg{width:1.75em;height:1.75em;color:var(--gold)}
-#waiting span{display:block;font:14px/1.5 system-ui;letter-spacing:.19em}
-#waiting span:after{content:"";display:block;background:linear-gradient(90deg,transparent,#b28039,transparent);width:115px;height:2px;margin-top:9px;animation:post 1.7s infinite ease-in-out}
-@keyframes post{0%{transform:translateX(-14px);opacity:.3}50%{transform:translateX(60px);opacity:1}100%{transform:translateX(-14px);opacity:.3}}
+#waiting{display:flex;align-items:flex-start;gap:clamp(9px,1.3vw,20px);width:min(45vw,477px);font:650 clamp(20px,2vw,32px)/1.6 var(--song);animation:arrive .3s both;overflow-wrap:anywhere}
+#waiting svg{width:1.48em;height:1.48em;color:var(--gold);flex-shrink:0}
+#waiting{position:relative;isolation:isolate;padding:clamp(19px,2.25vw,32px) clamp(17px,2vw,30px);background:linear-gradient(112deg,#fffdf7fa,#fffaecef);border:1px solid #fffcf7;border-radius:3px;box-shadow:0 14px 56px #45371a1a,0 2px 8px #45371a0b}
+#waiting:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(-50deg,#245e5d 0 11px,transparent 11px 18px,#b8783f 18px 29px,transparent 29px 36px)}
+#waiting>div{flex:1;min-width:0}
+#waiting .steps{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:17px;font:500 14px/1.5 var(--daily,system-ui);letter-spacing:.11em}
+#stepNumber{font:600 12px/1.3 ui-monospace,monospace;color:#81521d;white-space:nowrap;letter-spacing:.07em}
+#arrivalTip{margin:14px 0 0;font:500 13px/1.65 var(--daily,system-ui);letter-spacing:.025em;color:#345356}
+@media(max-width:720px) and (orientation:landscape){#waiting{width:58vw}}
+@media(max-width:450px){#waiting svg{display:none}}
+#greeting{text-wrap:balance}
+#waiting slot{display:contents}
 [aria-busy=true] button{pointer-events:none}
 @media(max-aspect-ratio:3/2){
  .painting img{object-position:72% center}
@@ -146,6 +153,8 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
  #titleHome{padding-bottom:4vh}
 }
 @media(max-height:540px) and (orientation:landscape){
+ #waiting{width:44vw;font-size:clamp(16px,3.3vw,21px);gap:7px}
+ #greeting{margin-top:4px}
  #titleHome{padding-block:0;width:36vw}
  nav{gap:1px;margin-top:3vh}
  nav button{min-height:35px;font-size:16px;padding:.34em .72em}
@@ -175,7 +184,8 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
  nav button{font-size:18px;min-height:max(43px,6.1vh)}
  .foot{top:auto;bottom:0;left:0;width:100%;justify-content:center}
  .paper{max-width:100%;width:460px;max-height:calc(100dvh - 28px);padding:24px}
- #waiting{width:90%;margin-bottom:16vh}
+ #desk[data-page=waiting]{align-items:flex-end}
+ #waiting{width:min(95%,440px);margin-bottom:min(13vh,108px)}
 }
 @media(orientation:portrait) and (max-height:690px){
  #titleHome{width:min(75vw,40vh)}
@@ -292,4 +302,96 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
 @media(max-width:700px),(max-height:500px){
   #titleWide{width:38px;height:38px;justify-content:center;padding:0;top:max(10px,env(safe-area-inset-top));right:max(13px,env(safe-area-inset-right))}
   #titleWide span{display:none}
+}
+#lobby #phoneChoice:not([hidden]){padding:8px 12px;display:flex;align-items:center;gap:10px;border-radius:8px;background:#257c700e;cursor:pointer;letter-spacing:.025em;color:var(--teal);font-size:14px}
+#lobby #phoneChoice[hidden]{display:none}
+#lobby #phoneChoice input{appearance:auto;accent-color:var(--teal);width:17px;height:17px;flex-shrink:0;cursor:pointer}
+#lobby #phoneChoice small{display:block;font:400 12px/1.6 var(--daily,system-ui);color:var(--muted)}
+#roomAvatar,#roomAdmission{display:contents}
+@media(min-width:735px) and (max-height:694px) and (orientation:landscape){
+ #onlinePage{width:min(778px,90vw);max-width:96%;padding:18px 24px}
+ #lobby{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:23px}
+ #lobby .roomTabs,#lobby .transient{grid-column:1/-1}
+ #lobby #roomAvatar,#lobby #roomAdmission{display:block;margin:5px 0}
+ #roomNetwork>span{font-size:13px}
+ #lobby .roomChoice{gap:5px}
+ #lobby .roomChoice button{font-size:13px;padding-inline:8px}
+ #lobby #roomLooks button{height:64px}
+ #lobby #roomStyle button{font-size:13px;gap:4px}
+ #lobby #roomStyle{margin-top:10px}
+ #lobby #roomGo{min-height:42px}
+ #lobby #roomInfo{min-height:20px}
+ #lobby #phoneChoice{margin-block:10px}
+ #lobby #phoneChoice small{font-size:11.5px}
+}
+@media(min-width:735px) and (max-width:864px) and (max-height:694px){
+ #lobby #roomLooks button{white-space:nowrap;padding:0 8px 0 3px;gap:4px;font-size:14px}
+ #lobby #roomLooks img{width:42%;object-fit:cover}
+ #lobby #roomLooks svg{width:16px}
+}
+
+/* The guide keeps search and sections in reach while reading longer rules. */
+#guidePage{width:clamp(470px,38.5vw,592px);height:min(728px,89dvh);overflow:hidden}
+#guidePage .heading{margin-bottom:clamp(10px,1.8vh,18px);flex:none}
+#guideKeys{order:1;margin:0;min-height:40px;font-size:14px;gap:7px;letter-spacing:.03em}
+#guideKeys:hover,#guideClear:hover{color:#137369}
+#guideSearch{flex:none;gap:8px;padding-right:6px;background:#fffef9;box-shadow:0 2px 9px #3c443805}
+#guideSearch input{width:0;flex:1}
+#guideSearch input::placeholder{color:#5c7472;font-weight:400;font-size:14px}
+#guideClear{flex:none;color:var(--teal);font-size:13px;min-height:38px;min-width:42px;justify-content:center}
+#guideShelf{display:flex;align-items:stretch;gap:5px;flex:none;margin:10px 0 6px;padding:3px;border-radius:7px;background:#1a5e5410}
+#guideShelf button{flex:1;justify-content:center;min-height:38px;border-radius:5px;font-size:14px;font-weight:600;color:#365b5d;letter-spacing:.07em}
+#guideShelf button:hover{background:#fff9}
+#guideShelf [aria-pressed=true],#guideShelf [aria-pressed=true]:hover{color:#fffaf2;background:var(--teal);box-shadow:0 1px 4px #16393929}
+#guideHits{color:#775723;font-size:14px;margin:7px 0 3px}
+#guidePages{overscroll-behavior:contain;padding:0 12px 8px 2px;margin-right:-9px;user-select:text;-webkit-user-select:text}
+#guidePages:focus-visible{outline:2px solid #b49757;outline-offset:2px}
+#guidePages article{padding-block:11px 14px;border-bottom:1px solid #1b52472b}
+#guidePages article:last-child{border-bottom:none}
+#guidePage h3{display:flex;align-items:baseline;gap:10px;margin:0;font-size:19px;letter-spacing:.03em}
+#guidePage h3::before{content:"";flex:none;width:8px;height:8px;border-radius:1px;transform:translateY(-2px) rotate(45deg);background:#b3813c;box-shadow:inset 0 0 0 1px #85572f55}
+#guidePages p{font-family:var(--daily,"PingFang SC","Hiragino Sans GB",system-ui,sans-serif);margin:5px 0 0;font-size:15px;line-height:1.82;color:#38565c}
+#guidePages dl{margin:6px 0 0;gap:2px}
+#guidePages dl div{border-bottom:1px dotted #174d5522}
+#guidePages dl div:last-child{border-bottom:0}
+#guidePages dd{white-space:nowrap;font-size:13px}
+#guidePages kbd{display:inline-block;padding:0 .35em;margin:0 .05em;font:600 .89em/1.43 system-ui;
+ white-space:nowrap;color:#185147;background:#e3f0e9;border-radius:4px;border:1px solid #26695129;box-shadow:0 1px 0 #24684f35}
+@media(max-width:540px){
+ #guidePage{max-width:100%;padding:17px 18px}
+ #guidePage .heading{gap:7px}
+ #guidePage h2{font-size:22px}
+ #guidePage h3{font-size:17px}
+ #guidePages p{font-size:14px}
+ #guideShelf{gap:2px}
+ #guideShelf button{letter-spacing:0}
+ #guideKeys{font-size:13px}
+}
+@media(max-height:560px){
+ #guidePage{height:95dvh;max-height:calc(100dvh - 16px);padding:12px 19px;width:min(650px,94vw)}
+ #guidePage .heading{min-height:35px;margin-bottom:4px}
+ #guidePage .heading h2{font-size:21px}
+ #guidePage .back,#guideKeys{height:36px;min-height:36px}
+ #guideSearch{min-height:37px}
+ #guideSearch input{height:34px}
+ #guideShelf{margin:5px 0 2px}
+ #guideShelf button{min-height:33px}
+ #guidePage h3{font-size:17px}
+ #guidePages p{font-size:14px;line-height:1.65}
+}
+
+@media(max-height:455px) and (orientation:landscape){
+ #titleHome:has(#activityShortcut:not([hidden])) .address{display:none}
+ #titleHome:has(#activityShortcut:not([hidden])) nav{margin-top:8px;gap:0}
+ #titleHome:has(#activityShortcut:not([hidden])) nav button{min-height:34px;padding-block:4px}
+ #titleHome:has(#activityShortcut:not([hidden])) #activityStudent{display:none}
+}
+@media(max-height:352px) and (orientation:landscape){
+ #titleHome:has(#activityShortcut:not([hidden])) .subtitle{display:none}
+ #titleHome:has(#activityShortcut:not([hidden])) #mark{width:80%}
+ #titleHome:has(#activityShortcut:not([hidden])) #recent{display:none}
+}
+@media(orientation:portrait){
+ #titleHome:has(#activityShortcut:not([hidden])) .foot{top:auto}
+ #desk[data-page=titleHome]:has(#activityShortcut:not([hidden])){background:linear-gradient(180deg,transparent max(0px,100% - min(84vh,810px)),#fffaf2cb max(0px,100% - min(64vh,620px)),#fffaf2 87%)}
 }

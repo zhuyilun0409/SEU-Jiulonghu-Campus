@@ -1,0 +1,48 @@
+<dialog id="nkStudio" aria-labelledby="nkTitle">
+ <header id="nkMast">
+  <div id="nkBrand"><i data-nki="home"></i><h2 id="nkTitle">宿舍一角</h2></div>
+  <button id="nkModes" aria-label="选择整理挑战"><span>自由摆放</span><i data-nki="down"></i></button>
+  <div id="nkTools">
+   <button id="nkStyle" title="切换桌面风格 · T" aria-label="换风格"><i data-nki="sun"></i><span>晨光</span></button>
+   <button id="nkAngle" title="切换视角 · V" aria-label="切换视角"><i data-nki="view"></i><span>视角</span></button>
+   <button id="nkZoom" title="放大或还原" aria-label="放大或还原"><i data-nki="zoom"></i></button>
+   <button id="nkShot" title="桌面留影 · P" aria-label="桌面留影"><i data-nki="camera"></i></button>
+  </div>
+  <button id="nkClose" aria-label="退出书桌" title="回到校园 · Esc"><i data-nki="close"></i></button>
+ </header>
+ <section id="nkScene">
+   <div id="nkField" tabindex="0" aria-label="书桌。可拖放物品，方向键微调，R 旋转，回车放下"></div>
+   <div id="nkNotice" role="status" hidden></div>
+ </section>
+ <footer id="nkAction">
+   <div id="nkMessage"></div>
+   <div id="nkIdle">
+    <button id="nkGrid" title="显示方格 · G"><i data-nki="grid"></i><span>方格</span></button>
+    <button id="nkExplain" title="玩法说明"><i data-nki="help"></i><span>玩法</span></button>
+    <button id="nkNext" class="nkGo"></button>
+   </div>
+   <div id="nkEdit" hidden>
+    <button id="nkDiscard" aria-label="取消操作" title="取消 · Esc"><i data-nki="close"></i></button>
+    <button id="nkRemove" title="收回 · 删除键"><i data-nki="box"></i>收回</button>
+    <button id="nkTurn" title="旋转 · R"><i data-nki="turn"></i>旋转</button>
+    <button id="nkPlace" class="nkGo" title="放下 · 回车">放下</button>
+   </div>
+ </footer>
+ <aside id="nkBag">
+   <div id="nkGoals" hidden></div>
+   <nav id="nkTabs"></nav>
+   <div id="nkRack"></div>
+   <div id="nkShelfTools">
+    <button id="nkUndo" title="撤销 · Z"><i data-nki="undo"></i>撤销</button>
+    <button id="nkRedo" title="重做 · Y"><i data-nki="redo"></i>重做</button>
+    <button id="nkErase"><i data-nki="box"></i>收纳全部</button>
+   </div>
+ </aside>
+ <div id="nkShade" hidden>
+   <article id="nkPanel">
+    <div id="nkTop"><h3></h3><button id="nkBack" aria-label="返回书桌"><i data-nki="close"></i></button></div>
+    <div id="nkContent"></div>
+   </article>
+ </div>
+</dialog>
+<button id="nkVisit" hidden><i data-nki="home"></i><b>V</b>　布置书桌</button>

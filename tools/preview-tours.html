@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>九龙湖来信 · 课余活动实机图鉴</title>
+<style>
+:root{--bg:#091a20;--light:#f7f3df;--sun:#ffdb94;--mint:#91e4c8;--sub:#abcbc9;--edge:#ffffff26;--panel:#112a32;--serif:"Songti SC","STSong",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(85% 620px at 84% 4%,#214d4a9c,transparent),var(--bg);color:var(--light);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;text-decoration:none}
+button{padding:0;background:none;border:none}
+a,button,input{outline-offset:4px}
+:focus-visible{outline:2px solid var(--sun)}
+main{max-width:1490px;margin:auto;padding:0 clamp(18px,5.4vw,92px) 45px}
+header,footer,.row,.ctrl,.actions,.links,nav,#pages,.labels,.bar{display:flex;align-items:center}
+header,footer,.bar{justify-content:space-between}
+header{gap:16px;padding:29px 0}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:45px;height:45px;color:var(--sun);flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1{font:700 26px/1.2 var(--serif);letter-spacing:2px}
+small{font-size:12px;letter-spacing:1.4px;color:var(--sub)}
+.links,.actions,.labels,.ctrl{gap:10px;flex-wrap:wrap}
+.links{gap:24px}
+.btn,.tab{border:1px solid var(--edge);min-height:40px;padding:9px 17px;border-radius:12px;font-weight:550;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.gold{color:#1f312e;background:linear-gradient(110deg,#ffe7b9,#f3c982);border:0;font-weight:700}
+.hero{position:relative;display:grid;grid-template-columns:1.97fr 1fr;border:1px solid #dbfafe30;overflow:hidden;border-radius:24px;background:linear-gradient(130deg,#0c1d24 48%,#163943);box-shadow:0 15px 48px #0002}
+#stage{position:relative;display:grid;place-items:center;align-self:center;aspect-ratio:16/9;background:#051419;min-width:0;width:100%;overflow:hidden}
+#stage img,#viewer img,video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#stage img{cursor:zoom-in}
+#stage img:hover{filter:brightness(1.05)}
+#pages{position:absolute;right:14px;bottom:13px;gap:0;border-radius:40px;background:#08191deb;box-shadow:0 0 0 1px #ffffff3b}
+#pages button,.round{font-size:22px;line-height:1;width:44px;height:39px;display:grid;place-items:center;border-radius:50%}
+#pos{font:600 12px/1 ui-monospace,monospace;letter-spacing:.5px}
+aside{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(19px,2.4vw,40px)}
+#kicker{font-size:13px;color:var(--mint);letter-spacing:1.6px}
+h2{font:700 clamp(29px,2.65vw,48px)/1.35 var(--serif);letter-spacing:1.2px;margin:9px 0}
+#desc{color:#d6e5e2;line-height:1.85;max-width:34em;font-size:clamp(14px,1.1vw,17px)}
+.labels{color:var(--sun);gap:8px;font-size:13px;margin:0 0 18px}
+.actions{margin-top:clamp(15px,2vw,30px)}
+#film svg,.btn svg{width:15px;height:15px}
+.bar{margin:33px 0 14px;gap:12px}
+h3{font-size:21px}
+#count{margin-left:12px;font-weight:400;color:var(--sub);font-size:13px;letter-spacing:1px}
+#find{border:1px solid var(--edge);border-radius:13px;padding:9px 15px 9px 38px;color:var(--light);background-color:#04161b90;width:min(38vw,245px);min-width:0}
+#find::placeholder{color:var(--sub)}
+.search{position:relative;display:flex}
+.search svg{width:17px;position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--sub)}
+nav{gap:8px;flex-wrap:wrap;margin-bottom:21px}
+.tab{color:#c4dbd8;border-color:transparent;background:#ffffff09;padding:8px 17px;border-radius:32px}
+.tab[aria-pressed=true]{background:var(--mint);color:#10302d}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{display:block;position:relative;text-align:left;overflow:hidden;border-radius:15px;border:1px solid var(--edge);background:#10272e;transition:transform .18s,border-color .18s}
+.pic{display:block;aspect-ratio:16/9;position:relative;background:#071419;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.time{display:flex;gap:6px;align-items:center;position:absolute;right:9px;bottom:9px;padding:4px 8px;line-height:1.3;background:#041519e8;color:var(--light);font-size:11px;font-weight:600;border-radius:7px}
+.time svg{width:10px;height:10px;color:var(--sun)}
+.card strong{font-size:17px;letter-spacing:.4px}
+.card .caption{display:grid;padding:12px 16px 14px;gap:3px}
+.card small{font-size:12px;letter-spacing:.4px}
+.card[aria-current=true]{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+.card[aria-current=true] strong{color:var(--sun)}
+footer{border-top:1px solid var(--edge);margin-top:44px;padding:20px 0;gap:15px;color:var(--sub);font-size:13px}
+#none{line-height:2.5}
+dialog{background:#041217;color:var(--light);border:none;padding:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh}
+dialog::backdrop{background:#000c}
+dialog[open]{display:flex;flex-direction:column}
+body:has(dialog[open]){overflow:hidden}
+.modalbar{display:flex;padding:12px max(16px,env(safe-area-inset-left));gap:14px;align-items:center;justify-content:space-between;min-height:56px}
+.round{border:1px solid var(--edge);height:44px}
+#viewer{position:relative;flex:1;min-height:0}
+#details{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+#prevPhoto,#nextPhoto{font-size:14px;padding:9px 14px;white-space:nowrap}
+#help{font-size:13px;color:var(--sub)}
+#backTop,#reset{color:var(--mint);white-space:nowrap}
+@media(hover:hover){
+ .btn:hover,.tab:hover,.round:hover,#pages button:hover{filter:brightness(1.12);box-shadow:inset 0 0 0 1px #e4f7fa75}
+ .card:hover{transform:translateY(-3px);border-color:var(--mint)}
+ a:hover{color:var(--sun)}a.gold:hover{color:#08191d}
+}
+@media(max-width:1160px){main{padding-inline:3.5vw}.hero{grid-template-columns:1.72fr 1fr}#cards{grid-template-columns:repeat(3,minmax(0,1fr))}.labels{margin-bottom:12px}#desc{line-height:1.65}.actions{gap:7px}.btn{padding:9px 12px}#help{display:none}}
+@media(max-width:950px){
+ header{padding:18px 0}.hero{grid-template-columns:minmax(0,1fr);border-radius:17px}aside{position:relative;padding:18px 21px}
+ #desc{max-width:none}#stage{max-height:60vh}h2{margin:5px 0;font-size:27px}
+ .actions{position:absolute;right:24px;top:18px;margin:0}.links{gap:12px;font-size:14px}
+ .bar{margin-top:24px}nav{gap:7px}.tab{padding:7px 14px}#cards{gap:13px}.card .caption{padding:11px}
+ .card strong{font-size:15px}.card small{font-size:11px}
+}
+@media(max-width:660px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .card{border-radius:11px}.time{right:5px;bottom:5px;font-size:10px}
+ .actions{position:static;margin-top:13px}
+ #stage{max-height:none}
+ #kicker{font-size:12px}
+ aside{padding:15px 17px}
+ .logo{width:31px;height:31px}.brand{gap:8px}h1{font-size:20px}header small{font-size:10px;letter-spacing:.6px}
+ .tab{font-size:13px;padding:6px 12px;min-height:37px}
+ header{gap:8px}.links .manual{display:none}.links .gold{font-size:13px;padding:9px 12px}.labels{margin-bottom:9px}
+ #count{display:block;margin:0;font-size:11px;letter-spacing:0}
+ h3{font-size:18px}
+ #find{width:41vw;font-size:16px}#find::placeholder{font-size:13px}
+ #pages{right:9px;bottom:8px}#pages button{height:34px;width:39px}
+ #details{font-size:12px}.modalbar{gap:8px;padding:8px 12px}
+ #prevPhoto,#nextPhoto{padding:8px 11px}
+}
+@media(max-width:370px){.logo{display:none}.card .caption{padding:9px}.btn{font-size:13px}.card strong{font-size:14px}aside{padding:12px}.links .gold{font-size:12px}}
+@media(orientation:landscape) and (max-height:500px){
+ .hero{grid-template-columns:1.25fr 1fr}aside{padding:15px}.actions{position:static;gap:6px;margin-top:11px}.btn{min-height:34px;font-size:13px;padding:6px 10px}#desc{font-size:13px}
+ #stage{max-height:80vh}.labels{font-size:12px;margin-bottom:8px}h2{font-size:23px}.modalbar{min-height:38px;padding-block:5px}.round{width:34px;height:34px}#kicker{letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#highlight{color:var(--sun);font-size:14px;white-space:nowrap;min-height:40px;font-weight:650}
+#highlight:hover{text-decoration:underline;text-underline-offset:4px}
+#chapters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:11px 16px max(12px,env(safe-area-inset-bottom));flex-shrink:0}
+#chapters button{white-space:nowrap;display:flex;align-items:center;gap:9px;border:1px solid var(--edge);padding:9px 14px;border-radius:12px;font-size:14px}
+#chapters button[aria-current=true]{background:var(--sun);color:var(--bg)}
+#chapters small{font:12px ui-monospace,monospace;color:inherit;opacity:.86}
+@media(max-width:660px){header{flex-wrap:wrap;gap:6px}.links{margin-left:auto;gap:14px}#highlight{font-size:13px}.brand small{letter-spacing:.2px}.links .gold{padding-inline:9px}}
+@media(max-width:447px){header .logo{display:none}header .brand small{letter-spacing:0}.links{gap:9px}.links .gold{font-size:12px}#highlight{font-size:12px}}
+@media(max-width:361px){header .brand{width:100%;justify-content:center}.brand div{display:flex;gap:10px;align-items:center}header .links{width:100%;justify-content:space-between}}
+@media(max-height:470px) and (orientation:landscape){#chapters{padding-block:3px}#chapters button{font-size:12px;padding:5px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+   <svg class="logo" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="50" height="50" rx="14"/><path d="m9 18 17-8 17 8H9Zm4 4v10m6-10v10m7-10v10m7-10v10m6-10v10M9 35q4-3 9 0t9 0 9 0 8 0M9 40q4-3 9 0t9 0 9 0 8 0"/></svg>
+   <div><h1>九龙湖来信</h1><small>实机图鉴　/　v2.2 本地版</small></div>
+  </div>
+  <div class="links"><button id="highlight" hidden>▶ 72 秒速览</button><a class="manual" href="../开始试玩.txt">操作指南</a><a class="btn gold" href="../九龙湖来信.html">打开离线游戏　↗</a></div>
+</header>
+<section class="hero" aria-label="活动预览">
+ <div id="stage">
+  <img id="cover" alt="" role="button" tabindex="0">
+  <div id="pages"><button id="prev" aria-label="上一张">‹</button><span id="pos"></span><button id="next" aria-label="下一张">›</button></div>
+ </div>
+ <aside>
+  <div id="kicker"></div>
+  <h2 id="name" aria-live="polite"></h2><div class="labels" id="labels"></div>
+  <p id="desc"></p>
+  <div class="actions">
+   <button class="btn gold" id="film"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg><span id="playtime"></span></button>
+   <button class="btn" id="large">看大图</button>
+  </div>
+ </aside>
+</section>
+<div class="bar"><h3>课余活动<span id="count" aria-live="polite"></span></h3>
+ <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input id="find" type="search" aria-label="搜索玩法或地点" placeholder="找玩法或地点" autocomplete="off"></label>
+</div>
+<nav id="tabs" aria-label="活动分类"></nav>
+<div id="cards"></div>
+<p id="none" hidden>没有找到匹配的活动。<button id="reset">查看全部</button></p>
+<footer><span>进入校园，按 <b>Shift + O</b> 找活动。<span id="help">　预览时用 ← → 换图，Esc 关闭。</span>　<a href="../开始试玩.txt">操作指南 ↗</a></span><button id="backTop">回到顶部 ↑</button></footer>
+</main>
+<dialog id="lightbox" aria-labelledby="modalTitle">
+ <div class="modalbar"><strong id="modalTitle"></strong><button id="closeBox" class="round" aria-label="关闭">×</button></div>
+ <div id="viewer"><img id="full" alt=""><video id="player" controls playsinline preload="none" hidden></video></div>
+ <div class="modalbar" id="browse"><button id="prevPhoto" class="btn">‹ 上一张</button><span id="details"></span><button id="nextPhoto" class="btn">下一张 ›</button></div>
+ <div id="chapters" role="group" aria-label="按活动跳转" hidden></div>
+</dialog>
+<script>
+'use strict';
+const tours=__CAMPUS_TOURS__;
+const reel=__OVERVIEW__;
+const parts=[[0,'桃园三人足球'],[8,'三号馆飞羽'],[14,'同屏街篮'],[20,'湖畔邮差'],[27,'九曲推杆'],[33,'湖畔垂钓'],[40,'桃北午高峰'],[46,'寻猫手账'],[51,'云上书梯'],[58,'至善试炼'],[64,'湖心守灯']];
+const $=id=>document.getElementById(id);
+const href=path=>path.split('/').map(encodeURIComponent).join('/');
+const caption=path=>path.split('/').pop().replace(/\.[^.]+$/,'');
+const box=$('lightbox'),player=$('player'),cards=$('cards'),find=$('find');
+const options=['全部','录像','同屏','好友房','运动','挑战','休闲','牌桌'];
+let chosen=null,page=0,filter='全部',mode='';
+function skip(n){
+ if(!chosen)return;
+ const images=chosen.images;
+ page=(page+images.length+n)%images.length;
+ const photo=images[page],label=caption(photo);
+ $('pos').textContent=(page+1)+' / '+images.length;
+ $('cover').src=href(photo);$('cover').alt='放大查看 · '+label;
+ if(mode==='still'){
+   $('full').src=href(photo);$('full').alt=label;
+   $('details').textContent=(page+1)+' / '+images.length+'　'+label;
+ }
+}
+function show(t,top){
+ chosen=t;page=0;
+ $('kicker').textContent=t.subtitle;
+ $('name').textContent=t.title;
+ $('labels').textContent=t.group;
+ $('desc').textContent=t.copy;
+ $('film').hidden=!t.video;
+ $('playtime').textContent='看实机'+(t.runtime?'　'+t.runtime:'');
+ $('large').textContent='看大图 · '+t.images.length;
+ $('large').classList.toggle('gold',!t.video);
+ for(const b of cards.children)b.setAttribute('aria-current',String(b.dataset.id===t.id));
+ skip(0);
+ if(top){
+   window.scrollTo(0,0);
+   $(t.video?'film':'large').focus({preventScroll:true});
+ }
+}
+function openView(which){
+ const overview=which==='reel';
+ if((!chosen&&!overview)||box.open)return;
+ mode=overview?'film':which;
+ const playing=mode==='film';
+ $('chapters').hidden=!overview;
+ $('modalTitle').textContent=overview?'九龙湖来信 · 课余 72 秒':playing?caption(chosen.video):chosen.title;
+ $('browse').hidden=playing;$('full').hidden=playing;player.hidden=!playing;
+ box.showModal();
+ if(playing){
+   player.poster=href((overview?tours.find(t=>t.id==='football'):chosen).images[0]);player.src=href(overview?reel:chosen.video);
+   player.play().catch(()=>{ /* controls remain available if autoplay was denied */ });
+ }else skip(0);
+}
+if(reel){
+ const list=$('chapters');
+ $('highlight').hidden=false;
+ $('highlight').onclick=()=>{openView('reel');list.scrollLeft=0};
+ for(const [start,name] of parts){
+   const b=document.createElement('button'),num=document.createElement('small');
+   num.textContent=Math.floor(start/60)+':'+String(start%60).padStart(2,'0');
+   b.append(num,name);
+   b.onclick=()=>{player.currentTime=start;player.play().catch(()=>{})};
+   list.append(b);
+ }
+ player.addEventListener('timeupdate',()=>{
+   if(list.hidden||!box.open)return;
+   let i=0;
+   while(i+1<parts.length&&parts[i+1][0]<=player.currentTime)i++;
+   const item=list.children[i];
+   if(item.getAttribute('aria-current')==='true')return;
+   for(const b of list.children)b.setAttribute('aria-current',String(b===item));
+   if(item.offsetLeft+item.offsetWidth>list.scrollLeft+list.clientWidth||item.offsetLeft<list.scrollLeft)
+     list.scrollLeft=item.offsetLeft-(list.clientWidth-item.offsetWidth)/2;
+ });
+}
+box.addEventListener('close',()=>{
+ mode='';
+ if(player.hasAttribute('src')){player.pause();player.removeAttribute('src');player.removeAttribute('poster');player.load()}
+ $('full').removeAttribute('src');
+});
+$('closeBox').onclick=()=>box.close();
+$('film').onclick=()=>openView('film');
+$('large').onclick=$('cover').onclick=()=>openView('still');
+$('cover').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openView('still')}};
+$('prev').onclick=$('prevPhoto').onclick=()=>skip(-1);
+$('next').onclick=$('nextPhoto').onclick=()=>skip(1);
+document.addEventListener('keydown',e=>{
+ if(mode==='film'||e.target===find||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();skip(e.key==='ArrowRight'?1:-1)}
+});
+function matches(t){
+ if(filter==='同屏')return t.same;
+ if(filter==='好友房')return t.invite;
+ if(filter==='录像')return !!t.video;
+ return filter==='全部'||t.category===filter;
+}
+function render(){
+ const keys=find.value.trim().toLowerCase().split(/\s+/);
+ const items=tours.filter(t=>matches(t)&&keys.every(k=>[t.title,t.terms,t.copy,t.subtitle,t.group].join(' ').toLowerCase().includes(k)));
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===filter));
+ for(const [i,t] of tours.entries())cards.children[i].hidden=!items.includes(t);
+ $('none').hidden=!!items.length;
+ $('count').textContent=filter==='全部'&&!find.value.trim()?(tours.length-1)+' 项活动 · 1 场同屏四项赛':items.length+' 个结果';
+ document.querySelector('.hero').hidden=!items.length;
+ if(!items.length){chosen=null;return}
+ if(!items.includes(chosen))show(items[0],false);
+}
+for(const tab of options){
+ const b=document.createElement('button');b.className='tab';b.textContent=tab;
+ b.onclick=()=>{filter=tab;render()};$('tabs').append(b);
+}
+for(const t of tours){
+ const b=document.createElement('button');b.className='card';b.dataset.id=t.id;b.onclick=()=>show(t,true);
+ const pic=document.createElement('span');pic.className='pic';
+ const img=new Image();img.alt='';img.loading='lazy';img.decoding='async';img.src=href(t.images[0]);
+ const tag=document.createElement('span');tag.className='time';
+ if(t.video)tag.append($('film').querySelector('svg').cloneNode(true));
+ tag.append(t.video?t.runtime||'录像':t.images.length+' 张');
+ pic.append(img,tag);
+ const label=document.createElement('span');label.className='caption';
+ const name=document.createElement('strong'),intro=document.createElement('small');
+ name.textContent=t.title;intro.textContent=t.subtitle;label.append(name,intro);b.append(pic,label);cards.append(b);
+}
+$('reset').onclick=()=>{find.value='';filter='全部';render();find.focus()};
+$('backTop').onclick=()=>window.scrollTo(0,0);
+find.oninput=render;
+render();
+</script>
+</body>
+</html>

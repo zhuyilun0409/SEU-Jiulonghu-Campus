@@ -1,6 +1,7 @@
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {gumArt} from './gum-art.js';
+import {gumStreak} from './gum-streak.js';
 import {vehiclePicker} from './road-models.js';
 
 const {min,max,abs}=Math;
@@ -52,6 +53,7 @@ function studentDistance(p,d,limit,a){
 
 export function bubbleGum({scene,world,shape,population,actor,foot,camera,sounds,overWater,garage,available,ui}){
   const art=gumArt(scene),pose=gesture(actor),balls=[],splats=[];
+  const streak=gumStreak();
   const vehicles=vehiclePicker(garage.vehicles);
   const origin=V(),direction=V(),view=V(),target=V(),temp=V(),block=V(),chest=V();
   const range=96,velocity=36,interval=.34;
@@ -85,6 +87,7 @@ export function bubbleGum({scene,world,shape,population,actor,foot,camera,sounds
     pending=held=sighted=aligned=blocked=false;age=charge=poseWeight=0;
     ui.hide();
     if(clear){
+      streak.clear();ui.streak(null);
       balls.length=splats.length=0;art.clear();focus=cooldown=0;
       lastLanding=lastShot=preview=null;lastBounce=0;
     }
@@ -263,11 +266,17 @@ export function bubbleGum({scene,world,shape,population,actor,foot,camera,sounds
     art.finish(dt);
   }
   ui.bind(start,release,cancel);
-  return {start,release,cancel,tick,frame,bounce,stopSight,
+  function jumpUpdate(dt,onFoot,grounded,display){
+    const hop=onFoot&&grounded?bounce():0;
+    streak.update(dt,foot.y,onFoot,grounded,hop>0);
+    ui.streak(display?streak.current:null);
+    return hop;
+  }
+  return {start,release,cancel,tick,frame,bounce,jumpUpdate,stopSight,
     shoot(){if(sighted)trigger()},
     get sighted(){return sighted},get aiming(){return holding()},
     get active(){return !!(holding()||cooldown||balls.length||splats.length||focus>.002||art.busy)},
     get blend(){return focus},
-    read:()=>({held,sighted,pending,charge,number,lastLanding,preview,blocked,lastShot,lastBounce,
+    read:()=>({held,sighted,pending,charge,number,lastLanding,preview,blocked,lastShot,lastBounce,streak:streak.current,
       points:balls.map(b=>b.p.clone()),balls:balls.length,pads:splats.filter(s=>s.pad).length,splats:splats.length})};
 }

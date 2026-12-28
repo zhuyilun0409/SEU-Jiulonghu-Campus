@@ -42,7 +42,8 @@ export async function replay(viewport,fn){
     await p.goto(pathToFileURL(resolve(app)).href+'#qa',{timeout:85000});
     await p.waitForFunction(()=>window.qa,null,{timeout:85000});
     await p.evaluate(()=>{
-      Object.assign(qa.state,{frameLimit:0,idleSaver:false,weather:0,cycle:false});
+      Object.assign(qa.state,{frameLimit:0,adaptiveScale:false,idleSaver:false,weather:0,cycle:false});
+      dispatchEvent(new Event('resize'));
       window.gameAt=performance.now();
     });
     await fn(p);

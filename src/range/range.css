@@ -118,7 +118,10 @@ body:has(#rangeSession[open]) #hud{visibility:hidden}
 #rangeSeries span{font-size:14px;flex:1;text-align:center;line-height:31px;background:#ffffff0f;border-radius:5px;color:#bcebd8}
 #rangeSeries .rgTen{background:#ffdb8a24;color:var(--rg-gold)}
 #rangeSeries .rgMiss{color:#ff9e86}
-#rangeStats{margin:18px 0 23px;justify-content:space-between;font-size:13px;color:#d9e4dc}
+#rangeStats{margin:14px 0 9px;justify-content:space-between;font-size:13px;color:#d9e4dc}
+#rangeReview{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:1.55;color:#c9ded5;margin-bottom:15px}
+#rangeSession #rangeCompare{flex:none;padding:0 8px;font-size:12px;height:36px}
+#rangeSession #rangeCompare[aria-pressed=true]{color:#dbe7ff;background:#213e74;border-color:#769ff0}
 @media(any-pointer:coarse),(max-width:830px){
  #rangePlay #rangeMove{pointer-events:auto}
  #rangePlay .rgTouch{display:flex}
@@ -179,6 +182,8 @@ body:has(#rangeSession[open]) #hud{visibility:hidden}
  .rgTotal b{font-size:39px}
  #rangePlot{width:67px;height:67px}
  #rangeStats,.rgResultBody{margin:8px 0}
+ #rangeReview{margin-bottom:5px}
+ #rangeSession #rangeCompare{height:31px}
  #rangeSeries span{line-height:24px;font-size:13px}
  .rgSpread{padding:5px 9px}
  #rangeCard{width:51px;height:51px}

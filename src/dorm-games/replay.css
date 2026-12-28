@@ -1,0 +1,79 @@
+
+#dtHall .dt-films{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em 2em;margin-top:.7em}
+#dtHall .dt-films .dt-btn{font-size:.91em;min-height:2.4em;color:var(--gold);padding:.35em .65em}
+#dormTable[data-trial] .dt-brand strong{color:var(--gold)}
+#dtShade[data-view=film] #dtSheet{width:min(910px,96vw);padding:clamp(13px,2.4vw,32px);max-width:none}
+.dt-film{display:grid;gap:1.1em;min-width:0;font-variant-numeric:tabular-nums}
+.dt-film>small{text-align:center}
+.dt-film-heading,.dt-film-info,.dt-film-tools,.dt-film-tools label,.dt-film-actions,.dt-film-row,.dt-film-hand,.dt-film-cards,.dt-film-delta{
+  display:flex;align-items:center;min-width:0;gap:.65em}
+.dt-film-heading,.dt-film-info{justify-content:space-between}
+#dormTable #dtSheet .dt-film-heading h2{margin:.09em 0 0}
+.dt-film-heading small{letter-spacing:.1em;color:var(--gold)}
+#dtSheet .dt-film-heading .dt-btn{padding:0;min-height:0;flex:none}
+.dt-film-tools label{flex:1;padding:0 0 0 .65em}
+.dt-film-tools input{width:100%;min-width:46px;cursor:ew-resize;height:28px;accent-color:#8fe5bc;touch-action:none}
+.dt-film-tools output{min-width:5em;text-align:right;white-space:nowrap;font-size:.92em}
+.dt-film-stage{min-width:0}
+.dt-film-info{border-radius:14px;background:linear-gradient(110deg,#f7d7921f,transparent),#001e1b52;padding:.85em 1.2em;min-height:5.5em}
+.dt-film-info>div{min-width:0;display:grid;gap:.28em}
+.dt-film-info>div:nth-child(2){text-align:right;color:var(--jade)}
+.dt-film-info b{font-size:1.14em;color:var(--gold)}
+.dt-film-cast{display:grid;gap:.44em;margin:.85em 0 0}
+.dt-film-row{padding:.68em .86em;border-radius:13px;border:1px solid transparent;background:#00161944;position:relative;min-height:4.6em}
+.dt-film-row.active{border-color:#ffe2999c;background:linear-gradient(90deg,#e5bd6040,#c6ffcd06)}
+.dt-film-row>div:first-child{flex:0 0 5.7em;min-width:0;display:grid;gap:.15em}
+.dt-film-row>div:first-child strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dt-film-row.active>div:first-child{color:var(--gold)}
+.dt-film-row b{margin-left:auto;color:var(--gold);font-size:1.05em}
+.dt-film-hand{gap:.65em;flex:1;min-width:0;flex-wrap:wrap;padding:.15em 0 .3em;--piece:min(3.85vw,36px)}
+.dt-film-hand.tiles{--piece:min(3.75vw,34px)}
+.dt-film-cards{gap:2px;flex-wrap:wrap}
+.dt-film-cards span{padding:0;display:flex;position:relative;flex:none}
+.cards .dt-film-cards span+span{margin-left:calc(-.41 * var(--piece))}
+#dormTable .dt-film-cards span.chosen{transform:translateY(-.38em);z-index:1}
+#dormTable .dt-film-cards span.chosen .dt-piece{background:#ffe8a5;outline:2px solid #ffca64}
+#dormTable .dt-film-cards span.drawn{margin-left:.52em}
+#dormTable .dt-film-cards span.drawn:after{content:"";position:absolute;bottom:-6px;left:20%;right:20%;height:3px;background:#8cf1ce;border-radius:2px}
+#dtSheet .dt-film-actions{justify-content:center}
+.dt-film-delta{justify-content:space-evenly;border-radius:14px;background:#00191248;padding:1.25em .45em;margin:1.4em 0 0}
+.dt-film-delta b{display:block;font-size:1.7em;color:var(--gold);margin-top:.2em;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .dt-film-row>div:first-child{flex-basis:4.65em;font-size:.93em}
+  .dt-film-row{padding:.58em}
+  #dtSheet :is(.dt-film-tools,.dt-film-actions) .dt-btn{font-size:.96em;padding:.45em .83em}
+  .dt-film{gap:.86em}
+}
+@media(max-width:580px){
+  #dtShade[data-view=film] #dtSheet{padding:15px 12px;width:100%;max-height:97dvh}
+  #dtHall .dt-films{font-size:.94em;gap:.45em}
+  .dt-film-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}
+  .dt-film-tools label{padding:0;grid-column:1/-1}
+  .dt-film-info{padding:.75em;gap:.35em;font-size:.92em}
+  .dt-film-row{flex-wrap:wrap;gap:.26em;padding:.5em .55em .6em}
+  .dt-film-row>div:first-child{display:flex;flex:1 0 100%;align-items:center;gap:1em}
+  .dt-film-row>div:first-child strong{max-width:12em}
+  .dt-film-row b{position:absolute;right:.6em;top:.36em}
+  .dt-film-hand{--piece:clamp(20px,6.25vw,33px)}
+  .dt-film-hand.tiles{--piece:clamp(16px,5.44vw,28px);gap:.4em}
+  .dt-film-cards{gap:1px}
+  #dtSheet .dt-film-actions{gap:.36em}
+  #dtSheet .dt-film-actions .dt-btn{flex:1;font-size:clamp(11px,3.3vw,15px);padding:.5em .34em;letter-spacing:0}
+  .dt-film-actions+small{font-size:.84em}
+}
+@media(max-height:530px) and (orientation:landscape){
+  #dtShade[data-view=film] #dtSheet{max-height:96dvh;padding:10px 15px}
+  .dt-film{gap:.48em;grid-template-columns:1fr;position:relative;font-size:13px}
+  .dt-film-heading small{display:none}
+  #dormTable #dtSheet .dt-film-heading h2{font-size:1.35em;margin:0}
+  .dt-film-tools{position:absolute;left:7em;top:0;right:3.6em}
+  .dt-film-row{padding:.35em .6em;min-height:3em}
+  .dt-film-row>div:first-child{display:flex;align-items:center;gap:.8em;flex-basis:9.3em}
+  .dt-film-row>div:first-child strong{max-width:4em}
+  #dtSheet :is(.dt-film-tools,.dt-film-actions) .dt-btn{padding:.22em .85em;min-height:2.3em}
+  .dt-film-hand.tiles,.dt-film-hand{--piece:min(3.6vw,6.5vh,26px)}
+  .dt-film-info{padding:.35em .9em;min-height:3em;gap:.35em}
+  .dt-film-info>div{display:flex;gap:.7em;align-items:center}
+  .dt-film-cast{gap:.32em;margin-top:.45em}
+  .dt-film>small{display:none}
+}

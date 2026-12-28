@@ -1,0 +1,39 @@
+<dialog id="postDesk" aria-labelledby="pmHeading">
+ <section id="pmSheet">
+  <aside id="pmCover">
+   <div id="pmPrint"><span id="pmNo"></span><span class="pmSeal" aria-hidden="true">九龙湖<br>校　邮</span></div>
+   <div id="pmLand"><span id="pmMark"></span><h2 id="pmPlace"></h2><p id="pmWay"></p></div>
+  </aside>
+  <article id="pmSheetBody">
+   <div class="pmTop"><span id="pmOverline"></span><button id="pmClose" aria-label="关闭">×</button></div>
+   <h2 id="pmHeading">湖畔邮差</h2>
+   <div id="pmSetup">
+    <div id="pmLegs"></div><div id="pmModes"></div>
+    <div id="pmTeam" hidden><button data-pm-team="1">默契合投</button><button data-pm-team="2">同路竞赛</button></div>
+    <div id="pmTip"></div>
+   </div>
+   <div id="pmReport" hidden><strong id="pmGrade"></strong><div id="pmFigures"></div><p id="pmSummary"></p></div>
+   <p id="pmStatus" role="status"></p>
+   <div id="pmActions">
+    <button id="pmCampus">返回校园</button><button id="pmChoose">换路线</button><button id="pmGo">开始投递</button>
+   </div>
+  </article>
+ </section>
+</dialog>
+<div id="postHud" hidden>
+ <div id="pmTrack">
+  <div id="pmBadge"><small id="pmLabel"></small><b id="pmCount"></b></div>
+  <div id="pmRoad"><span id="pmDistance"></span><div><i id="pmFill"></i></div></div>
+  <div id="pmTotals"><b id="pmPoints"></b><span id="pmCombo"></span></div>
+  <button id="pmPause" aria-label="暂停投递"><i></i><i></i></button>
+ </div>
+ <p id="pmPeer" hidden></p>
+ <div id="pmPair" hidden aria-label="同屏操作"></div>
+ <div id="pmPop" hidden><b></b><span></span></div>
+ <div id="pmPrompt"><span id="pmUpcoming"></span><strong id="pmCue"></strong></div>
+ <div id="pmDock">
+  <button class="pmToss" id="pmLeft" aria-label="向左投递"><i></i><b>←</b><span>A · 左</span></button>
+  <button id="pmWind" aria-label="启用顺风"><span id="pmMeter"><i></i><i></i><i></i></span><b id="pmBoost">顺风</b></button>
+  <button class="pmToss" id="pmRight" aria-label="向右投递"><i></i><b>→</b><span>D · 右</span></button>
+ </div>
+</div>

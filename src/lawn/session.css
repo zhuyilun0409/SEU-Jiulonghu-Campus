@@ -1,0 +1,192 @@
+:is(#discHud,#lawnHub) [hidden],#discHud[hidden],body.lawnPlaying #hud{display:none!important}
+:is(#discHud,#lawnHub){--lf-navy:#10383a;--lf-paper:#f7f3e7;--lf-sun:#ffda83;--lf-mint:#6cf7ca;--lf-edge:#ffffff45;font-variant-numeric:tabular-nums}
+#lawnHub{color:var(--lf-paper);width:min(740px,94vw);max-width:none;padding:0;border:1px solid #f0dfb46b;border-radius:22px;background:linear-gradient(132deg,#103c42,#0e3237 51%,#0c292d);box-shadow:0 25px 70px #061a2370;overflow:auto;scrollbar-width:thin;max-height:94dvh}
+#lawnHub::backdrop{background:linear-gradient(180deg,#06192b55,#001b22bb)}
+#lawnHub button{height:auto;min-width:0;border-radius:12px;background:#f1eddd0a;font-weight:600;transition:background .15s,border-color .15s}
+#lawnHub button:active{transform:scale(.987)}
+#lawnHub button:hover{background:#ffffff17}
+.lf-head{isolation:isolate;position:relative;height:clamp(134px,22vh,175px);background:#257068;overflow:hidden;border-bottom:1px solid #fff2b84d}
+.lf-head .lf-back,.lf-head:before{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.lf-head:before{content:"";background:linear-gradient(105deg,#0e413afc,#0e413a80 40%,transparent 57%);z-index:-1}
+.lf-brand{height:100%;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:0 5%}
+.lf-brand small{font-size:12px;font-weight:650;letter-spacing:.12em;color:#fff0bf}
+#lawnTitle{margin:.18em 0 .08em;font:850 clamp(37px,5.9vw,51px)/1.24 system-ui;letter-spacing:.06em;color:#fff5da;text-shadow:0 3px 0 #243c342d}
+.lf-brand p{font-size:14px;letter-spacing:.15em;font-weight:550;margin:4px 0 0;color:#e7f9ef}
+#lawnHub #lfClose{position:absolute;right:15px;top:15px;width:36px;height:36px;line-height:1;padding-bottom:3px;font:22px/1 system-ui;border-radius:100%;background:#10383aaa}
+.lf-main{padding:24px 5% 26px}
+.lf-modes,.lf-actions,.lf-numbers,.lf-tips{display:flex;gap:14px}
+#lawnHub [data-relay]{flex:1;display:grid;justify-content:flex-start;gap:5px;text-align:left;padding:14px 18px;position:relative;border-color:#eef8ff30}
+#lawnHub [data-relay] strong{font:720 18px/1.4 system-ui;letter-spacing:.06em}
+#lawnHub [data-relay] span{font:500 13px/1.45 system-ui;color:#b4cfcd}
+#lawnHub [data-relay][aria-pressed=true]{box-shadow:inset 0 0 0 1px #fadc9170;background:linear-gradient(105deg,#ffdd8e20,#ffdd8e07);border-color:var(--lf-sun);color:#ffdfa0}
+#lawnHub [data-relay][aria-pressed=true]:after{content:"✓";color:var(--lf-sun);position:absolute;right:16px;top:14px;font-weight:750}
+.lf-tips{margin:22px 0;gap:21px}
+.lf-tips>div{flex:1;display:flex;gap:12px;align-items:flex-start}
+.lf-tips b{display:grid;place-items:center;flex:0 0 32px;line-height:32px;border-radius:50%;color:#91f5dc;background:#78f0d817;border:1px solid #71ffd555}
+.lf-tips span,#lfComment{font:500 14px/1.75 system-ui;color:#d5e7e4}
+.lf-custom,.lf-skins{display:flex;align-items:center}
+.lf-custom{justify-content:space-between;border-top:1px solid #e8f4e430;margin-bottom:21px;padding-top:17px;gap:8px;flex-wrap:wrap}
+.lf-skins{gap:10px}
+.lf-skins span,#lfRecord{font-size:13px;color:#c1d7d4}
+#lfRecord{color:#ffedbb}
+#lawnHub button[data-skin]{background:radial-gradient(circle,var(--tone) 33%,#fff3cb 34% 40%,var(--tone) 41% 61%,transparent 63%);border:2px solid transparent;border-radius:50%;width:36px;height:36px}
+#lawnHub button[data-skin][aria-pressed=true]{border-color:#ffe7b0}
+.lf-actions>button{flex:1;padding:14px 8px;color:#ffedbf;font-size:15px}
+#lawnHub .lf-gold{background:linear-gradient(112deg,#ffe6a0,#ffca6a);color:#133636;font-size:17px;font-weight:760;border-color:#ffeabc;letter-spacing:.075em}
+#lawnHub .lf-gold:hover{filter:brightness(1.06)}
+#lfStart span{font:700 19px/1 system-ui}
+#lfSetup .lf-gold{flex:1.6}
+#lfComment{margin:18px auto 26px;text-align:center;max-width:32em}
+.lf-numbers{justify-content:center;text-align:center;padding:9px 0 20px;border-bottom:1px solid #e8f4e42b}
+.lf-numbers>div{flex:1}
+.lf-numbers strong{display:block;font:italic 740 clamp(22px,4vw,35px)/1.24 system-ui;margin-top:6px;color:#ffdb8f}
+.lf-numbers span{color:#bcddd9;font:600 13px system-ui}
+#discHud{position:fixed;inset:0;z-index:1599;color:white;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  --gutter:clamp(15px,2.6vw,40px);background:linear-gradient(180deg,#08202238,transparent 20%,transparent 73%,#06212165)}
+#discPad{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.lf-top,.lf-bottom{position:absolute;display:flex;align-items:flex-start;justify-content:space-between;left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right));pointer-events:none}
+.lf-top{top:max(17px,env(safe-area-inset-top));gap:14px}
+#discHud button{pointer-events:auto;touch-action:none;border:1px solid #fff9ce82;background:#0a323ae0}
+.lf-board,.lf-wind,#lfMeter,#lfResponse{background:linear-gradient(115deg,#072d33ed,#0d343ada);box-shadow:0 5px 19px #08242e2b;border:1px solid #e5f7e342;border-radius:15px}
+.lf-board{display:flex;gap:1px;padding:10px 3px}
+.lf-board>div{padding:0 20px;min-width:72px;display:flex;flex-direction:column;align-items:flex-start}
+.lf-board>div+div{border-left:1px solid #f3f7e32e}
+.lf-board small{font:560 12px system-ui;color:#d0e3dc;letter-spacing:.08em}
+.lf-board strong{font:italic 760 27px/1.24 system-ui;font-variant-numeric:tabular-nums}
+#lfScore{color:#ffe19b}#lfChain{color:#83fdd1}
+.lf-board:has(.urgent) #lfClock{color:#ff986f}
+.lf-wind{margin-left:auto;height:46px;display:flex;gap:10px;align-items:center;padding:0 16px;font-size:14px;font-weight:550}
+#lfWindArrow{font:700 26px system-ui;line-height:1;color:#ffe29b}
+.lf-wind i{height:14px;width:1px;background:#e5f7e365}
+#lfResponse{pointer-events:none;position:absolute;top:15%;left:50%;transform:translateX(-50%);padding:9px 21px;font:730 18px system-ui;color:#ffe2a3;white-space:nowrap}
+#lfResponse:empty{display:none}
+#lfResponse[data-err]{color:#ffdfc1;background:#602b1de8}
+#lfResponse.lf-pop{animation:lf-pop .29s ease-out both}
+@keyframes lf-pop{0%{opacity:0;transform:translate(-50%,9px) scale(.91)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.lf-bottom{bottom:max(var(--gutter),env(safe-area-inset-bottom));align-items:center;justify-content:center}
+#lfMeter{pointer-events:none;min-width:min(420px,45vw);padding:11px 22px;text-align:center}
+#lfTip{font:700 16px/1.5 system-ui;color:#fff4d9}
+#lfAssist{font-size:13px;line-height:1.55;color:#d4e7e5}
+#lfGauge{margin:11px 0 10px;position:relative;border-radius:6px;height:11px;background:#031f26;box-shadow:0 0 0 1px #a2d8d844}
+#lfGauge i{position:absolute;left:0;top:0;height:100%;border-radius:4px}
+#lfGauge #lfGood{background:#1aa078}
+#lfGauge #lfSweet{background:#a7ffd0}
+#lfGauge #lfPointer{top:-4px;margin-left:-2px;height:calc(100% + 8px);width:4px;background:#fff8df;box-shadow:0 1px 6px #0a272c;will-change:left}
+#lfGauge #lfPointer:before{content:"";position:absolute;background:#ffdf83;top:-3px;left:-2px;width:8px;height:8px;transform:rotate(45deg)}
+#lfSteer{display:flex;gap:14px;position:absolute;left:0;bottom:0}
+#lfSteer button,#lfThrow{font:500 40px/1 system-ui;width:66px;height:66px;min-width:0}
+#lfSteer button{padding-bottom:6px}
+#discHud button.lf-active,#discHud button:active{background:#ffe29b;color:var(--lf-navy)}
+#discHud #lfThrow{position:absolute;right:0;bottom:0;font:740 19px system-ui;width:94px;height:94px;background:#ffd984;color:#123335;box-shadow:0 0 0 5px #0c3439ad,inset 0 0 0 4px #ffde9b,inset 0 0 0 5px #4a612c73}
+#discHud #lfThrow.lf-active{background:#84f3cd;transform:scale(.95)}
+#discHud #lfThrow:disabled{opacity:.53}
+@media(pointer:fine) and (min-width:900px){
+  #lfSteer{gap:9px}
+  #lfSteer button{width:50px;height:50px;font-size:30px}
+  #discHud #lfThrow{width:64px;height:64px;font-size:15px}
+}
+
+@media(max-width:645px){
+  .lf-head{height:137px}
+  .lf-head .lf-back{width:150%;left:-18%;height:100%;top:0}
+  .lf-head:before{background:linear-gradient(95deg,#0b3735f5,#0b37359a 44%,transparent 72%)}
+  #lawnTitle{font-size:32px}
+  .lf-brand small,.lf-brand p{font-size:11px}
+  .lf-brand p{letter-spacing:0}
+  #lawnHub #lfClose{top:9px;right:9px;width:32px;height:32px}
+  .lf-main{padding:16px 4% 17px}
+  .lf-modes,.lf-actions,.lf-numbers{gap:8px}
+  #lawnHub [data-relay]{padding:12px 10px;align-content:start}
+  #lawnHub [data-relay] strong{font-size:16px}
+  #lawnHub [data-relay] span{font-size:12px}
+  #lawnHub [data-relay][aria-pressed=true]:after{top:12px;right:9px}
+  .lf-tips{flex-direction:column;gap:12px;margin:18px 0}
+  .lf-tips>div{align-items:center;gap:10px}
+  .lf-tips span,#lfComment{font-size:13px;line-height:1.6}
+  .lf-custom{margin-bottom:16px;padding-top:13px}
+  .lf-skins{gap:6px}
+  .lf-skins span,#lfRecord,.lf-numbers span{font-size:12px}
+  .lf-actions>button,#lawnHub .lf-gold{font-size:14px;letter-spacing:0;padding:12px 3px;gap:5px}
+  #lfSetup .lf-gold{flex:1.31}
+  #lfRecord{display:flex;max-width:45%;line-height:1.8;text-align:right}
+  .lf-numbers{gap:4px}
+  .lf-numbers strong{font-size:23px}
+}
+@media(max-width:860px),(max-height:555px){
+  .lf-top{gap:7px;top:max(10px,env(safe-area-inset-top))}
+  .lf-board{padding:7px 0;gap:0;border-radius:11px}
+  .lf-board>div{min-width:45px;padding:0 10px}
+  .lf-board small{font-size:10.5px;letter-spacing:0}
+  .lf-board strong{font-size:20px}
+  .lf-wind{height:37px;padding:0 10px;gap:6px;font-size:12px;border-radius:11px}
+  #lfWindArrow{font-size:20px}
+  #discHud #lfPause{min-width:39px;width:39px;height:39px}
+  #lfPause svg{width:16px}
+  #lfMeter{padding:8px 12px;min-width:36vw}
+  #lfTip{font-size:14px}
+  #lfAssist{font-size:12px}
+  #lfGauge{height:8px;margin:8px 0}
+  #lfSteer button{height:54px;width:54px;font-size:33px}
+  #lfSteer{gap:10px}
+  #discHud #lfThrow{height:74px;width:74px;font-size:16px}
+  #lfResponse{font-size:15px;top:18%}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #lawnHub{max-height:96dvh;display:none;width:min(700px,95vw)}
+  #lawnHub[open]{display:block}
+  .lf-head{height:77px}
+  .lf-head .lf-back{transform:translateY(19px)}
+  #lfPlate{transform:translate(550px,117px) rotate(-15deg) scale(.72)}
+  .lf-head:before{background:linear-gradient(100deg,#0b3735f5,#0b3735bf 44%,transparent 72%)}
+  .lf-brand{padding-left:4%}
+  .lf-brand small{font-size:10px}
+  #lawnTitle{font-size:27px;margin:1px 0}
+  .lf-brand p{position:absolute;left:28%;font-size:12px;bottom:19px}
+  .lf-main{padding:10px 4% 12px}
+  #lawnHub [data-relay]{padding:6px 12px;gap:1px}
+  #lawnHub [data-relay] strong{font-size:15px}
+  #lawnHub [data-relay] span{font-size:11px}
+  .lf-tips{flex-direction:row;margin:9px 0;gap:15px}
+  .lf-tips>div{gap:8px;align-items:center}
+  .lf-tips b{line-height:26px;flex:0 0 26px;font-size:13px}
+  .lf-tips span{font-size:12px;line-height:1.46}
+  .lf-actions>button,#lawnHub .lf-gold{font-size:14px;padding:8px 5px}
+  .lf-custom{margin-bottom:9px;padding-top:7px}
+  #lawnHub button[data-skin]{width:29px;height:29px}
+  #lfComment{margin:12px auto}
+  .lf-bottom{bottom:max(10px,env(safe-area-inset-bottom))}
+  #lfMeter{width:42vw;padding:6px 10px;border-radius:11px}
+  #lfResponse{font-size:14px;top:11%;padding:5px 14px}
+}
+@media(max-width:620px) and (orientation:portrait){
+  .lf-top{flex-wrap:wrap}
+  .lf-board>div{padding:0 12px}
+  .lf-wind{position:absolute;left:0;top:63px}
+  #lfResponse{top:19%;font-size:16px}
+  .lf-bottom{padding-bottom:100px;bottom:max(var(--gutter),env(safe-area-inset-bottom))}
+  #lfMeter{width:min(98%,390px)}
+  #lfSteer{bottom:6px}
+  #lfSteer button{width:62px;height:62px}
+  #discHud #lfThrow{right:6px}
+}
+@media(prefers-reduced-motion:reduce){#lfResponse.lf-pop{animation:none}}
+
+
+#lfNotice{display:grid;gap:6px;padding:15px 17px;background:linear-gradient(105deg,#ffdd8e1c,#ffdd8e04);border:1px solid #ffdb8966;border-radius:12px}
+#lfNotice strong{font:730 18px/1.45 system-ui;color:#ffdfa0;overflow-wrap:anywhere}
+#lfNotice span{font:500 13px/1.5 system-ui;color:#c5d8d6}
+#lawnHub button:disabled{cursor:default;opacity:.65}
+#relayInvite{background:#8cf7d9;color:#0a3534;border-radius:12px;min-width:0;width:max-content;height:42px;padding:0 16px;font-weight:700;margin:8px 0;white-space:nowrap}
+#relayInvite[hidden]{display:none!important}
+@media(max-height:540px) and (orientation:landscape){
+  #lfNotice{gap:3px;padding:7px 12px}
+  #lfNotice strong{font-size:15px}
+  #lfNotice span{font-size:12px}
+}
+@media(max-width:450px){.withRoom #lawnTitle{font-size:clamp(28px,8vw,35px)}}
+
+
+@media(max-width:520px){
+ #lfSetup .lf-actions{display:grid;grid-template-columns:1fr 1fr}
+ #lfSetup .lf-actions>button{padding:9px 3px}
+}

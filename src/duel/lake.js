@@ -155,6 +155,16 @@ function panorama(){
       lamp(i,h-2,.45+rand()*.45);
       for(let j=0;j<4;j++)rect('#fbab5a',i+rand()*27,h-3,1.7,1);
     }
+    // The reverse camera looks through the 0/360 seam. Feather a continuous
+    // strip of the far bank around both ends, including sky and reflections.
+    const strip=document.createElement('canvas');
+    strip.width=128;strip.height=h;
+    const s=strip.getContext('2d');
+    s.drawImage(c.canvas,94,0,128,h,0,0,128,h);
+    const mask=s.createLinearGradient(0,0,128,0);
+    for(const [t,a] of [[0,0],[.4,1],[.6,1],[1,0]])mask.addColorStop(t,'rgba(0,0,0,'+a+')');
+    s.globalCompositeOperation='destination-in';s.fillStyle=mask;s.fillRect(0,0,128,h);
+    c.drawImage(strip,-64,0);c.drawImage(strip,w-64,0);
   });
   tex.wrapS=T.RepeatWrapping;return tex;
 }
@@ -185,7 +195,11 @@ export function lake(scene){
         vec2 uv=vec2(u,h*.848826);
         vec3 col;
         if(h>=0.){
-          col=texture2D(shore,uv).rgb;
+          // A wrapped atan has a 1.0 derivative at its seam. Sampling the
+          // coarsest mip there produces a black vertical line in the sky.
+          vec2 dx=dFdx(uv),dy=dFdy(uv);
+          dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+          col=textureGrad(shore,uv,dx,dy).rgb;
           col*=mix(vec3(.55,.62,.76),vec3(1.),smoothstep(.07,.19,h));
         }else{
           vec2 p=dir.xz*height/-dir.y+cameraPosition.xz;

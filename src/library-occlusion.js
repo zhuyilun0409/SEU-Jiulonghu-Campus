@@ -26,7 +26,7 @@ function localBounds(mesh){
   return {mesh,left:left-.3,right:right+.3,back:back-.3,front:front+.3,low:low-.12,high:high+.3};
 }
 
-export function libraryOcclusion(scene,chunks){
+export function libraryOcclusion(scene,chunks,mask,blocks){
   // Only static campus meshes use coordinates baked into world space.
   const buildings=chunks.filter(({mesh,category})=>
     category>=3&&category!==9&&mesh.geometry.index?.count>3000
@@ -38,6 +38,8 @@ export function libraryOcclusion(scene,chunks){
     before.apply(this,arguments);
     // A glass or water pass can look around a different edge of the wall.
     // Restore the outer pass before testing its virtual camera independently.
+    if(!stack.length)blocks?.select();
+    else if(stack.length===1)blocks?.restore();
     if(stack.length)for(const mesh of stack.at(-1))mesh.visible=true;
     const blocked=spare.pop()||[];
     stack.push(blocked);
@@ -53,9 +55,13 @@ export function libraryOcclusion(scene,chunks){
       }
     }
     if(stack.length===1){stats.blocks=blocked.length;stats.triangles=saved}
+    mask?.(renderer,camera,blocked,stack.length===1);
+    if(stack.length===1)blocks?.apply(camera);
   };
   scene.onAfterRender=function(){
+    if(stack.length===1)blocks?.end();
     const blocked=stack.pop();
+    if(stack.length===1)blocks?.resume();
     for(const mesh of blocked)mesh.visible=true;
     blocked.length=0;spare.push(blocked);
     if(stack.length)for(const mesh of stack.at(-1))mesh.visible=false;

@@ -12,18 +12,18 @@ export function pictureKey(item){
   return key;
 }
 export const pictureRef=id=>typeof id==='string'&&/^[0-9a-z]{1,7}-[0-9a-z]{1,4}$/.test(id)?id:'';
-export function loadShots(data){
-  return Array.isArray(data)?data.slice(0,15).filter(x=>typeof x?.url==='string'&&x.url.length<180000&&
+export function loadShots(data,extra=false){
+  return Array.isArray(data)?data.slice(0,extra?23:15).filter(x=>typeof x?.url==='string'&&x.url.length<180000&&
     /^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(x.url)&&typeof x.caption==='string'&&x.caption.length<=128)
     .map(({url,caption})=>({url,caption})):[];
 }
-export function keepShots(list,phone){
-  const keep=new Set([phone.sharedPhoto,phone.meet?.photo,...phone.minutes.map(m=>m.photo)].filter(Boolean));
+export function keepShots(list,phone,pins=[]){
+  const keep=new Set([...pins.slice(0,8),phone.sharedPhoto,phone.meet?.photo,...phone.minutes.map(m=>m.photo)].filter(Boolean));
   const seen=new Set();
   return list.filter(item=>{
     const key=pictureKey(item);
     if(seen.has(key))return false;
     seen.add(key);
     return seen.size<=6||keep.has(key);
-  });
+  }).slice(0,23);
 }

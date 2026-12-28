@@ -1,3 +1,4 @@
+import {staticRegion} from './static-region.js';
 import {compact,lightMode} from './web-bridge.js';
 import {entranceDetails} from './entrance-details.js';
 import {plaque} from './lettering.js';
@@ -92,7 +93,7 @@ export function architecture(scene,light,glass,wallMaterial,shine){
     const m=new T.InstancedMesh(box,material,list.length);
     list.forEach(([matrix,rgb],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,tint.set(rgb))});
     m.name=name;m.receiveShadow=material!==lamps;m.computeBoundingSphere();scene.add(m);
-    zones.push({m,range});
+    staticRegion(scene,m);zones.push({m,range});
   }
   const section=(basis,list)=>(x,y,z,w,h,d,color)=>put(list,basis.point(x,y,z),basis.rot,w,h,d,color);
   function doorway(frame,base,h,z,w){

@@ -1,3 +1,4 @@
+import {tagFloor} from './step-ground.js';
 import * as T from 'three';
 import R from '@dimforge/rapier3d-compat';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -103,8 +104,9 @@ export function southRotunda(ctx,f,paths){
     put(name,point(0,y,sealStation),yaw,1,1,1,color);
   };
   floor('南门圆庭 · 弧形草坡',grass,.216,new T.MeshStandardMaterial({map:light.peachLawn.value}),'turf',0x738442);
-  world.createCollider(R.ColliderDesc.trimesh(grass.attributes.position.array,new Uint32Array(grass.index.array))
+  const slope=world.createCollider(R.ColliderDesc.trimesh(grass.attributes.position.array,new Uint32Array(grass.index.array))
     .setTranslation(...point(0,.216,sealStation).toArray()).setRotation(f.rot));
+  tagFloor(slope,'grass');
   const stone=()=>new T.MeshStandardMaterial({map:light.libraryPaving.value,roughness:.82});
   floor('南门圆庭 · 青石横道',strip(x=>walk(x)-1.31,x=>walk(x)+1.31),.228,stone(),'stone',0x524d52);
   floor('南门圆庭 · 外弧石缘',strip(x=>verge(x)-.23,x=>verge(x)+.55),.229,stone(),'stone',0xdad5cc);

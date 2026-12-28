@@ -93,5 +93,11 @@ export function makeActor(scene,shirt=0xdb4b31,player=true) {
   }
   lightPeople(root,scene);
   animate(0,0,false,false);
-  return {root,animate};
+  function cheer(amount){
+    for(const [i,{arm,fore}] of arms.entries()){
+      arm.rotation.z=(i===0?1:-1)*amount*2.51;
+      arm.rotation.x-=.32*amount;fore.rotation.x+=.31*amount;
+    }
+  }
+  return {root,animate,cheer};
 }

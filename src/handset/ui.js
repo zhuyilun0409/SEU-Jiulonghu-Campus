@@ -7,7 +7,8 @@ import {
   Utensils,Armchair,DoorOpen,ClipboardList,ClipboardCheck,CheckCheck,UserRoundCheck,NotebookTabs,
   Navigation,Camera,Images,Mail,CalendarCheck2,Flag,School,CreditCard,
   ReceiptText,LocateFixed,Signal,Wifi,BatteryFull,RotateCcw,CalendarPlus2,MessageSquareText,
-  CheckCircle2,Footprints,PenLine,BookHeart,MicVocal,MonitorPlay,ShoppingBag
+  CheckCircle2,Disc3,Fish,Wind,Dice5,Spade,Volleyball,Zap,Target,CarFront,ScanSearch,Star,
+  Feather,Footprints,PenLine,BookHeart,MicVocal,MonitorPlay,ShoppingBag
 } from 'lucide';
 const icons={
   Gamepad2,Trophy,Smartphone,X,Search,ChevronRight,ChevronLeft,Sun,Moon,
@@ -18,7 +19,8 @@ const icons={
   Armchair,DoorOpen,ClipboardList,ClipboardCheck,CheckCheck,UserRoundCheck,NotebookTabs,Navigation,
   Camera,Images,Mail,CalendarCheck2,Flag,School,CreditCard,ReceiptText,
   LocateFixed,Signal,Wifi,BatteryFull,RotateCcw,CalendarPlus2,MessageSquareText,CheckCircle2,
-  Footprints,PenLine,BookHeart,MicVocal,MonitorPlay,ShoppingBag
+  Disc3,Fish,Wind,Dice5,Spade,Volleyball,Zap,Target,CarFront,ScanSearch,Star,
+  Feather,Footprints,PenLine,BookHeart,MicVocal,MonitorPlay,ShoppingBag
 };
 const cache=new Map();
 export function icon(key){

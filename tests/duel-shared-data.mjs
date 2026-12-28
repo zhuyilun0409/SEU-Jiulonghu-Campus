@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {twoDuel,keyAction,twoKey,playerKeys,pairID} from '../src/duel/shared.js';
+import {allSchools} from '../src/duel/powers.js';
+import {stepDuel,recordWin} from '../src/duel/battle.js';
+import {beginTape,clearBuffer,pack,unpack,playback} from '../src/duel/playback.js';
+import {restoreTogether,versusRecord} from '../src/together.js';
+const state={together:restoreTogether()};
+const p=twoDuel(['physics','information']);
+beginTape(p);
+const untilLive=g=>{while(g.stage==='ready')stepDuel(g)};
+assert(!twoKey(p,'KeyE'));
+for(let i=0;i<98;i++)stepDuel(p);
+assert(!twoKey(p,'KeyU'));
+untilLive(p);
+for(let j=0;j<160;j++)stepDuel(p);
+assert(p.fighters.every(f=>f.hp===100&&!f.action));
+twoKey(p,'KeyE');twoKey(p,'KeyU');assert(p.fighters.every(f=>f.queue));
+clearBuffer(p);assert(p.fighters.every(f=>!f.queue));
+twoKey(p,'KeyA');twoKey(p,'KeyL');stepDuel(p);
+assert(p.fighters.every(f=>f.step));assert(!twoKey(p,'KeyA'));assert(!twoKey(p,'KeyL'));
+assert.equal(keyAction('KeyP'),undefined);
+assert.deepEqual(keyAction('ArrowLeft'),[4,-1,1]);
+assert.deepEqual(keyAction('Digit1'),[1,0,0]);
+let longest=0,count=0,bytes=0;
+const point=g=>JSON.stringify([g.clock,g.tick,g.wins,g.fighters.map(f=>[f.hp,f.id,f.lock,f.action?.slot,f.cd,f.palms]),g.stats]);
+for(const [i,a] of allSchools.entries())for(const [j,b] of allSchools.entries()){
+ const g=twoDuel([a.id,b.id],i*17+j);beginTape(g);
+ const lines=[];
+ for(let n=0;g.stage!=='done'&&n<19500;n++){
+   if(n%181===0)lines.push([n,point(g)]);
+   if(n%41===0)twoKey(g,'Key'+playerKeys[0][(n/41+i)%6]);
+   if(n%66===0)twoKey(g,'Key'+playerKeys[1][(n/66+j)%6]);
+   if(n%201===0)clearBuffer(g);
+   stepDuel(g);
+ }
+ assert.equal(g.stage,'done');
+ assert.equal(g.hero,a.id);assert.equal(g.rival,b.id);
+ const src=pack(g);assert(src);assert.equal(src.v,2);
+ const txt=JSON.stringify(src);bytes+=txt.length;longest=Math.max(longest,txt.length);
+ assert.deepEqual(unpack(JSON.parse(txt)),src);
+ assert.equal(unpack({...src,keys:[25,8]}),null);
+ assert.equal(unpack({...src,keys:[15]}),null);
+ assert.equal(unpack(src,true),null);
+ const film=playback(src);assert(film);
+ assert.equal(point(film.seek(film.end)),point(g));
+ for(const [n,str] of lines.reverse())assert.equal(point(film.seek(n)),str);
+ assert(!g.stored);recordWin({record:{}},g);assert(!g.stored);
+ assert(versusRecord(state,pairID,g,g.winner));
+ assert(!versusRecord(state,pairID,g,g.winner));count++;
+}
+const ledger=state.together[pairID];
+assert.equal(ledger.played,count);assert.equal(ledger.wins[0]+ledger.wins[1],count);
+assert.deepEqual(state.together,restoreTogether(state.together));
+console.log('PASS',count,'pairings, pauses cancel both buffers, no solo record, reverse seeking, no AI',ledger.wins,{meanBytes:Math.round(bytes/count),longest});

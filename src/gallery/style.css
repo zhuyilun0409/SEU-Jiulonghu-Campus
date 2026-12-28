@@ -1,0 +1,230 @@
+#panel #openGallery{gap:11px;border-color:#ffdc9266;color:#ffedc1;background:#ffc8531c;min-height:44px;flex-shrink:0}
+#openGallery small{font:500 13px system-ui;opacity:.9}
+#panel #openGallery kbd{margin-left:auto;font-size:12px;font-weight:600;color:inherit}
+#panel #openGallery:hover{background:#ffcf7936}
+#hScreen .h-play-hero .h-gallery-link{position:absolute;right:10px;bottom:9px;display:flex;align-items:center;justify-content:center;gap:4px;background:#0c393ce6;border:1px solid #fff8;border-radius:18px;padding:5px 12px;min-width:0;min-height:32px;color:#fff5cf;font-size:13px}
+.h-play-hero .h-gallery-link svg{width:17px;height:17px}
+#activityBook{
+ --gb-bg:#faf8ef;--gb-line:#14495423;--gb-muted:#587477;--gb-text:#143c41;--gb-accent:#11645d;
+ --gb-gold:#966022;--gb-wide:26px;--gb-shadow:#1727380c;
+ width:min(1170px,95vw);height:min(824px,94dvh);margin:auto;max-width:none;max-height:none;
+ border:1px solid #fffdf2;border-radius:20px;overflow:hidden;padding:0;color:var(--gb-text);color-scheme:light;
+ background:linear-gradient(120deg,#f7f4e9,#fffffa 63%,#f6f4e9);box-shadow:0 25px 100px #10283880;
+ font:500 15px/1.43 var(--daily,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif);
+ font-variant-numeric:tabular-nums;letter-spacing:0;text-shadow:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+}
+#activityBook::backdrop{background:#09202f99;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#activityBook *{box-sizing:border-box}
+#activityBook [hidden]{display:none!important}
+#activityBook svg{width:21px;height:21px;flex-shrink:0;stroke-width:1.75}
+#activityBook :is(h2,h3,p){margin:0}
+#activityBook button{
+ min-width:0;display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;gap:7px;
+ border:0;border-radius:9px;height:40px;line-height:1.2;font:inherit;color:inherit;cursor:pointer;
+ background:transparent;box-shadow:none;text-align:left;padding:0 11px;margin:0;
+ transition:background-color .14s,border-color .14s;letter-spacing:0;touch-action:manipulation;
+}
+#activityBook button:disabled{opacity:.45;cursor:default}
+#activityBook button:active{transform:none}
+#activityBook :focus-visible{outline:2px solid #b06728;outline-offset:2px}
+#gbPage{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;padding:0 var(--gb-wide)}
+#gbHead,#gbBrand,#gbBar,#gbFind,#gbFoot,#gbTabs,.gbName,.gbRecord,.gbGoal>div,.gbShot span{display:flex;align-items:center}
+#gbHead{gap:15px;min-width:0;min-height:80px;border-bottom:1px solid var(--gb-line)}
+#gbBrand{gap:11px;white-space:nowrap;margin-right:auto}
+#gbBrand svg{width:35px;height:35px;color:var(--gb-accent)}
+#gbHead #gbTitle{font-size:26px;letter-spacing:.09em;font-weight:740;line-height:1.4;color:var(--gb-text)}
+#gbFind{height:41px;background:#eff3ed;border-radius:10px;padding:0 13px;gap:10px;min-width:95px;width:min(29%,310px);border:1px solid #23534922;color:var(--gb-muted)}
+#gbFind:focus-within{background:white;box-shadow:0 0 0 2px var(--gb-accent)}
+#gbFind input{border:0;outline:0!important;background:none;padding:0;font:inherit;font-size:15px;width:100%;height:100%;min-width:0;user-select:text;color:var(--gb-text)}
+#gbFind input::placeholder{color:#577372}
+#gbHead #gbClose{border-radius:50%;padding:0;width:38px;height:38px;background:#21484b0a;color:#395b5f}
+#gbHead #gbAlbum{border:1px solid #debc75a6;background:#ffedc357;color:#835120;font-weight:670;white-space:nowrap;padding:0 15px}
+#gbBar{gap:12px;min-width:0;justify-content:space-between;padding:13px 0}
+#gbTabs{overflow:auto;scrollbar-width:none;touch-action:pan-x;white-space:nowrap;gap:5px;padding:3px;min-width:0}
+#gbTabs::-webkit-scrollbar{display:none}
+#gbTabs button{font-weight:630;color:#4b676a;min-width:60px;height:35px;font-size:15px}
+#gbTabs [aria-pressed=true]{background:var(--gb-accent);color:#fffdeb}
+#gbBar #gbRandom{white-space:nowrap;color:var(--gb-accent);font-weight:660;padding-right:4px}
+#gbBar #gbRandom svg{transform:rotate(-14deg)}
+#gbBody{min-height:0;min-width:0;display:grid;gap:23px;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+#gbFocus{display:flex;flex-direction:column;position:relative;isolation:isolate;background:#153d41;color:#fff9e5;border-radius:15px;overflow:hidden;min-width:0;min-height:0}
+.gbShot{position:relative;flex:1;min-height:0;z-index:-1}
+#gbFocus .gbShot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.gbShot:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#153d4140 80%,#153d41)}
+.gbShot span{position:absolute;top:13px;left:15px;white-space:nowrap;background:#092930cb;backdrop-filter:blur(5px);border:1px solid #fff3;gap:7px;padding:5px 10px;border-radius:7px;font-size:12px;letter-spacing:.04em}
+#gbFocus .gbShot svg{width:15px;height:15px}
+.gbInfo{padding:2px 23px 22px;display:flex;flex-direction:column;gap:13px;overflow:auto;scrollbar-width:thin;touch-action:pan-y}
+.gbType{font-size:13px;letter-spacing:.11em;font-weight:620;color:#ffdd92}
+.gbName{gap:9px;justify-content:space-between;margin-top:-7px}
+#gbFocus .gbName h3{font-size:clamp(22px,2.1vw,31px);line-height:1.32;letter-spacing:.045em;font-weight:720;white-space:nowrap}
+#gbFocus #gbStar{border-radius:50%;width:39px;height:39px;padding:0;background:#fff1;color:#fbf4d8;border:1px solid #fff3}
+#gbFocus #gbStar[aria-pressed=true] svg,.gbImage strong svg{fill:#ffdb80;stroke:#ffdb80}
+#gbFocus #gbIntro{line-height:1.73;color:#ecf5ed;min-height:3.46em;overflow-wrap:anywhere}
+.gbRecord{font-size:14px;color:#c5e1d9;gap:8px}
+#gbFocus .gbRecord svg,#gbFocus .gbGoal svg{width:17px;height:17px}
+.gbGoal{border-top:1px solid #c2ece13b;padding:15px 0 4px;color:#ffdfa4;font-size:14px}
+.gbGoal>div{gap:7px}
+.gbGoal em{min-width:0;font:inherit;font-size:12px;color:#f3e1bf;white-space:nowrap}
+.gbGoal span{margin-left:auto;color:#ddf4eb;font-size:13px}
+.gbGoal .gbSteps{margin-top:10px;gap:4px}
+.gbSteps i{height:4px;border-radius:6px;background:#d6e9eb33;flex:1}
+.gbSteps i.gbOn{background:linear-gradient(90deg,#fdd487,#ffeec4)}
+#gbFocus #gbLaunch{flex:none;width:100%;background:linear-gradient(110deg,#ffe0a0,#fff0c8 80%,#fcdb96);height:51px;font-weight:750;font-size:17px;gap:14px;color:#203f3d;border-radius:11px}
+#gbList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px 14px;align-content:start;align-items:start;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#74969045 transparent;padding:4px 5px 16px 4px;scroll-padding:5px;min-height:0}
+#gbList button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:auto;gap:0;padding:0;background:#fffef9;border:1px solid var(--gb-line);border-radius:12px;box-shadow:0 4px 9px var(--gb-shadow)}
+#gbList button[aria-pressed=true]{background:#e3f3eb;border-color:#12685f;box-shadow:0 0 0 2px #12685f}
+#gbList button:focus-visible{outline:2px solid #12685f;outline-offset:-1px}
+.gbImage{display:block;position:relative;overflow:hidden;aspect-ratio:1.78;background:#d5e1da;border-radius:11px 11px 0 0}
+.gbImage img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .19s}
+.gbLabel{min-width:0;display:flex;align-items:center;justify-content:space-between;padding:9px 12px 11px;font-weight:690;font-size:16px;letter-spacing:.02em;white-space:nowrap}
+#gbList [aria-pressed=true] .gbLabel:after{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--gb-accent)}
+.gbImage em,.gbImage i,.gbImage strong{position:absolute;top:8px;left:8px;border-radius:7px;height:24px;min-width:26px;padding:0 5px;display:flex;align-items:center;justify-content:center;background:#0f3239cd;color:#fffaf1;box-shadow:0 2px 5px #0001}
+#gbList .gbImage svg{width:16px;height:16px}
+.gbImage strong{right:8px;left:auto;background:#51361ded}
+.gbImage em{font-size:13px;line-height:1.4;font-weight:700;font-style:normal;background:#fff1c8;color:#674815;padding:0 8px}
+#gbFoot{color:var(--gb-muted);font-size:13px;justify-content:space-between;height:46px;letter-spacing:.03em}
+#gbBody.gbEmpty{display:flex}
+.gbEmpty #gbList{display:none}
+.gbEmpty #gbFocus{width:100%;display:grid;place-items:center;background:#1e5f5b0a;color:var(--gb-text)}
+.gbQuiet{display:grid;justify-items:center;gap:10px;text-align:center}
+#gbFocus .gbQuiet svg{width:37px;height:37px;color:var(--gb-gold)}
+.gbQuiet b{font-size:21px}
+.gbQuiet p{color:var(--gb-muted)}
+#gbFocus #gbReset{background:#146259;color:white;padding:0 19px}
+@media(hover:hover){
+ #gbList button:hover{border-color:var(--gb-accent)}
+ #gbList button:hover img{transform:scale(1.035)}
+ #gbTabs button:not([aria-pressed=true]):hover,#gbBar #gbRandom:hover{background:#13635b0f}
+ #gbFocus #gbLaunch:hover{filter:brightness(1.07)}
+}
+@media(any-pointer:coarse){
+ #gbFoot span+span,#panel #openGallery kbd{display:none}
+}
+
+
+@media(max-width:1050px),(max-height:770px){
+ #activityBook{--gb-wide:18px}
+ #gbHead{min-height:63px}
+ #gbBar{padding:8px 0}
+ #gbBody{gap:14px;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+ #gbFoot{height:32px;font-size:12px}
+ #gbList{gap:13px 10px}
+ .gbLabel{font-size:14px;padding:8px}
+ #gbTabs{gap:2px}
+ #gbTabs button{min-width:0;padding:0 12px;font-size:14px}
+ #gbHead #gbTitle{font-size:22px}
+ .gbInfo{gap:9px;padding:1px 16px 15px}
+ #gbFocus #gbIntro{font-size:14px;min-height:0;line-height:1.48}
+ .gbRecord{font-size:13px}
+ .gbGoal{padding:10px 0 3px}
+ .gbGoal span{font-size:12px}
+ #gbFocus #gbLaunch{height:42px;font-size:16px}
+}
+@media(max-width:880px){
+ #gbBody{gap:11px}
+ #gbList{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gbHead{gap:9px}
+ #gbBrand{gap:8px}
+ #gbTabs button{padding:0 9px}
+ #gbTabs{gap:1px}
+ .gbGoal>div{gap:5px}
+ .gbGoal em{display:none}
+}
+@media(max-width:730px) and (min-height:521px){
+ #activityBook{width:100vw;height:100dvh;border:0;border-radius:0;--gb-wide:15px}
+ #gbPage{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom));grid-template-rows:auto auto minmax(0,1fr)}
+ #gbHead{display:grid;grid-template-columns:1fr auto auto;gap:8px;min-height:0;padding-bottom:3px;border:0}
+ #gbHead #gbAlbum{padding:0 10px;height:35px;font-size:13px}
+ #gbHead #gbTitle{font-size:21px}
+ #gbBrand svg{width:28px;height:28px}
+ #gbHead #gbClose{width:34px;height:34px}
+ #gbFind{grid-column:1/-1;grid-row:2;width:100%;height:37px}
+ #gbFind input{font-size:16px}
+ #gbBar{gap:4px;padding:3px 0 6px}
+ #gbBar #gbRandom{font-size:0;gap:0;padding:0;width:39px;height:35px}
+ #gbTabs{padding-left:0;padding-right:0}
+ #gbTabs button{height:33px;padding:0 10px}
+ #gbBody{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+ #gbList{grid-row:1;padding:4px;gap:12px 10px}
+ #gbFocus{grid-row:2;max-height:min(265px,36dvh);border-radius:13px}
+ .gbInfo{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:auto;gap:8px 9px;padding:11px 13px 14px}
+ .gbType{font-size:12px;line-height:1.5}
+ .gbName{grid-area:2/1;min-width:0;justify-content:start;gap:5px;margin-top:-7px}
+ #gbFocus .gbName h3{font-size:19px;letter-spacing:.035em}
+ #gbFocus #gbStar{width:34px;height:34px;border:none}
+ #gbFocus #gbStar svg{width:19px;height:19px}
+ #gbFocus #gbLaunch{grid-area:1/2/3/3;margin:auto;width:113px;font-size:15px;gap:6px;padding:0 9px}
+ #gbFocus #gbLaunch svg{width:17px;height:17px}
+ #gbFocus #gbIntro,.gbGoal,.gbRecord{grid-column:1/-1}
+ #gbFocus #gbIntro{font-size:13px}
+ #gbFocus .gbRecord{font-size:12px}
+ .gbGoal{display:flex;align-items:center;padding:7px 0 0;gap:8px}
+ .gbGoal>div:first-child{flex:1;gap:6px}
+ .gbGoal span{margin-left:4px}
+ .gbGoal .gbSteps{min-width:22%;margin-top:0}
+ .gbShot,#gbFoot{display:none}
+ .gbEmpty #gbFocus{height:100%;max-height:none}
+ .gbLabel{font-size:15px;padding:8px 9px 9px}
+ .gbImage em,.gbImage strong,.gbImage i{height:21px;min-width:23px;top:6px;left:6px}
+ .gbImage strong{left:auto;right:6px}
+ #gbList .gbImage svg{height:14px;width:14px}
+}
+@media(min-width:510px) and (max-width:730px) and (min-height:521px){
+ #gbList{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:375px) and (min-height:521px){
+ #activityBook{--gb-wide:10px}
+ #gbHead #gbTitle{font-size:19px}
+ #gbHead #gbAlbum span{display:none}
+ #gbFocus .gbName h3{font-size:16px}
+ #gbFocus #gbLaunch{font-size:14px;width:98px;gap:3px}
+ .gbInfo{padding:9px;gap:6px}
+ .gbLabel{font-size:14px}
+ #gbTabs button{padding:0 8px}
+}
+@media(max-height:626px) and (min-width:731px),(max-height:520px){
+ #activityBook{--gb-wide:max(13px,env(safe-area-inset-left),env(safe-area-inset-right));width:min(1160px,100vw);height:100dvh;border:none;border-radius:0}
+ #gbPage{grid-template-rows:auto auto minmax(0,1fr);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #gbHead{min-height:47px}
+ #gbHead #gbTitle{font-size:18px}
+ #gbFind,#gbHead :is(#gbClose,#gbAlbum){height:32px;font-size:13px}
+ #gbFind{width:34%}
+ #gbFind input{font-size:14px}
+ #gbBar{padding:1px 0;gap:6px}
+ #gbBar #gbRandom{font-size:0;gap:0;padding:0;width:34px;height:32px}
+ #gbTabs button{height:30px}
+ #gbFoot{display:none}
+ #gbList{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .gbLabel{font-size:13px;line-height:20px;padding:5px 7px}
+ .gbInfo{padding:5px 12px 11px;gap:6px}
+ #gbFocus .gbName h3{font-size:18px}
+ #gbFocus .gbName{margin-top:-3px}
+ #gbFocus #gbStar{width:32px;height:32px}
+ #gbFocus .gbRecord,#gbFocus #gbIntro,.gbGoal,.gbType{font-size:12px;line-height:1.42}
+ #gbFocus #gbLaunch{height:36px;font-size:15px}
+ .gbGoal{padding:6px 0 1px}
+ .gbGoal .gbSteps{margin-top:5px}
+}
+@media(max-height:455px){
+ #gbBody{grid-template-columns:minmax(210px,36%) minmax(0,1fr);gap:9px}
+ #gbFocus .gbShot{display:none}
+ #gbFocus .gbInfo{flex:1;justify-content:space-between;padding:11px;gap:4px}
+ #gbList .gbImage i,#gbList .gbImage em,#gbList .gbImage strong{top:4px;height:20px;min-width:22px}
+ #gbList .gbImage svg{width:14px;height:14px}
+ #gbHead #gbAlbum span{display:none}
+}
+@media(max-height:520px) and (max-width:640px){
+ #gbList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gbBrand svg{display:none}
+ #gbBrand #gbTitle{letter-spacing:0}
+ #gbFind{gap:3px;padding:0 6px}
+}
+@media(prefers-reduced-motion:reduce){
+ #gbList .gbImage img,#activityBook button{transition:none}
+}
+
+
+#activityBook #gbList .gbImage [hidden]{display:none}
+
+
+#gbFocus .gbTogether{font-size:13px;font-weight:600;color:#ffe39f;grid-column:1/-1}

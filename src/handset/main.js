@@ -10,6 +10,9 @@ import {studyDesk} from './academic.js';
 import {services,destinationsFor} from './services.js';
 import {bulletinBoard} from './forum.js';
 import {inbox} from './inbox.js';
+import {stampPage,keepsake,renderStampPrint,printStampCard} from './stamp-page.js';
+import {stampFor,stamps} from '../activity-stamps.js';
+import {activities,activityScreen,validActivity} from './activities.js';
 
 const $=id=>document.getElementById(id);
 const tabs=[['inbox','消息','MessageCircle'],['contacts','通讯录','NotebookTabs'],['home','工作台','LayoutGrid'],['feeds','资讯','Newspaper'],['profile','我','UserRound']];
@@ -34,10 +37,11 @@ const apps=[
   ['calendar','东大校历','CalendarCheck2',3,'学校日历 放假 学期 寒假 暑假 学年'],
   ['sports','运动场馆','Trophy',2,'游泳 体育馆 球场'],
   ['forum','虎踞龙蟠','MessageSquareText',1,'BBS 论坛 寻物 失物招领 发帖'],
-  ['party','九龙湖大乱斗','Gamepad2',0,'躲猫猫 赛车 异能 对决 双项连赛 游乐场 游戏']
+  ['party','九龙湖大乱斗','Gamepad2',0,'游乐场 游戏 竞赛'],
+  ['leisure','课余活动','Disc3',4,'休闲 课外 娱乐 常玩 个人纪录 成绩 小游戏 收藏 集章册 纪念卡 盖章 金章']
 ];
 const heading=Object.fromEntries([...tabs,...apps].map(([id,label])=>[id,label]));
-Object.assign(heading,{home:'数智东南',search:'搜索应用',lesson:'课程详情',events:'健雄书院',event:'活动详情',bulletin:'校园通知',
+Object.assign(heading,{home:'数智东南',stamp:'校园集章册',keepsake:'我的纪念卡',search:'搜索应用',lesson:'课程详情',events:'健雄书院',event:'活动详情',bulletin:'校园通知',
   thread:className+' 班级群',minute:'班会纪要',site:'地点详情',book:'馆藏小辑',line:'接驳线路',recharge:'校园卡',photo:'校园相册',
   post:'帖子详情',replan:'调整集合',profile:'我',custom:'管理常用应用'});
 const starter=apps.slice(0,4).map(a=>a[0]);
@@ -60,7 +64,15 @@ export function handset(ctx){
   const {state,save,social,hall,resetInput,notify}=ctx,p=state.handset,t=state.term;
   const dialog=$('handset'),screen=$('hScreen'),dock=$('hDock'),toggle=$('handsetToggle'),count=toggle.querySelector('i');
   let history=[],route='home',timer,previous='',lastMinute=-1;
+  p.starredGames=p.starredGames.filter(validActivity);
+  p.recentGames=p.recentGames.filter(validActivity);
   const current=()=>route.split(':')[0];
+  // Compare ranks only on entering the phone. A first visit after loading
+  // an old save should show its earned stamps without stale alerts.
+  let seen=stamps(state).map(item=>item.tier),pending=[];
+  function checkCollection(){
+    pending=stamps(state).filter(item=>seen[item.index]<item.tier);
+  }
   const night=()=>state.hour>=18.25||state.hour<6.25;
   const scene=meetingScene(ctx,open);
   const pins=destinationsFor(ctx.places);
@@ -137,21 +149,31 @@ export function handset(ctx){
       title('添加到第一排')+panel(grid(apps.filter(([id])=>!list.includes(id)).map(([id,...a])=>['star:'+id,...a])));
   }
   function results(str){
-    const q=str.replace(/\s+/g,'').toLowerCase(),filtered=apps.filter(([,n,,,terms])=>(n+terms).toLowerCase().includes(q));
-    return filtered.length?panel(grid(filtered)):hint('没有找到这个应用。试试“课表”“校车”或“班长”。');
+    const clean=v=>v.replace(/\s+/g,'').toLowerCase(),q=clean(str);
+    const filtered=apps.filter(([,n,,,terms])=>clean(n+terms).includes(q));
+    const matches=q?activities.filter(([,name,terms])=>clean(name+terms).includes(q)):[];
+    const shortcuts=matches.length?title('校园活动')+panel(...matches.map(([id,name,,note,glyph])=>line(id,name,note,glyph))):'';
+    return shortcuts+(filtered.length?panel(grid(filtered)):matches.length?'':hint('没找到。试试“课表”“篮球”或“跑酷”。'));
   }
   function render(key,v,w,u){
     switch(key){
       case 'home':return home();
+      case 'stamp':return stampPage(state,v);
+      case 'keepsake':return keepsake(state,v);
+      case 'leisure':return activityScreen(state,v||'all');
       case 'profile':return profile();
       case 'custom':return custom();
-      case 'search':return `<label class="h-search">${icon('Search')}<input id="hQuery" type="search" autocomplete="off" aria-label="搜索应用" placeholder="搜课表、接驳车、班长…"></label><div id="hResults">${results('')}</div>`;
+      case 'search':return `<label class="h-search">${icon('Search')}<input id="hQuery" type="search" autocomplete="off" aria-label="搜索应用" placeholder="搜课表、篮球、跑酷、射箭…"></label><div id="hResults">${results('')}</div>`;
     }
     for(const tool of features){const html=tool.page(key,v,w,u);if(html!==undefined)return html}
     return home();
   }
   function refresh(scroll='keep'){
     const [key,v,...args]=route.split(':'),old=screen.scrollTop;
+    if(key==='leisure'&&v==='album'&&pending.length){
+      for(const row of pending)seen[row.index]=row.tier;
+      pending=[];
+    }
     const bar=$('hBar'),label=key==='dm'?mail.lookup(+v):heading[key]||'工作台';
     const focus=dialog.contains(document.activeElement)?document.activeElement.dataset.do:'';
     const atRoot=tabs.some(([name])=>name===key);
@@ -171,10 +193,20 @@ export function handset(ctx){
     $('hStatus').firstChild.textContent=time(minute(state.hour));
     bar.innerHTML=(!atRoot?btn('back',icon('ChevronLeft'),'h-round','aria-label="返回"'):'')+
       `<div id="hHeading">${esc(label)}${key==='home'?'<small>工作台</small>':''}</div>`+
+      (key==='home'?btn('leisure:all',icon('Gamepad2')+'活动','h-play-link','aria-label="打开课余活动"'):'')+
       (key==='home'?btn('search',icon('Search'),'h-round','aria-label="搜索应用"'):'')+
       btn('dismiss',icon('X'),'h-round','aria-label="收起手机"');
     dock.innerHTML=tabs.map(([id,name,glyph])=>btn(id,icon(glyph)+'<span>'+name+'</span>'+(id==='inbox'&&n?'<i>'+n+'</i>':''),'',`aria-pressed="${section===id}"`)).join('');
     screen.dataset.page=key;screen.innerHTML=render(key,v,...args);
+    if(key==='keepsake')renderStampPrint(state,v);
+    if(pending.length&&['home','leisure'].includes(key)){
+      const next=key==='home'?'leisure:all':'selectGames:album';
+      const b=dialog.querySelector('[data-do="'+next+'"]');
+      if(b){
+        b.classList.add('h-has-prize');
+        b.setAttribute('aria-label',(key==='home'?'课余活动':'集章')+'，有 '+pending.length+' 枚新印章');
+      }
+    }
     screen.scrollTop=scroll==='bottom'?screen.scrollHeight:scroll==='top'?0:typeof scroll==='number'?scroll:old;
     if(dialog.open){
       const restore=scroll==='keep'&&focus?[...dialog.querySelectorAll('[data-do]')].find(b=>b.dataset.do===focus):null;
@@ -198,6 +230,7 @@ export function handset(ctx){
     if(ctx.blocked()||dialog.open||ctx.paused())return;
     resetInput();syncWeek(t,p);rollMeeting(state);history=[];route=start;
     if(start!=='home')history.push({route:'home',y:0});
+    checkCollection();
     $('hToast').hidden=true;office.reset();refresh('top');
     dialog.showModal();screen.focus({preventScroll:true});
   }
@@ -207,7 +240,48 @@ export function handset(ctx){
       case 'back':back();return;
       case 'dismiss':leave();return;
       case 'studio':leave(ctx.openStudio);return;
-      case 'party':leave(ctx.openParty);return;
+      case 'party':leave(()=>ctx.openParty(v,route==='stamp:basket'?'three':undefined));return;
+      case 'tablePoker':leave(()=>ctx.openDorm('landlord'));return;
+      case 'tableTile':leave(()=>ctx.openDorm('mahjong'));return;
+      case 'disc':leave(ctx.openLawn);return;
+      case 'trial':leave(ctx.openTrial);return;
+      case 'fair':leave(ctx.openFair);return;
+      case 'ink':leave(ctx.openInk);return;
+      case 'nook':leave(ctx.openNook);return;
+      case 'cats':leave(ctx.openCats);return;
+      case 'dispatch':leave(ctx.openDispatch);return;
+      case 'football':leave(ctx.openFootball);return;
+      case 'shuttle':leave(ctx.openShuttle);return;
+      case 'gala':leave(ctx.openGala);return;
+      case 'ascent':leave(ctx.openBooks);return;
+      case 'mailRide':leave(ctx.openPost);return;
+      case 'lantern':leave(ctx.openLantern);return;
+      case 'nightwatch':leave(ctx.openWatch);return;
+      case 'putting':leave(ctx.openPutting);return;
+      case 'canteenRush':leave(ctx.openKitchen);return;
+      case 'angling':leave(ctx.openFishing);return;
+      case 'kite':leave(ctx.openKite);return;
+      case 'photoQuiz':leave(ctx.openPhoto);return;
+      case 'browseGallery':leave(()=>ctx.openGallery(true));return;
+      case 'selectGames':to('leisure:'+v,true);return;
+      case 'printStyle':if(route!=='keepsake:'+v)to('keepsake:'+v,true);return;
+      case 'printCard':{
+        try{printStampCard()}catch{toast('未能下载，可长按纪念卡保存')}
+        return;
+      }
+      case 'wear':{
+        const mark=stampFor(state,v);
+        if(mark?.tier)leave(()=>ctx.openKite(v));
+        return;
+      }
+      case 'likeGame':{
+        const mode=id.slice(9);
+        if(validActivity(mode)){
+          toggleIn(p.starredGames,mode);
+          refresh();toast(p.starredGames.includes(mode)?'已加入常玩':'已从常玩移除');
+        }
+        return;
+      }
       case 'quiet':p.quiet=!p.quiet;save();refresh();return;
       case 'theme':p.dark=['auto','light','dark'][+v];save();refresh();return;
       case 'star':p.stars=[...favorites().slice(1),id.slice(5)];save();refresh();toast('已加入常用应用');return;
@@ -270,5 +344,12 @@ export function handset(ctx){
     }
   }
   badge();
-  return {open,dialog,scene,forum,tick,snapshot:servicesUI.snapshot};
+  function startActivity(id){
+    if(!validActivity(id))return;
+    if(id==='site:range'){open(id);return}
+    // A stamp page can request the three-point variant. Opening a game
+    // from the gallery should not inherit a previously visited stamp.
+    route='leisure:all';run(id);
+  }
+  return {open,dialog,scene,forum,tick,startActivity,snapshot:servicesUI.snapshot,findPhoto:servicesUI.findPhoto};
 }

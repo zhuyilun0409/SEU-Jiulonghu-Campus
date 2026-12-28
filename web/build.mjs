@@ -11,7 +11,8 @@ import {quick} from './tools/quick.mjs';
 import {hash,prepare} from './tools/assets.mjs';
 
 const read=file=>readFileSync(file,'utf8');
-const dest='output/web',stage=dest+'.partial';
+const guest=new URL(import.meta.url).searchParams.has('guest')||process.argv.includes('--guest');
+const dest=guest?'output/phone-room':'output/web',stage=dest+'.partial';
 rmSync(stage,{recursive:true,force:true});
 mkdirSync(stage+'/files',{recursive:true});
 const write=(path,data)=>writeFileSync(stage+'/'+path,data);
@@ -19,9 +20,17 @@ const {blobs,plugin}=await prepare();
 const baseOptions={bundle:true,minify:true,write:false,target:'es2022',format:'iife',legalComments:'inline',
   logOverride:{'import-is-undefined':'error'}};
 const engine=await build({
- ...baseOptions,entryPoints:['src/game.js'],define:{__LOCAL_MENU__:'false'},
- loader:{'.ttf':'binary','.gz':'binary','.geojson':'json','.css':'text','.html':'text'},
+ ...baseOptions,entryPoints:[guest?'web/client/guest.mjs':'src/game.js'],define:{__LOCAL_MENU__:'false'},
+ loader:{'.ttf':'binary','.gz':'binary','.geojson':'json','.css':'text','.html':'text','.jpg':'dataurl'},
  plugins:[plugin,{name:'web-profile',setup(b){
+    // Keep first-run offline support. Re-encode the card atlases for the
+    // phone build, with an even crop boundary between individual panels.
+    b.onLoad({filter:/[\\/]assets[\\/]fair[\\/][^/\\]+\.jpg$/},async args=>{
+      const width=args.path.endsWith('evening.jpg')?832:args.path.endsWith('leaders.jpg')?1120:1008;
+      const contents=await sharp(args.path).resize({width,withoutEnlargement:true})
+        .webp({quality:args.path.endsWith('evening.jpg')?60:83,effort:4}).toBuffer();
+      return {loader:'js',contents:'export default "data:image/webp;base64,'+contents.toString('base64')+'"'};
+    });
     b.onResolve({filter:/^\.\/web-bridge\.js$/},()=>({path:resolve('web/client/profile.mjs')}));
  }}]
 });
@@ -52,7 +61,7 @@ for(const size of [180,192,512]){
  icons.push({src:asset('icon-'+size+'.png',png),sizes:size+'x'+size,type:'image/png'});
 }
 const title='九龙湖来信';
-const description='漫游东南大学九龙湖校区，骑车过九曲桥，飞到李文正图书馆上空，在健雄书院开启大学四年。非官方单机游戏。';
+const description=guest?'从这台 Mac 的局域网邀请加入好友房。':'漫游东南大学九龙湖校区，骑车过九曲桥，飞到李文正图书馆上空，在健雄书院开启大学四年。非官方单机游戏。';
 const manifest=JSON.stringify({id:'./',start_url:'./',scope:'./',name:title,short_name:title,description,
  lang:'zh-CN',display:'standalone',background_color:'#102535',theme_color:'#102535',icons:icons.slice(1)});
 // Keep the manifest beside index.html so its relative scope also works under a project subpath.
@@ -68,7 +77,7 @@ const head=[
  '<link rel="apple-touch-icon" href="'+icons[0].src+'">',
  '<link rel="manifest" href="'+manifestPath+'">'
 ].join('\n');
-const notices=[read('references/credits.txt'),uiTypeNotices(),'原创程序代码 · '+read('LICENSE'),
+const notices=[...(guest?['Forge · Digital Bazaar (BSD-3-Clause)\n'+read('web/node_modules/node-forge/LICENSE')]:[]),read('references/credits.txt'),uiTypeNotices(),'原创程序代码 · '+read('LICENSE'),
  'fflate\n'+read('references/fflate-MIT.txt'),
  'Three.js\n'+read('node_modules/three/LICENSE'),'Lucide\n'+read('node_modules/lucide/LICENSE'),
  'Rapier 3D (Dimforge)\n'+read('references/Apache-2.0.txt'),
@@ -76,24 +85,27 @@ const notices=[read('references/credits.txt'),uiTypeNotices(),'原创程序代�
 ].join('\n\n').replace(/[ \t]+$/gm,'');
 write('credits.txt',notices);
 write('.nojekyll','');
-const shell=read('web/client/shell.html').replace('__WORD__',wordmark).replace('__MB__',String(Math.ceil(total/1e6)));
+let shell=read('web/client/shell.html').replace('__WORD__',wordmark).replace('__MB__',String(Math.ceil(total/1e6)));
+if(guest){
+  shell=shell.replace(/<a id="(?:quickRetry|tour)"[^>]+>.*?<\/a>/g,'').replace('进入校园','加入好友房');
+}
 const css=['src/style.css','src/post.css','web/client/cover.css'].map(read).join('\n')+'\n'+uiTypeCss(asset);
 const worker=read('web/client/worker.js');
 const template=read('src/game.html')
  .replace('<meta charset="utf-8">','<meta charset="utf-8">'+head)
  .replace('<!--credits-->',()=>notices.replaceAll('&','&amp;').replaceAll('<','&lt;'))
  .replace('/*style*/',()=>css);
-const cacheName='seu-jiulonghu-campus-web-v1';
-const tour=await quick({stage,write,files,cacheName,icon,wordmark});
-const spec={pictures,files,total,cacheName};
-const buildId=hash(JSON.stringify([spec,template,shell,worker,hash(read(stage+'/quick/index.html')),read('web/client/start.mjs'),read('web/build.mjs')])).slice(0,16);
-const start=await build({...baseOptions,target:'es2018',loader:{'.css':'text'},entryPoints:['web/client/start.mjs'],define:{__EDITION__:JSON.stringify({...spec,buildId})}});
+const cacheName=guest?'jlh-room-local':'seu-jiulonghu-campus-web-v1';
+const tour=guest?[]:await quick({stage,write,files,cacheName,icon,wordmark});
+const spec={pictures,files,total,cacheName,guest};
+const buildId=hash(JSON.stringify([spec,template,shell,worker,guest?hash(read('web/client/phone-join.mjs')):hash(read(stage+'/quick/index.html')),read('web/client/start.mjs'),read('web/build.mjs')])).slice(0,16);
+const start=await build({...baseOptions,target:'es2018',loader:{'.css':'text'},entryPoints:[guest?'web/client/phone-join.mjs':'web/client/start.mjs'],define:{__EDITION__:JSON.stringify({...spec,buildId})}});
 const html=template
  .replace('<html lang="zh-CN">','<html lang="zh-CN" class="cover" data-build="'+buildId+'">')
  .replace('<script>/*script*/</script>',()=>shell+'<script>'+start.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script')+'</script>');
 assert(html.includes('id="startGame"')&&html.includes('data-build=')&&!html.includes('/*script*/'));
 write('index.html',html);
-write('sw.js',worker.replace('__CACHE__',()=>JSON.stringify({cacheName,buildId,art,tour,inputs:files.map(f=>f.path)})));
+if(!guest)write('sw.js',worker.replace('__CACHE__',()=>JSON.stringify({cacheName,buildId,art,tour,inputs:files.map(f=>f.path)})));
 rmSync(dest,{recursive:true,force:true});
 renameSync(stage,dest);
 console.log(dest,buildId,'HTML',Buffer.byteLength(html),'game',total,'bytes');

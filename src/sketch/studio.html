@@ -1,0 +1,24 @@
+<dialog id="inkDesk" aria-labelledby="ikTitle">
+ <header class="ikTop">
+  <div id="ikBrand"></div>
+  <h2 id="ikTitle">九龙湖画猜社</h2>
+  <span id="ikTag"></span>
+  <button type="button" id="inkHome" data-ink="home" hidden>回社团</button>
+  <button type="button" id="inkClose" data-ink="close" aria-label="离开画猜社"></button>
+ </header>
+ <div class="ikLayout">
+  <section class="ikWork">
+   <div id="ikBanner"></div>
+   <div id="ikTray">
+    <div id="ikBoard">
+     <canvas id="ikPaper" aria-label="画纸" width="1" height="1"></canvas>
+     <div id="ikVeil" hidden></div>
+    </div>
+   </div>
+   <div id="ikNote"></div>
+  </section>
+  <section id="ikSide"></section>
+ </div>
+ <div id="ikWarn" role="status" hidden></div>
+ <div id="ikModal" hidden><section><h3></h3><p></p><div></div></section></div>
+</dialog>
