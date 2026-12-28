@@ -46,37 +46,37 @@ export const schools=[
 // 符号和材料。visual 只描述表现方式，伤害、控制和冷却仍由战斗模型统一处理。
 export const campusSchools=[
   {id:'math',name:'数学',color:'#f3d36b',tone:'#d26bff',type:'演算',faculty:'数学公式',moves:[
-    art('解析域','bind',8,5.4,33,20,1.34,'展开递推公式，锁定对手的下一步。',{stun:86,visual:'formula',role:'定身',brief:'让目标失去动作节拍，留下追击窗口。'}),
-    art('级数坠落','fall',20,4.1,48,25,1.78,'让收敛的数列在目标脚下突然发散。',{visual:'formula',role:'爆发',brief:'把目标脚下的收敛轨迹变成坠落冲击。'}),
-    art('公理重置','recharge',0,10.2,10,0,0,'回到上一条公理，补满掌击并缩短两项技能冷却。',{visual:'formula',role:'重置',brief:'补满掌击，并压低两项技能的剩余冷却。'})]},
+    art('解析域','bind',8,5.4,33,20,1.34,'展开递推公式，锁定对手的下一步。',{stun:86,visual:'formula',role:'定身',brief:'展开递推公式定住对手，趁机追击。'}),
+    art('级数坠落','fall',20,4.1,48,25,1.78,'让收敛的数列在目标脚下突然发散。',{visual:'formula',role:'爆发',brief:'让数列在对手脚下炸开，适合接定身。'}),
+    art('公理重置','recharge',0,10.2,10,0,0,'回到上一条公理，补满掌击并缩短两项技能冷却。',{visual:'formula',role:'重置',brief:'补满掌击，前两招各减 1.5 秒冷却。'})]},
   {id:'computer',name:'计算机',color:'#62f6c4',tone:'#2778ff',type:'干扰',faculty:'计算机科学',moves:[
-    art('二进制锁','bind',7,5.2,32,20,1.32,'用 0 与 1 的指令流冻结对手。',{stun:82,visual:'binary',role:'控制',brief:'用指令流冻结目标，打断它的下一次动作。'}),
-    art('递归溢出','nova',22,4.3,51,24,1.72,'递归复制的光标在目标位置连续爆开。',{visual:'binary',role:'连爆',brief:'让同一段指令连续复制，在落点叠加爆炸。'}),
-    art('进程占用','jam',0,10.4,10,0,0,'占用对手的专属进程，短暂锁住其第三招。',{visual:'binary',role:'干扰',brief:'占用对手的专属槽，让它短暂无法释放第三招。'})]},
+    art('二进制锁','bind',7,5.2,32,20,1.32,'用 0 与 1 的指令流冻结对手。',{stun:82,visual:'binary',role:'控制',brief:'用 0 和 1 困住对手，接着打爆发。'}),
+    art('递归溢出','nova',22,4.3,51,24,1.72,'递归复制的光标在目标位置连续爆开。',{visual:'binary',role:'连爆',brief:'复制指令引爆落点，蓄力时提防掌击。'}),
+    art('进程占用','jam',0,10.4,10,0,0,'占用对手的专属进程，短暂锁住其第三招。',{visual:'binary',role:'干扰',brief:'封住对手的第三招，持续 1.75 秒。'})]},
   {id:'information',name:'信息',color:'#a7c7ff',tone:'#5b5cff',type:'数据流',faculty:'信息科学',moves:[
-    art('信息迷雾','bind',8,5.5,34,20,1.37,'把多路信号折叠成迷雾，短暂遮断对手。',{stun:86,visual:'data',role:'遮断',brief:'折叠多路信号，让目标短暂失去行动反馈。'}),
-    art('数据洪流','fan',19,3.9,45,22,1.7,'多路数据包从不同角度同时命中。',{visual:'data',role:'范围',brief:'从三条数据通道同时压入目标区域。'}),
-    art('缓存回写','phase',0,10.3,9,0,0,'回写上一帧状态，解除控制并短暂避开攻击。',{escape:true,visual:'data',role:'回溯',brief:'回到上一帧位置，解除控制并短暂避开命中。'})]},
+    art('信息迷雾','bind',8,5.5,34,20,1.37,'把多路信号折叠成迷雾，短暂遮断对手。',{stun:86,visual:'data',role:'遮断',brief:'让信号化成迷雾，短暂定住对手。'}),
+    art('数据洪流','fan',19,3.9,45,22,1.7,'多路数据包从不同角度同时命中。',{visual:'data',role:'范围',brief:'多路数据从不同角度同时打向对手。'}),
+    art('缓存回写','phase',0,10.3,9,0,0,'回写上一帧状态，解除控制并短暂避开攻击。',{escape:true,visual:'data',role:'解控',brief:'受控时可用，解控后避开攻击 1 秒。'})]},
   {id:'electronics',name:'电子',color:'#ffe27a',tone:'#ff8a39',type:'谐振',faculty:'电子信息工程',moves:[
-    art('谐振锁','bind',8,5.6,33,21,1.4,'用共振频率锁住对手的动作。',{stun:88,visual:'circuit',role:'锁定',brief:'让目标失去动作节拍，短时间无法移动或施法。'}),
-    art('脉冲放电','line',20,4.0,44,21,1.76,'释放一束沿电路纹路跳跃的高压脉冲。',{visual:'circuit',role:'穿透',brief:'沿地面电路劈出高压脉冲，贯穿整条线路。'}),
-    art('反相回路','reflect',0,10.5,10,0,0,'接通反相回路，下一次命中的技能会被折返并反伤。',{visual:'circuit',role:'反制',brief:'捕捉下一次技能弹道，把伤害原路折返。'})]},
+    art('谐振锁','bind',8,5.6,33,21,1.4,'用共振频率锁住对手的动作。',{stun:88,visual:'circuit',role:'锁定',brief:'用共振定住对手，留出追击时间。'}),
+    art('脉冲放电','line',20,4.0,44,21,1.76,'释放一束沿电路纹路跳跃的高压脉冲。',{visual:'circuit',role:'直击',brief:'沿地面电路放出一道高压脉冲。'}),
+    art('反相回路','reflect',0,10.5,10,0,0,'接通反相回路，下一次命中的技能会被折返并反伤。',{visual:'circuit',role:'反制',brief:'2 秒内反弹一次技能，挡不住掌击。'})]},
   {id:'physics',name:'物理',color:'#8ad7ff',tone:'#ffcb61',type:'向量',faculty:'物理学',moves:[
-    art('向量禁锢','bind',8,5.5,34,21,1.38,'改变对手的运动方向，使其短暂失去自由。',{stun:88,visual:'vector',role:'牵引',brief:'重写目标的运动方向，让它暂时无法调整姿态。'}),
-    art('动量脉冲','push',19,4.0,43,23,1.88,'把积累的动量压成一圈高速冲击波。',{visual:'vector',role:'破防',brief:'把积累的速度压成冲击环，震散来招并造成伤害。'}),
-    art('相位屏障','phase',0,10.1,9,0,0,'切换相位，解除控制并短暂避开攻击。',{escape:true,visual:'vector',role:'闪避',brief:'切换到错开的相位，解除控制并穿过命中窗口。'})]},
+    art('向量禁锢','bind',8,5.5,34,21,1.38,'改变对手的运动方向，使其短暂失去自由。',{stun:88,visual:'vector',role:'牵引',brief:'改变运动方向，把对手定在原地。'}),
+    art('动量脉冲','push',19,4.0,43,23,1.88,'把积累的动量压成一圈高速冲击波。',{visual:'vector',role:'反击',brief:'震散飞来的攻击，再用冲击波还击。'}),
+    art('相位屏障','phase',0,10.1,9,0,0,'切换相位，解除控制并短暂避开攻击。',{escape:true,visual:'vector',role:'闪避',brief:'解除控制，之后 1 秒内可穿过来招。'})]},
   {id:'architecture',name:'建筑',color:'#ffc08a',tone:'#ff6c57',type:'封路',faculty:'建筑学',moves:[
-    art('结构网','bind',9,5.8,36,21,1.44,'升起一张由梁柱组成的空间网格。',{stun:91,visual:'structure',role:'封锁',brief:'把梁柱拼成封锁网，限制目标并延长追击时间。'}),
-    art('模块坍塌','line',21,4.2,48,20,1.74,'让悬浮模块按结构顺序坍缩，贯穿目标。',{visual:'structure',role:'贯穿',brief:'让模块按受力顺序坍落，穿过目标的防线。'}),
-    art('地基锁定','anchor',0,10.7,11,0,0,'把地面坐标固定，暂时封住对手的闪身。',{visual:'structure',role:'封路',brief:'锁定对手脚下坐标，短时间无法左右闪身。'})]},
+    art('结构网','bind',9,5.8,36,21,1.44,'升起一张由梁柱组成的空间网格。',{stun:91,visual:'structure',role:'封锁',brief:'竖起梁柱困住对手，接着打重击。'}),
+    art('模块坍塌','line',21,4.2,48,20,1.74,'让悬浮模块按结构顺序坍缩，贯穿目标。',{visual:'structure',role:'贯穿',brief:'沿梁柱依次引发坍塌，重击目标。'}),
+    art('地基锁定','anchor',0,10.7,11,0,0,'把地面坐标固定，暂时封住对手的闪身。',{visual:'structure',role:'封路',brief:'封住左右闪身 1.75 秒，提防掌击。'})]},
   {id:'biology',name:'生物',color:'#9dff9a',tone:'#39b86a',type:'共生',faculty:'生命科学',moves:[
-    art('藤蔓缚','bind',8,5.6,34,21,1.42,'藤蔓从地面生长，缠住对手的行动。',{stun:87,visual:'biology',role:'缠绕',brief:'让藤蔓从地面长出，拖慢目标并锁住行动。'}),
-    art('荧光孢子','spread',18,4.0,45,21,1.66,'一簇荧光孢子在目标周围绽开。',{visual:'biology',role:'扩散',brief:'把孢子散入目标周围，连续点亮三处爆发点。'}),
-    art('共生甲','boost',0,10.2,13,0,0,'激活共生组织，五秒内每次命中额外造成 5 点伤害。',{visual:'biology',role:'强化',brief:'激活共生组织，接下来每次命中都会获得额外伤害。'})]},
+    art('藤蔓缚','bind',8,5.6,34,21,1.42,'藤蔓从地面生长，缠住对手的行动。',{stun:87,visual:'biology',role:'缠绕',brief:'让藤蔓从脚下长出，缠住对手。'}),
+    art('荧光孢子','spread',18,4.0,45,21,1.66,'一簇荧光孢子在目标周围绽开。',{visual:'biology',role:'扩散',brief:'散出一簇发光孢子，在对手身边炸开。'}),
+    art('共生甲','boost',0,10.2,13,0,0,'激活共生组织，五秒内每次命中额外造成 5 点伤害。',{visual:'biology',role:'强化',brief:'强化 5 秒，每次命中多打 5 点。'})]},
   {id:'materials',name:'材料',color:'#ffd08a',tone:'#b76dff',type:'破防',faculty:'材料科学',moves:[
-    art('晶格锁','bind',8,5.7,35,21,1.4,'把晶格缺陷投射到对手身上，形成定身场。',{stun:89,visual:'lattice',role:'缺陷',brief:'把晶格缺陷压进目标动作，形成短暂定身场。'}),
-    art('熔铸矢','sphere',21,4.0,45,23,1.76,'熔融晶体沿轨迹铸成一枚高能矢。',{visual:'lattice',role:'穿刺',brief:'沿飞行轨迹现场铸成高能晶矢，撞穿目标。'}),
-    art('晶格断裂','pierce',0,10.6,10,0,0,'预置一次晶格断裂，下一击破坏护盾并追加伤害。',{visual:'lattice',role:'破防',brief:'预置下一次攻击，命中时击碎护盾并追加破防伤害。'})]}
+    art('晶格锁','bind',8,5.7,35,21,1.4,'把晶格缺陷投射到对手身上，形成定身场。',{stun:89,visual:'lattice',role:'缺陷',brief:'用晶格定住对手，趁机蓄力。'}),
+    art('熔铸矢','sphere',21,4.0,45,23,1.76,'熔融晶体沿轨迹铸成一枚高能矢。',{visual:'lattice',role:'穿刺',brief:'把晶体熔成一支箭，射向对手。'}),
+    art('晶格断裂','pierce',0,10.6,10,0,0,'预置一次晶格断裂，下一击破坏护盾并追加伤害。',{visual:'lattice',role:'破防',brief:'2 秒内打出的下一击破盾并追加伤害。'})]}
 ];
 export const allSchools=[...schools,...campusSchools];
 export const quick=art('掌心波','quick',5,.55,7,10,1.06,'点按发射，命中可打断蓄力。');

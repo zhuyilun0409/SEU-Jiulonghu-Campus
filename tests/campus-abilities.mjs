@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import {campusSchools,restorePrefs,kit,canFollowUp} from '../src/duel/powers.js';
+import {moveTip} from '../src/duel/notes.js';
 import {validPower} from '../src/duel/versus.js';
 import {duel,press,skipIntro,stepDuel} from '../src/duel/battle.js';
 import {readFileSync} from 'node:fs';
 
 assert.equal(campusSchools.length,8);
 assert(validPower('information')&&validPower('electronics'));
+// Two schools use a nova, but their setup moves have different names.
+const computer=campusSchools.find(s=>s.id==='computer');
+assert.doesNotMatch(moveTip(computer.moves[1]),/黏弹/);
 assert.equal(new Set(campusSchools.map(s=>s.id)).size,campusSchools.length);
 assert.equal(new Set(campusSchools.flatMap(s=>s.moves.map(m=>m.name))).size,24);
 for(const school of campusSchools){

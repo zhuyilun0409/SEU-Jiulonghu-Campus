@@ -14,7 +14,7 @@ const tactic={
   anchor:'封住对方闪身 1.75 秒。赶在解封前打出重击。',
   pierce:'2 秒内打出的下一击能击碎护盾，伤害另加 35%。别用掌击消耗它。',
   push:'震散对手已出手的飞弹，再发出斥力波。等对手出手再反击。',
-  nova:'蓄力较久，容易被掌击打断。等黏弹命中再接这招。'
+  nova:'蓄力较久，容易被掌击打断。等定身命中后立即出手。'
 };
 export function moveFacts(m){
   return [m.damage&&'基础伤害 '+m.damage,m.stun&&'定身 '+seconds(m.stun),'冷却 '+seconds(m.cd)].filter(Boolean).join('　');

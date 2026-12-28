@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {mkdirSync} from 'node:fs';
 import {testSite,server} from '../web/tests/server.mjs';
-import {tenths} from '../src/duel/powers.js';
+import {tenths,campusSchools} from '../src/duel/powers.js';
 
 const mobile=process.argv.includes('--mobile'),mode=mobile?'touch':'desktop';
 const folder=process.env.SHOTS||'.tmp/duel-shots';
@@ -62,6 +62,45 @@ async function screen(){
   });
   assert.deepEqual(bad,[],mode+' '+p.viewportSize().width+' '+bad);
 }
+async function checkRosterFit(){
+  await screen();
+  const bad=await p.evaluate(()=>{
+    const root=document.querySelector('#duelSetup .duelRoster'),errors=[];
+    if(root.scrollWidth>root.clientWidth+1||root.scrollHeight>root.clientHeight+1)errors.push('menu scroll');
+    for(const el of root.querySelectorAll('button,#duelSkills small')){
+      if(!el.clientWidth)continue;
+      const r=el.getBoundingClientRect();
+      const text=document.createRange();
+      text.selectNodeContents(el);
+      if(el.scrollWidth>el.clientWidth+1||text.getBoundingClientRect().width>r.width+1||
+         (el.matches('button')&&r.height<35.9))errors.push(el.id||el.innerText);
+    }
+    return errors;
+  });
+  assert.deepEqual(bad,[],mode+' '+p.viewportSize().width+' '+bad);
+}
+async function checkCampusRoster(){
+  await tap('[data-duel-category=campus]');
+  assert.equal(await p.locator('[data-duel-power]').count(),campusSchools.length);
+  for(const {id,moves} of campusSchools){
+    await tap('[data-duel-power='+id+']');
+    assert.equal((await state()).hero,id);
+    assert.equal(await p.getAttribute('[data-duel-power='+id+']','aria-pressed'),'true');
+    const labels=await p.locator('#duelSkills .duelSkill').evaluateAll(rows=>rows.map(row=>{
+      const parts=['b','span','small'].map(selector=>row.querySelector(selector));
+      const [name,role,brief]=parts.map(el=>el.getBoundingClientRect());
+      return [...parts.map(el=>el.textContent),name.right<=role.left&&Math.max(name.bottom,role.bottom)<=brief.top+1];
+    }));
+    assert.deepEqual(labels,moves.map(m=>[m.name,m.role,m.brief,true]),id);
+  }
+  await tap('[data-duel-power=electronics]');
+  const sizes=mobile?[[320,568],[360,740],[568,320],[844,390],[390,844]]:[[1280,720],[1440,900]];
+  for(const [width,height] of sizes){
+    await p.setViewportSize({width,height});await shot('campus-'+width);await checkRosterFit();
+  }
+  await tap('[data-duel-category=classic]');
+  console.log('PASS',mode,'campus roster, 24 move descriptions, distinct role labels, switch to classic');
+}
 const skill=i=>mobile?tap('[data-duel-key="'+i+'"]'):key(i===0?'j':String(i));
 const slip=sign=>mobile?tap('[data-duel-key="4"][data-side="'+sign+'"]'):key(sign<0?'a':'d');
 async function begin(){
@@ -107,6 +146,7 @@ try{
   if(mobile)await tap('#academyUse');else await key('e');
   await view('setup');await p.waitForSelector('#duelStart:enabled');
   await shot('setup');await screen();
+  await checkCampusRoster();
   for(const id of ['veil','flare','frost','tide','ember','volt']){
     await tap('[data-duel-power='+id+']');
     assert.equal(await p.locator('[data-duel-power][aria-pressed=true]').count(),1);
@@ -243,6 +283,10 @@ try{
   await wait();await checkCampus(before);await shot('return');
   if(mobile){await tap('#pause');await tap('#duelMenu')}else await key('z');
   await view('setup');await screen();assert.deepEqual(await saved(),record);
+  if(mobile){
+    await p.setViewportSize({width:568,height:320});await shot('history-short');await checkRosterFit();
+    await p.setViewportSize({width:390,height:844});await wait();
+  }
   await shot('history');await tap('#duelLast');await view('film');await tap('#dfExit');await view('setup');
   assert.deepEqual(await saved(),record);
   await tap('#duelSetup [data-duel-close]');await wait();await checkCampus(before);
