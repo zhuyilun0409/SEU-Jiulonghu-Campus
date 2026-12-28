@@ -94,8 +94,12 @@ try{
     }
     const district=await p.innerText('#area');
     const areas={'中央大草坪':'草坪','草坪取景框':'草坪','月牙湾 · 亲水台阶':'月牙湾','月牙湾 · 林荫路':'林荫路',
-      '南门圆庭':'南门圆庭','南广场喷泉':'月牙湾','湖畔石坪':'湖畔石坪','图书馆东 · 临水廊':'临水廊'};
+      '南门圆庭':'南门圆庭','南广场喷泉':'月牙湾','湖畔石坪':'湖畔石坪','异能对决 · 湖畔石坪':'湖畔石坪','图书馆东 · 临水廊':'临水廊'};
     expect(areas[name]&&district.includes(areas[name]),name+' area '+district);
+    if(name==='异能对决 · 湖畔石坪'){
+      await p.waitForSelector('#academyUse',{state:'visible',timeout:5000});
+      assert.match(await p.innerText('#academyLabel'),/异能对决/);
+    }
   }
   await p.evaluate(()=>qa.blink.open());
   await p.fill('#blinkQuery','行政楼');
