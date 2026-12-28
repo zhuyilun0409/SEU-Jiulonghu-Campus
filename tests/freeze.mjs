@@ -5,6 +5,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {stampIds} from '../src/activity-stamps.js';
 
 const mobile=process.argv.includes('--mobile');
 const sport=process.argv.includes('--sports');
@@ -101,7 +102,11 @@ try{
     const snap=async(tag)=>{
       await freeze(tag);
       assert.equal(await p.locator('#fcPosition button').count(),4);
-      assert.match(await p.locator('#fcEarned').innerText(),/26$/);
+      const seals=await p.locator('#fcSeals button').evaluateAll(bs=>bs.map(b=>b.dataset.opt));
+      assert.equal(seals[0],'');
+      assert.ok(seals.slice(1).every(id=>stampIds.includes(id)));
+      assert.equal(new Set(seals).size,seals.length);
+      assert.equal(await p.locator('#fcEarned').innerText(),'已收集 '+(seals.length-1)+' / '+stampIds.length);
       const get=()=>p.evaluate(()=>fcPrint.toDataURL('image/jpeg',.35).slice(-2200));
       const keys=new Set();
       for(const n of [0,1,2,3]){

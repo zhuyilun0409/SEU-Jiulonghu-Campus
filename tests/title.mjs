@@ -4,8 +4,16 @@ import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {mkdirSync} from 'node:fs';
-const url=pathToFileURL(resolve(process.env.GAME||'output/九龙湖来信.html')).href+'#title-qa';
+import {copyFileSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+const candidate=resolve(process.env.GAME||'output/九龙湖来信.html');
+const previous=process.env.V20_GAME;
+// For a real in-place upgrade, both binaries must open at the same file URL.
+// Only ever replace the copy in a fresh directory with a disposable browser profile.
+const temp=previous&&mkdtempSync(resolve(tmpdir(),'jiulonghu-upgrade-'));
+const entry=temp?resolve(temp,'九龙湖来信.html'):candidate;
+const url=pathToFileURL(entry).href+'#title-qa';
+let onV20=Boolean(previous);
 const out=process.env.SHOTS||'.tmp/title-review';
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,args:['--enable-gpu','--use-angle=metal']});
@@ -31,6 +39,7 @@ const ready=async()=>{
   console.log('World',info);return info;
 };
 async function arrive(selector,gender){
+  if(onV20){await click(selector);return ready()}
   await p.evaluate(()=>{
     // The title and its slotted runner disappear together on the first world frame.
     const track=document.getElementById('campusRun'),bar=document.getElementById('meter');
@@ -64,6 +73,7 @@ async function goHome(){
 }
 const readTime=async()=>p.evaluate(()=>JSON.parse(window.campusSave()).savedAt);
 try{
+  if(onV20)copyFileSync(previous,entry);
   await p.goto(url);
   await wait('#create');
   await shot('home');
@@ -111,7 +121,9 @@ try{
   await click('#shoot');
   const album=await p.evaluate(id=>Object.keys(localStorage).find(k=>k.includes(id)&&k.endsWith('-handset-photos-v1')),first.id);
   assert.ok(album);
-  const initialShot=await p.evaluate(key=>JSON.parse(localStorage.getItem(key))[0].caption,album);
+  const readPhoto=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key))[0],album);
+  const initialShot=await readPhoto();
+  assert.ok(initialShot.url.startsWith('data:image/jpeg;base64,'));
   await press('c');assert.equal(await p.evaluate(()=>qa.social.name()),'松风');
   await press('c');assert.equal(await p.evaluate(()=>qa.social.name()),'林知夏');
   await goHome();await shot('return');
@@ -122,7 +134,15 @@ try{
   assert.deepEqual([secondName,secondPeer,second.schoolId,secondStage],['沈砚','南枝','wjx',0]);
   await press('n');await click('#hDock [data-do=profile]');await click('#hScreen [data-do=album]');
   assert.equal(await p.locator('.h-photos img').count(),0);await press('n');
-  await press('c');await goHome();await click('#load');
+  await press('c');await goHome();
+  if(onV20){
+    await p.goto('about:blank');
+    copyFileSync(candidate,entry);
+    onV20=false;
+    await p.goto(url);await wait('#resume');
+    console.log('Reopened the same file URL in the candidate after saving two v2.0 profiles');
+  }
+  await click('#load');
   await shot('saves');
   assert.equal(await p.locator('.slot').count(),2);
   assert.equal(await p.locator('.slot').first().getAttribute('data-slot'),second.id);
@@ -132,7 +152,8 @@ try{
   assert.ok(await readTime()>=firstTime);
   await press('n');await click('#hDock [data-do=profile]');await click('#hScreen [data-do=album]');
   assert.equal(await p.locator('.h-photos img').count(),1);
-  assert.equal(await p.locator('.h-photos small').textContent(),initialShot);
+  assert.equal(await p.locator('.h-photos small').textContent(),initialShot.caption);
+  assert.ok((await readPhoto()).url===initialShot.url,'photo changed after loading the other slot');
   await press('n');await goHome();await click('#load');
   const [student,active,peer]=await arrive('[data-slot="'+second.id+'"]','female');
   assert.deepEqual([student,active,peer],[second,'南枝','沈砚']);
@@ -144,4 +165,7 @@ try{
  console.error(await p.evaluate(()=>({boot:document.querySelector('#boot')?.innerText,menu:document.querySelector('#titleScreen')?.shadowRoot?.querySelector('#desk')?.innerText?.slice(-440),
  scene:window.qa?.state.term.stage,dialog:document.querySelector('dialog[open]')?.innerText?.slice(0,210),action:window.qa?.hall.action(qa.foot)})).catch(()=>null));
  await shot('error').catch(()=>{});throw e;
-}finally{await browser.close()}
+}finally{
+  await browser.close();
+  if(temp)rmSync(temp,{recursive:true,force:true});
+}
