@@ -50,6 +50,7 @@
     "test:three-point": "node tests/three-data.mjs && node tests/three-point.mjs && node tests/three-point.mjs --mobile --outdoor",
     "test:rematch": "node tests/rematch-data.mjs --expiry && node tests/basket-online.mjs --rematch && node tests/duel-online.mjs --rematch",
     "test:feedback": "node tests/gameplay-feedback.mjs && node tests/audio-mix.mjs && node tests/activities.mjs && node tests/activities.mjs --mobile",
+    "test:character": "node tests/character-controls.mjs && node tests/audio-mix.mjs && node tests/footsteps.mjs",
     "test:settings": "node tests/keys.mjs && node tests/interface-type.mjs",
     "test:motion": "node tests/interface-motion.mjs && node tests/interface-motion.mjs --mobile",
     "test:title": "node tests/title.mjs",
