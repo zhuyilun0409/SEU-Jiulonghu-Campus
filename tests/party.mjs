@@ -100,7 +100,19 @@ try{
   await tap('#cupGo');await expire();await active('live');
   await press('x');await press('g');await press('c');await press('m');await press('3');await press('n');
   assert.deepEqual(await current(),start);
-  await quit();assert.deepEqual(await current(),start);
+  assert(await p.isHidden('#cupGuess'));
+  // Reproduce three public discoveries and check that a guess changes
+  // neither a player input nor the final standings.
+  await p.evaluate(()=>{const g=qa.party.game;g.players[0].found=.25;g.players[1].wait=10;g.elapsed=2});
+  await tap('#cupGuessToggle');await shot('spectate');await tap('#cupGuessBody button:nth-of-type(3)');
+  assert.match(await p.innerText('#cupGuessToggle'),/已选 · 盆栽/);
+  await p.evaluate(()=>Object.assign(qa.party.game.players[2],{found:2.5,form:2}));
+  await p.waitForFunction(()=>cupGuessToggle.textContent.includes('猜中了'));
+  await tap('#cupGuessToggle');await tap('#cupGuessBody button:nth-of-type(1)');
+  await p.evaluate(()=>Object.assign(qa.party.game.players[3],{found:3,form:1}));
+  await active('end');
+  assert.match(await p.innerText('#cupGuessResult'),/1 \/ 2/);
+  await tap('#cupBack');await next();assert.deepEqual(await current(),start);
   console.log('PASS',kind,'campus entry, transform, rotate, lock, movement, pause, input isolation, restore');
   await open();await tap('[data-seeker="0"]');await tap('#cupGo');await expire();
   await active('cover');await shot('blind');await tap('#cupSkip');await active('live');await wait(1020);
@@ -148,6 +160,13 @@ try{
   const best=await p.evaluate(()=>qa.party.game.players[0].finish);
   assert(best>45&&best<170);
   assert.equal(await p.evaluate(()=>JSON.parse(window.campusSave()).partyRecords.lap2),best);
+  if(full){
+    assert.equal(await p.evaluate(()=>JSON.parse(window.campusSave()).partyRecords.lap2Splits.length),12);
+    await tap('#raceReview summary');
+    assert.equal(await p.locator('#raceReview tr').count(),13);
+    assert.match(await p.innerText('#raceReview'),/加速带/);
+    await shot('sector-report');await tap('#raceReview summary');
+  }
   await shot('race-result');await tap('#cupBack');await next();
   assert.deepEqual(await current(),start);
   assert(await p.evaluate(()=>qa.actor.root.visible&&!qa.party.active&&qa.renderer.getContext().getError()===0));

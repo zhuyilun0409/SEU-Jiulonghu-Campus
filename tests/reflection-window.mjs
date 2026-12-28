@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {CircleGeometry,PerspectiveCamera,Vector3,Vector4} from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-import {poolWindow} from '../src/reflection-window.js';
+import {poolWindow,reflectionWindow} from '../src/reflection-window.js';
 import {reflectScene,waterSchedule} from '../src/planar.js';
 
 // Exercise the actual Three.js oblique camera without a display. All pixels
@@ -59,6 +59,49 @@ for(const w of [1280,704,393]){
   }
 }
 assert(n>36000&&clipped>210);
+
+// An oversized lake polygon straddles the camera on the bridge. Compare
+// against a complete virtual camera in multiple screen shapes and banks.
+const windowed=reflectionWindow(.044,.082),oldWindow=reflectionWindow(.044,.082);
+let shore=0,cuts=0,oldArea=0,newArea=0;
+const localPoints=[[-90,-90],[90,-90],[90,90],[-90,90]].map(([x,y])=>new Vector3(x,y,0));
+const worldPoints=localPoints.map(p=>p.clone().applyMatrix4(plane.matrixWorld));
+const [a,b,c,d]=worldPoints;
+for(const [w,h] of [[1280,720],[1440,900],[480,990],[965,569]]){
+ rt.setSize(w,h);camera.aspect=w/h;
+ for(let i=0;i<72;i++){
+   const near=.115+i%7*.15;
+   camera.near=near;camera.fov=45+(i*9)%29;
+   camera.position.copy(plane.position).add(new Vector3(Math.sin(i)*3,1.6+i%9*.5,2));
+   camera.rotation.set(-.052-(i%8)*.027,i*.355,.072*Math.sin(i),'YXZ');
+   camera.updateProjectionMatrix();camera.updateMatrixWorld();
+   reflectScene(plane,plane.onBeforeRender,renderer,scene,camera);
+   const base=tex.clone();
+   oldWindow.begin(camera);worldPoints.forEach(oldWindow.include);
+   reflectScene(plane,plane.onBeforeRender,renderer,scene,camera,oldWindow);
+   oldArea+=viewport.z*viewport.w/(w*h);
+   windowed.begin(camera);windowed.triangle(a,b,c);windowed.triangle(a,c,d);
+   reflectScene(plane,plane.onBeforeRender,renderer,scene,camera,windowed);
+   const {x,y,z:width,w:height}=viewport;
+   if(width*height<w*h)cuts++;
+   newArea+=width*height/(w*h);
+   for(let j=0;j<24;j++)for(let k=0;k<24;k++){
+     const point=new Vector4(j*7-83,k*7-83,0,1);
+     const p=point.clone().applyMatrix4(base),q=point.clone().applyMatrix4(tex);
+     const u=p.x/p.w,v=p.y/p.w;
+     if(p.w<near||Math.min(u,v,1-u,1-v)<0)continue;
+     shore++;
+     assert(Math.abs(q.x/q.w-u)+Math.abs(q.y/q.w-v)<1e-8);
+     const clip=point.clone().applyMatrix4(projection);
+     assert(Math.abs(u*w-x-width*(.5+.5*clip.x/clip.w))<1e-5);
+     assert(Math.abs(v*h-y-height*(.5+.5*clip.y/clip.w))<1e-5);
+     const lo=Math.max(0,v-.082),hi=Math.min(1,v+.082);
+     assert(u*w>=x&&u*w<=x+width&&lo*h>=y&&hi*h<=y+height);
+   }
+ }
+}
+assert(shore>17000&&cuts>80&&newArea<oldArea*.91);
+console.log('PASS',shore,'samples of near-plane crossings,',cuts,'clipped, viewport pixels',Math.round(newArea/oldArea*100)+'%');
 
 // A stationary shot can wait, a discontinuity cannot. A failed visibility
 // check must not advance the schedule or override a previously valid image.

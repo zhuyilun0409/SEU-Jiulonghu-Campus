@@ -68,6 +68,25 @@ await replay({width:1120,height:700},async p=>{
   a=await read();assert.equal(a.pads,1);
   await key.down('w');await step(54);await key.up('w');b=await read();
   assert(b.bounced&&!b.pads&&b.y>a.y+.48,JSON.stringify(b));
+  assert.match(await p.innerText('#gumStreak'),/泡泡弹跳/);
+  assert.equal(await p.evaluate(()=>qa.gum.read().streak.count),1);
+  await step(27);
+  assert.match(await p.innerText('#gumStreak'),/最高/);
+  await step(55);assert(await p.isHidden('#gumStreak'));
+  // These pitches place three separate pads on the grass along the
+  // character's walking path. Only use real R shots and W movement.
+  await p.evaluate(()=>lawn(-.21));
+  for(const pitch of [-.21,-.30,-.46]){
+    await p.evaluate(v=>qa.state.pitch=v,pitch);await step(3);
+    await key.press('r');await step(18);
+  }
+  assert.equal((await read()).pads,3);
+  await key.down('w');await step(105);await key.up('w');
+  const chain=await p.evaluate(()=>qa.gum.read().streak);
+  assert.equal(chain.count,3);assert(chain.air&&chain.peak>2);
+  assert.match(await p.innerText('#gumStreak'),/3 连跳/);
+  await p.screenshot({path:'.tmp/gum-triple.jpg',quality:93});
+  await p.evaluate(()=>lawn(-.4));await step(3);assert(await p.isHidden('#gumStreak'));
   console.log('PASS mouse aiming, re-fire, cooldown, tap, bounce, both playable characters');
 
   for(const [u,d,pitch,blocked] of [[-.75,6.8,-.08,false],[.46,3.05,-.055,true]]){

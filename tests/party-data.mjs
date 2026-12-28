@@ -76,6 +76,19 @@ assert.notDeepEqual(field(27),field(28));
   withdraw(g,3);assert.equal(g.phase,'live');withdraw(g,1);assert(g.cancelled&&g.phase==='end');
 }
 {
+  const g=match('hide',3);
+  run(g,20);
+  g.players[1].found=4;
+  const view=snapshot(g,1);
+  assert.equal(view.players[2].concealed,true);
+  for(const name of ['x','z','yaw','form','turn','speed'])assert(!(name in view.players[2]));
+  assert.equal(snapshot(g,1,false).players[2].form,2);
+  assert.equal(snapshot(g,0).players[2].form,2);
+  assert.equal(snapshot(g,2).players[2].form,2);
+  g.players[2].found=9.4;
+  assert.equal(snapshot(g,1).players[2].form,2);
+}
+{
   const g=match('hide'),[s,h]=g.players;
   run(g,15);assert.equal(g.phase,'live');
   Object.assign(s,{x:4,z:-1.5});Object.assign(h,{x:4,z:-4.51});

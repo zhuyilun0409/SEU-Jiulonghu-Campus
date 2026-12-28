@@ -118,6 +118,24 @@ try{
       await p.setViewportSize({width,height});await wait();await shot('setup-'+width);await screen();
     }
   }
+  const oldRecord=await p.evaluate(()=>JSON.stringify(qa.state.duel.record));
+  await tap('[data-duel-power=flare]');await tap('#duelLearn');await view('play');await screen();
+  await skill(1);
+  await p.waitForFunction(()=>qa.duel.game.fighters[1].lock>0);
+  await skill(2);
+  await p.waitForFunction(()=>qa.duel.game.drill?.success===1);
+  assert.match(await p.innerText('#duelTell'),/连招成功/);await shot('drill');
+  if(mobile)await tap('#duelRetry');else await key('r');
+  assert.equal((await state()).enemy,100);
+  await tap('[data-drill=counter]');
+  await p.waitForFunction(()=>qa.duel.game.fighters[1].action?.slot===2);
+  await skill(0);
+  await p.waitForFunction(()=>qa.duel.game.drill.result!=='');
+  assert.match(await p.innerText('#duelTell'),/掌击打断/);await shot('parry');
+  await tap('#duelPause');await tap('#duelPaused [data-duel-reset]');await view('setup');
+  assert.equal(await p.evaluate(()=>JSON.stringify(qa.state.duel.record)),oldRecord);
+  await tap('[data-duel-power=volt]');
+  console.log('PASS',mode,'solo drill, actual bonus, reset and palm interrupt, no record');
   await tap('[data-duel-rank="2"]');
   await p.selectOption('#duelEnemy','tide');await begin();await look();
   assert.equal((await state()).rank,2);
@@ -216,6 +234,8 @@ try{
   assert(end.stats[0].hits>0&&end.stats[0].interrupts>0);
   assert.deepEqual(record.record.volt0,[Number(end.winner===0),1]);
   console.log('PASS',mode,'best of three',end.wins,end.stats,attacks,'inputs');
+  await tap('#duelWatch');await view('film');await tap('#dfNext');await wait();await shot('review');
+  await tap('#dfExit');await view('result');assert.deepEqual(await saved(),record);
   await tap('#duelReplay');await view('play');
   assert.deepEqual((await state()).wins,[0,0]);
   if(mobile)await tap('#duelPause');else await key('p');
@@ -223,6 +243,8 @@ try{
   await wait();await checkCampus(before);await shot('return');
   if(mobile){await tap('#pause');await tap('#duelMenu')}else await key('z');
   await view('setup');await screen();assert.deepEqual(await saved(),record);
+  await shot('history');await tap('#duelLast');await view('film');await tap('#dfExit');await view('setup');
+  assert.deepEqual(await saved(),record);
   await tap('#duelSetup [data-duel-close]');await wait();await checkCampus(before);
   assert(!await p.evaluate(()=>qa.duel.active||qa.keys.size));
   if(!mobile){
@@ -233,6 +255,8 @@ try{
     await tap('#resume');
     await p.waitForFunction(()=>window.qa&&!document.querySelector('#titleScreen,#boot'),null,{timeout:85000});
     assert.deepEqual(await saved(),record);
+    await key('z');await view('setup');await tap('#duelLast');await view('film');
+    await tap('#dfExit');await view('setup');await tap('#duelSetup [data-duel-close]');
     console.log('PASS party input isolation and title reload with completed record');
   }
   assert.deepEqual(errors,[]);

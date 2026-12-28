@@ -15,6 +15,9 @@ progress.json
 九龙湖来信存档/
 tests/**/*
 !tests/*.mjs
+!tests/native-activities.zsh
+!tests/mcr-cases.json
+!tests/phone-webkit.m
 /output/
 *.partial
 *.mov

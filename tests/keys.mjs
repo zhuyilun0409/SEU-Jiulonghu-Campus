@@ -82,7 +82,11 @@ try{
   assert.equal(await p.locator('html').getAttribute('data-typeface'),'round');
   await click('#displayTab');
   await click(choice('quality',0));await click(choice('frameLimit',60));
-  for(const name of ['idleSaver','sound','stats'])await click(choice(name));
+  for(const name of ['adaptiveScale','idleSaver','sound','stats','bubbleStats','duelShake','duelFlash'])await click(choice(name));
+  for(const [channel,level] of [['ambienceLevel',35],['actionLevel',60],['cueLevel',75]]){
+    await p.locator('[data-level="'+channel+'"]').fill(String(level));
+    assert.equal(await p.inputValue('[data-level="'+channel+'"]'),String(level));
+  }
   await shot('display');await close();
   assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes('.student.')).length),0);
   await p.reload();await p.waitForSelector('#settings');await press('F1');await current('all');
@@ -91,6 +95,7 @@ try{
   await click('[data-type=kai]');
   assert.equal(await p.locator('html').getAttribute('data-typeface'),'kai');
   await click('#displayTab');assert(await visible(choice('quality',0)+'[aria-pressed=true]'));
+  assert(await visible(choice('adaptiveScale')+'[aria-checked=false]'));
   assert(await visible(choice('sound')+'[aria-checked=false]'));await press('F1');
   await click('#guide');await click('#guideKeys');await current('all');await close();
   assert(await visible('#guidePage'));await press('Escape');
@@ -99,6 +104,8 @@ try{
   await p.fill('#studentName','林知夏');
   await click('#schoolButton');await press('/');assert(!(await visible('#settingsDialog')));
   await press('Escape');await click('#begin');await ready();
+  assert(await p.evaluate(()=>!qa.state.adaptiveScale&&!qa.state.duelShake&&qa.state.duelFlash&&!qa.state.bubbleStats));
+  assert.deepEqual(await p.evaluate(()=>[qa.state.ambienceLevel,qa.state.actionLevel,qa.state.cueLevel]),[35,60,75]);
   assert.deepEqual(await pref(),[0,60,false,false,true]);
   console.log('PASS title, '+mapped.length+' keycaps, 8 scenes, destination names, guide, preferences, name and school input');
   await shot('hud');await click('#quickKeys');await current('all');
@@ -113,11 +120,14 @@ try{
   await press('Escape');await shot('pause');await click('#keyOverview');await current('all');
   await press('3');assert.deepEqual((await snapshot())[0],before[0]);
   await click('#displayTab');await click('#defaultSettings');assert.deepEqual(await pref(),[1,30,true,true,false]);
+  assert(await p.evaluate(()=>qa.state.adaptiveScale));
+  assert(await p.evaluate(()=>qa.state.duelShake&&!qa.state.duelFlash&&qa.state.bubbleStats&&qa.state.cueLevel===100));
   await close();assert(await visible('#panel'));assert.equal(await p.inputValue('#quality'),'1');
   assert(await p.isChecked('#sound'));assert(!(await p.isChecked('#stats')));
   await p.selectOption('#quality','0');await p.uncheck('#sound');
   await press('/');await click('#displayTab');
   assert(await visible(choice('quality',0)+'[aria-pressed=true]'));
+  assert(await visible(choice('adaptiveScale')+'[aria-checked=true]'));
   assert(await visible(choice('sound')+'[aria-checked=false]'));
   await close();await press('Escape');assert(!(await visible('#panel')));
   await press('F3');assert((await pref())[4]);await press('F3');
@@ -152,7 +162,8 @@ try{
   if(!await visible('#panel'))await click('#pause');
   await click('#returnTitle');await p.waitForSelector('#resume');await shot('resume');
   await click('#settings');await click('#displayTab');
-  assert(await visible(choice('quality',0)+'[aria-pressed=true]'));assert(await visible(choice('sound')+'[aria-checked=false]'));
+  assert(await visible(choice('quality',0)+'[aria-pressed=true]'));assert(await visible(choice('adaptiveScale')+'[aria-checked=true]'));
+  assert(await visible(choice('sound')+'[aria-checked=false]'));
   await click('#typeTab');assert(await visible('[data-type=serif][aria-pressed=true]'));
   await close();await click('#resume');await ready();
   assert.deepEqual(await pref(),[0,30,false,true,false]);

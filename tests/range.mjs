@@ -215,6 +215,23 @@ try{
   assert.equal(Number(await p.innerText('#rangeTotal')),score);
   assert.equal(await p.locator('#rangeSeries span').count(),10);
   assert.equal(await p.evaluate(()=>JSON.parse(campusSave()).rangeBests['pistol-fixed-18']),score);
+  assert(await p.isHidden('#rangeCompare'));
+  await tap('#rangeReplay');await view('play');
+  await wait();if(!mobile)await p.mouse.move(665,426);
+  for(let i=0;i<10;i++){
+    await p.waitForFunction(()=>qa.range.snapshot().ready===0);
+    await aim(.33,.26);
+    if(mobile)await tap('#rangeFire');else{await p.mouse.down();await p.mouse.up()}
+    await p.waitForFunction(i=>qa.range.snapshot().shots.length===i+1,i);
+  }
+  await view('result');await checkScreen();
+  assert.match(await p.innerText('#rangeNote'),/偏右上/);
+  const image=()=>p.locator('#rangePlot').evaluate(c=>c.toDataURL());
+  const solo=await image();
+  await tap('#rangeCompare');assert.notEqual(await image(),solo);
+  assert.match(await p.innerText('#rangeCompare'),/蓝圈为上轮/);
+  await shot('compare');
+  await tap('#rangeCompare');assert.equal(await image(),solo);
   await tap('#rangeReplay');await view('play');assert.equal((await state()).shots.length,0);
   await press('p');await tap('#rangePause [data-leave]');await view('campus');
   await atLine();await wait();await checkCampus(before);
