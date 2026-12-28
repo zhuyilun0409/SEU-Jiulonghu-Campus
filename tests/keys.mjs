@@ -1,3 +1,4 @@
+import './chrome-shutdown.mjs';
 // Exercise the exact local build offline in a new profile. No real saves are opened.
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -81,6 +82,9 @@ try{
   await click('[data-type=round]');
   assert.equal(await p.locator('html').getAttribute('data-typeface'),'round');
   await click('#displayTab');
+  assert.equal(await p.inputValue('#stepVolume'),'65');
+  await p.focus('#stepVolume');await press('ArrowLeft');
+  assert.equal(await text('#stepVolumeValue'),'64%');
   await click(choice('quality',0));await click(choice('frameLimit',60));
   for(const name of ['adaptiveScale','idleSaver','sound','stats','bubbleStats','duelShake','duelFlash'])await click(choice(name));
   for(const [channel,level] of [['ambienceLevel',35],['actionLevel',60],['cueLevel',75]]){
@@ -96,6 +100,7 @@ try{
   assert.equal(await p.locator('html').getAttribute('data-typeface'),'kai');
   await click('#displayTab');assert(await visible(choice('quality',0)+'[aria-pressed=true]'));
   assert(await visible(choice('adaptiveScale')+'[aria-checked=false]'));
+  assert.equal(await p.inputValue('#stepVolume'),'64');
   assert(await visible(choice('sound')+'[aria-checked=false]'));await press('F1');
   await click('#guide');await click('#guideKeys');await current('all');await close();
   assert(await visible('#guidePage'));await press('Escape');
@@ -118,11 +123,15 @@ try{
   await shot('playing');await close();
   assert(!(await visible('#panel')));
   await press('Escape');await shot('pause');await click('#keyOverview');await current('all');
-  await press('3');assert.deepEqual((await snapshot())[0],before[0]);
+  // Physics resumed between the two dialogs. Compare positions within this pause.
+  const pausedPosition=(await snapshot())[0];
+  await press('3');assert.deepEqual((await snapshot())[0],pausedPosition);
   await click('#displayTab');await click('#defaultSettings');assert.deepEqual(await pref(),[1,30,true,true,false]);
   assert(await p.evaluate(()=>qa.state.adaptiveScale));
   assert(await p.evaluate(()=>qa.state.duelShake&&!qa.state.duelFlash&&qa.state.bubbleStats&&qa.state.cueLevel===100));
   await close();assert(await visible('#panel'));assert.equal(await p.inputValue('#quality'),'1');
+  await click('#audioSettings');assert(await visible('#mixer'));
+  assert.equal(await p.inputValue('#stepVolume'),'65');await close();
   assert(await p.isChecked('#sound'));assert(!(await p.isChecked('#stats')));
   await p.selectOption('#quality','0');await p.uncheck('#sound');
   await press('/');await click('#displayTab');

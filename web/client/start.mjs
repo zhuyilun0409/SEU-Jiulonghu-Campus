@@ -1,4 +1,5 @@
 import {createSettings} from '../../src/settings/index.js';
+import {runProgress,showRunner} from '../../src/loading.js';
 import {isShortcut} from '../../src/settings/keymap.js';
 
 // The cover is cheap and can be viewed without downloading the game.
@@ -64,9 +65,14 @@ const guide=$('phoneHelp');
 function help(){guide.showModal();guide.scrollTop=0}
 $('how').onclick=help;
 $('helpExit').onclick=$('gotIt').onclick=()=>guide.close();
-try{
- if(!guest&&JSON.parse(localStorage.getItem('jiulonghu-letters-v1'))?.pos)$('label').textContent='继续漫游';
-}catch{}
+function currentSave(){
+ if(guest)return;
+ try{
+  const save=JSON.parse(localStorage.getItem('jiulonghu-letters-v1'));
+  if(Array.isArray(save?.pos)&&save.pos.length===2&&save.pos.every(Number.isFinite))return save;
+ }catch{}
+}
+if(currentSave())$('label').textContent='继续漫游';
 const base=new URL('./',location.href);
 const safeTask=p=>p.catch(()=>null);
 // A blocked or read-only CacheStorage is a cache miss. Stop attempting
@@ -138,7 +144,7 @@ function watch(){
  watcher=setTimeout(()=>{
    if(started||failed||document.hidden)return;
    slow=true;
-   const stage=$('stage').textContent;
+   const stage=$('meter').getAttribute('aria-valuetext');
    openError('这一步比平常久一些',guest?'请确认手机和房主仍在同一 Wi-Fi，可继续等待或重新加入。':'卡在「'+stage+'」时，可以稍等片刻，也可以重试或先飞览校园。进度保留在本机。');
  },18000);
 }
@@ -150,6 +156,7 @@ $('oops').oncancel=e=>e.preventDefault();
 function fail(e){
  if(failed)return;
  disarm();failed=true;console.warn('Campus could not start',e?.message||e);
+ $('loading').hidden=true;
  if(guest)globalThis.__lettersPage.guest?.room.close();
  const msg=typeof e?.reason==='string'?e.reason:guest?'请确认房主尚未退出，使用手机系统浏览器重新扫码。':((navigator.onLine===false||e?.network)?
    '校园资源还没下载完。恢复网络后再试，已经缓存的部分会继续使用。':
@@ -159,10 +166,7 @@ function fail(e){
 function progress(name,fraction){
  if(failed)return;
  watch();
- const n=Math.round(fraction*100);
- $('meter').setAttribute('aria-valuenow',String(n));
- $('meter').firstElementChild.style.transform='scaleX('+fraction+')';
- $('stage').textContent=name;$('percent').textContent=n+'%';
+ runProgress(name,fraction);
 }
 globalThis.__lettersPage={
  get light(){return light},
@@ -228,7 +232,8 @@ async function fetchOne(f){
 const expanded=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));
 export async function openCampus(){
  if(busy||started)return;
- busy=true;$('startGame').hidden=true;$('picker').hidden=true;$('loading').hidden=false;
+ busy=true;$('startGame').hidden=true;$('picker').hidden=true;
+ showRunner(guest?globalThis.__lettersPage.guest?.gender:currentSave()?.gender,$('loading'));$('loading').hidden=false;
  $('weight').classList.add('inFlight');
  $('modeChoice').hidden=true;$('coverSettings').hidden=true;
  $('estimate').textContent=light?'省内存模式':'标准画质';

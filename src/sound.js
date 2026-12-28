@@ -1,3 +1,5 @@
+import {footsteps} from './footsteps.js';
+import {volumes} from './settings/preferences.js';
 import {galaSample,galaCue} from './gala/audio.js';
 import {arenaSample,arenaCue} from './skybooks/arena/audio.js';
 import {activityHit} from './activity-audio.js';
@@ -31,16 +33,17 @@ function audioTasks(ctx){
   return job=>{queue.push(job);schedule()};
 }
 
-export function campusAudio(state,foot,space){
+export function campusAudio(state,foot,space,stepGround=()=>'stone'){
   const waterCourt=space?.getObjectByName('月华 · 图书馆南广场')?.position;
-  let landscape,snow,walkOnSnow=false;
+  let landscape,step,steps,outputGain;
   let ctx,master,ambient,actions,cues,wind,rain,rolling,rumble,engine,prepare;
   function bus(){
     const gain=ctx.createGain();gain.connect(master);return gain;
   }
   function mix(initial=false){
     if(!ctx)return;
-    for(const [node,percent] of [[ambient,state.ambienceLevel],[actions,state.actionLevel],[cues,state.cueLevel]]){
+    for(const [node,percent] of [[outputGain,state.masterVolume],[ambient,state.ambienceLevel],[steps,state.stepVolume??volumes.stepVolume],
+        [actions,state.actionLevel],[cues,state.cueLevel]]){
       const level=clamp(percent??100,0,100)/100;
       if(initial)node.gain.value=level;
       else node.gain.setTargetAtTime(level,ctx.currentTime,.016);
@@ -85,11 +88,14 @@ export function campusAudio(state,foot,space){
       if(!window.AudioContext)return;
       try{ctx=new AudioContext()}catch{return}
       prepare=audioTasks(ctx);
-      master=ctx.createGain();master.gain.value=armed?.4:0;master.connect(ctx.destination);
-      ambient=bus();actions=bus();cues=bus();mix(true);
+      // Pause and focus attenuation must not overwrite the user's master volume.
+      outputGain=ctx.createGain();outputGain.connect(ctx.destination);
+      master=ctx.createGain();master.gain.value=armed?.4:0;master.connect(outputGain);
+      ambient=bus();actions=bus();cues=bus();steps=bus();mix(true);
       wind=noise(70,370,false,ambient);rain=noise(700,7600,false,ambient);
       rolling=noise(265,1850);rumble=noise(80,920);
-      snow=noise(790,4830);landscape=outdoors(ctx,ambient,state,waterCourt,prepare);
+      step=footsteps(ctx,steps,rng(1073));
+      landscape=outdoors(ctx,ambient,state,waterCourt,prepare);
     }
     if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
   };
@@ -365,8 +371,8 @@ export function campusAudio(state,foot,space){
     capture(){
       if(location.hash!=='#qa'||!ctx||!ctx.createMediaStreamDestination)return;
       const destination=ctx.createMediaStreamDestination();
-      master.connect(destination);
-      return {stream:destination.stream,close(){master.disconnect(destination)}};
+      outputGain.connect(destination);
+      return {stream:destination.stream,close(){outputGain.disconnect(destination)}};
     },
     blink(){
       resume();note(156,.068,.21,0,523);note(660,.064,.46,.061);note(988,.055,.78,.104);
@@ -422,14 +428,13 @@ export function campusAudio(state,foot,space){
       dust.linearRampToValueAtTime(.32*amount,now+.017);
       dust.exponentialRampToValueAtTime(.0001,now+.26);
     },
-    frame(dt,time,speed,grounded,paused,swim=false,landed=false,glide=0,car=null,listener=state){
+    frame(dt,time,speed,grounded,paused,swim=false,landed=false,glide=0,car=null,listener=state,stepSpeed=speed){
       if(!armed||!ctx||!state.sound||ctx.state!=='running')return;
       const now=ctx.currentTime;
       steady(master.gain,paused?.1:.48,now,.096);
       const inside=listener.academy||listener.interior;
       const ice=listener.season===4&&!inside;
       landscape.frame(time,paused,swim,listener.position??foot,listener===state?space?.userData.students:null,listener);
-      if(walkOnSnow&&!ice){snow.cancelScheduledValues(now);snow.setTargetAtTime(0,now,.047);walkOnSnow=false}
       wind.setTargetAtTime(inside?.012:(ice?.146:.116)+.037*Math.sin(time*.58)+Math.min(.23,speed*.008)+.26*glide,now,glide>.02?.09:.38);
       steady(rain,listener.weather===2&&listener.season!==4?(inside?.014:.098):0,now,.22);
       if(car&&!engine){
@@ -446,15 +451,9 @@ export function campusAudio(state,foot,space){
       steady(rolling,!paused&&grounded?roll*clamp(speed/8,0,1):0,now,.07);
       if(swim&&!paused)rumble.setTargetAtTime(.08+.056*Math.sin(time*4.7),now,.082);
       else if(!grounded)rumble.setTargetAtTime(0,now,.08);
-      if(landed&&grounded&&!paused&&!roll&&!swim&&speed>=.5){
-        if(ice){
-          walkOnSnow=true;snow.cancelScheduledValues(now);snow.setValueAtTime(.0001,now);
-          snow.linearRampToValueAtTime(.099,now+.033);snow.exponentialRampToValueAtTime(.0001,now+.22);
-        }
-        note(115,ice?.069:.115,.1,0,48);
-        rumble.cancelScheduledValues(now);
-        rumble.setValueAtTime(.22,now);
-        rumble.exponentialRampToValueAtTime(.0001,now+.14);
+      if(landed&&grounded&&!paused&&!roll&&!swim&&stepSpeed>.36&&
+         state.stepVolume!==0&&state.masterVolume!==0){
+        step(ice?'snow':stepGround(),stepSpeed);
       }
     }
   };

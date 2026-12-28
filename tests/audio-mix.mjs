@@ -12,7 +12,7 @@ try{
   await page.addScriptTag({content:engine.outputFiles[0].text});
   const values=await page.evaluate(async()=>{
     const results={};
-    for(const name of ['ambient','actions','cues']){
+    for(const name of ['ambient','actions','cues','footsteps','master']){
       const output=results[name]=[];
       for(const level of [0,50,100]){
         let audio;
@@ -21,12 +21,13 @@ try{
           get state(){return 'running'}
         };
         const state={sound:true,hour:14.8,weather:0,season:1,yaw:0,cycle:false,
-          ambienceLevel:0,actionLevel:0,cueLevel:0};
-        state[{ambient:'ambienceLevel',actions:'actionLevel',cues:'cueLevel'}[name]]=level;
+          ambienceLevel:0,actionLevel:0,cueLevel:0,stepVolume:0};
+        if(name==='master')Object.assign(state,{actionLevel:85,cueLevel:72,stepVolume:65});
+        state[{ambient:'ambienceLevel',actions:'actionLevel',cues:'cueLevel',footsteps:'stepVolume',master:'masterVolume'}[name]]=level;
         const foot={x:12,y:0,z:280};
         const s=GameAudio.campusAudio(state,foot);
         window.dispatchEvent(new Event('pointerdown'));
-        s.frame(1/30,0,0,true,false);
+        s.frame(1/30,0,3.2,true,false,false,true);
         s.duel({tag:'shatter',id:'materials',slot:2});s.duel({tag:'reflect',id:'electronics',slot:3});
         s.confirm();s.kiteRing(4);s.table(true,'碰');s.table(false,'单张');s.disc('throw');s.disc('catch');
         const pcm=(await audio.startRendering()).getChannelData(0);

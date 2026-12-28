@@ -1,6 +1,7 @@
 import {bindFullscreen} from '../fullscreen.js';
 import {bindGuide} from './guide.js';
 import {roomLobby} from '../online/lobby.js';
+import {showRunner} from '../loading.js';
 import {createSettings} from '../settings/index.js';
 import {isShortcut} from '../settings/keymap.js';
 import {createElement,Gamepad2,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,
@@ -211,13 +212,12 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
       session.activities?'在「同屏」里选一项活动，一台电脑就能两个人玩。':
       '按 Shift + O 打开课余活动，按 M 查看校园地图。';
     const stages=['打开校园档案','展开校园地图','连接九曲桥与湖岸','铺设校园道路','布置桃园与银杏林','准备两位主角','调整光影与视角'];
-    const progress=async n=>{
+    const progress=n=>{
       $('arrivalStep').textContent=stages[n-1];
       $('stepNumber').textContent='0'+n+' / 0'+stages.length;
-      $('waiting').style.setProperty('--step',n/stages.length);
-      if(n>1&&!document.hidden)await new Promise(r=>setTimeout(r,0));
     };
     if(!hosted)progress(1);
+    showRunner(session.saved.gender,host);
     $(page).hidden=true;$('desk').dataset.page='waiting';$('waiting').hidden=false;
     // A hidden WKWebView can suspend animation frames. Yield for a paint
     // while still allowing the game to start when the window is occluded.
@@ -231,7 +231,11 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
     const boot=document.getElementById('boot');
     const observer=new MutationObserver(()=>{
       if(!boot.isConnected||boot.innerText.includes('加载失败')){
-        observer.disconnect();host.remove();
+        observer.disconnect();
+        if(boot.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches){host.remove();return}
+        // Let the last stride finish over the live scene without blocking input.
+        host.inert=true;
+        host.animate([{opacity:1,offset:.5},{opacity:0}],420).finished.finally(()=>host.remove());
       }
     });
     observer.observe(document.body,{childList:true});

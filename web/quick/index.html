@@ -9,7 +9,7 @@
 <style>/*style*/</style>
 </head>
 <body>
-<canvas id="flight" aria-label="东南大学九龙湖校区三维航拍视角"></canvas>
+<canvas id="flight" aria-label="东南大学九龙湖校区三维航拍视角" style="visibility:hidden"></canvas>
 <header><a href="../" aria-label="九龙湖来信首页"><img src="__TITLE__" alt="九龙湖来信"></a><a id="play" href="../?mode=lite">完整试玩 <span>↗</span></a></header>
 <main hidden>
  <div id="route" aria-label="切换航拍位置">
@@ -25,6 +25,12 @@
 </main>
 <section id="load" role="status">
  <small>SEU　 /　 JIULONGHU</small><h1>极速飞览</h1>
+ <div class="glider" aria-hidden="true">
+  <svg viewBox="0 0 64 44" fill="#ffebc2">
+   <path d="M2 18 62 2 24 26Z"/><path d="M24 26 62 2 20 36Z" fill="#bf934b"/>
+   <path d="M62 2 20 36 36 30Z" fill="#eabc72"/><path d="M62 2 29 26 50 41Z"/>
+  </svg>
+ </div>
  <p id="note">正在打开校园航拍视角…</p><progress max="100" value="2"></progress>
  <div id="again" hidden><button id="retry">重试</button><button id="copy">复制链接</button></div>
  <input id="url" type="text" aria-label="飞览链接" readonly hidden>

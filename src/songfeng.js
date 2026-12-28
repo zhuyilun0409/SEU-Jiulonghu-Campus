@@ -6,7 +6,7 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import model from '../assets/songfeng.glb.gz';
 import {riding} from './rider.js';
 import {pivot} from './student-geometry.js';
-import {createGait,landingPose} from './student-gait.js';
+import {createGait,createJump} from './student-gait.js';
 import {loadLook,installLook} from './student-look.js';
 
 const {damp,smoothstep,clamp}=T.MathUtils;
@@ -55,9 +55,10 @@ function rig(avatar,guest=false,extraFaces=[]){
       fingers:['Index','Middle','Ring','Little'].map(f=>[b(f+'1'),b(f+'2'),b(f+'3')]),thumb:b('Thumb1'),thumbTip:b('Thumb2')};
   });
   const mountPose=riding(hips,spine,chest,neck,head,sides);
-  const land=landingPose(hips,spine,chest,neck,head,sides);
+  const jump=createJump(hips,spine,chest,neck,head,sides);
   const gait=createGait(hips,spine,chest,neck,head,sides);
-  return (t,phase,pace,run,ride,air,lean,flight,skate,swim,push,dt,speed,sit,mount,turn=0,rise=0,brace=0)=>{
+  let nextPlant=0;
+  return (t,phase,pace,run,ride,air,lean,flight,skate,swim,push,dt,speed,sit,mount,turn=0,rise=0,brace=0,airborne=false)=>{
     const breath=Math.sin(t*2.23),move=pace*(1-air),idle=ride?0:1-Math.max(air,pace);
     const step=Math.sin(phase),sway=Math.cos(phase)*move;
     const tilt=ride?-.58:-.05-.24*move-.19*air+.013*breath+flight*(.12-.53*run);
@@ -110,15 +111,15 @@ function rig(avatar,guest=false,extraFaces=[]){
         hand.rotation.set(0,0,0);
       }else{
         const spread=d*.092+idle*(d>0?-.051:-.059);
-        leg.rotation.set(.04+air*(.7-.54*d)-.117*d*idle,-d*.088*idle,spread);
-        knee.rotation.x=-.093-air*(.96+.25*d)-.068*idle;
-        foot.rotation.set(-leg.rotation.x-knee.rotation.x-.23*air,-d*.15*idle,-spread);
+        leg.rotation.set(.04-.117*d*idle,-d*.088*idle,spread);
+        knee.rotation.x=-.093-.068*idle;
+        foot.rotation.set(-leg.rotation.x-knee.rotation.x,-d*.15*idle,-spread);
         // Rest the elbow just off the ribs and return the wrist towards
         // the hip. Fade out before taking the jump or an IK pose.
         const rest=guest?0:idle*(1-sit);
         const relax=rest*(.112+.008*d+.004*breath);
-        arm.rotation.set(-.15+(.87*d-.13)*air+.016*breath+.066*d*idle,0,-d*(1.17-.129*air+relax));
-        elbow.rotation.y=d*(.238+air*(.55+.37*d)+rest*(.043-.03*d));
+        arm.rotation.set(-.15+.016*breath+.066*d*idle,0,-d*(1.17+relax));
+        elbow.rotation.y=d*(.238+rest*(.043-.03*d));
         elbow.rotation.z=-d*.078*rest;
         hand.rotation.set(.027,d*(.04+.09*rest),-d*(.09-.045*rest));
         if(flight){
@@ -134,8 +135,8 @@ function rig(avatar,guest=false,extraFaces=[]){
     }
     if(ride&&mount)mountPose.cycle(mount,t,move,breath,turn);
     else if(skate)mountPose.board(t,dt,speed,lean,air,push,rise,turn);
-    const stride=!ride&&!skate&&!swim?gait(dt,speed,move*(1-flight),breath,turn):undefined;
-    if(brace>0&&!sit&&!ride&&!skate&&!swim)land(brace,move);
+    const stride=!ride&&!skate&&!swim?gait(dt,speed,move*(1-flight),breath,turn,airborne?0:nextPlant):undefined;
+    nextPlant=jump(dt,!sit&&!ride&&!skate&&!swim,airborne,rise,speed,air,flight,brace,move);
     // Secondary motion follows the same two contacts as the feet.
     const bob=stride==null?Math.sin(phase*2)*move:.61*Math.sin(stride*2-.42)*move;
     jewel.rotation.x=.083*breath+.29*bob-.24*air;
@@ -178,7 +179,7 @@ export function student(scene,bike){
     phase+=dt*(riding?speed*1.16:Math.min(8.2,v*2.7)+run*4.3);
     look?.gaze(.39*Math.sin(time*.73)+.22*Math.sin(time*1.76),-.13+.18*Math.sin(time*.82));
     const mount=riding?cycle.move(dt,speed,lean,turn):undefined;
-    const stride=pose?.(time,phase,pace,run,riding,air,lean,flight,skate,swim,push,dt,v,sit,mount,turn,rise,brace);
+    const stride=pose?.(time,phase,pace,run,riding,air,lean,flight,skate,swim,push,dt,v,sit,mount,turn,rise,brace,jumping);
     look?.settle();
     // The half-cycle advances exactly once per foot plant. Ignore the
     // free-running idle clock and any poses that don't drive a footstep.

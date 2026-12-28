@@ -126,11 +126,11 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
 #waiting>div{flex:1;min-width:0}
 #waiting .steps{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:17px;font:500 14px/1.5 var(--daily,system-ui);letter-spacing:.11em}
 #stepNumber{font:600 12px/1.3 ui-monospace,monospace;color:#81521d;white-space:nowrap;letter-spacing:.07em}
-#waiting .track{margin-top:9px;background:#283c391f;height:3px;border-radius:3px}
-#waiting .track i{background:#a86b21;display:block;width:100%;height:100%;position:relative;transform-origin:left;transform:scaleX(var(--step,.02));transition:transform .2s ease-out}
 #arrivalTip{margin:14px 0 0;font:500 13px/1.65 var(--daily,system-ui);letter-spacing:.025em;color:#345356}
 @media(max-width:720px) and (orientation:landscape){#waiting{width:58vw}}
 @media(max-width:450px){#waiting svg{display:none}}
+#greeting{text-wrap:balance}
+#waiting slot{display:contents}
 [aria-busy=true] button{pointer-events:none}
 @media(max-aspect-ratio:3/2){
  .painting img{object-position:72% center}
@@ -153,6 +153,8 @@ dd{font:600 14px/1.6 system-ui;color:#835620}
  #titleHome{padding-bottom:4vh}
 }
 @media(max-height:540px) and (orientation:landscape){
+ #waiting{width:44vw;font-size:clamp(16px,3.3vw,21px);gap:7px}
+ #greeting{margin-top:4px}
  #titleHome{padding-block:0;width:36vw}
  nav{gap:1px;margin-top:3vh}
  nav button{min-height:35px;font-size:16px;padding:.34em .72em}

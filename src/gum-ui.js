@@ -1,6 +1,6 @@
 export function gumPanel($,look){
   $('shoot').insertAdjacentHTML('beforebegin',`
-    <button id="bubble" aria-label="泡泡糖弹" aria-keyshortcuts="R" title="泡泡糖弹 · 按住 R 瞄准，松开发射 · 右键瞄准，左键发射" hidden>
+    <button id="bubble" aria-label="泡泡糖弹" aria-keyshortcuts="R" title="泡泡糖弹 · 按住 R 瞄准，松开发射 · 中键瞄准，左键发射" hidden>
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <path d="M3 21l5-3m-2 8 4-3m2 6 3-4" stroke="#fedbb0" stroke-width="1.9" stroke-linecap="round"/>
         <circle cx="18" cy="14" r="10" fill="#f07ca8" stroke="#ffe2ee" stroke-width="1.6"/>

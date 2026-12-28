@@ -17,10 +17,13 @@ import {installPutting,puttingSession} from './putting/session.js';
 import {outdoorCourt,onHardwood} from './court-sites.js';
 import {bindFullscreen} from './fullscreen.js';
 import {fountainPin,kitePin} from './library-plan.js';
+import {runProgress,showRunner} from './loading.js';
 import {createSettings} from './settings/index.js';
 import {isShortcut,stops as stopNames} from './settings/keymap.js';
 import {atTaobei,stairRay,stairView,restoreTerrace,diningPlaza} from './taobei-plan.js';
 import {arriving,northEntry,welcomeStop} from './north-arrival.js';
+import {footTarget,stickGait,dashDuration} from './on-foot.js';
+import {groundSound,roomSound} from './step-ground.js';
 import {descent} from './descent.js';
 import {walkCamera} from './walk-camera.js';
 import {bubbleGum} from './gum.js';
@@ -28,7 +31,7 @@ import {gumPanel} from './gum-ui.js';
 import {transport} from './transport.js';
 import {vehicleHud} from './vehicle-hud.js';
 import {partySession,restoreRecords} from './party/session.js';
-import {channels,playOptions} from './settings/preferences.js';
+import {volumes,playOptions} from './settings/preferences.js';
 import {strideGround} from './stride-ground.js';
 import {namesFor} from './identity.js';
 import {restoreWardrobe} from './dressing/catalog.js';
@@ -244,8 +247,23 @@ const diff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 async function main(){
  let progress=typeof session?.progress==='function'?session.progress:null;
  if(progress)delete session.progress;
+ // Let the browser paint between CPU-heavy batches, even in the offline game.
+ // A hidden WebView may not deliver animation frames during startup.
+ if(!phone)$('bootStage').hidden=true;
+ if(!session)showRunner(state.gender);
+ let lastPhase=1;
+ const stage=phone?.stage??((name,fraction)=>{
+   if(progress){
+     const phase=fraction>=.962?7:fraction>=.936?6:fraction>=.904?5:fraction>=.889?4:fraction>=.855?3:fraction>=.828?2:1;
+     if(phase>lastPhase){lastPhase=phase;progress(phase)}
+     if(phase===7)progress=null;
+   }
+   // The desktop bundle already contains the download portion of the web scale.
+   runProgress(name,session?.hosted?fraction:(fraction-.77)/(1-.77));
+   return new Promise(done=>setTimeout(done,0));
+ });
  await Promise.all([R.init(),campusType()]);
- if(phone)await phone.stage("准备校园场景",.785);
+ await stage('准备校园场景',.785);
  const world=new R.World({x:0,y:-20,z:0}),scene=new T.Scene(),canvas=$('game');
  const renderer=new T.WebGLRenderer({canvas,antialias:!lightMode,powerPreference:phone?'default':'high-performance'});
  const present=finish(renderer),track=network?null:trackFrame(present),render=track?.render??present;
@@ -258,18 +276,15 @@ async function main(){
    renderer.shadowMap.enabled=state.quality>0;
  }
  addEventListener('resize',resize);resize();
- if(progress)await progress(2);
- const sky=atmosphere(scene),{update,overWater,waterMotion,seats,footpaths,hd}=await loadCampus(scene,world,camera,renderer,progress);
+ const sky=atmosphere(scene),{update,overWater,waterMotion,seats,footpaths,hd}=await loadCampus(scene,world,camera,renderer,stage);
  present.prepare?.(scene,camera,state.quality);
- if(phone)await phone.stage('准备两位主角',.936);
- if(progress)await progress(6);
+ await stage('准备两位主角',.936);
  const actor=makeActor(scene),peer=makeActor(scene);
  peer.root.visible=false;
  await Promise.all([actor.ready,peer.ready,loadMentor(),loadLecturer()]);
  actor.dress(state.wardrobe);peer.dress(state.wardrobe);
  lightAngler(actor.root);lightAngler(peer.root);
- if(phone)await phone.stage('调整光线和视角',.962);
- if(progress){await progress(7);progress=null}
+ await stage('调整光线和视角',.962);
  const arrival=pixelArrival(actor);
  const swap=$('swapPlayer'),choices=[...$('playerChoice').children];
  function selectPlayer(value,initial=false){
@@ -301,8 +316,8 @@ async function main(){
  function cast(p,v,l){
     return world.castRay(new R.Ray(p,v),l,true,undefined,undefined,shape)?.timeOfImpact;
  }
- function ground(x,z,top=11){
-   const t=cast(v3(x,top,z),down,top+.2);
+ function ground(x,z,top=11,bottom=-.2){
+   const t=cast(v3(x,top,z),down,top-bottom);
    return t==null?null:top-t;
  }
  const foot=v3(),safe=v3();
@@ -419,7 +434,15 @@ async function main(){
    }
    return false;
  }
- const sounds=campusAudio(state,foot,scene);
+ // Called only on audible foot plants. Ignore the player's own capsule.
+ function stepGround(){
+   const id=state.interior?.id;
+   if(id)return roomSound(id,foot.x-plans[id].x,foot.z);
+   if(state.academy)return 'stone';
+   const ray=new R.Ray(v3(foot.x,foot.y+.25,foot.z),down);
+   return groundSound(world.castRayAndGetNormal(ray,.65,true,undefined,undefined,shape));
+ }
+ const sounds=campusAudio(state,foot,scene,stepGround);
  // Opening the audio device on the first movement key can stall a frame.
  // A browser that has already seen the title gesture can do this silently
  // while loading. Untouched pages and sound-off profiles keep lazy audio.
@@ -476,7 +499,8 @@ async function main(){
    if(bus.riding)return false;
    ride(false,trip);return true;
  },social),population=students(scene,ground,footpaths),shadow=contactShadow(scene);
- const keys=new Set(),stick={x:0,y:0};
+ const keys=new Set(),stick={x:0,y:0,gait:'walk'};
+ let walkMode=false,ctrlTap=false,dash=0;
  const reel=cinema(camera,resetInput,resize);
  let insideBlend=0,stairPitch=0;
  const blink=instantTravel({map,places,foot,hall,state,social,flight,warp,resolve:resolveLanding,save,notify,resetInput,sounds,
@@ -973,7 +997,7 @@ async function main(){
  function resetInput(){
    gum?.cancel();
    if(phone)phone.release?.();
-   keys.clear();stick.x=stick.y=0;drag=null;jump=false;$('stick').firstChild.style.transform='';
+   keys.clear();ctrlTap=false;dash=0;stick.x=stick.y=0;stick.gait='walk';drag=null;jump=false;$('stick').firstChild.style.transform='';
  }
  function leaveForTravel(){
    if(!garage?.current)return;
@@ -1108,7 +1132,7 @@ async function main(){
    for(const name in playOptions)if(patch[name]!==undefined)state[name]=patch[name];
    if(qualityChanged){resize();clockwork.redraw()}
    else if(patch.adaptiveScale!==undefined||patch.frameLimit!==undefined||patch.renderCap!==undefined||patch.walkSaver!==undefined){buffer.resize(state);clockwork.redraw()}
-   if(Object.keys(channels).some(name=>patch[name]!==undefined))sounds.mix();
+   if(Object.keys(volumes).some(name=>patch[name]!==undefined))sounds.mix();
    if(patch.stats!==undefined)$('fps').hidden=!patch.stats;
    syncOptions();
  }
@@ -1118,7 +1142,7 @@ async function main(){
      if(settings.preferences.failed)notify('本机设置未能保存');
    });
  }
- function showKeys(){
+ function showKeys(event){
    if(hall.busy||leaving||settings.dialog.open)return;
    const scene=reel.active?'reel':garage.driving?'car':flight.active?'air':state.bike?'bike':
      state.skate?'skate':seat?.activity||hall.active?'desk':'all';
@@ -1128,9 +1152,9 @@ async function main(){
      KeyR:$('deskVerb').textContent,
      KeyT:$('deskAlt').hidden?'':$('deskOther').textContent
    }:null;
-   settings.open({scene,state,desk,lightMode,apply:applyOptions});
+   settings.open({scene,state,desk,lightMode,apply:applyOptions,audio:event?.currentTarget===$('audioSettings')});
  }
- $('keyOverview').onclick=$('quickKeys').onclick=showKeys;
+ $('audioSettings').onclick=$('keyOverview').onclick=$('quickKeys').onclick=showKeys;
  function panel(){
    seasonInput();
    activities.menu();
@@ -1278,6 +1302,12 @@ async function main(){
      b.onclick=freeze.launch;
    }
  }
+ const canPace=()=>!paused()&&!reel.active&&!hall.busy&&!seat&&!bus.riding&&!garage.driving&&
+   !state.bike&&!state.skate&&!swim.active&&!flight.active;
+ const typing=e=>e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]');
+ function startDash(){
+   if(grounded&&canPace())dash=dashDuration;
+ }
  addEventListener('keydown',e=>{
    if(party.active)return;
    if(lawn?.active||lawn?.dialog.open){if(lawn.keydown(e))e.preventDefault();return}
@@ -1298,6 +1328,12 @@ async function main(){
    if(fishing?.active||fishing?.dialog.open){if(fishing.keydown(e))e.preventDefault();return}
    if(dorm.dialog.open){if(dorm.keydown(e))e.preventDefault();return}
    if(kite3d?.active){if(kite3d.keydown(e))e.preventDefault();return}
+   // Toggle on release only for a bare left Ctrl tap. Never consume browser shortcuts.
+   if(e.code==='ControlLeft'){
+     if(!e.repeat)ctrlTap=!e.metaKey&&!e.altKey&&!e.shiftKey&&!e.isComposing&&!typing(e)&&canPace();
+     return;
+   }
+   if(!e.repeat)ctrlTap=false;
    if(study.dialog.open||dressing?.dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
    if(online?.dialog.open)return;
    if(isShortcut(e)){e.preventDefault();if(!e.repeat)showKeys();return}
@@ -1378,6 +1414,7 @@ async function main(){
      else if(social&&!social.chat())talk();
      return;
    }
+   if(e.code==='ShiftLeft'||e.code==='ShiftRight')startDash();
    if(e.code==='Space'&&!garage.driving)jump=true;
    keys.add(e.code);
  });
@@ -1399,6 +1436,13 @@ async function main(){
    if(kite3d?.active){kite3d.keyup(e);return}
    if(kite?.dialog.open){kite.keyup(e);return}
    if(photo?.dialog.open)return;
+   if(e.code==='ControlLeft'){
+     if(ctrlTap&&!e.isComposing&&!typing(e)&&canPace()){
+       walkMode=!walkMode;
+       notify(walkMode?'已切换为行走':'已切换为跑步');
+     }
+     ctrlTap=false;return;
+   }
    if(dressing?.dialog.open)return;
    if(e.code==='KeyR')gum.release();
    keys.delete(e.code);
@@ -1415,10 +1459,11 @@ async function main(){
    lastDrag=performance.now();
  }
  const contextPrompt='#pairTalk,#talk,#academyUse,#kiteUse,#vehicleUse,#rest,#board';
- // A nearby character's floating "talk" button can sit exactly under the
- // cursor. Keep ordinary clicks on it, and route right-clicks to the sight.
+ // Mouse buttons also work over a floating interaction prompt.
  addEventListener('pointerdown',e=>{
-   const sight=e.pointerType==='mouse'&&e.button===2;
+   ctrlTap=false;
+   const sight=e.pointerType==='mouse'&&e.button===1;
+   if(e.button===2&&e.pointerType==='mouse')return;
    if(phone&&!sight||paused()||reel.active)return;
    if(e.target!==canvas&&(!sight||!e.target.closest?.(contextPrompt)))return;
    if(sight)gum.start(true);
@@ -1427,10 +1472,20 @@ async function main(){
  },true);
  addEventListener('contextmenu',e=>{if(e.target.closest?.(contextPrompt))e.preventDefault()});
  // A second button on the same mouse doesn't generate another pointerdown.
- canvas.onmousedown=e=>{if(gum.sighted&&e.button===0){gum.shoot();e.preventDefault()}};
- addEventListener('mouseup',e=>{if(e.button===2&&gum.sighted)gum.stopSight()});
- canvas.addEventListener('pointercancel',()=>{drag=null;if(gum.aiming)gum.cancel()});
- canvas.addEventListener('lostpointercapture',e=>{if(e.pointerType==='mouse'&&gum.sighted&&!(e.buttons&2))gum.stopSight()});
+ addEventListener('mousedown',e=>{
+   if(e.target!==canvas&&!e.target.closest?.(contextPrompt))return;
+   if(e.button===2&&canPace()&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+     keys.add('MouseRight');startDash();e.preventDefault();
+   }
+   if(e.button===1)e.preventDefault();
+   if(gum.sighted&&e.button===0){gum.shoot();e.preventDefault()}
+ },true);
+ addEventListener('mouseup',e=>{
+   if(e.button===2)keys.delete('MouseRight');
+   if(e.button===1&&gum.sighted)gum.stopSight();
+ },true);
+ canvas.addEventListener('pointercancel',()=>{keys.delete('MouseRight');dash=0;drag=null;if(gum.aiming)gum.cancel()});
+ canvas.addEventListener('lostpointercapture',e=>{if(e.pointerType==='mouse'&&gum.sighted&&!(e.buttons&4))gum.stopSight()});
  canvas.addEventListener('pointermove',e=>{
    if(e.pointerType==='mouse'&&gum.aiming&&!e.buttons)look(e.movementX,e.movementY);
  });
@@ -1447,13 +1502,15 @@ async function main(){
    if(!handle.hasPointerCapture(e.pointerId))return;
    const b=handle.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
    const l=Math.max(40,Math.hypot(x,y));stick.x=x/l;stick.y=-y/l;
+   stick.gait=stickGait(Math.hypot(stick.x,stick.y),stick.gait);
    handle.firstChild.style.transform='translate('+stick.x*35+'px,'+(-stick.y*35)+'px)';
  };
- handle.onlostpointercapture=()=>{stick.x=stick.y=0;handle.firstChild.style.transform=''};
+ handle.onlostpointercapture=()=>{stick.x=stick.y=0;stick.gait='walk';handle.firstChild.style.transform=''};
  const pressed=(...c)=>Number(c.some(k=>keys.has(k)));
  const dt=1/60;
  function tick(){
    if(hall.busy)return;
+   dash=Math.max(0,dash-dt);
    if(kite3d?.active)return;
    if(!drag&&(padMove.u||padMove.v))look(padMove.u*508*dt,padMove.v*377*dt);
    swim.step(dt);
@@ -1528,8 +1585,11 @@ async function main(){
      direction=state.angle;
    }else{
      const amount=Math.min(1,Math.hypot(x,y));
-     const quick=pressed('ShiftLeft','ShiftRight')||Math.hypot(stick.x,stick.y)>.85;
-     speed=approach(speed,amount*(swim.active?(quick?3.35:1.94):quick?6.6:3.05),dt*21);
+     const boost=pressed('ShiftLeft','ShiftRight');
+     if(!amount||swim.active)dash=0;
+     const target=swim.active?amount*(boost||Math.hypot(stick.x,stick.y)>.85?3.35:1.94)
+       :footTarget(amount,walkMode,boost||dash>0||keys.has('MouseRight'),stick.x||stick.y?stick.gait:null);
+     speed=approach(speed,target,dt*(dash>0?42:21));
      direction=amount?state.yaw-Math.atan2(x,y):state.angle;
      state.angle+=diff(state.angle,gum.aiming?state.yaw:direction)*(gum.aiming?.46:.24);
      if(grounded&&jump)vertical=6.6;
@@ -1544,7 +1604,10 @@ async function main(){
    if(!motion){
      vertical=Math.max(-22,vertical-dt*18);
      if(onFoot)vertical=fall.speed(vertical,foot,ground);
-     motion=v3(-Math.sin(direction)*speed*dt,vertical*dt,-Math.cos(direction)*speed*dt);
+     // At walking speed a full downward bias can wedge the capsule against
+     // a shallow riser. Keep ground adhesion proportional to forward travel.
+     const vy=onFoot&&grounded&&speed>0?Math.max(vertical,-.25*speed):vertical;
+     motion=v3(-Math.sin(direction)*speed*dt,vy*dt,-Math.cos(direction)*speed*dt);
    }
    const next=foot.clone();
    if(swim.active){
@@ -1563,7 +1626,9 @@ async function main(){
        flight.resolve(next,grounded,delta.y);
        if(flight.active)grounded=false;
        else speed=vertical=lean=0;
-     }else if(next.y<(atPool()?basin.level:-.32)||grounded&&ground(next.x,next.z,next.y+.5)==null){
+     // A sloping beach can support the capsule just below the usual -20 cm
+     // cutoff for a few steps before its centre crosses the water boundary.
+     }else if(next.y<(atPool()?basin.level:-.32)||grounded&&ground(next.x,next.z,next.y+.5,onFoot&&next.y<0?-.45:-.2)==null){
        if(wet(next.x,next.z)){
          // The capsule can still be touching the bank after its centre
          // clears the edge. Keep the free fall until the surface is reached.
@@ -1702,6 +1767,7 @@ async function main(){
      }
    }
    hall.step?.(step);
+   let stepSpeed=0;
    if(!paused()){
      time+=step;acc+=step;
      let travelled=0,ticks=0;
@@ -1712,6 +1778,7 @@ async function main(){
      else footing.reset();
      const supported=grounded||footing.y!=null;
      const strideSpeed=walking&&supported?Math.min(ticks?travelled/ticks:footSpeed,Math.abs(speed)):speed;
+     if(walking&&supported)stepSpeed=strideSpeed;
      if(seat?.rising){
        const rise=seat.rising;rise.elapsed+=step;
        sitBlend=rise.from*(1-T.MathUtils.smoothstep(rise.elapsed,0,.445));
@@ -1819,7 +1886,7 @@ async function main(){
    roadHud.frame(!gum.aiming&&canTake()&&!action&&!candidate&&$('board').hidden);
    $('talk').hidden=!!network||gum.aiming||garage.driving||!$('vehicleUse').hidden||!!action||!!candidate||!nearby||!grounded||bus.riding||!$('board').hidden||state.skate||state.bike||flight.active||swim.active;
    (hall.active?hall.room.shadow:shadow)(foot,ground,state.bike,garage.driving||bus.riding||swim.active||!!seat);
-   sounds.frame(step,time,Math.abs(speed),grounded||footing.y!=null,paused(),swim.active,!garage.driving&&actor.landed,fall.glide,garage.driving?garage.current:null);
+   sounds.frame(step,time,Math.abs(speed),grounded||footing.y!=null,paused(),swim.active,stepSpeed>0&&actor.landed,fall.glide,garage.driving?garage.current:null,state,stepSpeed);
    const eyeAnchor=flight.active?actor.root.position:foot;
    if(!hall.active)sky(camera,eyeAnchor,state.hour,state.weather,time,state.quality,idle?15:conserve?30:state.frameLimit,state.season);
    printSnow(foot,time,state,grounded&&!garage.driving&&!hall.active&&!seat&&!bus.riding&&!swim.active&&!flight.active,daylight(state.hour));
@@ -1853,7 +1920,8 @@ async function main(){
    }
    frames++;
  }
- if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater,kite,photo,get kite3d(){return kite3d}};
+ if(!phone)await stage('正在绘制校园',.985);
+ if(location.hash==='#qa'||location.hash==='#title-qa'||window.smokeTest)window.qa={online,gum,garage,actor,fall,guide,population,get velocity(){return speed},clear,cast,sounds,stepGround,peer,social,blink,arrival,resolveLanding,hd,reel,visit,state,hall,indoor,enterHall,enterRoom,seats,foot,teleport,places,renderer,ground,scene,world,camera,keys,tick,bus,flight,swim,overWater,kite,photo,get kite3d(){return kite3d}};
  if(window.qa)Object.assign(window.qa,{range,party,duel:match,dorm,lawn,fishing,kitchen,putting,watch,lantern,post,ascent,gala,shuttle,depot,catwalk,nook,sketch,fair,football,meet,compassGame});
  if(phone)await phone.connect({canvas,renderer,state,notify,save,resize,clockwork,reel,paused,resetInput,look,
    setDrag(e){drag=e;lastDrag=performance.now()}});
@@ -1870,7 +1938,9 @@ async function main(){
    hd.setEnabled(device.textures===1&&window.materialPack!==false);
    syncOptions();
  }
- clockwork.start();readyToSave=true;$('boot').remove();
+ clockwork.start();readyToSave=true;
+ if(!phone)runProgress('欢迎来到九龙湖',1);
+ $('boot').remove();
  if(phone)phone.ready(()=>{if(nook?.active)nook.refresh()});
  if(session?.activities)bookcase?.open();
 }

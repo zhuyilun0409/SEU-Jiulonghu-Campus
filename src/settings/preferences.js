@@ -2,8 +2,9 @@
 // every value the player hasn't explicitly changed on this device.
 export const typefaces={kai:'文楷',round:'圆体',serif:'宋体',system:'原版'};
 export const initialType='kai';
-export const channels={ambienceLevel:'校园环境',actionLevel:'动作音效',cueLevel:'比赛与界面提示'};
-export const playOptions={renderCap:0,walkSaver:false,adaptiveScale:true,bubbleStats:true,duelFlash:false,duelShake:true,ambienceLevel:100,actionLevel:100,cueLevel:100};
+export const volumes={masterVolume:100,ambienceLevel:100,stepVolume:65,actionLevel:100,cueLevel:100};
+const aliases={ambienceLevel:'ambientVolume',actionLevel:'effectVolume',cueLevel:'noticeVolume'};
+export const playOptions={renderCap:0,walkSaver:false,adaptiveScale:true,bubbleStats:true,duelFlash:false,duelShake:true,...volumes};
 export const defaults={quality:1,textures:0,frameLimit:30,idleSaver:true,stats:false,sound:true,motion:true,...playOptions};
 const valid={
   typeface:Object.keys(typefaces),
@@ -13,12 +14,13 @@ const valid={
 };
 export function cleanOptions(input){
   const out={};
-  for(const key in channels){
-    const level=input?.[key];
-    if(Number.isInteger(level)&&level>=0&&level<=100)out[key]=level;
-  }
   for(const [key,values] of Object.entries(valid)){
     if(values.includes(input?.[key]))out[key]=input[key];
+  }
+  for(const key of Object.keys(volumes)){
+    // A zero in either format is intentional and must survive migration.
+    const value=input?.[key]??(aliases[key]?input?.[aliases[key]]:undefined);
+    if(Number.isInteger(value)&&value>=0&&value<=100)out[key]=value;
   }
   return out;
 }

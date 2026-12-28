@@ -11,7 +11,7 @@ const walk='walk',street='walk bike skate',free='walk air car bike skate desk';
 const info=(group,label,help,modes=free,changes={})=>({group,label,help,modes:modes.split(' '),changes});
 const menu=(label,help)=>info('system',label,help,free+' reel');
 const settings=menu('键位','按 / 或 F1 打开或收起设置。Mac 的功能键被系统占用时，可直接用 /。');
-const sprint=info('move','加速','按住左或右 Shift 奔跑、加快游泳、飞行或滑板速度。开车时配合前进键加速。','walk air car skate',{walk:'奔跑'});
+const sprint=info('move','加速','移动时轻按 Shift 或鼠标右键短冲，按住持续冲刺，松开恢复原步态。游泳、飞行、滑板和开车时按住 Shift 加速。','walk air car skate',{walk:'冲刺'});
 const movement={
   KeyW:info('move','前进','向前走、游泳或飞行。开车时踩油门，骑车时蹬车，滑板上向前蹬地。',free,{car:'油门',bike:'蹬车',skate:'蹬地'}),
   KeyS:info('move','后退','向后移动。开车或骑车时先减速，再倒车。滑板上按住减速。',free,{car:'倒车',bike:'倒车',skate:'减速'}),
@@ -26,6 +26,7 @@ export const bindings={
   Tab:menu('切换焦点','在菜单中切换选项。按 Shift + Tab 回到上一个选项，按回车确认。'),
   Enter:menu('确认','确认选中的按钮。搜索院系、地图或瞬移地点时，按回车选中第一项。联机时按回车打开聊天。'),
   Backspace:info('system','手机返回','在校园手机中返回上一页。编辑文字时仍然是删除字符。'),
+  ControlLeft:info('move','走跑','默认跑步。单按左 Ctrl 切换行走和跑步，松开后再按方向键移动。','walk'),
   ShiftLeft:sprint,ShiftRight:sprint,
   Space:info('move','跳跃','步行或滑板时跳跃，飞行时按住上升。开车和骑车时刹车，入座后起身，巡游时切镜。',free+' reel',
     {air:'上升',car:'刹车',bike:'刹车',desk:'起身',reel:'下一镜'}),
@@ -45,7 +46,7 @@ export const bindings={
   KeyG:info('power','飞行','在室外御风起飞。按空格上升、Q 下降。再按 G 自动降落，降落中按 G 恢复悬停。','walk air bike skate',{air:'降落'}),
   KeyQ:info('power','下降','飞行时按住降低高度，松开悬停。想自动落地可以按 G。','air'),
   KeyX:info('power','瞬移','打开或关闭瞬移地图。搜索地点，或直接在地图上点选落点后确认。'),
-  KeyR:info('power','口香糖','室外步行或飞行时，按住 R 移动准心，松开直线发射，轻按点射。入座后用它翻页、喝咖啡或回答问题。','walk air desk',{desk:'主操作'}),
+  KeyR:info('power','泡泡糖','室外步行或飞行时，按住 R 移动准心，松开直线发射，轻按点射。入座后用它翻页、喝咖啡或回答问题。','walk air desk',{desk:'主操作'}),
   KeyT:info('campus','备选项','自习或阅读时切换书页和人物视角。上课时看提示或选第二个答案，开会时选择另一项。','desk'),
   KeyF:info('travel','上下车','靠近路边的汽车或单车按 F 使用，也能接手慢行车辆。开车时再按 F 会先停稳再下车。接驳车用 E。','walk car bike',{car:'下车',bike:'下车'}),
   KeyB:info('travel','单车','在室外骑上或收起随身单车。要使用路边的车，请走近按 F。',street,{bike:'下车'}),
@@ -89,7 +90,8 @@ export const mouseHints={
   reel:['点右下角的跳过按钮切到下一镜。','点关闭按钮结束巡游。'],
   desk:['拖动环顾四周，滚轮调整远近。','也可以直接点选画面中的操作。'],
   car:['拖动环顾四周，滚轮调整远近。','行驶时松开鼠标，镜头自动回正。'],
-  all:['拖动环顾四周，滚轮调整远近。','按住右键瞄准，左键发射口香糖。']
+  air:['拖动环顾四周，滚轮调整远近。','按住中键瞄准，左键发射泡泡糖。'],
+  all:['左键拖动转向，滚轮缩放，右键冲刺。','按住中键瞄准，左键发射泡泡糖。']
 };
 mouseHints.skate=mouseHints.bike=mouseHints.car;
 const letters=s=>[...s].map(ch=>['Key'+ch,ch,1]);
