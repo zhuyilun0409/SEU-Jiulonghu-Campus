@@ -10,6 +10,7 @@ export function gumPanel($,look){
       <span>R</span>
     </button>`);
   $('hud').insertAdjacentHTML('beforeend',`
+    <div id="gumStreak" hidden><b></b><i></i><span></span></div>
     <div id="bubbleAim" hidden aria-hidden="true">
       <svg viewBox="0 0 48 48" fill="none" stroke-linecap="round">
         <path d="M24 3v7m21 14h-7M24 45v-7M3 24h7" stroke="#1d2d3b" stroke-width="4.2" opacity=".72"/>
@@ -55,5 +56,16 @@ export function gumPanel($,look){
     mark.hidden=!point||Math.abs(point.x)>.98||Math.abs(point.y)>.97||point.z>1;
     if(!mark.hidden){mark.style.left=(point.x+1)*50+'%';mark.style.top=(1-point.y)*50+'%'}
   }
-  return {bind,hide,aim,setPossible(on){if(button.hidden===!!on)button.hidden=!on}};
+  const badge=$('gumStreak'),title=badge.querySelector('b'),height=badge.querySelector('span');
+  function streak(run){
+    if(!run){if(!badge.hidden)badge.hidden=true;return}
+    if(badge.hidden)badge.hidden=false;
+    const count=run.count===1?'泡泡弹跳':run.count+' 连跳';
+    const top='最高 '+run.peak.toFixed(1)+' m';
+    if(title.textContent!==count)title.textContent=count;
+    if(height.textContent!==top)height.textContent=top;
+    badge.classList.toggle('multi',run.count>1);
+    badge.style.opacity=run.air?1:Math.min(1,run.hold*3);
+  }
+  return {bind,hide,aim,streak,setPossible(on){if(button.hidden===!!on)button.hidden=!on}};
 }

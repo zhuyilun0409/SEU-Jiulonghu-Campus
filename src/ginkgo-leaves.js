@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {waterLevel} from './lake.js';
+import {registerWindow} from './instance-window.js';
 
 // The same slightly curled, split fan is used on the grass, in the air and
 // on the lake. Falling leaves have a different time scale for each tree.
@@ -80,6 +81,47 @@ const frag=`
    gl_FragColor=vec4(tint,1.);
    #include <colorspace_fragment>
  }`;
+function leafCell(x,z,set,kind){
+  const data=new Float32Array(set),bounds=new T.Box3(),p=new T.Vector3();
+  for(let i=0;i<data.length;i+=8){
+    p.fromArray(data,i);bounds.expandByPoint(p);
+    if(kind==='AIR'){p.y+=data[i+7];bounds.expandByPoint(p)}
+  }
+  // Include the fan itself, the full wet-weather drift in the wind
+  // shader and the maximum water impulse from a moving swimmer.
+  bounds.expandByScalar(kind==='FLOOR'?.18:kind==='LAKE'?.98:.31);
+  if(kind==='AIR'){
+    bounds.min.x-=.71;bounds.min.z-=.66;
+    bounds.max.x+=3.58;bounds.max.z+=2.28;
+  }
+  return {x,z,data,bounds,drawn:false};
+}
+function leafWindow(scene,mesh,stream,active){
+  // These fans are explicitly excluded from planar mirrors and have no
+  // shadow material. Their vertices shrink to exactly zero at 43 metres.
+  const triangles=mesh.geometry.index.count/3;
+  let dirty=true;
+  registerWindow(scene,mesh,(camera,frustum,stats,enabled)=>{
+    let size=0,full=0;
+    for(const cell of active){
+      const draw=!enabled||cell.bounds.distanceToPoint(camera.position)<43.1&&frustum.intersectsBox(cell.bounds);
+      if(draw!==cell.drawn){cell.drawn=draw;dirty=true}
+      if(draw)size+=cell.data.length;
+      full+=cell.data.length;
+    }
+    stats.streamCut+=(full-size)*triangles/8;
+    mesh.geometry.instanceCount=size/8;
+    if(!dirty||!size)return;
+    let offset=0;
+    for(const cell of active){
+      if(!cell.drawn)continue;
+      stream.array.set(cell.data,offset);offset+=cell.data.length;
+    }
+    stream.clearUpdateRanges();stream.addUpdateRange(0,size);
+    stream.needsUpdate=true;dirty=false;
+  });
+  return ()=>{dirty=true};
+}
 export function driftingLeaves(scene,trees,number,light,level,water,rand){
   const {contains,motion}=water;
   const groups={AIR:[],LAKE:[],FLOOR:[]};
@@ -122,7 +164,7 @@ export function driftingLeaves(scene,trees,number,light,level,water,rand){
       if(!tiles.has(key))tiles.set(key,{x,z,set:[]});
       tiles.get(key).set.push(...data.slice(i,i+8));
     }
-    const cells=Array.from(tiles.values(),({x,z,set})=>({x,z,data:new Float32Array(set)}));
+    const cells=Array.from(tiles.values(),({x,z,set})=>leafCell(x,z,set,kind));
     const stream=new T.InstancedInterleavedBuffer(new Float32Array(data.length),8,1);
     stream.setUsage(T.DynamicDrawUsage);
     geom.setAttribute('leafBase',new T.InterleavedBufferAttribute(stream,4,0));
@@ -132,7 +174,8 @@ export function driftingLeaves(scene,trees,number,light,level,water,rand){
     mesh.userData.mirrorSkip=true;
     mesh.name='银杏 · '+({FLOOR:'落叶',AIR:'随风',LAKE:'浮叶'})[kind];
     mesh.frustumCulled=false;scene.add(mesh);mesh.visible=false;
-    batches.push({mesh,kind,cells,count,stream});
+    const active=[];
+    batches.push({mesh,kind,cells,count,active,refresh:leafWindow(scene,mesh,stream,active)});
   }
   scene.userData.ginkgo.leaves=Object.fromEntries(batches.map(b=>[b.kind,b.count]));
   const last=new T.Vector3(Infinity,0,0);
@@ -142,21 +185,16 @@ export function driftingLeaves(scene,trees,number,light,level,water,rand){
     priorSeason=light.season.value;
     last.copy(pos);previous=quality;
     let visible=0;
-    for(const {mesh,kind,cells,stream} of batches){
-      let n=0;
+    for(const {mesh,kind,cells,active,refresh} of batches){
+      active.length=0;
       if((priorSeason===0||priorSeason===3)&&pos.y<51&&(quality>0||kind!=='FLOOR')){
-        for(const {x,z,data} of cells){
-          if((pos.x-x)**2+(pos.z-z)**2>64**2)continue;
-          stream.array.set(data,n);n+=data.length;
+        for(const cell of cells){
+          if((pos.x-cell.x)**2+(pos.z-cell.z)**2>64**2)continue;
+          active.push(cell);visible+=cell.data.length/8;
         }
       }
-      mesh.visible=!!n;
-      if(!n)continue;
-      stream.clearUpdateRanges();
-      stream.addUpdateRange(0,n);
-      stream.needsUpdate=true;
-      mesh.geometry.instanceCount=n/8;
-      visible+=n/8;
+      mesh.visible=!!active.length;
+      refresh();
     }
     scene.userData.ginkgo.activeLeaves=visible;
   };

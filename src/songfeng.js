@@ -216,6 +216,9 @@ export function studyPartner(parent,{standing=false,shirt=0x68a997,hair=0xcf9774
   avatar.traverse(o=>{
     if(!o.isSkinnedMesh)return;
     const name=o.material.name;
+    // Portrait helpers patch the neck shader. Give each styled student a
+    // private material so a second instance cannot add the same varying twice.
+    if(name==='skin'&&style)o.material=paint(o.material);
     if(name==='hair'||name==='sweater'||name==='trousers'){
       const material=paint(o.material);
       material.color.set({hair,sweater:shirt,trousers:0xa99b98}[name]);

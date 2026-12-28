@@ -1,3 +1,4 @@
+import {staticRegion} from './static-region.js';
 import {landscapeGLSL,accent} from './landscape-light.js';
 import {openGround} from './shore-planting.js';
 import {parterre,libraryUplight} from './library-facade.js';
@@ -96,7 +97,7 @@ function instancer(scene,light,geometry,material,name){
     const mesh=new T.InstancedMesh(geometry,material,matrices.length);
     matrices.forEach((m,i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,colors[i])});
     mesh.name=name;mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;
-    scene.add(mesh);return mesh;
+    scene.add(mesh);staticRegion(scene,mesh);return mesh;
   }};
 }
 

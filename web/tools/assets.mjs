@@ -10,7 +10,7 @@ const files=['campus.bin.gz','aerial-forest.gz','campus-details.gz','lawns.gz','
  'portrait-male.glb.gz','portrait-female.glb.gz','portrait-heroine.glb.gz','campus-brush.ttf'];
 export const groups={
  materials:['district','surfaces','campus-photos'],
- seasons:['leaf-clusters','clouds','cloud-field','peach-verges','hair-female','hair-male','student-jacket'],
+ seasons:['leaf-clusters','clouds','cloud-field','peach-verges','hair-female','hair-male','student-jacket','portrait-distance'],
  letters:['duet','field-pulse','field-hall','field-birds','campus','lawn-profile','inscriptions','vis','seal','axis-letters']
 };
 const signature=hash(['assets.mjs','textures.mjs','../client/mesh-order.mjs'].map(s=>readFileSync(new URL(s,import.meta.url),'utf8')).join(''));

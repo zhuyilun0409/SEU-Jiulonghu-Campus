@@ -1,3 +1,4 @@
+import {titles} from '../party/catalog.js';
 // The diagram, narrow-screen list and real key lookup all use KeyboardEvent.code.
 // Only the captions change with context. Selecting any key shows its other uses.
 export const scenes={
@@ -36,10 +37,10 @@ export const bindings={
   KeyZ:info('power','异能对决','单机挑战人机，好友房发起 1 对 1 约战。1、2、3 释放招式，点按 J 发掌打断蓄力，A / D 左右闪身。单机也可在湖畔石坪按 E 进入。','walk'),
   KeyJ:info('campus','日志','打开或合上校园日志，查看主线、课表、书院、同行和笔记。'),
   KeyN:info('campus','手机','打开或收起校园手机，查课表、看班群、安排班务。搜索框中可正常输入文字。'),
-  KeyO:info('campus','大乱斗','打开九龙湖大乱斗，参加校园躲猫猫、中央大道赛车、异能对决或双项连赛。比赛中按 Esc 可查看操作或退出。'),
+  KeyO:info('campus','大乱斗','打开九龙湖大乱斗，选择'+Object.values(titles).join('、')+'。单机按 Shift + O 打开课余活动画册。新版局域网好友房还可以邀请同学一起跑早八。比赛中按 Esc 查看操作或退出。'),
   KeyM:info('campus','地图','打开校园地图，搜索地点、设置标记或规划接驳路线。再按一次收起。'),
-  KeyP:menu('拍照','拍下当前画面，收进校园手机相册。巡游途中也能拍照。'),
-  KeyV:info('system','巡游','在室外开始光影巡游。巡游中按 V 或 Esc 返回漫游。','walk air car bike skate reel',{reel:'退出'}),
+  KeyP:menu('拍照','拍下当前画面，收进校园手机相册。单机按 Shift + P 打开定格摄影，在暂停的画面里调整机位。'),
+  KeyV:info('system','巡游','在室外开始光影巡游。巡游中按 V 或 Esc 返回漫游。在桃八 C310 的书桌旁按 V 布置书桌。','walk air car bike skate desk reel',{reel:'退出',desk:'布置书桌'}),
   KeyI:info('system','题字','在室外观看南门、李文正图书馆和健雄书院的题字特写。','walk air car bike skate'),
   KeyG:info('power','飞行','在室外御风起飞。按空格上升、Q 下降。再按 G 自动降落，降落中按 G 恢复悬停。','walk air bike skate',{air:'降落'}),
   KeyQ:info('power','下降','飞行时按住降低高度，松开悬停。想自动落地可以按 G。','air'),
@@ -49,7 +50,7 @@ export const bindings={
   KeyF:info('travel','上下车','靠近路边的汽车或单车按 F 使用，也能接手慢行车辆。开车时再按 F 会先停稳再下车。接驳车用 E。','walk car bike',{car:'下车',bike:'下车'}),
   KeyB:info('travel','单车','在室外骑上或收起随身单车。要使用路边的车，请走近按 F。',street,{bike:'下车'}),
   KeyK:info('travel','滑板','站在室外地面上按 K 踏上滑板。向前蹬地，按空格跳跃，再按 K 收起。',street,{skate:'收起'}),
-  KeyH:info('travel','喇叭','开车时按 H 鸣笛，骑自行车时按 H 响铃。','car bike',{car:'鸣笛',bike:'车铃'})
+  KeyH:info('travel','寻猫 / 喇叭','单人步行时打开寻猫手账，遇见猫可直接拍摄。开车时鸣笛，骑车时响铃。','walk car bike',{walk:'寻猫手账',car:'鸣笛',bike:'车铃'})
 };
 for(const [i,name] of stops.entries()){
   const caption=['桃园','北食堂','图书馆','湖岸','南广场','栈道','银杏岸','书院'][i];

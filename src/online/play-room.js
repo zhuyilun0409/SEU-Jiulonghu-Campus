@@ -1,4 +1,5 @@
 import {pretty,message,capacity} from './protocol.js';
+import {scanInvite} from './scan.js';
 import {classmates} from './avatars.js';
 import css from './room.css';
 import {createElement,MessageCircle,Users,Copy,Hand,X,Send,LocateFixed,LockKeyhole} from 'lucide';
@@ -29,6 +30,7 @@ export function roomUI(){
     <button id="copyRoom">${icon(Copy)}复制邀请</button>
     <button class="close" aria-label="收起聊天">${icon(X)}</button></header>
    <input id="inviteText" aria-label="房间邀请" readonly hidden>
+   <div id="roomLeisure"><button id="roomKite" hidden>草坪放飞</button></div>
    <div id="roomRoster" aria-label="在线成员"></div>
    <div id="roomHistory" role="log" aria-label="房间消息" aria-live="polite"></div>
    <div id="roomTip" role="status"></div>
@@ -45,8 +47,37 @@ export function roomPlayers(ctx){
  const {room,foot,resetInput,notify,go}=ctx;
  const people=classmates(ctx),muted=new Set();
  const dialog=$('roomChat'),input=$('roomInput'),log=$('roomHistory'),badge=$('roomButton');
+ const flying=new Set(),kite=$('roomKite');
+ function updateKites(id,on){
+   if(!room.kites||flying.has(id)===on)return;
+   if(on)flying.add(id);else flying.delete(id);
+   kite.textContent=flying.size?'同飞 · '+flying.size+' 人':'草坪放飞';
+ }
+ kite.hidden=!room.kites;
+ for(const p of room.players.values())updateKites(p.id,!!p.k);
  let pending=false,timeout,time=0;
  const tip=text=>{$('roomTip').textContent=text};
+ const endShare=scanInvite(room);
+ const touch=matchMedia('(any-pointer:coarse)');
+ // iOS changes the visual viewport without changing layout height when
+ // the on-screen keyboard opens. Keep the composer inside that rectangle.
+ function fit(){
+   if(!touch.matches||!dialog.open)return;
+   const viewport=window.visualViewport;
+   const h=Math.floor(viewport?.height||innerHeight),y=Math.round(viewport?.offsetTop||0);
+   dialog.style.setProperty('--chat-height',h+'px');
+   dialog.style.setProperty('--chat-offset',y+'px');
+   dialog.style.setProperty('--chat-bottom',Math.max(0,innerHeight-h-y)+'px');
+   dialog.classList.toggle('writing',document.activeElement===input&&
+     (h<310||h<innerHeight-95));
+   log.scrollTop=log.scrollHeight;
+ }
+ if(touch.matches){
+   window.visualViewport?.addEventListener('resize',fit);
+   window.visualViewport?.addEventListener('scroll',fit);
+   addEventListener('resize',fit);
+   input.addEventListener('focus',fit);input.addEventListener('blur',()=>setTimeout(fit,0));
+ }
  function line(name,text,mine=false){
    const row=add(log,'div','',!name?'roomSystem':mine?'roomMine':'');
    if(name)add(row,'strong',name);
@@ -85,8 +116,8 @@ export function roomPlayers(ctx){
  }
  function distances(){
    for(const el of $('roomRoster').querySelectorAll('[data-range]')){
-     const p=room.players.get(el.dataset.range)?.p;
-     if(p)el.textContent=Math.round(Math.hypot(p[0]-foot.x,p[2]-foot.z))+' m';
+     const id=el.dataset.range,p=room.players.get(id)?.p;
+     if(p)el.textContent=flying.has(id)?'放风筝':Math.round(Math.hypot(p[0]-foot.x,p[2]-foot.z))+' m';
    }
  }
  function open(){
@@ -94,16 +125,18 @@ export function roomPlayers(ctx){
    resetInput();pending=false;
    if($('panel').open)$('panel').close();
    $('roomPeek').hidden=badge.querySelector('i').hidden=true;
-   roster();dialog.showModal();log.scrollTop=log.scrollHeight;
-   if(room.connected)input.focus({preventScroll:true});
+   roster();dialog.showModal();fit();log.scrollTop=log.scrollHeight;
+   if(room.connected&&!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true});
  }
  function disconnected(){
+   endShare();
    people.clear();roster();
+   kite.hidden=true;
    $('roomSend').hidden=$('copyRoom').hidden=$('inviteText').hidden=true;
    $('roomBack').hidden=false;
    tip('房间已断开。你可以继续在本地漫游，也可以返回标题重新加入。');
    line('','连接已中断');
-   if(!dialog.open)notify('房间已断开 · 按 Enter 查看');
+   if(!dialog.open)notify(touch.matches?'房间已断开 · 点好友房查看':'房间已断开 · 按 Enter 查看');
  }
  $('roomNumber').textContent='房间 '+pretty(room.code);
  $('roomLock').hidden=!room.locked;
@@ -116,14 +149,14 @@ export function roomPlayers(ctx){
    catch{field.hidden=false;field.focus();field.select();tip('邀请已选中。'+inviteTip)}
  };
  badge.onclick=$('roomMenu').onclick=open;
- $('wave').onclick=()=>{room.send({t:'wave'});input.focus()};
+ $('wave').onclick=()=>{room.send({t:'wave'});if(!touch.matches)input.focus()};
  $('roomBack').onclick=()=>location.reload();
  $('roomSend').onsubmit=e=>{
    e.preventDefault();
    if(pending||!room.connected)return;
    const text=message(input.value);
    if(!text){tip('每条消息可以写 1 至 100 个字。');return}
-   if(room.send({t:'say',text})){input.value='';tip('按 Esc 收起聊天。')}
+   if(room.send({t:'say',text})){input.value='';tip(touch.matches?'点右上角关闭聊天。':'按 Esc 收起聊天。')}
    else tip('暂时无法发送，稍后再试。');
    input.focus();
  };
@@ -137,14 +170,15 @@ export function roomPlayers(ctx){
  dialog.addEventListener('close',()=>{$('inviteText').hidden=true;resetInput()});
  roster();
  line('',room.embedded?'本机房间 · 离开后房间将关闭。':'欢迎来到九龙湖。聊天记录仅保留在本次漫游中。',true);
- tip(room.invite.startsWith('ws://127.')?'当前邀请仅限本机使用。'+(room.locked?'邀请不含密码。':''):inviteTip);
+ tip(room.noWiFi?'没有可用的局域网地址。请连接和手机相同的 Wi-Fi 后重新建房。':
+   room.invite.startsWith('ws://127.')?'当前邀请仅限本机使用。'+(room.locked?'邀请不含密码。':''):inviteTip);
  room.listen(m=>{
-   if(m.t==='pose'){people.pose(m.id,m.p);return}
+   if(m.t==='pose'){people.pose(m.id,m.p,m.k);updateKites(m.id,!!m.k);return}
    if(m.t==='disconnect'){disconnected();return}
    if(m.t==='hint'){tip(m.text);return}
    if(m.t==='enter'||m.t==='leave'){
      if(m.t==='enter')people.enter(m);
-     else{people.leave(m.id);muted.delete(m.id)}
+     else{people.leave(m.id);muted.delete(m.id);updateKites(m.id,false)}
      roster();line('',m.name+(m.t==='enter'?' 加入房间':' 离开房间'));return;
    }
    if(muted.has(m.id))return;
@@ -153,7 +187,7 @@ export function roomPlayers(ctx){
  });
  if(!room.connected)disconnected();
  addEventListener('pagehide',()=>room.close(),{once:true});
- return {dialog,open,room,tracks:people.tracks,
+ return {dialog,open,room,tracks:people.tracks,get flying(){return room.connected&&flying.size>0},
    frame(now,dt,camera,night,status){
      people.frame(now,dt,camera,night,status);
      if(dialog.open&&now-time>400){time=now;distances()}

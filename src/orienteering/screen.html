@@ -1,0 +1,31 @@
+<dialog id="routeQuest" aria-label="校园定向">
+ <div id="rqLens" tabindex="-1" aria-label="拖动环顾，方向键也能转身"></div>
+ <section id="rqGoal">
+   <small id="rqStep"></small>
+   <b id="rqWhere"></b>
+   <span id="rqScore"></span>
+ </section>
+ <div id="rqCompass" aria-label="当前朝向"><i id="rqNeedle"></i><b id="rqBearing"></b></div>
+ <button id="rqClose" aria-label="退出定向，返回看图猜校园">×</button>
+ <div id="rqDot"></div>
+ <aside id="rqMapPanel">
+   <div class="rqBar"><b>定向图</b>
+    <button id="rqTags" aria-pressed="false">地名</button>
+    <button id="rqLess" aria-label="缩小地图">−</button>
+    <button id="rqFit">全图</button>
+    <button id="rqMore" aria-label="放大地图">+</button>
+    <button id="rqSize" aria-label="展开地图">展开</button>
+   </div>
+   <canvas id="rqMap" width="1" height="1" role="img" aria-label="校园地图，点击标记自己的位置，放大后可拖动"></canvas>
+   <div id="rqKey"><i></i>我的位置<i></i>目的地<span>↑ 北</span></div>
+   <div id="rqMsg" aria-live="polite"></div>
+   <button id="rqLock" class="rqMain" disabled>先点地图标位置</button>
+ </aside>
+ <div id="rqHelpers">
+   <button id="rqReset">回正</button>
+   <button id="rqZoom">望远</button>
+   <button id="rqHint">提示</button>
+   <button id="rqFold">收图</button>
+ </div>
+ <div id="rqSheet" hidden></div>
+</dialog>

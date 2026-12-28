@@ -1,8 +1,15 @@
+import {starFlight} from './stars.mjs';
+import {kiteSample,sameKite} from '../src/kite/link.js';
 import {createServer as http} from 'node:http';
 import {createServer as https} from 'node:https';
 import {randomInt,randomUUID,randomBytes,createHmac,timingSafeEqual,generateKeyPairSync,privateDecrypt} from 'node:crypto';
 import {WebSocketServer,WebSocket} from 'ws';
 import {partyTable} from './party.mjs';
+import {fairRoom} from './fair.mjs';
+import {inkRoom} from './ink.mjs';
+import {clubRoom} from './club.mjs';
+import {relayRoom} from './relay.mjs';
+import {dormRoom} from './dorm.mjs';
 import {alphabet,capacity,validCode,validOutfit,nickname,message,pose,protocol,validPassword,proofText} from '../src/online/protocol.js';
 
 const code=()=>Array.from({length:10},()=>alphabet[randomInt(alphabet.length)]).join('');
@@ -11,7 +18,7 @@ const send=(socket,packet)=>{
   if(socket.bufferedAmount>128*1024){socket.terminate();return}
   socket.send(JSON.stringify(packet));
 };
-const player=p=>({id:p.id,name:p.name,slot:p.slot,outfit:p.outfit,p:p.p});
+const player=p=>({id:p.id,name:p.name,slot:p.slot,outfit:p.outfit,p:p.p,...(p.k?{k:p.k}:{})});
 
 // Chat and credentials never go to disk. The optional per-room verifier
 // and failed-attempt window live only until the last member leaves.
@@ -55,8 +62,8 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
     const room=p.room;
     if(!room)return;
     room.members.delete(p);
-    if(!room.members.size){room.table.dispose();room.lock?.key.fill(0);rooms.delete(room.code)}
-    else{room.table.leave(p,true);broadcast(room,{t:'leave',id:p.id})}
+    if(!room.members.size){room.table.dispose();room.dorm.dispose();room.relay.dispose();room.club.dispose();room.ink.dispose();room.fair.dispose();room.formation.dispose();room.lock?.key.fill(0);rooms.delete(room.code)}
+    else{room.table.leave(p,true);room.dorm.leave(p,true);room.relay.leave(p);room.club.leave(p);room.ink.leave(p);room.fair.leave(p);room.formation.leave(p);broadcast(room,{t:'leave',id:p.id})}
   }
   wss.on('connection',ws=>{
     const p={ws,id:randomUUID(),room:null,alive:true,p:null,budget:52,chat:4,time:performance.now()};
@@ -71,22 +78,30 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       if(rooms.size>=maxRooms){reject('busy');return false}
       return true;
     }
-    function admit({name,outfit,v,party,duel},room,lock=null){
+    function admit({name,outfit,v,party,duel,dorm,kites,relay,club,putt,watch,lantern,post,ascent,bookfight,gala,shuttle,dispatch,ink,fair,football,stars,sprint},room,lock=null){
       if(!room){
         let id;do{id=code()}while(rooms.has(id));
         room={code:id,members:new Set(),lock};
         room.table=partyTable(room,send);
+        room.dorm=dormRoom(room,send);
+        room.relay=relayRoom(room,send);
+        room.club=clubRoom(room,send);
+        room.ink=inkRoom(room,send);
+        room.fair=fairRoom(room,send);
+        room.formation=starFlight(room,send);
         rooms.set(id,room);
       }
       if(room.members.size>=capacity)return reject('full');
-      const others=Array.from(room.members,player);
+      const others=Array.from(room.members,q=>{
+        const record=player(q);if(!kites)delete record.k;return record;
+      });
       if(others.some(o=>o.name.toLowerCase()===name.toLowerCase()))return reject('name');
       let slot=0;while(others.some(o=>o.slot===slot))slot++;
-      Object.assign(p,{room,name,slot,outfit,party,duel});clearTimeout(timeout);
-      send(ws,{t:'welcome',v,code:room.code,id:p.id,slot,others,locked:!!room.lock,...(party?{party:1}:{}),...(duel?{duel:1}:{})});
+      Object.assign(p,{room,name,slot,outfit,party,duel,dorm,kites,relay,club,putt,watch,lantern,post,ascent,bookfight,gala,shuttle,dispatch,ink,fair,football,stars,sprint});clearTimeout(timeout);
+      send(ws,{t:'welcome',v,code:room.code,id:p.id,slot,others,locked:!!room.lock,...(party?{party:1}:{}),...(duel?{duel:1}:{}),...(dorm?{dorm:1}:{}),...(kites?{kites:1}:{}),...(stars?{stars:1}:{}),...(relay?{relay:1}:{}),...(club?{club:1}:{}),...(putt?{putt:1}:{}),...(watch?{watch:1}:{}),...(lantern?{lantern:1}:{}),...(post?{post:1}:{}),...(ascent?{ascent:1}:{}),...(bookfight?{bookfight:1}:{}),...(gala?{gala:1}:{}),...(shuttle?{shuttle:1}:{}),...(dispatch?{dispatch:1}:{}),...(ink?{ink:1}:{}),...(fair?{fair:1}:{}),...(football?{football:1}:{}),...(sprint?{sprint:1}:{})});
       broadcast(room,{t:'enter',...player(p)});
       room.members.add(p);
-      room.table.join(p);
+      room.table.join(p);room.dorm.join(p);room.relay.join(p);room.club.join(p);room.ink.join(p);room.fair.join(p);
     }
     function handshake(m,now){
       if(pending){
@@ -124,7 +139,7 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       const name=nickname(m.name),outfit=m.outfit??'campus';
       if(!name||!validOutfit(outfit)||m.code!==''&&!validCode(m.code))return reject('invalid');
       const party=m.v===protocol&&m.party===1;
-      const guest={name,outfit,v:m.v,party,duel:party&&m.duel===1};
+      const guest={name,outfit,v:m.v,party,duel:party&&m.duel===1,dorm:party&&m.dorm===1,kites:party&&m.kites===1,stars:party&&m.kites===1&&m.stars===1,relay:party&&m.relay===1,club:party&&m.club===1,putt:party&&m.club===1&&m.putt===1,watch:party&&m.club===1&&m.watch===1,lantern:party&&m.club===1&&m.lantern===1,post:party&&m.club===1&&m.post===1,ascent:party&&m.club===1&&m.ascent===1,gala:party&&m.club===1&&m.gala===1,bookfight:party&&m.club===1&&m.ascent===1&&m.bookfight===1,shuttle:party&&m.club===1&&m.shuttle===1,dispatch:party&&m.club===1&&m.dispatch===1,ink:party&&m.ink===1,fair:party&&m.fair===1,football:party&&m.club===1&&m.football===1,sprint:party&&m.sprint===1};
       if(!m.code){
         if(!canCreate(m.secret))return;
         if(!m.locked)return admit(guest,null);
@@ -153,9 +168,30 @@ export function roomService({tls,secret='',maxRooms=48,origin='',heartbeat=18000
       let m;
       try{m=JSON.parse(data.toString())}catch{return reject('invalid')}
       if(!p.room)return handshake(m,now);
+      if(p.fair&&m?.t==='fair'){p.room.fair.receive(p,m);return}
+      if(p.ink&&m?.t==='ink'){p.room.ink.receive(p,m);return}
+      if(p.club&&m?.t==='club'){p.room.club.receive(p,m);return}
+      if(p.relay&&m?.t==='relay'){p.room.relay.receive(p,m);return}
+      if(p.dorm&&m?.t==='dorm'){p.room.dorm.receive(p,m);return}
       if(p.party&&m?.t==='party'){p.room.table.receive(p,m,now);return}
       if(m?.t==='pose'&&pose(m.p)){
-        p.p=m.p;broadcast(p.room,{t:'pose',id:p.id,p:p.p},p);return;
+        let k=null;
+        if(m.k!=null){
+          if(!p.kites||!kiteSample(m.k)||m.p[5]>1||m.p[4]!==0)return reject('invalid');
+          // A style determines a texture. Bound rebuilds on other clients
+          // independently of the much faster position stream.
+          if(!sameKite(p.kStyle,m.k)){
+            if(p.kChanged!=null&&now-p.kChanged<900)return;
+            p.kStyle=m.k;p.kChanged=now;
+          }
+          k=m.k;
+        }
+        const wasFlying=!!p.k;
+        p.p=m.p;p.k=k;
+        if(p.stars&&(k||wasFlying))p.room.formation.sample(p,m.f===1,!wasFlying,now);
+        const packet={t:'pose',id:p.id,p:p.p};
+        for(const peer of p.room.members)if(peer!==p)send(peer.ws,k&&peer.kites?{...packet,k}:packet);
+        return;
       }
       if(m?.t==='say'||m?.t==='wave'){
         if(p.chat<1){send(ws,{t:'hint',reason:'slow'});return}

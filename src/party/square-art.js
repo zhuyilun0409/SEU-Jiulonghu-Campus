@@ -134,7 +134,7 @@ export function squareArt({scene,makeActor,state,network}){
     const seeker=g.players[g.seeker],blind=me.seeker&&(g.phase==='cover'||g.phase==='ready');
     const focus=me.found?seeker:me;
     for(let i=0;i<students.length;i++){
-      const p=g.players[i];students[i](p&&!p.seeker&&!p.found&&!p.out&&!blind?p:null);
+      const p=g.players[i];students[i](p&&!p.seeker&&!p.found&&!p.out&&!blind&&!me.found?p:null);
     }
     const pos=new T.Vector3(...campusPoint(seeker.x,plaza.y+.019,plaza.v+seeker.z));
     avatar.root.visible=ready&&g.phase==='live';

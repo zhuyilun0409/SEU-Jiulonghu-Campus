@@ -23,7 +23,7 @@ export function libraryActions(id,x,z){
   }
   return '';
 }
-export function libraryUse(key,{enter,leave,state,save,notify,sounds},journal){
+export function libraryUse(key,{enter,leave,state,save,notify,sounds,openWatch},journal){
   if(key==='library')return enter('library');
   if(key==='libExit')return leave();
   if(key==='libRise')return enter('reading');
@@ -39,6 +39,7 @@ export function libraryUse(key,{enter,leave,state,save,notify,sounds},journal){
   }
   function list(){
     say('九龙湖小辑',loan==null?'架位 B303 · 东侧书架':'借阅中：《'+stock[loan][0]+'》',[
+      ...(key==='libLoan'&&openWatch?[['图书馆夜巡 · 值班室',()=>{close();openWatch()}]]:[]),
       ...stock.map(([name],i)=>['《'+name+'》'+(i===loan?' · 在借':''),()=>show(i)]),['离开',close]],'李文正图书馆　 /　 '+libraryLabels[key]);
   }
   list();
@@ -332,6 +333,7 @@ function readingRoom(k){
 
 export function library(world,seats,id){
   const k=studio(world,seats,id,readingLight);
+  if(!world)k.person=()=>{}; // Closed library, inspection cameras only.
   if(id==='library')lobby(k);else readingRoom(k);
   return k.finishRoom();
 }

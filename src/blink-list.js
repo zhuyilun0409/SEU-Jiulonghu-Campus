@@ -1,3 +1,8 @@
+import {basketballCourts} from './court-sites.js';
+import {shuttlePin} from './shuttle/pin.js';
+import {mailStops} from './post/stations.js';
+import {banks} from './angling/guide.js';
+import {discPin} from './library-plan.js';
 import {academyArrival,bingwenArrival} from './taoyuan-plan.js';
 import {destinations,libraryDoor,poolDoor,diningDoor,diningUpper,gymDoor,theatreDoor,lectureDoor,hubinDoor,storeDoor} from './term-plan.js';
 import {spaces} from './year-activities.js';
@@ -60,7 +65,14 @@ export function catalogue(places){
   const office=main.find(s=>s.label==='行政办公楼');
   if(office){office.words='行政楼 办公楼 柱廊 天井 椭圆广场';office.info='椭圆广场 · 面向蓝顶柱廊'}
   if(lawn)lawn.words='I LOVE SEU I♥SEU ISEU 我爱东大 爱心';
-  return [...main,...courtStops.map(([pin,words,info,singlePlayer])=>({...outside(pin),words,info,singlePlayer})),...interiors];
+  const kite=main.find(s=>s.label==='中央大草坪 · 风筝区');
+  if(kite){kite.words='中央大草坪 风筝 放飞 风圈 涂鸦';kite.info='到达后按 E 开始风筝工坊'}
+  const activities=basketballCourts.map(({pin})=>({...outside(pin),words:'半场 篮球 运动 投篮 1对1',info:'球场内按 E · 练习或对战'}));
+  activities.push({...outside(shuttlePin),group:'运动',words:'羽毛球 球拍 单打 接力 体育馆副馆 球友',info:'主馆外 · 按 E 约球',singlePlayer:true});
+  for(const {pin} of mailStops)activities.push({...outside(pin),group:'运动',words:'骑行 邮筒 邮差 纸飞机 邮路',info:'按 E · 骑车投递',singlePlayer:true});
+  for(const b of banks)activities.push({...outside(b.pin),group:'运动',words:'钓鱼 垂钓 鱼竿 游鱼志 锦鲤',info:'按 E · 追踪鱼种与限时赛',singlePlayer:true});
+  activities.push({...outside(discPin),group:'运动',words:'飞盘 传接盘 草坪活动',info:'按 E · 限时接力与自由练习',singlePlayer:true});
+  return [...main,...activities,...courtStops.map(([pin,words,info,singlePlayer])=>({...outside(pin),words,info,singlePlayer})),...interiors];
 }
 export function manualPoint(x,z,a=0){
   const loc=[x,z].map(n=>Math.round(n)).join(', ');

@@ -2,10 +2,8 @@ import {nickname} from './protocol.js';
 import {roomPassword} from './password.js';
 import {targetFor} from './targets.js';
 import {connectRoom} from './connection.js';
-import {outfits,roomOutfit} from './outfits.js';
-import {arriving} from '../north-arrival.js';
-import {makeProfile} from '../identity.js';
-import {roomUI,roomPlayers} from './play-room.js';
+import {outfits} from './outfits.js';
+import {roomSession} from './campus-session.js';
 
 export function roomLobby({$,root,portraits,launch,hosted=false}){
  const bridge=window.webkit?.messageHandlers?.roomHost;
@@ -43,6 +41,7 @@ export function roomLobby({$,root,portraits,launch,hosted=false}){
    $('roomInvite').hidden=!join;
    $('roomNetwork').hidden=hosted;
    $('localHost').hidden=!bridge||join;
+   $('phoneChoice').hidden=!native();
    $('customRelay').textContent=join?'局域网 / 自建':'自建服务';
    for(const id of ['officialRelay','localHost','customRelay'])$(id).setAttribute('aria-pressed',route===id);
    $('roomPath').hidden=!custom()||full;
@@ -54,7 +53,7 @@ export function roomLobby({$,root,portraits,launch,hosted=false}){
    password.placeholder=join?'免密房请留空':'设置 4 位密码';
    $('passwordNote').textContent='4 位数字或英文字母 · 区分大小写';
    $('roomGo').querySelector('span').textContent=request?'正在连接…':join?'加入房间':'创建房间';
-   $('roomInfo').textContent=native()?'邀请同一局域网的朋友。房主退出时房间关闭。':
+   $('roomInfo').textContent=native()?($('allowPhone').checked?'进入校园后按 Enter，选择「手机扫码加入」。':'邀请同一局域网的朋友。房主退出时房间关闭。'):
     custom()?(full?'请先确认这是好友的服务器。局域网房间请用一次性密码。':'仅连接你信任的服务。留空使用本机 127.0.0.1:8787。'):
     join?'粘贴好友的邀请链接，也可以输入 10 位房间码。':
     locked?'邀请链接不含密码。请使用独立的房间密码。':'凭邀请链接或房间码加入。最后一人离开时房间关闭。';
@@ -72,6 +71,7 @@ export function roomLobby({$,root,portraits,launch,hosted=false}){
    problem();display();
  }
  $('hostRoom').onclick=()=>tab(false);
+ $('allowPhone').onchange=display;
  $('joinRoom').onclick=()=>tab(true);
  for(const id of ['officialRelay','localHost','customRelay']){
    $(id).onclick=()=>{
@@ -109,7 +109,7 @@ export function roomLobby({$,root,portraits,launch,hosted=false}){
    try{
      let target;
      if(native()){
-       const ready=await bridge.postMessage('start');
+       const ready=await bridge.postMessage($('allowPhone').checked?'startPhone':'start');
        if(controller.signal.aborted){await bridge.postMessage('stop');return}
        target={...ready,code:'',embedded:true};
      }else target=targetFor({hosted,origin:location.origin,custom:custom(),join,
@@ -119,13 +119,8 @@ export function roomLobby({$,root,portraits,launch,hosted=false}){
      const room=await connection;
      clearPassword();
      if(controller.signal.aborted){room.close();return}
-     const profile=makeProfile({name,gender,schoolId:'wjx'});
-     const saved={...arriving(),profile,gender,wardrobe:roomOutfit(outfit),awakened:true,cycle:false};
-     // Stagger the arrival points across the gate so friends see one another.
-     const side=[0,1.1,-1.1,2.45,-2.55,-4.15][room.slot],front=[0,1.85,2.35,3.15,3.4,3.9][room.slot];
-     const c=Math.cos(saved.yaw),s=Math.sin(saved.yaw);
-     saved.pos[0]+=side*c-front*s;saved.pos[1]-=side*s+front*c;
-     launch({key:'room-'+room.self,room,saved,roomUI,roomPlayers});
+     if(room.embedded&&$('allowPhone').checked&&!room.phones.length)room.noWiFi=true;
+     launch(roomSession(room,gender,outfit));
    }catch(e){
      if(controller.signal.aborted)return;
      if(['locked','password','format','unlocked','cooldown'].includes(e?.reason)){
@@ -138,6 +133,6 @@ export function roomLobby({$,root,portraits,launch,hosted=false}){
  };
  return {
    focus(){problem();display();$('nickname').focus({preventScroll:true})},
-   cancel(){request?.abort();request=null;clearPassword();locked=false;display()}
+   cancel(){request?.abort();request=null;clearPassword();locked=false;$('allowPhone').checked=false;display()}
  };
 }

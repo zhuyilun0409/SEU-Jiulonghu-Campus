@@ -1,0 +1,433 @@
+body.gaPlaying #hud,#gaHud[hidden],#gaDesk [hidden],#gaHud [hidden]{display:none!important}
+:is(#gaDesk,#gaHud){
+ --ga-edge:max(env(safe-area-inset-left),env(safe-area-inset-right),16px);
+ --ga-dark:#10243a;--ga-teal:#006461;--ga-paper:#fff9e7;--ga-gold:#ffcb47;
+ --ga-sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+ font:600 15px/1.55 var(--ga-sans);font-variant-numeric:tabular-nums;letter-spacing:0;text-shadow:none;text-align:left;
+ user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+:is(#gaDesk,#gaHud) *{box-sizing:border-box}
+:is(#gaDesk,#gaHud) button{
+ border-radius:9px;cursor:pointer;margin:0;color:inherit;font:inherit;line-height:1.21;
+ display:flex;align-items:center;justify-content:center;letter-spacing:0;
+ width:auto;height:auto;min-width:0;padding:0;border:1px solid transparent;text-shadow:none;
+ transition:box-shadow .14s,background .14s,border-color .14s;touch-action:manipulation;
+ background:transparent;box-shadow:none;outline-offset:3px
+}
+:is(#gaDesk,#gaHud) button:focus-visible{outline:3px solid #fb8d34}
+#gaDesk button:disabled{opacity:.66;cursor:default}
+#gaDesk{position:fixed;margin:auto;padding:0;overflow:auto;max-width:none;max-height:calc(100dvh - 32px);
+ width:min(1002px,100vw - 2 * var(--ga-edge));background:var(--ga-paper);color:var(--ga-dark);
+ border:3px solid #102339;box-shadow:0 4px #0c172b,0 20px 100px #07142977;border-radius:22px}
+#gaDesk::backdrop{background:#071c2bb5;backdrop-filter:blur(10px) saturate(.69)}
+#gaDesk .gaBody{display:grid;grid-template-columns:49.2% minmax(0,1fr);align-items:stretch;min-height:550px}
+#gaLeft{display:flex;flex-direction:column;min-width:0;justify-content:center;gap:14px;overflow:hidden;
+ padding:28px 29px 24px;position:relative;isolation:isolate;color:#fff3c8;
+ background:radial-gradient(ellipse at 0% 0%,#18757e,transparent 65%),radial-gradient(ellipse at 84% 113%,#135859,transparent 73%),#102f42}
+#gaLeft:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#c1fbf411 1px,transparent 1px),linear-gradient(0deg,#c1fbf411 1px,transparent 1px);background-size:21px 21px}
+#gaLeft header{position:static;inset:auto;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#c7f7ec;letter-spacing:.09em}
+#gaLeft header span{position:relative;display:flex;gap:10px;align-items:center}
+#gaLeft header span:before{content:"";width:34px;height:11px;transform:skewX(-21deg);background:repeating-linear-gradient(90deg,#ffcc53 0 6px,transparent 6px 10px)}
+#gaKind{padding:3px 9px;border-radius:5px;background:#183449;color:#ffd263;border:1px solid #ffdc7870}
+#gaBrand{display:flex;align-items:center;justify-content:space-between;transform:rotate(-2deg);margin:2px 0 7px}
+#gaBrand strong{font-size:clamp(36px,4.6vw,61px);letter-spacing:.069em;line-height:1.18;font-style:normal;font-weight:1000;transform:skew(-9deg);
+ color:var(--ga-paper);text-shadow:0 3px #1f4960,1px 5px #071c36,2px 7px #071c36;-webkit-text-stroke:1.3px currentColor}
+#gaBrand strong span{color:#ffce45;margin-left:.026em}
+.gaCogs{width:76px;height:46px;position:relative;margin-right:5px}
+.gaCogs:before,.gaCogs:after{position:absolute;content:"";height:48px;width:48px;bottom:1px;left:0;
+ background:radial-gradient(circle,#182f47 0 10%,#fff5d3 11% 20%,#192943 21% 30%,#ffc348 31% 51%,transparent 52%),repeating-conic-gradient(#ffc348 0deg 19deg,transparent 19deg 45deg);
+ transform:rotate(10deg);border-radius:18px}
+.gaCogs:after{height:34px;width:34px;left:41px;bottom:19px;transform:rotate(28deg);filter:hue-rotate(119deg)}
+#gaPhoto{position:relative;background:#081b33;border:3px solid #fdf4cc;border-radius:13px;box-shadow:0 4px 0 #09172ad9;overflow:hidden;aspect-ratio:1.74}
+#gaPhoto img{display:block;width:100%;height:100%;object-fit:cover}
+#gaSticker{position:absolute;bottom:10px;left:10px;right:auto;border-radius:6px;overflow:hidden;
+ font-size:14px;display:flex;align-items:stretch;background:#112139ed;color:white;border:1px solid #ffecb2}
+#gaSticker b{display:grid;place-items:center;color:var(--ga-dark);background:var(--ga-gold);padding:0 8px;font-weight:900}
+#gaSticker strong{align-self:center;display:block;padding:4px 8px}
+#gaSticker span{align-self:center;border-left:1px solid #ffedb44a;font-size:12px;line-height:1.2;padding:0 8px;color:#ffe497}
+#gaChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#gaChoices button{display:flex;gap:4px;position:relative;justify-content:flex-start;overflow:hidden;
+ color:#eaf9f4;font-size:13px;padding:5px;background:#0b2539cc;border:1px solid #91f2e04a}
+#gaChoices button img{width:34%;border-radius:4px;aspect-ratio:1.36;object-fit:cover;object-position:center}
+#gaChoices button span{flex:1;text-align:center;white-space:nowrap}
+#gaChoices button.gaWin:before{content:"★";position:absolute;top:0;left:3px;color:#ffd567;text-shadow:0 1px 3px #000}
+#gaChoices button[aria-pressed=true]{background:#ffcf57;color:#0e2637;border-color:#ffdf94}
+#gaChoices button:hover:not(:disabled){border-color:var(--ga-gold)}
+#gaCaption{font-size:13px;line-height:1.55;text-align:center;color:#e6f8f5;white-space:pre-wrap}
+#gaDesk article{padding:39px 36px 29px;display:flex;flex-direction:column;justify-content:flex-start;position:relative;min-width:0;gap:16px}
+#gaDesk #gaClose{position:absolute;right:21px;top:21px;border-radius:50%;height:35px;width:35px;font-size:23px;color:var(--ga-teal);border:1px solid #05545453}
+#gaDesk #gaClose:hover{background:#cfebe4}
+#gaHeading{font:900 31px/1.38 var(--ga-sans);margin:-7px 0 0;letter-spacing:.055em;color:var(--ga-dark)}
+#gaOverline{font-size:13px;font-weight:750;color:#166460;letter-spacing:.108em;padding-right:30px}
+#gaForm{display:grid;gap:12px}
+#gaDesk .gaRow{display:flex;align-items:center;gap:10px;min-width:0}
+#gaDesk .gaRow>div{display:flex;flex:1;gap:6px}
+#gaDesk .gaRow>b{width:53px;font-size:14px;text-align:justify;letter-spacing:.065em;flex-shrink:0}
+#gaDesk .gaRow button{flex:1;min-height:42px;padding:6px 3px;background:#fffef7;border:1px solid #13534b3d;
+ color:#385057;font-size:14px;font-weight:680;box-shadow:0 2px #1335411a;white-space:nowrap}
+#gaDesk .gaRow button[aria-pressed=true]{background:#116762;border-color:#124d4b;color:#fff7de;box-shadow:0 2px #0a4343;font-weight:760}
+#gaDesk .gaRow button:hover:not(:disabled){border-color:#118373}
+#gaExplain,#gaPadGuide,#gaStatus{white-space:pre-line}
+#gaDesk #gaExplain{font-size:14px;font-weight:570;margin:5px 0 1px;padding:13px 15px;line-height:1.67;
+ background:#eee9d6;color:#43565b;border-radius:8px;border-left:4px solid #e89b32}
+#gaPadGuide{font-size:13px;line-height:1.8;color:#23475b}
+#gaFoot{margin-top:auto;display:grid;gap:11px}
+#gaStatus{font-size:13px;line-height:1.6;color:#22615e;overflow-wrap:anywhere}
+#gaStatus.gaProblem{color:#b14431}
+#gaBtns{display:flex;align-items:stretch;gap:8px}
+#gaBtns button{border-radius:9px;background:#fffef8;min-height:48px;color:var(--ga-dark);border:1px solid #c6cbbf;padding:6px 16px;font-size:15px}
+#gaBtns button:hover{background:#e2f1ea}
+#gaBtns #gaGo{flex:1;border:2px solid var(--ga-dark);background:var(--ga-gold);font-weight:860;font-size:17px;
+ box-shadow:0 3px var(--ga-dark),inset 0 2px #fff3ab;letter-spacing:.04em}
+#gaBtns #gaGo:hover{background:#ffdb71}
+#gaTable{display:flex;flex-direction:column;gap:6px}
+#gaTable .gaList{display:grid;align-items:center;grid-template-columns:minmax(0,1.6fr) minmax(78px,1fr) .64fr .64fr;
+ background:#efebdc;padding:10px;border-radius:7px;text-align:center}
+#gaTable .gaList.gaSelf{background:#d9eee1;box-shadow:inset 0 0 0 1px #62a991}
+#gaTable .gaListHead{background:none;padding-block:2px;color:#537170;font-size:13px}
+#gaTable .gaListHead span:first-child{text-align:left}
+#gaTable .gaList>div{display:flex;gap:7px;align-items:center;min-width:0}
+#gaTable b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gaTable .gaList>strong{font-size:18px;color:var(--ga-teal)}
+#gaTable .gaList i{background:var(--seat);flex-shrink:0;color:var(--ga-dark);font-weight:850;font-style:normal;padding:1px 6px;border:1px solid #14213633;border-radius:5px}
+#gaTable .gaLog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+#gaTable .gaLog button{min-height:52px;font-size:12px;line-height:1.55;border:1px solid #afbbaf;flex-direction:column;gap:1px}
+#gaTable .gaLog button[aria-pressed=true]{background:#cde8d8;color:#155951}
+#gaManual p{font-weight:520;font-size:15px;line-height:1.8;white-space:pre-line;color:#355159;margin:13px 0}
+#gaManual strong{color:var(--ga-teal)}
+#gaDesk[data-view=end] #gaCaption{color:#ffe497;font-size:14px}
+
+
+#gaHud{position:fixed;inset:0;z-index:19;pointer-events:none;overflow:hidden;
+ color:#fffcdf;--top:max(13px,env(safe-area-inset-top));--side:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --glass:#102339f2;--shadow:0 3px 0 #060f24a3,0 8px 17px #05102525}
+#gaHud button{pointer-events:auto;touch-action:none;cursor:pointer}
+#gaFX{position:absolute;inset:0;width:100%;height:100%}
+#gaBoard{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;
+ justify-content:center;gap:9px;max-width:calc(100% - var(--side)*2 - 118px)}
+.gaScores{display:flex;gap:8px;min-width:0;justify-content:center}
+#gaScoreLeft{flex-direction:row-reverse}
+.gaChip{--seat:#fff;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+ grid-template-rows:25px 17px;column-gap:7px;width:min(16.3vw,174px);min-width:0;
+ padding:8px 10px;border-radius:12px;background:var(--glass);border:2px solid color-mix(in srgb,var(--seat),#112539 30%);
+ box-shadow:var(--shadow);overflow:hidden;font-size:13px}
+.gaChip.gaYours{border-color:var(--seat);box-shadow:0 0 0 1.7px #fff7d6,var(--shadow)}
+.gaChip i{font-size:13px;padding:2px 4px;line-height:1.17;background:var(--seat);border-radius:5px;
+ grid-row:1;grid-column:1;color:var(--ga-dark);font-style:normal;font-weight:900}
+.gaChip b{color:var(--seat);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gaChip strong{font-size:17px;line-height:1.2;font-weight:850;grid-column:3;grid-row:1;white-space:nowrap}
+#gaBoard .gaChip small{color:#ffefcb;grid-column:1/-1;font-size:12px;font-weight:650}
+.gaChip.gaHot{background:#743923;border-color:#ffc346}
+.gaChip em{position:absolute;bottom:0;height:4px;left:0;width:100%;background:var(--seat);transform-origin:left}
+#gaTime{background:var(--ga-gold);color:var(--ga-dark);border:2px solid var(--ga-dark);display:grid;
+ text-align:center;min-width:128px;padding:4px 10px;align-items:center;line-height:1.16;border-radius:13px;box-shadow:var(--shadow)}
+#gaTime.gaUrgent{color:#fff5e2;background:#c54830;border-color:#ffb36b}
+#gaTime b{font-size:26px;letter-spacing:.02em;font-weight:900}
+#gaTime small,#gaTime span{font-size:12px;font-weight:780;color:inherit;white-space:nowrap}
+#gaHud #gaPause{position:absolute;border-radius:50%;right:var(--side);top:var(--top);background:var(--glass);
+ border:1px solid #cef7f68c;width:43px;height:43px;gap:5px;box-shadow:var(--shadow)}
+#gaPause i{width:4px;height:15px;border-radius:2px;background:white}
+#gaHud #gaPause:hover{background:#075858}
+#gaCue{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(0deg,#0b1e3d38,#0b1e3d26)}
+#gaCue>div{display:grid;justify-items:center;position:relative;text-align:center;background:#0d233beF;
+ border:2px solid #f4d798;box-shadow:0 6px #0b192d,0 16px 72px #03102870;padding:21px 34px 24px;
+ width:min(520px,90vw);border-radius:18px;line-height:1.4;gap:7px}
+#gaCueK{font-size:14px;letter-spacing:.123em;color:#9ae7de}
+#gaCueH{font-size:clamp(25px,3.5vw,39px);font-weight:900;color:#ffcf54;letter-spacing:.045em}
+#gaCueP{margin:0;font-size:16px;font-weight:730}
+#gaCueList{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:14px;margin-top:3px;color:#d8f8f5}
+.gaBindings{font-size:14px;font-weight:660}
+
+#gaCountIn{display:grid;place-items:center;margin-top:4px;font-size:30px;width:51px;height:51px;border-radius:50%;
+ background:#ffca50;color:#142641;font-weight:900;border:2px solid #ffedb8}
+#gaCue[data-kind=round] #gaCountIn{background:transparent;color:var(--ga-gold);border:0;font-size:14px;width:auto;height:auto}
+#gaCountIn:empty{display:none}
+#gaAlert{position:absolute;left:50%;top:calc(var(--top) + 90px);padding:7px 17px;
+ transform:translateX(-50%) rotate(-2deg);border-radius:9px;border:2px solid #fff5cf;background:#ffcb48;color:var(--ga-dark);
+ font-size:19px;font-weight:900;box-shadow:var(--shadow);white-space:nowrap}
+#gaHands{position:absolute;bottom:max(env(safe-area-inset-bottom),15px);left:var(--side);right:var(--side);
+ display:flex;justify-content:center;align-items:center;gap:20px;pointer-events:none}
+.gaPad{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;line-height:1.2}
+.gaPad>b{display:none}
+.gaPad .gaStick{display:none}
+#gaHands.gaTwin .gaPad>b{display:block;font-weight:880;font-size:15px;color:#4ae4ff;padding-right:3px}
+#gaHands.gaTwin .gaPad+div>b{color:#ff956f}
+#gaHands.gaKeyboard .gaPad{background:#091c32ed;box-shadow:var(--shadow);border-radius:13px;padding:6px 9px;white-space:nowrap}
+#gaHands.gaKeyboard button{border-radius:6px;display:flex;gap:6px;font-size:13px;padding:4px 6px;
+ border:1px solid #f9f4e639;min-height:32px;background:#234058}
+#gaHands.gaKeyboard button+button{color:#102439;background:#ffd364;border-color:#ffe59e}
+#gaHands.gaKeyboard em,.gaKey{color:#fffad7;border:1px solid #e2e7d5a6;background:#11273c;
+ padding:2px 5px;border-radius:5px;font-style:normal;font-size:12px;font-weight:770}
+#gaHands button small{position:relative;color:#fff8d6;font-size:12px;font-variant-numeric:tabular-nums}
+#gaHands button small:empty{display:none}
+#gaHands button.gaCool{background:#21374c;color:#b0b8bf}
+#gaHands.gaTouch{bottom:max(env(safe-area-inset-bottom),22px);left:var(--side);right:var(--side);gap:30px;--stick:114px;--btn:71px}
+.gaTouch .gaPad{flex:1;position:relative;gap:11px;justify-content:flex-end;min-width:0}
+.gaTouch .gaPad>span,.gaTouch em{display:none}
+.gaTouch .gaPad .gaStick{display:grid;place-items:center;position:relative;pointer-events:auto;touch-action:none;
+ background:#13283ca6;border:3px solid #ffe8c5ad;box-shadow:0 2px 9px #07122941,inset 0 0 0 14px #ffffff0d;
+ height:var(--stick);width:var(--stick);border-radius:50%;margin-right:auto}
+.gaTouch .gaStick:before,.gaTouch .gaStick:after{content:"";position:absolute;inset:46% 8%;border-radius:30px;background:#fff4d34a}
+.gaTouch .gaStick:after{transform:rotate(90deg)}
+.gaStick i{display:block;position:relative;z-index:1;width:42%;height:42%;border:2px solid #fff5d5;background:#ffcb57;
+ box-shadow:0 3px 0 #b27337,0 7px 10px #111c3073;border-radius:50%;pointer-events:none}
+#gaHands.gaTouch button{position:relative;width:var(--btn);height:var(--btn);border:2px solid #fff8d9cf;
+ font-size:15px;border-radius:50%;color:#10263b;font-weight:800;background:#61dbd5e8;box-shadow:0 4px #113748d4,inset 0 -5px #11294333;
+ flex-direction:column;isolation:isolate}
+#gaHands.gaTouch button+button{margin-bottom:33px;background:#ffce50ee}
+#gaHands.gaTouch button.gaCool{background:#173049ce;color:#fef6d3}
+#gaHands.gaTouch button.gaCool:after{content:"";position:absolute;inset:0;border-radius:50%;border:0;
+ background:conic-gradient(#12233900 var(--cool),#ffde76 var(--cool));-webkit-mask:radial-gradient(circle,#0000 60%,#000 62%);pointer-events:none}
+#gaHands.gaTouch.gaTwin .gaPad+div button{background-color:#ff9368}
+#gaHands.gaTouch.gaTwin .gaPad>b{position:absolute;bottom:100%;left:7%;font-size:12px}
+
+
+@media(max-width:980px){
+ #gaDesk article{padding:29px 24px 24px;gap:12px}
+ #gaLeft{padding:24px 20px;gap:13px}
+ #gaDesk .gaBody{grid-template-columns:47% 53%;min-height:497px}
+ #gaDesk .gaRow>div{gap:4px}
+ #gaDesk .gaRow>b{width:45px;font-size:13px}
+ #gaDesk .gaRow button{font-size:13px}
+ #gaChoices button{font-size:12px;padding:5px 3px;gap:0;min-height:34px}
+ #gaChoices button img{width:31%}
+ #gaBtns button{padding:5px 9px}
+ #gaBtns #gaGo{font-size:15px}
+ #gaBoard{gap:6px;max-width:calc(100% - var(--side)*2 - 85px)}
+ .gaScores{gap:6px}
+ .gaChip{padding:4px 7px;column-gap:4px;grid-template-columns:auto minmax(0,1fr);width:min(18vw,144px);grid-template-rows:21px 20px}
+ .gaChip strong{grid-column:1/-1;grid-row:2;font-size:15px}
+ #gaBoard .gaChip small{display:none}
+}
+@media(max-width:775px) and (min-height:521px){
+ #gaDesk{width:min(514px,100vw - 22px);max-height:calc(100dvh - 22px);border-radius:16px}
+ #gaDesk .gaBody{display:block}
+ #gaLeft{padding:17px 19px 15px;gap:9px}
+ #gaLeft header{font-size:11px;justify-content:flex-start;gap:11px}
+ #gaBrand{margin:1px 0 6px}
+ #gaBrand strong{font-size:32px}
+ #gaLeft .gaCogs{display:none}
+ #gaPhoto{display:none}
+ #gaChoices{gap:6px}
+ #gaChoices button{font-size:12px;padding:5px;min-height:38px}
+ #gaChoices button img{width:35%}
+ #gaCaption{font-size:12px}
+ #gaDesk article{position:static;gap:10px;padding:20px 21px}
+ #gaDesk #gaClose{position:absolute;right:16px;top:16px;background:#0c213be6;color:#ffefbd;border:1px solid #ffefbd85}
+ #gaDesk #gaClose:hover{background:#1a5967}
+ #gaOverline{font-size:12px}
+ #gaHeading{font-size:23px;margin-top:-5px}
+ #gaDesk .gaRow{gap:5px}
+ #gaDesk .gaRow button{min-height:38px;font-size:12px;padding:4px 1px}
+ #gaForm{gap:9px}
+ #gaDesk #gaExplain{font-size:12px;line-height:1.54;padding:9px 11px;margin-top:3px}
+ #gaPadGuide,#gaStatus{font-size:12px;line-height:1.56}
+ #gaBtns{gap:6px}
+ #gaBtns button,#gaBtns #gaGo{min-height:42px;padding:6px 9px;font-size:13px}
+ #gaManual p{font-size:14px;margin:9px 0}
+ #gaTable .gaList{padding:7px;font-size:13px}
+ #gaTable .gaLog{gap:5px}
+ #gaDesk[data-view=end] #gaCaption{font-size:12px}
+}
+@media(max-width:775px) and (min-height:521px) and (max-height:755px){
+ #gaLeft{gap:7px;padding:12px 15px}
+ #gaLeft header,#gaDesk[data-view=menu] #gaCaption{display:none}
+ #gaChoices button{min-height:31px;padding:3px}
+ #gaDesk article{gap:7px;padding:14px 16px 16px}
+ #gaOverline{font-size:11px}
+ #gaForm{gap:7px}
+ #gaBrand strong{font-size:29px}
+ #gaLeft #gaBrand{margin:0 0 4px}
+ #gaDesk #gaClose{right:10px;top:9px;width:31px;height:31px}
+ #gaDesk .gaRow button{min-height:34px}
+ #gaDesk #gaExplain{padding:6px 9px}
+ #gaFoot{gap:7px}
+}
+@media(max-width:690px) and (min-height:516px){
+ #gaHud{--side:max(11px,env(safe-area-inset-left),env(safe-area-inset-right));--top:max(11px,env(safe-area-inset-top))}
+ #gaBoard{width:calc(100% - 24px);max-width:none;gap:8px}
+ .gaScores{flex-direction:column!important;flex:1;gap:6px}
+ .gaChip{width:100%;grid-template-columns:auto minmax(0,1fr) auto;min-height:33px;grid-template-rows:22px;padding:4px 6px;font-size:11px;border-radius:8px;gap:4px}
+ .gaChip i{font-size:11px}
+ .gaChip strong{font-size:12px;grid-column:3;grid-row:1}
+ #gaTime{min-width:92px;padding:5px 6px;border-radius:9px}
+ #gaTime small,#gaTime span{font-size:10px}
+ #gaTime b{font-size:22px}
+ #gaHud #gaPause{left:50%;transform:translateX(-50%);right:auto;top:calc(var(--top) + 67px);height:32px;width:37px;gap:4px}
+ #gaPause i{height:12px;width:3px}
+ #gaHud #gaAlert{top:calc(var(--top) + 112px);font-size:14px}
+ #gaHands.gaTouch{bottom:max(env(safe-area-inset-bottom),25px);--stick:min(29vw,106px);--btn:min(18vw,73px);gap:14px}
+ .gaTouch .gaPad{gap:8px}
+ #gaHands.gaTouch.gaTwin{--stick:min(20vw,99px);--btn:min(12vw,61px);bottom:max(env(safe-area-inset-bottom),18px)}
+ #gaHands.gaTouch.gaTwin .gaPad{flex-wrap:wrap;justify-content:center;padding-top:calc(var(--stick) + 4px);gap:5px}
+ #gaHands.gaTouch.gaTwin .gaStick{position:absolute;top:0;left:50%;transform:translateX(-50%)}
+ #gaHands.gaTouch.gaTwin button,#gaHands.gaTouch.gaTwin button+button{margin:0;font-size:11px}
+ #gaHands.gaTouch.gaTwin .gaPad>b{left:0;bottom:74%}
+ #gaHands.gaKeyboard{gap:5px;flex-wrap:wrap}
+ #gaCue>div{padding:18px 14px}
+ #gaCueList{font-size:12px}
+ #gaCueP{font-size:14px}
+ .gaBindings{font-size:12px}
+
+ #gaCountIn{width:41px;height:41px;font-size:22px}
+}
+@media(max-width:380px) and (min-height:516px){
+ .gaChip{padding:4px;gap:3px}
+ .gaChip b{font-size:10px}
+ .gaChip strong{font-size:11px}
+ #gaTime{min-width:83px;padding:4px}
+ #gaTime small{letter-spacing:-.045em}
+ #gaTable .gaList{font-size:11px}
+ #gaBtns button,#gaBtns #gaGo{padding:4px 5px}
+ #gaDesk article{padding-inline:13px}
+ #gaRounds>div{gap:3px}
+ #gaDesk #gaRounds button{font-size:11px;padding-inline:0}
+}
+@media(max-width:775px) and (min-height:521px) and (max-height:590px){
+ #gaDesk article{padding-block:10px;gap:6px}
+ #gaDesk #gaExplain{padding:5px 7px}
+ #gaDesk #gaOverline{display:none}
+ #gaTable{gap:4px}
+ #gaTable .gaList{padding:4px}
+ #gaTable .gaList>strong{font-size:15px}
+ #gaTable .gaLog{gap:4px;margin-top:2px}
+ #gaTable .gaLog button{min-height:39px;font-size:11px;line-height:1.33}
+ #gaDesk[data-view=end] #gaCaption{font-size:11px}
+ #gaTable .gaLog button span{white-space:nowrap;letter-spacing:-.02em}
+ #gaDesk #gaHeading{margin:0;font-size:20px}
+ #gaForm,#gaFoot{gap:5px}
+ #gaLeft{padding-block:9px;gap:5px}
+ #gaDesk .gaRow button{min-height:32px}
+}
+@media(max-height:620px) and (min-width:776px),(max-height:520px){
+ #gaDesk{--ga-edge:max(env(safe-area-inset-left),env(safe-area-inset-right),8px);border-radius:14px;max-height:calc(100dvh - 16px);width:min(892px,100vw - 2 * var(--ga-edge))}
+ #gaDesk .gaBody{grid-template-columns:44% 56%;min-height:0}
+ #gaLeft{gap:8px;padding:14px 19px}
+ #gaLeft header{font-size:11px}
+ #gaBrand{margin:0 0 6px}
+ #gaBrand strong{font-size:33px}
+ #gaPhoto{max-height:30dvh;aspect-ratio:auto}
+ #gaCogs,.gaCogs{display:none}
+ #gaChoices button{padding:4px;font-size:12px;min-height:29px}
+ #gaChoices button img{display:none}
+ #gaSticker{bottom:6px;left:6px;font-size:12px}
+ #gaDesk article{padding:16px 19px;gap:8px}
+ #gaDesk #gaClose{right:12px;top:10px;width:30px;height:30px;font-size:19px}
+ #gaOverline,#gaPadGuide,#gaStatus,#gaCaption{font-size:11px;line-height:1.47}
+ #gaDesk .gaRow button{min-height:32px;font-size:12px}
+ #gaDesk .gaRow>b{font-size:12px;width:41px}
+ #gaHeading{font-size:21px;margin-top:-5px}
+ #gaForm{gap:7px}
+ #gaDesk #gaExplain{padding:7px 9px;font-size:12px;line-height:1.4;margin:2px 0}
+ #gaFoot{gap:7px}
+ #gaBtns button,#gaBtns #gaGo{padding:4px 7px;min-height:35px;font-size:13px}
+ #gaTable{gap:3px}
+ #gaTable .gaList{padding:4px 7px;font-size:12px}
+ #gaTable .gaList>strong{font-size:14px}
+ #gaTable .gaLog{gap:5px;margin-top:5px}
+ #gaTable .gaLog button{font-size:11px;min-height:36px;line-height:1.35}
+ #gaManual p{font-size:12px;line-height:1.62;margin:7px 0}
+ #gaManual strong,#gaManual b{font-size:13px}
+}
+@media(max-height:515px){
+ #gaHud{--top:max(env(safe-area-inset-top),5px);--side:max(9px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #gaHud #gaPause{width:31px;height:31px;gap:4px}
+ #gaPause i{width:3px;height:12px}
+ #gaBoard{gap:5px;max-width:calc(100% - 2 * var(--side) - 72px)}
+ .gaScores{gap:5px}
+ #gaTime{min-width:98px;padding:3px 6px;border-width:1px;border-radius:8px}
+ #gaTime small{font-size:10px}
+ #gaTime b{font-size:16px;display:inline}
+ #gaTime span{font-size:10px}
+ .gaChip{border-radius:8px;padding:2px 6px;grid-template-rows:16px 16px;font-size:10px;border-width:1px;width:min(13.5vw,130px);column-gap:3px}
+ .gaChip b{grid-column:2;grid-row:1}
+ .gaChip i{font-size:10px;line-height:1.12;padding:1px 3px;border-radius:4px}
+ .gaChip strong{font-size:11px;grid-column:1/-1;grid-row:2}
+ #gaCue>div{width:min(66vw,436px);gap:4px;padding:13px 16px}
+ #gaCueK,#gaCueList,.gaBindings{font-size:11px}
+ #gaCueH{font-size:24px}
+ #gaCueP{font-size:13px}
+ #gaCountIn{font-size:19px;width:34px;height:34px;margin:0}
+ #gaHands.gaTouch{--stick:clamp(64px,12vw,98px);--btn:clamp(48px,8.8vw,68px);bottom:max(env(safe-area-inset-bottom),13px)}
+ #gaHands.gaTouch .gaPad{gap:7px}
+ #gaHands.gaTouch button{font-size:12px}
+ #gaHands.gaTouch button+button{margin-bottom:56px}
+ #gaHands.gaTouch.gaTwin{--stick:clamp(59px,10vw,88px);--btn:clamp(44px,8vw,61px)}
+ #gaHands.gaTouch.gaTwin button+button{margin-bottom:19px}
+ #gaHands.gaKeyboard{bottom:6px;gap:9px}
+ #gaHands.gaKeyboard .gaPad{font-size:10px;padding:4px;gap:4px}
+ #gaHands.gaKeyboard button{font-size:10px;gap:3px;padding:2px 4px;min-height:22px}
+ #gaHands.gaKeyboard .gaPad>b{font-size:11px}
+ #gaHands.gaKeyboard em,.gaKey,#gaHands.gaKeyboard button small{font-size:10px;padding:1px 3px}
+ #gaHud #gaAlert{top:calc(var(--top) + 54px);font-size:12px;padding:4px 8px}
+}
+@media(max-height:412px){
+ #gaDesk .gaBody{grid-template-columns:42% 58%}
+ #gaDesk article{gap:5px;padding:10px 15px 12px}
+ #gaLeft{gap:7px;padding:11px 14px}
+ #gaBrand strong{font-size:27px}
+ #gaDesk #gaClose{top:7px;right:9px;width:28px;height:28px}
+ #gaDesk .gaRow button{min-height:28px;padding:3px;font-size:11px}
+ #gaDesk .gaRow{gap:4px}
+ #gaForm,#gaFoot{gap:5px}
+ #gaOverline,#gaDesk #gaExplain,#gaStatus,#gaPadGuide,#gaDesk[data-view=end] #gaCaption{font-size:11px;line-height:1.39}
+ #gaDesk #gaExplain{padding:4px 7px}
+ #gaHeading{font-size:19px;margin-top:-1px}
+ #gaLeft header{display:none}
+ #gaChoices{gap:5px}
+ #gaChoices button{font-size:11px}
+ #gaTable .gaList{font-size:11px;padding:3px 6px}
+ #gaDesk[data-view=end] #gaOverline{display:none}
+ #gaDesk[data-view=end] #gaHeading{padding-right:25px}
+ #gaDesk[data-view=end] #gaStatus{line-height:1.23}
+ #gaDesk[data-view=end] #gaTable .gaLog{margin-top:2px}
+}
+@media(max-height:359px){
+ #gaOverline,#gaSticker,#gaCaption{display:none}
+ #gaDesk[data-view=end] #gaCaption{display:block;font-size:10px}
+ #gaDesk[data-view=end] #gaTable{gap:2px}
+ #gaDesk article{padding:8px 12px 10px}
+ #gaDesk #gaExplain{font-size:10px}
+ #gaDesk .gaRow button{min-height:26px}
+ #gaRounds>div{gap:4px}
+ #gaDesk #gaRounds button{font-size:11px;padding-inline:0}
+ #gaDesk #gaClose{top:5px}
+ #gaHeading{font-size:16px}
+ #gaTable .gaList{padding-block:2px}
+ #gaTable .gaLog button{min-height:31px;font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gaCue>div{animation:gaArrival .27s cubic-bezier(.22,.73,.2,1.16)}
+ @keyframes gaArrival{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+}
+
+
+#gaHud.gaResults :is(#gaBoard,#gaHands,#gaAlert,#gaCueList){display:none}
+#gaHud.gaResults #gaPause{top:var(--top);right:var(--side);left:auto;transform:none}
+#gaHud.gaResults #gaCue{display:block;background:none}
+#gaHud.gaResults #gaCue>div{
+ position:absolute;inset:0;width:auto;border:0;box-shadow:none;background:none;padding:0;gap:0;
+ display:flex;align-items:center;flex-direction:column;justify-content:flex-start;
+ animation:none;text-shadow:0 3px 4px #06101d
+}
+#gaHud.gaResults #gaCueK{margin-top:max(var(--top),2.2vh)}
+#gaHud.gaResults #gaCueH{font-size:clamp(22px,4vh,38px);letter-spacing:.024em}
+#gaHud.gaResults #gaCueP{margin-top:auto;color:#fff7d4;font-size:clamp(14px,2vh,21px)}
+#gaHud.gaResults #gaCueP:last-child,
+#gaHud.gaResults #gaCueP:has(~ #gaCountIn:empty),
+#gaHud.gaResults #gaCountIn{margin-bottom:max(3.3vh,env(safe-area-inset-bottom))}
+#gaHud.gaResults #gaCountIn{height:1.32em;width:auto;line-height:1;font-size:clamp(13px,1.9vh,18px)}
+#gaHud.gaResults #gaCountIn:empty{display:none}
+@media(max-height:555px){
+ #gaHud.gaResults #gaCueK{display:none}
+ #gaHud.gaResults #gaCueH{margin-top:1.5vh;font-size:clamp(15px,5vh,23px)}
+ #gaHud.gaResults #gaCueP,#gaHud.gaResults #gaCountIn{position:absolute;bottom:3vh;left:50%;margin:0;font-size:clamp(12px,3.88vh,18px)}
+ #gaHud.gaResults #gaCueP{transform:translateX(-87%)}
+ #gaHud.gaResults #gaCueP:has(~ #gaCountIn:empty){transform:translateX(-50%);margin:0}
+ #gaHud.gaResults #gaCountIn{transform:translateX(47%)}
+}
+@media(max-width:590px) and (min-height:556px){
+ #gaHud.gaResults #gaCueK{margin-top:5vh}
+ #gaHud.gaResults #gaCueH{font-size:clamp(18px,6.25vw,32px)}
+ #gaHud.gaResults #gaCountIn{margin-bottom:5vh}
+}

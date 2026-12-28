@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import <CoreImage/CoreImage.h>
 
 // No background installation. The bundled relay is a child of the game,
 // launched by an explicit room creation action and tied to the input pipe.
@@ -6,10 +7,12 @@
 @property NSTask *task;
 @property NSPipe *input;
 @property BOOL started;
+@property NSArray<NSString *> *phoneLinks;
 @end
 
 @implementation CampusRoom
 - (void)stop {
+    self.phoneLinks=nil;
     if (self.input) [self.input.fileHandleForWriting closeFile];
     self.input=nil;
     NSTask *old=self.task;
@@ -17,7 +20,30 @@
     if (old.running) [old terminate];
 }
 
-- (void)startLocalOnly:(BOOL)local reply:(void (^)(id, NSString *))reply {
+- (NSString *)qr:(id)text {
+    if (!self.task.running || ![text isKindOfClass:NSString.class] || [text length]>150) return nil;
+    NSArray<NSString *> *parts=[text componentsSeparatedByString:@"#"];
+    if (parts.count!=2 || ![self.phoneLinks containsObject:parts[0]] || parts[1].length!=11 ||
+        [parts[1] characterAtIndex:5]!='-' ||
+        [parts[1] rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"ABCDEFGHJKLMNPQRSTUVWXYZ23456789-"].invertedSet].location!=NSNotFound) return nil;
+    CIFilter *filter=[CIFilter filterWithName:@"CIQRCodeGenerator"];
+    [filter setValue:[text dataUsingEncoding:NSUTF8StringEncoding] forKey:@"inputMessage"];
+    [filter setValue:@"M" forKey:@"inputCorrectionLevel"];
+    CIImage *qr=[filter.outputImage imageByApplyingTransform:CGAffineTransformMakeScale(8,8)];
+    if (!qr) return nil;
+    CIImage *white=[CIImage imageWithColor:[CIColor colorWithRed:1 green:1 blue:1]];
+    CIImage *canvas=[[qr imageByCompositingOverImage:white] imageByCroppingToRect:CGRectInset(qr.extent,-36,-36)];
+    CIContext *ctx=[CIContext context];
+    CGImageRef img=[ctx createCGImage:canvas fromRect:canvas.extent];
+    if (!img) return nil;
+    NSBitmapImageRep *rep=[[NSBitmapImageRep alloc] initWithCGImage:img];
+    CGImageRelease(img);
+    NSData *data=[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+    if (!data) return nil;
+    return [@"data:image/png;base64," stringByAppendingString:[data base64EncodedStringWithOptions:0]];
+}
+
+- (void)startLocalOnly:(BOOL)local phone:(BOOL)phone reply:(void (^)(id, NSString *))reply {
     if (self.task.running) { reply(nil,@"已有本机房间正在运行"); return; }
     NSURL *program=[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"Contents/Helpers/CampusRooms"];
     NSURL *source=[NSBundle.mainBundle URLForResource:@"room" withExtension:@"cjs"];
@@ -29,6 +55,7 @@
     task.executableURL=program;
     NSMutableArray *args=[@[@"--no-addons",@"--no-global-search-paths",source.path,@"--embedded"] mutableCopy];
     if (!local) [args addObject:@"--lan"];
+    if (phone) [args addObject:@"--phone"];
     task.arguments=args;
     task.environment=@{};
     task.currentDirectoryURL=source.URLByDeletingLastPathComponent;
@@ -55,6 +82,7 @@
                ![info[@"invite"] isKindOfClass:NSString.class] || ![info[@"url"] hasPrefix:@"ws://127.0.0.1:"]){
                 [self stop];reply(nil,@"房间服务启动失败，请重试");return;
             }
+            self.phoneLinks=phone&&[info[@"phones"] isKindOfClass:NSArray.class]?info[@"phones"]:@[];
             self.started=YES;
             reply(info,nil);
         });

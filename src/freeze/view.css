@@ -1,0 +1,143 @@
+#freezeCam{
+ --fc-ink:#f8f8ee;--fc-warm:#ffe1a0;--fc-line:#a0c6cd30;--fc-soft:#afc5c8;--fc-bg:#122126;
+ margin:0;border:none;border-radius:0;padding:max(8px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));
+ inset:0;width:100%;height:100%;max-width:none;max-height:none;box-shadow:none;
+ color:var(--fc-ink);background:radial-gradient(95% 90% at 25% -25%,#193238,#0b161b 76%,#0b1417);
+ overflow:hidden;font:420 15px/1.42 system-ui,"PingFang SC",sans-serif;touch-action:none;font-variant-numeric:tabular-nums;
+}
+#freezeCam::backdrop{background:#0b161b;backdrop-filter:none}
+#freezeCam [hidden]{display:none!important}
+#freezeCam :is(h2,p){margin:0;color:inherit}
+#freezeCam :is(span,small){color:var(--fc-soft)}
+#freezeCam button{
+ border:1px solid transparent;cursor:pointer;min-width:0;border-radius:9px;
+ height:40px;line-height:1.25;color:#e6f0ef;font-weight:560;background:#ffffff0a;padding:0 12px;
+ transition:background .13s;white-space:nowrap;touch-action:manipulation;
+}
+#freezeCam button:hover{background:#ffffff15}
+#freezeCam button:disabled{opacity:.6;cursor:default}
+#freezeCam button:focus-visible{outline:2px solid #ffc872;outline-offset:0}
+#freezeCam button[aria-pressed=true]{background:#ffdf9d14;color:var(--fc-warm);border-color:#ffdf9da1}
+#freezeCam .fc-shell{max-width:1900px;margin:auto;width:100%;height:100%;display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(296px,25vw,358px);grid-template-rows:60px minmax(0,1fr);gap:12px 16px}
+#freezeCam .fc-head{grid-column:1/-1;display:flex;align-items:center;gap:13px;min-width:0;padding:0 4px}
+#freezeCam .fc-name{display:flex;gap:13px;align-items:center;min-width:0}
+#freezeCam .fc-name svg{color:var(--fc-warm);width:29px;height:29px;flex:none}
+#freezeCam h2{font-size:21px;font-weight:660;letter-spacing:.07em;white-space:nowrap}
+#fcLocation{padding-left:16px;border-left:1px solid var(--fc-line);font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fcPixels{margin-left:auto;color:#e0e3db;font:560 13px ui-monospace,Menlo,monospace;white-space:nowrap}
+#freezeCam #fcClose{width:40px;flex:none;padding:0;border-radius:50%;font:320 28px/1 system-ui}
+#freezeCam .fc-stage{
+ display:grid;grid-template-rows:minmax(0,1fr) 56px;min-width:0;min-height:0;border:1px solid var(--fc-line);
+ border-radius:16px;overflow:hidden;background:#071013;box-shadow:0 5px 22px #0018201a;
+}
+#fcMat{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;
+ background-color:#071013;background-image:radial-gradient(#23495075 .8px,transparent .82px);background-size:11px 11px}
+#fcPrint,#fcPositive{display:block;grid-area:1/1;max-width:none;max-height:none;outline:none;touch-action:none;box-shadow:0 8px 32px #0006}
+#fcPrint{cursor:grab}
+#fcPrint:active{cursor:grabbing}
+#fcPositive{touch-action:auto;-webkit-touch-callout:default;user-select:text;-webkit-user-select:text}
+#fcGrid{position:absolute;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff45;
+ background:linear-gradient(to right,transparent calc(33.333% - .5px),#fff9 33.333%,transparent calc(33.333% + .5px),transparent calc(66.667% - .5px),#fff9 66.667%,transparent calc(66.667% + .5px)),
+ linear-gradient(to bottom,transparent calc(33.333% - .5px),#fff9 33.333%,transparent calc(33.333% + .5px),transparent calc(66.667% - .5px),#fff9 66.667%,transparent calc(66.667% + .5px))}
+#fcFlash{position:absolute;inset:0;pointer-events:none;background:#fff;animation:fc-flash .25s forwards}
+@keyframes fc-flash{from{opacity:.75}to{opacity:0}}
+#freezeCam :is(.fc-strip,#fcAdvice){display:flex;gap:8px;align-items:center;background:#101e23;border-top:1px solid var(--fc-line);padding:0 12px}
+#freezeCam #fcAdvice{justify-content:center;color:var(--fc-soft);font-size:13px;text-align:center}
+#freezeCam .fc-strip .fc-choice{width:150px;margin-right:auto}
+#freezeCam .fc-strip button{font-size:14px;height:36px}
+#freezeCam .fc-tip{font-size:12px;margin-right:8px}
+#freezeCam .fc-tool{display:flex;flex-direction:column;border:1px solid var(--fc-line);border-radius:16px;
+ min-height:0;overflow:hidden;min-width:0;background:var(--fc-bg)}
+#fcSettings,#freezeCam .fc-footer{padding:20px;touch-action:pan-y;overscroll-behavior:contain;
+ overflow:auto;scrollbar-width:thin;scrollbar-color:#76a09c70 transparent}
+#fcSettings{flex:1}
+#freezeCam .fc-footer{flex:none;padding-block:15px;border-top:1px solid var(--fc-line);max-height:100%}
+#freezeCam .fc-label{display:flex;align-items:center;gap:12px;margin:21px 0 10px}
+#freezeCam .fc-label:first-child{margin-top:0}
+#freezeCam .fc-label b{font-size:15px;letter-spacing:.06em;font-weight:630}
+#freezeCam .fc-label span{font-size:12px;margin-left:auto}
+#freezeCam .fc-choice{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#freezeCam .fc-choice button{padding:0;font-size:14px}
+#freezeCam .fc-ratio button{font-size:13px}
+#freezeCam .fc-sliders{margin-top:14px}
+#freezeCam label{width:100%;display:grid;grid-template-columns:2.2em minmax(0,1fr) 3.5em;
+ align-items:center;gap:12px;height:40px;font-size:14px;color:#dbe8e8;touch-action:pan-y}
+#freezeCam input[type=range]{width:100%;height:28px;touch-action:none;accent-color:var(--fc-warm);margin:0}
+#freezeCam output{font:600 12px ui-monospace,Menlo,monospace;text-align:right;color:var(--fc-warm)}
+#freezeCam .fc-tone button{height:58px;display:grid;place-items:center;gap:5px;background:#ffffff04;align-content:center}
+#freezeCam .fc-tone i{display:block;width:34px;height:11px;border-radius:4px;background:linear-gradient(112deg,#83b7d9,#b4dbac,#ffd789)}
+#freezeCam [data-opt=amber] i{background:linear-gradient(112deg,#ea9354,#fcd683,#ffedcb)}
+#freezeCam [data-opt=blue] i{background:linear-gradient(112deg,#284e8c,#51a1a2,#93d5d7)}
+#freezeCam [data-opt=silver] i{background:linear-gradient(112deg,#323640,#868a8f,#f5f4f2)}
+#freezeCam .fc-stamps{display:flex;flex-wrap:wrap;gap:6px}
+#freezeCam .fc-stamps button{width:43px;height:43px;padding:3px}
+#freezeCam .fc-stamps svg{width:100%;height:100%;color:#ffdb97}
+#freezeCam .fc-note{font-size:12px;margin-top:9px;color:var(--fc-soft)}
+#freezeCam :is(.fc-footer button,.fc-primary){width:100%;font-size:15px;height:46px;gap:10px}
+#freezeCam .fc-footer button.fc-primary{background:var(--fc-warm);color:#282219;font-weight:710}
+#freezeCam .fc-primary i{border:2px solid;outline:2px solid #282219;outline-offset:2px;border-radius:50%;background:#282219;width:10px;height:10px}
+#freezeCam .fc-footer button.fc-primary:hover{background:#ffecca}
+#freezeCam[data-preview] .fc-footer{margin:auto 0;border:none}
+#fcExport{display:grid;gap:10px}
+#freezeCam #fcFeedback{font-size:14px;line-height:1.7;color:var(--fc-soft);margin-bottom:14px}
+#freezeCam #fcError{display:block;color:#ffbfa9;font-size:13px;margin-top:6px}
+#freezeCam #fcError:empty{display:none}
+@media(max-width:1050px){#freezeCam .fc-tip{display:none}}
+@media(max-width:920px),(max-height:700px){
+ #freezeCam{padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
+ #freezeCam .fc-shell{grid-template-columns:minmax(0,1fr) clamp(217px,29vw,286px);grid-template-rows:39px minmax(0,1fr);gap:6px}
+ #freezeCam .fc-name{gap:8px}
+ #freezeCam h2{font-size:16px}
+ #freezeCam .fc-name svg{width:22px;height:22px}
+ #freezeCam #fcClose{width:36px;height:36px}
+ #fcLocation{font-size:13px;padding-left:9px}
+ #fcPixels{font-size:11px}
+ #freezeCam .fc-stage{grid-template-rows:minmax(0,1fr) 46px;border-radius:11px}
+ #freezeCam :is(.fc-strip,#fcAdvice){padding:0 6px;gap:5px}
+ #freezeCam .fc-strip .fc-choice{width:106px}
+ #freezeCam .fc-strip button{font-size:13px;padding:0 7px}
+ #fcSettings,#freezeCam .fc-footer{padding:11px}
+ #freezeCam .fc-label{margin:13px 0 6px}
+ #freezeCam .fc-label b{font-size:13px}
+ #freezeCam .fc-choice button{font-size:13px}
+ #freezeCam .fc-ratio button{font-size:11px}
+ #freezeCam label{height:36px;gap:7px;font-size:13px}
+ #freezeCam .fc-sliders{margin-top:7px}
+ #freezeCam .fc-footer{padding:8px}
+ #freezeCam .fc-footer button{height:40px;font-size:14px}
+ #freezeCam .fc-tone button{height:47px}
+ #freezeCam #fcFeedback{font-size:12px;margin:0}
+ #fcExport{gap:6px}
+}
+@media(max-aspect-ratio:1/1) and (max-width:940px),(max-width:525px){
+ #freezeCam .fc-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:40px minmax(0,1fr) clamp(180px,36vh,315px)}
+ #freezeCam[data-preview] .fc-shell{grid-template-rows:40px minmax(0,1fr) auto}
+ #freezeCam .fc-head{gap:7px}
+ #freezeCam :is(.fc-tool,.fc-stage){border-radius:10px}
+ #freezeCam #fcExport{display:grid;grid-template-columns:.9fr 1fr}
+ #freezeCam #fcExport .fc-label{display:none}
+ #freezeCam #fcExport :is(#fcFeedback,#fcReturn){grid-column:1/-1}
+ #freezeCam .fc-strip .fc-choice{width:132px}
+ #freezeCam .fc-strip button{font-size:13px}
+ #freezeCam .fc-ratio button{font-size:13px}
+ #freezeCam .fc-ratio{gap:6px}
+ #freezeCam .fc-strip .fc-tip{display:none}
+}
+@media(max-height:480px){#freezeCam #fcExport .fc-label{display:none}}
+@media(prefers-reduced-motion:reduce){#freezeCam #fcFlash{display:none}}
+
+#party #cupFreeze,#lawnHub #discFreeze,#kiteBreak #kiteFreeze,#duelSession #duelFreeze{
+ color:#ffe09c;background:#fee2a40e;border:1px solid #ffe09c5c;border-radius:11px;
+ min-height:40px;height:auto;font-size:14px;line-height:1.4;margin:9px auto 0;padding:8px 17px;cursor:pointer;
+ letter-spacing:.05em;gap:9px;touch-action:manipulation}
+#duelSession #duelFreeze{width:100%}
+#kiteBreak #kiteFreeze{margin-bottom:8px}
+#party #cupFreeze:before,#lawnHub #discFreeze:before,#kiteBreak #kiteFreeze:before,#duelSession #duelFreeze:before{
+ content:'';display:block;border:1.5px solid currentColor;width:16px;height:12px;border-radius:3px;
+ background:radial-gradient(circle,transparent 2px,currentColor 2.5px,currentColor 3.5px,transparent 4px)}
+
+
+#freezeCam #fcPosition button{padding-inline:2px;min-width:0;font-size:13px}
+#freezeCam #fcStations{margin-bottom:11px}
+#freezeCam #fcStations[hidden]{display:none}

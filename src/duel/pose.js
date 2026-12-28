@@ -30,7 +30,9 @@ const attacks={
   quick:['charge','palm'],storm:['lift','high'],
   bind:['swing','palm'],line:['cup','beam'],sphere:['cup','beam'],fan:['cross','wide'],
   arc:['swing','sweep'],fall:['high','slam'],nova:['high','beam'],spread:['wide','beam'],
-  push:['cross','beam'],boost:['cross','wide'],ward:['lift','cross'],phase:['cross','dash']
+  push:['cross','beam'],boost:['cross','wide'],ward:['lift','cross'],phase:['cross','dash'],
+  recharge:['cross','lift'],reflect:['guard','cross'],
+  jam:['cross','lift'],anchor:['lift','slam'],pierce:['swing','beam']
 };
 function blend(pose,name,w,mirror=false){
   if(!w)return;

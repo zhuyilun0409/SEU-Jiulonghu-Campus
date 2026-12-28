@@ -13,7 +13,7 @@ function article(id,create){
   return articles.get(id);
 }
 const originals=restoreLook();
-function wrists(geometry){
+export function wrists(geometry){
   const keep=[],idx=geometry.index.array,p=geometry.attributes.position;
   for(let j=0;j<idx.length;j+=3){
     // The old body has a forearm stump under the loose sweatshirt.

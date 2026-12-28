@@ -2,7 +2,7 @@ import {createSettings} from '../../src/settings/index.js';
 import {isShortcut} from '../../src/settings/keymap.js';
 
 // The cover is cheap and can be viewed without downloading the game.
-const {pictures,files,buildId,cacheName,total}=__EDITION__;
+const {pictures,files,buildId,cacheName,total,guest}=__EDITION__;
 const $=id=>document.getElementById(id);
 let busy=false,started=false,failed=false,current=0;
 const embedded=/MicroMessenger|XWEB|XiaoHongShu|\bRedApp\b|; wv\)/i.test(navigator.userAgent);
@@ -65,7 +65,7 @@ function help(){guide.showModal();guide.scrollTop=0}
 $('how').onclick=help;
 $('helpExit').onclick=$('gotIt').onclick=()=>guide.close();
 try{
- if(JSON.parse(localStorage.getItem('jiulonghu-letters-v1'))?.pos)$('label').textContent='继续漫游';
+ if(!guest&&JSON.parse(localStorage.getItem('jiulonghu-letters-v1'))?.pos)$('label').textContent='继续漫游';
 }catch{}
 const base=new URL('./',location.href);
 const safeTask=p=>p.catch(()=>null);
@@ -81,16 +81,16 @@ async function cacheTask(task,ms=900){
    })]);
  }catch{return null}finally{clearTimeout(timer)}
 }
-const storage=cacheTask(()=>caches.open(cacheName));
+const storage=guest?null:cacheTask(()=>caches.open(cacheName));
 const registered=safeTask((async()=>{
- if(!('serviceWorker' in navigator)||!isSecureContext)return;
+ if(guest||!('serviceWorker' in navigator)||!isSecureContext)return;
  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
  await navigator.serviceWorker.ready;return reg;
 })());
 // On upgrade the old worker may still own the page when the first frame
 // appears. Notify the replacement as soon as it takes control, too.
 function pinPlayable(){
- if(!started||failed||blocked)return;
+ if(guest||!started||failed||blocked)return;
  safeTask(registered.then(reg=>{
    const worker=navigator.serviceWorker?.controller||reg?.active;
    worker?.postMessage({type:'ready',buildId});
@@ -115,6 +115,7 @@ const openError=(title,message)=>{
 const trial=new URL('./',location.href);
 trial.searchParams.set('mode','lite');
 trial.searchParams.set('v',buildId);
+if(guest)trial.hash=location.hash;
 $('trialURL').value=trial.href;
 $('copyTrial').onclick=async()=>{
  try{
@@ -138,7 +139,7 @@ function watch(){
    if(started||failed||document.hidden)return;
    slow=true;
    const stage=$('stage').textContent;
-   openError('这一步比平常久一些','卡在「'+stage+'」时，可以稍等片刻，也可以重试或先飞览校园。进度保留在本机。');
+   openError('这一步比平常久一些',guest?'请确认手机和房主仍在同一 Wi-Fi，可继续等待或重新加入。':'卡在「'+stage+'」时，可以稍等片刻，也可以重试或先飞览校园。进度保留在本机。');
  },18000);
 }
 document.addEventListener('visibilitychange',watch);
@@ -149,7 +150,8 @@ $('oops').oncancel=e=>e.preventDefault();
 function fail(e){
  if(failed)return;
  disarm();failed=true;console.warn('Campus could not start',e?.message||e);
- const msg=typeof e?.reason==='string'?e.reason:((navigator.onLine===false||e?.network)?
+ if(guest)globalThis.__lettersPage.guest?.room.close();
+ const msg=typeof e?.reason==='string'?e.reason:guest?'请确认房主尚未退出，使用手机系统浏览器重新扫码。':((navigator.onLine===false||e?.network)?
    '校园资源还没下载完。恢复网络后再试，已经缓存的部分会继续使用。':
    '请关闭其他占内存的页面，再用较新的 Safari 或 Chrome 打开。游戏需要 WebGL 2 和浏览器压缩支持。');
  openError('暂时没能进入校园',msg);
@@ -175,7 +177,7 @@ globalThis.__lettersPage={
    delete globalThis.__lettersAsset;
    pinPlayable();
  },
- graphicsLost(){openError('画面已暂停','图形资源暂时不可用。已尝试保存进度，关闭其他页面后可以重新载入。')},
+ graphicsLost(){openError('画面已暂停',guest?'图形资源暂时不可用。可关闭其他页面后重新加入，联机漫游不写入存档。':'图形资源暂时不可用。已尝试保存进度，关闭其他页面后可以重新载入。')},
  graphicsBack(){if(!failed&&$('oops').open)$('oops').close()}
 };
 const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -224,7 +226,7 @@ async function fetchOne(f){
  }
 }
 const expanded=bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));
-async function openCampus(){
+export async function openCampus(){
  if(busy||started)return;
  busy=true;$('startGame').hidden=true;$('picker').hidden=true;$('loading').hidden=false;
  $('weight').classList.add('inFlight');
@@ -232,13 +234,13 @@ async function openCampus(){
  $('estimate').textContent=light?'省内存模式':'标准画质';
  $('retry').textContent=light?'重新加载':'省内存重试';
  $('game').addEventListener('webglcontextlost',e=>{
-    if(!started){e.preventDefault();fail({reason:'图形内存不足或暂时被回收，请重试，或选择「极速飞览」。'})}
+    if(!started){e.preventDefault();fail({reason:guest?'图形内存不足。请关闭多余页面，使用省内存模式重新加入。':'图形内存不足或暂时被回收，请重试，或选择「极速飞览」。'})}
  });
  window.addEventListener('error',e=>{if(!started&&e.error)fail(e.error)});
  window.addEventListener('unhandledrejection',e=>{if(!started&&e.reason)fail(e.reason)});
  progress('准备启程',.02);
- if(!('DecompressionStream'in window)||!window.WebAssembly)throw Object.assign(Error('Unsupported browser'),{reason:'当前浏览器缺少完整游戏需要的功能。可以直接进入「极速飞览」，或复制链接到 Safari 或 Chrome。'});
- if(!$('game').getContext('webgl2',{antialias:!light,powerPreference:'default'}))throw Object.assign(Error('Missing WebGL 2'),{reason:'当前浏览器未能开启 WebGL 2。可以试试「极速飞览」，或复制链接到 Safari 或 Chrome。'});
+ if(!('DecompressionStream'in window)||!window.WebAssembly)throw Object.assign(Error('Unsupported browser'),{reason:guest?'当前浏览器不支持好友房，请使用较新的 Safari 或 Chrome。':'当前浏览器缺少完整游戏需要的功能。可以直接进入「极速飞览」，或复制链接到 Safari 或 Chrome。'});
+ if(!$('game').getContext('webgl2',{antialias:!light,powerPreference:'default'}))throw Object.assign(Error('Missing WebGL 2'),{reason:guest?'未能开启 WebGL 2，请用系统浏览器扫码并关闭多余的标签页。':'当前浏览器未能开启 WebGL 2。可以试试「极速飞览」，或复制链接到 Safari 或 Chrome。'});
  const queue=files.slice(),data=new Map();
  let engine;
  async function job(){
@@ -263,11 +265,11 @@ async function openCampus(){
  script.onload=()=>{URL.revokeObjectURL(objectURL);data.clear()};
  document.body.append(script);
 }
-$('startGame').onclick=()=>openCampus().catch(fail);
+if(!guest)$('startGame').onclick=()=>openCampus().catch(fail);
 document.addEventListener('keydown',e=>{
- if(started||busy||guide.open||$('oops').open)return;
+ if(started||busy||document.getElementById('phoneJoin')?.open||guide.open||$('oops').open)return;
  if(isShortcut(e)){e.preventDefault();if(!e.repeat)$('coverSettings').click();return}
  if(e.key==='ArrowRight')pick(1);
  if(e.key==='ArrowLeft')pick(-1);
- if(e.key==='Enter'&&document.activeElement===document.body)openCampus().catch(fail);
+ if(e.key==='Enter'&&document.activeElement===document.body)$('startGame').click();
 });

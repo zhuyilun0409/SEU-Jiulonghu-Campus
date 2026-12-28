@@ -134,3 +134,8 @@
   #panel .top small{letter-spacing:.035em;font-size:9px}
   #panelWide{width:36px;height:36px;min-width:36px}
 }
+#gumStreak:not([hidden]){position:absolute;top:30%;left:50%;transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:9px;white-space:nowrap;padding:7px 14px;background:linear-gradient(100deg,#35203be8,#173745d9);border:1px solid #ffe3f379;border-radius:24px;color:#fff;font:600 13px system-ui;font-variant-numeric:tabular-nums;box-shadow:0 3px 10px #0002}
+#gumStreak b{color:#ffc0de}
+#gumStreak i{width:6px;height:6px;transform:rotate(45deg);background:#ffc0de;border-radius:2px}
+#gumStreak.multi b{color:#ffedaa}
+#gumStreak.multi i{background:#8cf2dd;box-shadow:0 0 7px #6af1d6}

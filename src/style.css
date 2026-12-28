@@ -11,6 +11,9 @@ svg{width:21px;height:21px;stroke-width:2px;flex-shrink:0}
 #reel strong:before{content:"";display:block;width:29px;height:2px;background:var(--accent)}
 #shotTime{position:absolute;inset:auto 0 0;height:3px;transform-origin:left;background:var(--accent)}
 #hud{pointer-events:none}#hud button,#stick{pointer-events:auto}
+/* Fast re-entry can leave a child button animating visibility after the
+   parent is already hidden. Fade nothing underneath a full-screen game. */
+body.partyOn #hud,body:has(:is(#duelSession,#rangeSession,#kiteSession)[open],#kite3dHud:not([hidden])) #hud{opacity:0!important;transition:none!important}
 header,.tools,#place,#controls,#time,.top,.row,#target{display:flex;align-items:center;gap:12px}
 header,.row,.top{justify-content:space-between}
 header,#controls,#radar,#notice,#target,#stick,#fps{position:absolute}
@@ -145,13 +148,17 @@ input[type=range]{margin:0;width:100%}input[type=checkbox]{height:20px;width:20p
 #academyUse kbd{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#ffdb90;color:#153331;font:700 16px system-ui}
 #academyUse svg{width:17px;height:17px;color:#f5d695;transform:rotate(90deg)}
 #academyUse:hover{background:#22504e}
+#kiteUse{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);height:50px;padding:0 18px 0 9px;border-radius:25px;background:#163c45ed;border:1px solid #f1d18ab3;box-shadow:0 5px 20px #001b2538;white-space:nowrap;font-weight:600}
+#kiteUse kbd{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#ffdb90;color:#153331;font:700 16px system-ui}
+#kiteUse svg{width:17px;height:17px;color:#f5d695;transform:rotate(90deg)}
+#kiteUse:hover{background:#285a60}
 #academyFade{position:fixed;inset:0;z-index:2000;background:#07171b}
 .jx-moving #hud{visibility:hidden}
 body:not(.jx-inside) #academyLeave,.jx-inside :is(#skate,#flight,#bike,.reels,#trial,#bus,#radar b){display:none!important}
 .jx-inside #place{background:#0c282ad9;border:1px solid #d8dfcc38;border-radius:12px;padding:10px 14px}
 .jx-inside #place span,#academyArt small{color:#ffe1a1}
 #academyArt p{font-size:16px;line-height:1.9;color:#f8f4df}
-@media(pointer:coarse),(max-width:800px){#academyUse{bottom:148px;height:43px;padding:0 13px;font-size:14px}#academyUse kbd{display:none}}
+@media(pointer:coarse),(max-width:800px){#academyUse,#kiteUse{bottom:148px;height:43px;padding:0 13px;font-size:14px}#academyUse kbd,#kiteUse kbd{display:none}}
 @media(max-height:490px){#academyUse{bottom:72px}}
 
 /* Lettering belongs to place names. Controls and small type stay in a UI face. */
@@ -343,3 +350,10 @@ dialog h2,#atlas h2{font:400 30px/1.17 var(--brush);letter-spacing:.045em;color:
 #hdReady.loading:before { background:#ffda8d }
 @media(max-width:680px){#hdReady{display:none}}
 #hdReady[hidden]{display:none}
+#fps{border-radius:5px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#fps:empty{display:none}
+#fps.inGame{position:absolute;z-index:90;left:max(9px,env(safe-area-inset-left));right:auto;top:39%;bottom:auto;
+ padding:3px 6px;background:#07191fc7;color:#f0fff8;font:600 12px/15px ui-monospace,Menlo,monospace}
+@media(max-width:650px),(max-height:480px){
+ #fps.inGame{font:600 10px/13px ui-monospace,Menlo,monospace;padding:2px 4px}
+}

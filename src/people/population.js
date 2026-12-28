@@ -8,7 +8,7 @@ const delta=(from,to)=>atan2(sin(to-from),cos(to-from));
 const getPose=a=>({id:a.lane.id,role:a.lane.role,topic:a.lane.activity,look:a.lane.look,
   pos:a.root.position.toArray(),angle:a.root.rotation.y,speed:a.speed,stride:a.stride});
 
-export function population(scene,ground,footpaths,rand,lightPeople){
+export function population(scene,ground,footpaths,rand,lightPeople,activities){
   const routes=routines(footpaths,rand),renderer=crowd(scene,lightPeople),pool=renderer.pool;
   const near=[],visible=[],selection=new Set();
   const stats=scene.userData.students={
@@ -202,6 +202,7 @@ export function population(scene,ground,footpaths,rand,lightPeople){
       }else if(!bike&&distance<18)stats.people+=1-distance/18;
     }
     stats.passing=passing;stats.visible=visible.length;
+    activities?.(foot,now,hour,dt,renderer.guest);
     renderer.finish();
     stats.variants=renderer.group.children.reduce((n,m)=>n+Number(m.visible),0);
     return nearest;

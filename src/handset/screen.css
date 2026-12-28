@@ -309,3 +309,94 @@ html[data-still-ui] #hShell button{transition:none}
 
 #hScreen .h-id>div:last-child,#hScreen .h-pass b{min-width:0;overflow-wrap:anywhere}
 #hScreen .h-id strong{max-width:100%}
+
+/* 课余活动。复用工作台明暗配色，打开页面才绘制图标和插画。 */
+#hBar .h-play-link{gap:4px;background:var(--pale);color:var(--accent);font-size:12px;font-weight:650;padding:0 10px;border-radius:16px;white-space:nowrap;min-height:32px}
+#hBar .h-play-link svg{width:18px;height:18px}
+#hScreen .h-play-hero{position:relative;overflow:hidden;isolation:isolate;display:grid;align-content:center;gap:4px;min-height:96px;padding-left:18px;border-radius:18px;background:linear-gradient(115deg,#125156 8%,#19716c 46%,#73c7b1);color:#fff9e6}
+#hScreen .h-play-hero strong{font-size:23px;letter-spacing:.08em;font-weight:670}
+#hScreen .h-play-hero small{color:#dbf7db;font-size:12px;font-weight:540}
+#hScreen .h-recess-art{position:absolute;bottom:0;right:0;z-index:-1;height:auto;width:58%;max-width:190px;stroke:none}
+#hScreen .h-play-tabs{display:flex;border-radius:12px;gap:4px;background:var(--chip);border:1px solid var(--border);padding:3px}
+#hScreen .h-play-tabs button{flex:1;border-radius:9px;font-size:13px;font-weight:600;color:var(--soft);height:35px}
+#hScreen .h-play-tabs button[aria-pressed=true]{color:var(--accent);background:var(--paper);box-shadow:0 2px 4px #15374816}
+#hScreen .h-play-row{display:flex;align-items:stretch;gap:3px;border-bottom:1px solid var(--border)}
+#hScreen .h-play-row:last-child{border:0}
+#hScreen .h-play-start{flex:auto;min-width:0;gap:10px;padding:12px 0 12px 11px;text-align:left;justify-content:flex-start}
+#hScreen .h-play-start small{font-size:12px;color:var(--soft);margin-top:3px}
+#hScreen .h-play-start em{margin:0 10px 0 auto;border-radius:22px;min-width:48px;padding:7px 11px;background:var(--action);color:white;font:600 12px system-ui;white-space:nowrap}
+#hScreen .h-like-game{flex:none;width:43px;color:var(--mute)}
+#hScreen .h-like-game svg{width:18px;height:18px}
+#hScreen .h-like-game[aria-pressed=true] svg{color:#db922d;fill:#ffd477}
+#hScreen .h-play-empty{text-align:center;display:grid;justify-items:center;gap:6px;border-radius:17px;padding:28px 12px;background:var(--paper)}
+#hScreen .h-play-empty svg{color:#dfa745;width:29px;height:29px;margin-bottom:6px}
+#hScreen .h-play-empty button{margin-top:8px;padding:9px 18px;background:var(--action);border-radius:18px;font-size:13px;color:white}
+@media(max-width:353px){#hHeading>small{display:none}#hBar .h-play-link{padding:0 6px}#hScreen .h-play-start{gap:8px;padding-left:8px}}
+@media(max-height:510px){#hScreen .h-play-hero{min-height:62px}#hScreen .h-recess-art{width:122px}#hScreen .h-play-hero strong{font-size:19px}}
+
+/* Campus stamps use paper and ink even when the app frame is in dark mode. */
+#hScreen .h-stamp-page,#hScreen .h-stamp-detail{
+  --teal:#185746;--faint:#a4997e;--mark:#ad7140;
+  color:#274836;background:linear-gradient(122deg,#fff7df,#f9f1dc 72%,#f8ebc7);
+  border:1px solid #ded3ac;box-shadow:inset 0 0 0 3px #fffbf0aa;
+  overflow:hidden;border-radius:17px;
+}
+.h-stamp-note{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed #afa27b70;
+ padding:7px 10px 7px 14px}
+.h-stamp-note strong{color:#946122;font-size:13px;display:flex;align-items:center;gap:5px}
+#hScreen .h-stamp-note svg{width:16px;height:16px}
+#hScreen .h-stamp-print{padding:8px 8px 8px 13px;gap:2px;border-radius:16px;background:var(--teal);color:#ffedc6;
+ font-size:12px;font-weight:600;min-height:34px}
+.h-stamp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:7px}
+#hScreen .h-stamp-item{position:relative;display:flex;flex-direction:column;gap:3px;padding:7px 0 8px;
+ border-right:1px dashed #afa27b6e;border-bottom:1px dashed #afa27b6e}
+#hScreen .h-stamp-item:nth-child(3n){border-right:none}
+#hScreen .h-stamp-item:nth-last-child(-n+3){border-bottom:none}
+#hScreen .h-stamp-item small{position:absolute;left:4px;top:5px;font:560 9px system-ui;color:#ab9c7d}
+#hScreen .h-stamp-item b{font-size:13px;font-family:"Songti SC","SimSun",serif;font-weight:680;line-height:1.3}
+#hScreen .h-stamp-item[data-level="0"]{color:#756d5a}
+#hScreen .h-stamp-item[data-level="0"] .h-stamp-medal{opacity:.62}
+#hScreen .h-stamp-item:is(:hover,:focus-visible){background:#dcb85826}
+#hScreen .h-stamp-medal{width:61%;max-width:67px;display:block;border-radius:50%;transform:rotate(var(--lean))}
+#hScreen .h-stamp-medal .stamp-seal{width:100%;height:auto;display:block;aspect-ratio:1;fill:none;stroke:none}
+#hScreen [data-level="3"] .h-stamp-medal{background:linear-gradient(145deg,#edca7c,#ffedbd,#f4d48b)}
+.h-stamp-stars{display:flex;gap:6px;height:8px;align-items:center;margin-top:1px}
+.h-stamp-stars i{width:5px;height:5px;transform:rotate(45deg);background:#dbd0b4}
+.h-stamp-stars .got{background:#af6528}
+#hScreen .h-stamp-page p{margin:0 6px 13px;font-size:11.5px;color:#7a7258;text-align:center}
+#hScreen .h-stamp-detail{padding:17px 15px;text-align:center}
+#hScreen .h-stamp-detail small{color:#786950;font-size:13px;letter-spacing:.12em}
+#hScreen .h-stamp-detail .h-stamp-medal{margin:13px auto;max-width:132px}
+.h-stamp-detail strong{display:block;font-family:"Songti SC",serif;font-size:26px;letter-spacing:.13em;text-indent:.13em;margin:6px 0 5px}
+.h-stamp-detail>div{font-size:14px;color:#956012;font-weight:630}
+.h-stamp-detail ol{display:flex;gap:6px;margin:18px 0 13px;padding:0}
+.h-stamp-detail li{flex:1;display:grid;gap:3px;font-size:12px;place-items:center;color:#716a59;padding:10px 0;
+ border-radius:9px;border:1px dashed #c6b794}
+.h-stamp-detail li.ok{color:#ffeac5;border:1px solid #22584e;background:#22584e}
+.h-stamp-detail li.next{color:#94432f;background:#ffefc6;border:1px solid #be7d54}
+#hScreen .h-stamp-detail p{font-size:14px;color:#595643;line-height:1.65;margin:3px 3px 1px;text-align:left}
+.h-stamp-actions,.h-print-tabs{display:flex;gap:8px}
+#hScreen .h-print-tabs button{flex:1;border-radius:12px;font-weight:630;gap:7px;height:41px;background:var(--paper);font-size:14px;color:var(--soft)}
+#hScreen .h-print-tabs button[aria-pressed="true"]{background:var(--action);color:#fff}
+#hScreen .h-print-tabs svg,#hScreen .h-stamp-actions svg{height:19px;width:19px}
+#hScreen #hKeepsake,#hScreen #hCardPreview{display:block;width:100%;height:auto;aspect-ratio:5/7;border-radius:8px;
+ box-shadow:0 3px 10px #09313122;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;pointer-events:auto}
+#hScreen [data-do="printCard"]{display:flex;width:100%}
+@media(max-width:353px){
+ #hScreen .h-stamp-detail{padding:13px 9px}
+ #hScreen .h-stamp-item b{font-size:12px}
+ #hScreen .h-stamp-item small{left:2px;font-size:8px}
+ .h-stamp-detail li{font-size:11px}
+}
+#hScreen:has(.h-stamp-grid) .h-play-hero{min-height:73px}
+#hScreen .h-stamp-grid .h-stamp-medal{width:clamp(45px,7.2dvh,62px)}
+@media(max-height:683px){
+ #hScreen .h-stamp-detail{display:grid;grid-template-columns:75px 1fr;align-items:center}
+ #hScreen .h-stamp-detail .h-stamp-medal{grid-column:1;grid-row:1/4;margin:0;width:100%}
+ #hScreen .h-stamp-detail small,.h-stamp-detail strong,.h-stamp-detail>div{grid-column:2}
+ #hScreen .h-stamp-detail ol,#hScreen .h-stamp-detail p{grid-column:1/3}
+ #hScreen .h-stamp-item small{top:6px;left:6px}
+}
+#hShell .h-has-prize{position:relative}
+#hShell .h-has-prize::after{content:"";position:absolute;right:2px;top:1px;width:8px;height:8px;
+ border-radius:50%;background:#e36a43;box-shadow:0 0 0 1.5px var(--page)}

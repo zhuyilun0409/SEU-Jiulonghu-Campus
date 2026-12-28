@@ -1,0 +1,41 @@
+<dialog id="ctDesk" aria-labelledby="ctTitle">
+ <header id="ctHead">
+  <div><i data-cat-icon="paw"></i><h2 id="ctTitle">寻猫手账</h2></div>
+  <b id="ctTotal"></b><button id="ctExit" aria-label="回到校园"><i data-cat-icon="exit"></i></button>
+ </header>
+ <section id="ctJournal">
+  <nav id="ctTabs"><button id="ctAll">校园猫册</button><button id="ctDaily">今日委托</button><span id="ctSummary"></span></nav>
+  <div id="ctList"></div>
+  <div id="ctCard"></div>
+  <div id="ctSet" hidden></div>
+  <footer><button id="ctFollow"></button><button id="ctGo" class="ctGo"></button></footer>
+ </section>
+ <section id="ctReview" hidden>
+  <div id="ctPaper"><img id="ctPhoto" alt="本次拍下的照片"><div id="ctCaption"></div></div>
+  <div id="ctReceipt"></div>
+  <footer><button id="ctToBook">手账</button><button id="ctPrint" title="将本次照片保存到设备">导出照片</button><button id="ctKeep">放进相册</button><button id="ctAgain" class="ctGo">再拍一张</button></footer>
+ </section>
+ <section id="ctPaused" hidden><h3>拍摄暂停</h3><p>拖动或按方向键取景，用滚轮或 ＋ / − 调整焦距。</p><p>按 Q、R 换位置，C 调整机位高度，Z 找猫，空格拍照。</p><footer><button id="ctStop">手账</button><button class="ctGo" id="ctResume">继续拍摄</button></footer></section>
+</dialog>
+<div id="ctFinder" hidden>
+ <div id="ctTouch"></div>
+ <div id="ctFilm"></div>
+ <button id="ctBack" aria-label="返回手账"><i data-cat-icon="back"></i><span>手账</span></button>
+ <div id="ctTop"></div>
+ <div id="ctMark" aria-hidden="true"><i></i><i></i></div>
+ <div id="ctDot" aria-hidden="true"></div>
+ <button id="ctCenter"><i data-cat-icon="focus"></i>找猫 <kbd>Z</kbd></button>
+ <div id="ctInfo"></div>
+ <div id="ctTools">
+  <div id="ctZoom"><button data-ct-hold="Equal" aria-label="放大">+</button><span>1.0×</span><button data-ct-hold="Minus" aria-label="缩小">−</button></div>
+  <button id="ctSnap" aria-label="快门"><i data-cat-icon="camera"></i><kbd>空格</kbd></button>
+  <button id="ctLow"><i data-cat-icon="low"></i><span>蹲下</span><kbd>C</kbd></button>
+ </div>
+ <div id="ctActs">
+  <button id="ctCall"><i data-cat-icon="call"></i><span>轻唤</span><kbd>E</kbd></button>
+  <button id="ctLure"><i data-cat-icon="fly"></i><span>引蝶</span><kbd>F</kbd></button>
+  <div id="ctSides"><button data-ct-hold="KeyQ" aria-label="左侧取景">‹ <kbd>Q</kbd></button><button data-ct-hold="KeyR" aria-label="右侧取景"><kbd>R</kbd> ›</button></div>
+ </div>
+ <div id="ctBottom"><strong id="ctHint"></strong><small id="ctTip"></small></div>
+</div>
+<button id="ctNear" hidden></button>

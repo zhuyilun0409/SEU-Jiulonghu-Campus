@@ -1,0 +1,50 @@
+<dialog id="puttDoor" aria-labelledby="pgTitle">
+ <header><span><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M11 21V3l13 4-13 5M7 18c-7 1-7 6 5 6 13 0 12-6 3-6"/><circle cx="21" cy="14.5" r="1.9" fill="currentColor"/></svg>中央大草坪 <i></i> <b id="pgPlace">推杆社</b></span><button id="pgClose" aria-label="关闭">×</button></header>
+ <section id="pgWelcome">
+   <div id="pgArt">
+    <div id="pgIsland" aria-hidden="true"></div>
+    <div id="pgFoot"><strong id="pgFirst"></strong><span id="pgTip"></span></div>
+   </div>
+   <div id="pgPicker">
+    <div class="pg-heading"><h2 id="pgTitle">九曲推杆</h2><span id="pgCollected"></span></div>
+    <div class="pg-flex" id="pgTabs">
+     <button data-pg-type="0">三洞赛</button><button data-pg-type="1">九洞巡游</button><button data-pg-type="2">练一洞</button>
+    </div>
+    <div id="pgCourses"></div>
+    <p id="pgCopy"></p>
+    <div id="pgActions"><button id="pgSaved" hidden>继续巡游</button><button class="pg-main" id="pgEnter">去开球</button></div>
+   </div>
+ </section>
+ <section id="pgReport" hidden>
+   <div id="pgEnding"><span id="pgEndLabel"></span><h2 id="pgResult"></h2><p id="pgSummary"></p></div>
+   <div id="pgRows"></div>
+   <div id="pgEndHint"></div>
+   <div class="pg-flex"><button id="pgHome">回校园</button><button id="pgOther">换球道</button><button id="pgContinue" class="pg-main">继续</button></div>
+ </section>
+</dialog>
+<div id="puttHud" hidden>
+ <div id="pgOverlay" role="application" aria-label="轻点球道瞄准，或向后拖动，松开推杆"></div>
+ <div id="pgTop">
+  <div class="pg-plate pg-data">
+   <span id="pgIndex"></span>
+   <div><strong id="pgName"></strong><div id="pgSub"></div></div>
+   <span id="pgMine"></span>
+  </div>
+  <div class="pg-plate" id="pgPeer"><b id="pgClock"></b><span id="pgTheir"></span></div>
+  <div class="pg-plate pg-tools">
+    <button id="pgView" title="切换视角 · V">俯视</button><button id="pgReset" title="瞄准旗杆 · R">归正</button>
+    <button id="pgPause" title="暂停 · P" aria-label="暂停推杆">Ⅱ</button>
+  </div>
+ </div>
+ <div id="pgRibbon" hidden><strong id="pgFlash"></strong><small id="pgDetail"></small></div>
+ <div id="pgDrag" hidden><i></i></div>
+ <div id="pgDock">
+   <div id="pgHint"></div>
+   <div class="pg-plate pg-actions">
+    <button id="pgLeft" title="向左微调 · A" aria-label="逆时针瞄准">↶</button>
+    <button id="pgRight" title="向右微调 · D" aria-label="顺时针瞄准">↷</button>
+    <label><span>力度 <b id="pgForce"></b></span><input id="pgPower" type="range" aria-label="推杆力度" min="6" max="100" step="1"/></label>
+    <button class="pg-main" id="pgStrike" title="推杆 · 空格">推杆</button>
+   </div>
+ </div>
+</div>

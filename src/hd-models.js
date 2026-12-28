@@ -1,4 +1,5 @@
 import {addVehicle} from './vehicle-lots.js';
+import {instanceWindow} from './instance-window.js';
 import {leavesGLSL} from './season.js';
 import everyday from '../hd/lib/everyday.gz';
 import {eaves} from './eaves.js';
@@ -169,7 +170,9 @@ async function decode(source,models){
     g.setAttribute('skylight',new T.BufferAttribute(sky,1,true));
     g.setAttribute('color',new T.BufferAttribute(colors,3,true));
     const ix=n<65536?Uint16Array:Uint32Array;
-    g.setIndex(new T.BufferAttribute(new ix(buf,start+20*n,ni),1));
+    // Keep only the index span. A view here would retain the whole unpacked
+    // model a second time, including all vertices already copied above.
+    g.setIndex(new T.BufferAttribute(new ix(buf,start+20*n,ni).slice(),1));
     g.computeBoundingSphere();finishes.push([kind,g]);
    }
    models.set(key,finishes);
@@ -224,6 +227,11 @@ export async function atelier(scene,world,light,stream,pbr,dorms,rng,seats,stree
      mesh.setColorAt(0,new T.Color());
      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
      mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+     // Only unpickable, opaque scenery with a bounded vertex offset.
+     if(kind==='leaf'||kind==='flora'||kind==='reed'||key==='bole'||key==='cycle-outline'){
+       if(kind==='reed'&&!geo.boundingBox)geo.computeBoundingBox();
+       instanceWindow(scene,mesh,.14,kind==='reed'?Math.max(.12,geo.boundingBox.max.y*.145):.25);
+     }
      scene.add(mesh);layers.push(mesh);
     }
     updates.push([batch,layers]);

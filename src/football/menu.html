@@ -1,0 +1,41 @@
+<dialog id="fcDesk" aria-labelledby="fcTitle">
+ <div id="fcHead">
+   <small>桃园田径场　 /　 校园小场赛</small>
+   <h2 id="fcTitle">桃园三人足球</h2>
+   <span id="fcSub"></span>
+   <svg viewBox="0 0 240 160" aria-hidden="true"><g fill="none" stroke="#daf5fe" opacity=".27" stroke-width="2">
+    <path d="M0 130L202 3M13 154L219 25M22 168L228 39"/>
+    <circle cx="134" cy="90" r="78"/></g>
+    <g transform="translate(137 90) rotate(24)"><circle r="60" fill="#ffcb61"/><circle r="54" fill="#fffce0"/>
+    <path fill="#173453" d="M0 -22L23 -5L14 21H-14L-23 -5ZM-16 -51Q0 -57 16 -51L0 -39ZM42 -33Q51 -23 53 -4L38 -13ZM46 27Q40 40 20 50L23 32ZM-19 50Q-40 42 -46 28L-24 32ZM-54 -4Q-51 -23 -43 -32L-38 -12Z"/>
+    <path stroke="#173453" fill="none" stroke-width="3" d="M0 -43V-19M-42 -14L-16 -4M40 -15L17 -3M27 37L13 17M-25 35L-11 15"/></g>
+   </svg>
+   <button id="fcLeaveMenu" aria-label="关闭">×</button>
+ </div>
+ <div id="fcContent">
+  <div id="fcBody"></div>
+  <button id="fcFreezePlay" hidden title="定格摄影 · Shift + P">定格摄影</button>
+  <p id="fcNotice"></p>
+  <div class="fcActions"><button id="fcExit">离场</button><button id="fcChange">换赛制</button><button id="fcReplay">进球回放</button><button id="fcGo">开球</button></div>
+ </div>
+</dialog>
+<div id="fcHud" hidden>
+ <div id="fcBand">
+   <span id="fcBlue">湖蓝</span><b id="fcLeft">0</b>
+   <strong id="fcClock"></strong>
+   <b id="fcRight">0</b><span id="fcRed">赤橙</span>
+ </div>
+ <div id="fcOps"><button id="fcCamera">边线</button><button id="fcPause">暂停</button></div>
+ <div id="fcHint" hidden></div>
+ <div id="fcBanner" hidden></div>
+ <div id="fcTargets"></div>
+ <div id="fcRadar"><canvas id="fcMap" width="364" height="220"></canvas></div>
+ <div id="fcPlayerInfo"></div>
+ <div id="fcScreen"></div>
+ <div id="fcReview" hidden>
+  <div><b id="fcClip"></b><button id="fcSnap" hidden title="定格摄影 · Shift + P">定格</button><span id="fcRate"></span></div>
+  <input id="fcScrub" type="range" min="0" value="0" step=".1" aria-label="回放进度">
+  <div class="fcReviewButtons"><button id="fcPrev">上球</button><button id="fcPlay">暂停</button><button id="fcNext">下球</button>
+  <button id="fcRateKey">变速</button><button id="fcSwitch">机位</button><button id="fcDone">返回</button></div>
+ </div>
+</div>

@@ -11,17 +11,19 @@ function stream(seed){
 
 // A small set of original, memory-resident beds. Never open the microphone,
 // request samples over the network, or create a new buffer per simulation tick.
-function field(ctx,out,seconds,fill,hertz=16000){
+function field(ctx,out,seconds,fill,prepare,hertz=16000){
   const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
-  const buf=ctx.createBuffer(1,Math.round(seconds*hertz),hertz);
-  const data=buf.getChannelData(0);
-  fill(data,hertz);
-  // Loop through zero amplitude, avoiding a click even on a short device buffer.
-  for(let i=0;i<hertz*.018;i++){
-    const k=i/(hertz*.018);data[i]*=k;data[data.length-1-i]*=k;
-  }
-  source.buffer=buf;source.loop=true;gain.gain.value=0;
-  source.connect(pan).connect(gain).connect(out);source.start();
+  gain.gain.value=0;source.connect(pan).connect(gain).connect(out);
+  prepare(()=>{
+    const buf=ctx.createBuffer(1,Math.round(seconds*hertz),hertz);
+    const data=buf.getChannelData(0);
+    fill(data,hertz);
+    // Loop through zero amplitude, avoiding a click even on a short device buffer.
+    for(let i=0;i<hertz*.018;i++){
+      const k=i/(hertz*.018);data[i]*=k;data[data.length-1-i]*=k;
+    }
+    source.buffer=buf;source.loop=true;source.start();
+  });
   let old=-1;
   return (value,side,rate=.51)=>{
     if(old===0&&value===0)return;
@@ -32,16 +34,24 @@ function field(ctx,out,seconds,fill,hertz=16000){
 }
 // Decode at first user gesture. Panners stay in the graph and are updated
 // at ~12 Hz. Missing codec support leaves all synthesized layers available.
-function sample(ctx,bus,encoded){
+function sample(ctx,bus,encoded,prepare){
   const pan=ctx.createStereoPanner(),vol=ctx.createGain();vol.gain.value=0;
   pan.connect(vol).connect(bus);
-  const binary=atob(encoded),data=new Uint8Array(binary.length);
-  for(let i=0;i<data.length;i++)data[i]=binary.charCodeAt(i);
-  const ready=ctx.decodeAudioData(data.buffer).then(buffer=>{
-    const source=ctx.createBufferSource();
-    source.buffer=buffer;source.loop=true;
-    source.connect(pan);source.start();return true;
-  },()=>false);
+  const ready=new Promise(resolve=>prepare(async()=>{
+    try{
+      let data;
+      if(Uint8Array.fromBase64)data=Uint8Array.fromBase64(encoded);
+      else{
+        const binary=atob(encoded);data=new Uint8Array(binary.length);
+        for(let i=0;i<data.length;i++)data[i]=binary.charCodeAt(i);
+      }
+      const buffer=await ctx.decodeAudioData(data.buffer);
+      if(ctx.state==='closed'){resolve(false);return}
+      const source=ctx.createBufferSource();
+      source.buffer=buffer;source.loop=true;
+      source.connect(pan);source.start();resolve(true);
+    }catch{resolve(false)}
+  }));
   let old=-1;
   return {ready,mix(value,side,rate=.61){
     if(!value&&!old)return;
@@ -59,13 +69,13 @@ function water(samples,hz){
   }
 }
 
-export function outdoors(ctx,master,state,waterCourt){
+export function outdoors(ctx,master,state,waterCourt,prepare=fn=>fn()){
   const random=stream(71733),bus=ctx.createGain(),stats={birds:0,passing:0,bells:0,cicadas:0,voices:0,fountain:0,azimuth:0};
   bus.connect(master);bus.gain.value=0;
-  const insects=sample(ctx,bus,june),voices=sample(ctx,bus,canteen);
-  const grove=sample(ctx,bus,dawnChorus);
+  const grove=sample(ctx,bus,dawnChorus,prepare);
+  const insects=sample(ctx,bus,june,prepare),voices=sample(ctx,bus,canteen,prepare);
   const ready=Promise.all([insects.ready,voices.ready,grove.ready]).then(flags=>stats.decoded=flags.filter(Boolean).length);
-  const fountain=field(ctx,bus,3.9,water);
+  const fountain=field(ctx,bus,3.9,water,prepare);
   const spatial=side=>{
     const node=ctx.createStereoPanner();node.pan.value=Math.max(-1,Math.min(1,side));node.connect(bus);return node;
   };
@@ -109,20 +119,20 @@ export function outdoors(ctx,master,state,waterCourt){
   }
   let last=-1,heard=-1,lastBike=-1,lastD=0,nextBike=0,nextBird=0,nextMix=0,prevHour=-1;
   let echoSide=.1;
-  function frame(time,paused,swim,person,students){
-    const now=ctx.currentTime,h=state.hour,minutes=h*60,season=state.season;
+  function frame(time,paused,swim,person,students,listener=state){
+    const now=ctx.currentTime,h=listener.hour,minutes=h*60,season=listener.season;
     if(now<nextMix&&last===paused)return;
     last=paused;nextMix=now+.079;
-    const inside=state.academy||state.interior,reduced=paused||inside||!person;
+    const inside=listener.academy||listener.interior,reduced=paused||inside||!person;
     const prev=prevHour;prevHour=minutes;
     if(reduced){
       bus.gain.setTargetAtTime(0,now,.092);
       stats.cicadas=stats.fountain=stats.voices=0;lastBike=-1;return;
     }
     const {x,y,z}=person,altitude=1-clamp((y-2)/93);
-    const pan=(dx,dz)=>(Math.cos(state.yaw)*dx-Math.sin(state.yaw)*dz)/Math.max(2,Math.hypot(dx,dz));
+    const pan=(dx,dz)=>(Math.cos(listener.yaw)*dx-Math.sin(listener.yaw)*dz)/Math.max(2,Math.hypot(dx,dz));
     const day=clamp(Math.min((h-5.4)*1.2,(19.14-h)*1.36));
-    const rain=state.weather===2;
+    const rain=listener.weather===2;
     const dawn=clamp(1-Math.abs(7.25-h)*.331);
     bus.gain.setTargetAtTime((swim?.62:1)*altitude,now,.26);
     const chorus=(.056+.081*dawn)*day*(rain?.097:1)*(season===4?.36:1);
@@ -157,7 +167,7 @@ export function outdoors(ctx,master,state,waterCourt){
     }else lastBike=-1;
     // Only continuous gameplay advances the bell. Time scrubbing and teleports
     // must not replay every skipped event.
-    if(prev>0&&state.cycle&&minutes>=prev&&minutes-prev<.77&&passingBells.some(t=>prev<t&&minutes>=t)){
+    if(prev>0&&listener.cycle&&minutes>=prev&&minutes-prev<.77&&passingBells.some(t=>prev<t&&minutes>=t)){
       let near=Infinity;
       for(const [a,b] of gates){
         const dist=Math.hypot(a-x,b-z);

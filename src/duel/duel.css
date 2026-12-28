@@ -56,6 +56,9 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
 #duelSession .duelGold:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#fbe0a28f,#fbe0a200)}
 #duelSession .duelMeta{position:absolute;right:0;bottom:8px;font-size:13px;color:var(--soft)}
 #duelSession .duelCap{display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+#duelCategories{display:flex;gap:7px;margin-top:10px;padding:3px;border:1px solid #c8d8e52e;border-radius:7px;background:#07182b88}
+#duelCategories button{height:32px;flex:1;border:0;background:transparent;color:#adc1d6;font-size:13px;border-radius:4px}
+#duelCategories button[aria-pressed=true]{background:linear-gradient(100deg,#274967,#17304d);color:#ffe3a2;box-shadow:inset 0 0 0 1px #f3d36b55}
 #duelPowers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:11px}
 #duelSession #duelPowers button{height:59px;font-size:17px;background:#132840c7;position:relative}
 #duelSession #duelPowers button:hover{background:#253752;border-color:var(--ink)}
@@ -65,11 +68,14 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
 #duelSession #duelPowers button[aria-pressed=true]:after{content:"";width:6px;height:6px;position:absolute;
  top:6px;right:6px;background:var(--ink);transform:rotate(45deg)}
 #duelSkills,#duelGuide{margin:17px 0 20px;padding:10px 0;border-block:1px solid #bdcee62f}
-#duelSession .duelSkill{display:grid;grid-template-columns:24px 3.15em 2.1em 1fr;align-items:center;column-gap:9px;
- min-height:37px;padding:4px 0}
-#duelSession .duelSkill b{color:var(--hero);font-weight:650;white-space:nowrap}
-#duelSession .duelSkill span{font-size:12px;color:#a1b2cc}
-#duelSession .duelSkill small{line-height:1.5;color:#edf3f9}
+#duelSession .duelSkill{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;align-items:center;
+ column-gap:9px;min-height:42px;padding:5px 0;border-bottom:1px solid #d8e7f00d}
+#duelSession .duelSkill:last-child{border-bottom:0}
+#duelSession .duelSkill>kbd{grid-row:1/3;align-self:start;margin-top:2px}
+#duelSession .duelSkillTop{display:flex;align-items:center;gap:10px;min-width:0}
+#duelSession .duelSkill b{color:var(--hero);font-weight:700;white-space:nowrap}
+#duelSession .duelSkill span{font-size:11px;color:#0b1c2b;background:var(--hero);border-radius:3px;padding:1px 5px;letter-spacing:.04em}
+#duelSession .duelSkill small{grid-column:2;line-height:1.45;color:#edf3f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duelOptions{display:grid;grid-template-columns:max-content 1fr;gap:12px 24px;align-items:center;margin-bottom:22px}
 #duelSession .duelSelect{position:relative}
 #duelEnemyIcon{position:absolute;left:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--rival)}
@@ -80,6 +86,9 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
 #duelRanks,#duelSession .duelRow{display:flex;gap:8px}
 #duelRanks button,#duelSession .duelRow button{flex:1}
 #duelSession .duelRow{margin-top:12px}
+#duelLaunch{display:grid;grid-template-columns: .64fr 1fr;gap:10px}
+#duelSession #duelLearn{color:var(--gold);border-color:#ffdd9059;font-weight:650;height:100%;background:#162e45ee}
+#duelSession #duelLearn:hover{background:#244760}
 #duelHistory{text-align:center;color:var(--soft);font-size:12px;margin-top:12px}
 #duelSession .duelCaption{position:absolute;right:7%;top:47%;transform:translateY(-50%);display:flex;
  flex-direction:column;align-items:center;gap:13px;color:var(--hero);text-shadow:0 3px 15px #03172a;pointer-events:none}
@@ -211,7 +220,8 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  #duelSession h2{font-size:37px}
  #duelSession #duelPowers button{height:51px;font-size:15px}
  #duelSkills{margin:12px 0;padding-block:7px}
- #duelSession .duelSkill{min-height:32px;font-size:14px;column-gap:7px}
+ #duelSession .duelSkill{min-height:37px;font-size:14px;column-gap:7px}
+ #duelSession .duelSkillTop{gap:8px}
  #duelSession .duelSkill small{font-size:12px}
  #duelSession .duelOptions{margin-bottom:16px;gap:9px 16px}
  #duelSession button.duelGo{height:48px;font-size:16px}
@@ -269,8 +279,9 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  #duelPowers{gap:7px;margin-top:7px}
  #duelSession #duelPowers button{height:47px;padding:0 5px;gap:6px}
  #duelSession #duelPowers svg{width:25px;height:25px}
- #duelSession .duelSkill{grid-template-columns:20px 3em 2em 1fr;column-gap:6px;font-size:13px;min-height:29px}
+ #duelSession .duelSkill{grid-template-columns:20px 1fr;column-gap:6px;font-size:13px;min-height:35px}
  #duelSession .duelSkill kbd{min-width:19px;font-size:11px}
+ #duelSession .duelSkillTop{gap:6px}
  #duelSession .duelOptions{margin-bottom:12px;gap:9px 12px}
  #duelSession #duelRanks button,#duelSession select{height:40px;font-size:14px;padding-right:6px}
  #duelSession #duelRanks button{padding:0 6px}
@@ -301,17 +312,21 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  #duelSession .duelRoster header{grid-column:1;grid-row:1;margin:0}
  #duelSession .duelRoster h2{font-size:28px;margin:0}
  #duelSession .duelRoster .duelGold,#duelSession .duelCaption,#duelSession .duelMeta{display:none}
- #duelSession .duelRoster>.duelCap{grid-column:1;grid-row:2;font-size:12px}
+ #duelSession .duelRoster>.duelCap{display:none}
+ #duelCategories{grid-column:1;grid-row:2;gap:5px;margin:0;padding:2px}
+ #duelCategories button{height:26px;font-size:12px}
  #duelSession .duelRoster small,#duelSession .duelMeta{font-size:11px}
  #duelPowers{grid-column:1;grid-row:3;gap:7px;margin:0}
  #duelSession #duelPowers button{height:42px;font-size:14px;padding:0 3px;gap:5px}
  #duelSession #duelPowers svg{width:23px;height:23px}
  #duelSkills{grid-column:1;grid-row:4;margin:0;padding-block:3px}
- #duelSession .duelRoster .duelSkill{min-height:27px;font-size:13px;grid-template-columns:3.1em 2.15em 1fr;column-gap:5px}
+ #duelSession .duelRoster .duelSkill{min-height:29px;font-size:13px;grid-template-columns:1fr;grid-template-rows:auto auto;column-gap:5px}
  #duelSkills kbd{display:none}
+ #duelSession .duelSkillTop,#duelSession .duelSkill small{grid-column:1}
  #duelSession .duelOptions{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0}
  #duelSession #duelRanks button{padding-inline:5px;font-size:14px}
- #duelStart{grid-row:4;grid-column:2;align-self:start;margin-top:9px!important}
+ #duelLaunch{grid-row:4;grid-column:2;align-self:start;margin-top:9px}
+ #duelSession #duelLaunch button{letter-spacing:0;padding-inline:2px;font-size:14px}
  #duelHistory{grid-row:4;grid-column:2;align-self:end;margin:0 0 9px;font-size:11px}
  #duelSession .duelSheet{width:min(440px,80vw);padding:14px 25px}
  #duelSession .duelSheet h2{font-size:26px;margin-top:5px}
@@ -328,4 +343,75 @@ body:has(#duelSession[open]) #hud{visibility:hidden}
  #duelSession #duelHand svg{width:23px;height:23px}
  #duelSession #duelTell{top:max(22%,calc(var(--top) + 72px))}
  #duelTop{left:var(--edge);width:calc(100% - 2 * var(--edge) - 53px);transform:none}
+}
+#duelDrill{position:absolute;top:calc(var(--top) + 84px);left:max(var(--edge),8.5%);display:flex;gap:4px}
+#duelDrill span{font-size:11px;color:var(--soft)}
+#duelSession #duelDrill button{height:34px;font-size:13px;padding-inline:12px;gap:5px}
+#duelSession.drill #duelClock b{font-size:clamp(15px,2.1vw,29px);padding-top:3px}
+#duelSession.drill #duelTell{white-space:nowrap;letter-spacing:.04em}
+#duelTell[data-cue=practice]{--coach:#c7eafb}
+#duelTell[data-cue=win]{--coach:#75ffcb;background:#0c382ee0}
+#duelTell[data-cue=miss]{--coach:#ffc7a3;background:#3a2016e6}
+#duelTell:is([data-cue=practice],[data-cue=win],[data-cue=miss]){color:var(--coach);border-color:currentColor}
+#duelTell:is([data-cue=practice],[data-cue=win],[data-cue=miss]):after{background:currentColor}
+@media(max-width:1070px){
+ #duelDrill{left:var(--edge)}
+ #duelSession #duelDrill button{padding-inline:8px}
+ #duelDrill span{display:none}
+}
+@media(orientation:portrait){
+ #duelDrill{left:50%;transform:translateX(-50%);top:calc(var(--top) + 66px)}
+ #duelSession #duelDrill button{min-width:57px}
+ #duelSession.drill #duelTell{top:max(21%,calc(var(--top) + 125px));max-width:96vw;font-size:clamp(11px,3.3vw,15px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #duelDrill{top:calc(var(--top) + 70px);left:var(--edge)}
+ #duelSession #duelDrill button{padding-inline:7px;font-size:12px}
+}
+@media(max-width:710px) and (orientation:landscape){
+ #duelDrill{flex-direction:column;top:calc(var(--top) + 58px)}
+ #duelSession #duelDrill button{height:29px}
+}
+
+/* On touch screens the two ways out of a completed match must remain
+   reachable alongside the rematch request, even after a rotation. */
+@media(max-height:600px){
+ #duelSession #duelResult .duelSheet:has(#playAgain){
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+   align-items:center;column-gap:10px;row-gap:7px;width:min(451px,calc(100vw - 2 * var(--edge)));
+   padding:13px 18px
+ }
+ #duelResult :is(#duelMatchup,#duelBonus,#duelStats,#playAgain){grid-column:1/-1}
+ #duelResult #duelMatchup{letter-spacing:.04em;font-size:13px;overflow-wrap:anywhere}
+ #duelSession #duelResult #duelVictory{font-size:23px;line-height:1.3;margin:0}
+ #duelSession #duelResult #duelScore{font-size:23px;margin:0;text-align:right}
+ #duelResult #duelBonus{font-size:12px}
+ #duelResult #duelStats{margin:0;padding:5px 0}
+ #duelResult #duelStats b{font-size:20px}
+ #duelResult #playAgain{margin:0;padding:9px 11px}
+ #duelResult #againActions{margin-top:6px}
+ #duelSession #duelResult:has(#playAgain) .duelRow{margin:0}
+ #duelSession #duelResult :is(#duelReplay,.duelRow button){height:41px;font-size:15px;letter-spacing:0}
+}
+@media(max-height:360px){
+ #duelSession #duelResult .duelSheet:has(#playAgain){padding:9px 15px;row-gap:4px}
+ #duelResult #duelMatchup{font-size:12px}
+ #duelSession #duelResult :is(#duelVictory,#duelScore){font-size:19px}
+ #duelResult #duelStats{padding:3px 0}
+ #duelResult #duelStats b{font-size:17px;line-height:1.15}
+ #duelResult #playAgain{padding:6px 8px}
+ #duelSession #duelResult #playAgain :is(button,select){min-height:36px}
+ #duelResult #againStatus{font-size:13px}
+}
+
+
+#duelSession #duelGuide .duelSkill small{white-space:normal;overflow:visible;line-height:1.5;font-size:13px}
+#duelSession #duelGuide .duelSkill{padding:7px 0}
+#duelGuide small i{display:block;font:500 12px/1.55 system-ui;color:var(--soft);margin-bottom:1px}
+@media(max-height:540px) and (orientation:landscape){
+ #duelSession #duelPaused .duelSheet{width:min(690px,calc(100% - var(--edge) * 2))}
+ #duelSession #duelGuide{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;margin:6px 0}
+ #duelSession #duelGuide .duelSkill{display:block;border:0}
+ #duelGuide .duelSkill kbd{display:none}
+ #duelSession #duelGuide .duelSkill small{font-size:12px}
 }

@@ -1,5 +1,5 @@
 import {meshOrder} from './mesh-order.mjs';
-import {BufferAttribute,DataTexture,Frustum,Matrix4,Scene} from 'three';
+import {DataTexture,Frustum,Matrix4,Scene} from 'three';
 import css from './play.css';
 
 export const compact=true;
@@ -14,7 +14,6 @@ const frame=()=>new Promise(done=>{
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const api=globalThis.__lettersPage;
 export const lightMode=!!api.light;
-let resolution=1,began=0,n=0,pending=0;
 const touches=new Map();
 
 // Keep ground, steps and walkable roofs. High thin, near-vertical facade
@@ -107,41 +106,9 @@ export const phone={
    api.progress(name,fraction);
    await frame();await new Promise(done=>setTimeout(done,0));
  },
- optimize(scene){
-   // Outdoor normal vectors are read-only. Store normalized signed bytes
-   // in the GPU attribute. Positions, object transforms and collision stay intact.
-   const packed=new WeakMap();
-   scene.traverse(o=>{
-     if(o.isSkinnedMesh||!o.geometry)return;
-     const g=o.geometry,a=g.attributes.normal;
-     if(!a||a.isInterleavedBufferAttribute||a.itemSize!==3||!(a.array instanceof Float32Array)||a.count<128)return;
-     if(a.usage!==35044||g.morphAttributes.normal?.length)return;
-     let attr=packed.get(a);
-     if(!attr){
-       const data=new Int8Array(a.array.length);
-       for(let i=0;i<data.length;i++)data[i]=Math.round(clamp(a.array[i],-1,1)*127);
-       attr=new BufferAttribute(data,3,true);packed.set(a,attr);
-     }
-     g.setAttribute('normal',attr);
-   });
- },
  ratio(level){
    const cap=(lightMode?[374000,580000,810000]:[530000,820000,1260000])[level];
-   return Math.min(devicePixelRatio,[1.35,1.65,2][level],Math.sqrt(cap/Math.max(1,innerWidth*innerHeight)))*resolution;
- },
- monitor(now,skip,state,resize){
-   if(skip||document.hidden||now<began||now-began>4100){began=now;n=0;return}
-   if(!began){began=now;return}
-   n++;
-   if(now-began<2300)return;
-   const fps=n*1000/(now-began);
-   n=0;began=now;
-   const previous=resolution;
-   if(fps<23){resolution=Math.max(.68,resolution-.16);pending=0}
-   else if(fps>29&&resolution<1){
-     if(++pending>=5){resolution=Math.min(1,resolution+.16);pending=0}
-   }else pending=0;
-   if(previous!==resolution)resize();
+   return Math.min(devicePixelRatio,[1.35,1.65,2][level],Math.sqrt(cap/Math.max(1,innerWidth*innerHeight)));
  },
  vehicle(state){
    const b=$('jump');
@@ -192,6 +159,7 @@ export const phone={
    $('jump').insertAdjacentHTML('beforeend','<span>刹</span>');
    $('legal').insertAdjacentHTML('beforebegin','<button class="action" id="phoneTips">操作说明</button><button class="action" id="returnHome">保存并返回封面</button>');
    $('phoneTips').onclick=()=>api.help();
+   if(api.guest)$('returnHome').hidden=true;
    $('returnHome').onclick=()=>{
      save(true);
      try{if(localStorage.getItem('jiulonghu-letters-v1')===window.campusSave()){location.reload();return}}catch{}
@@ -200,14 +168,18 @@ export const phone={
    $('quality').options[0].text=lightMode?'省内存 · 推荐':'轻量 · 推荐';
    await phone.stage('走进九龙湖',lightMode?.972:.985);
  },
- async ready(){
+ async ready(afterFirstDraw){
    try{
      // In a covered WebView the clock deliberately waits for visibility.
      if(lightMode&&!firstFrame&&document.hidden)await new Promise(resolve=>{
        const check=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',check);resolve()}};
        document.addEventListener('visibilitychange',check);
      });
-     await frame();await firstFrame;await frame();api.ready();
+     await frame();await firstFrame;
+     // A static activity may already be open by the end of shader warm-up.
+     // Give it the last draw before revealing the interactive canvas.
+     afterFirstDraw?.();
+     await frame();api.ready();
    }catch(e){api.fail(e)}
  },
  fail(e){api.fail(e)}

@@ -1,8 +1,9 @@
 import {bindFullscreen} from '../fullscreen.js';
+import {bindGuide} from './guide.js';
 import {roomLobby} from '../online/lobby.js';
 import {createSettings} from '../settings/index.js';
 import {isShortcut} from '../settings/keymap.js';
-import {createElement,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,
+import {createElement,Gamepad2,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,
   ArrowLeft,ArrowRight,ChevronRight,Clock3,Users,LockKeyhole,LockKeyholeOpen,Eye,EyeOff} from 'lucide';
 import image from '../../assets/title/campus-lawn.jpg';
 import male from '../../assets/title/male.jpg';
@@ -14,7 +15,7 @@ import {schools,schoolName,defaults,normalizeName,validName} from '../identity.j
 import {studentLibrary} from './storage.js';
 import {brief} from '../handset/model.js';
 
-const icons={Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,ArrowLeft,ArrowRight,ChevronRight,Clock3,Users,LockKeyhole,LockKeyholeOpen,Eye,EyeOff};
+const icons={Gamepad2,Settings,Keyboard,Mail,MailOpen,Feather,FolderOpen,BookOpen,Monitor,Check,Search,GraduationCap,ArrowLeft,ArrowRight,ChevronRight,Clock3,Users,LockKeyhole,LockKeyholeOpen,Eye,EyeOff};
 const portraits={male,female};
 const icon=name=>{
   const svg=createElement(icons[name]);
@@ -91,6 +92,8 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
     if(id==='titleHome'){
       const recent=items[0];
       $('resume').hidden=!recent;
+      $('activityShortcut').hidden=!recent;
+      if(recent)$('activityStudent').textContent='最近档案  ·  '+recent.profile.name;
       if(recent)$('recent').textContent=recent.profile.name+'  ·  '+chapter(recent);
       const current=recent?'resume':'create';
       for(const option of root.querySelectorAll('nav button'))option.classList.toggle('first',option.id===current);
@@ -204,7 +207,18 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
     }
     const name=session.saved.profile.name;
     $('greeting').textContent=session.room?name+'，一起去逛校园吧':name+'，欢迎'+(session.saved.term?'回来':'来到九龙湖');
-    $(page).hidden=true;$('waiting').hidden=false;
+    $('arrivalTip').textContent=session.room?'按回车键打开好友房，邀请同学一起玩。':
+      session.activities?'在「同屏」里选一项活动，一台电脑就能两个人玩。':
+      '按 Shift + O 打开课余活动，按 M 查看校园地图。';
+    const stages=['打开校园档案','展开校园地图','连接九曲桥与湖岸','铺设校园道路','布置桃园与银杏林','准备两位主角','调整光影与视角'];
+    const progress=async n=>{
+      $('arrivalStep').textContent=stages[n-1];
+      $('stepNumber').textContent='0'+n+' / 0'+stages.length;
+      $('waiting').style.setProperty('--step',n/stages.length);
+      if(n>1&&!document.hidden)await new Promise(r=>setTimeout(r,0));
+    };
+    if(!hosted)progress(1);
+    $(page).hidden=true;$('desk').dataset.page='waiting';$('waiting').hidden=false;
     // A hidden WKWebView can suspend animation frames. Yield for a paint
     // while still allowing the game to start when the window is occluded.
     await new Promise(done=>{
@@ -223,7 +237,7 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
     observer.observe(document.body,{childList:true});
     observer.observe(boot,{childList:true,subtree:true});
     root.activeElement?.blur();
-    try{launch({...session,settings})}catch(e){
+    try{launch({...session,settings,progress})}catch(e){
       observer.disconnect();host.remove();window.bootError=e.message;
       boot.textContent='加载失败，已保留档案。';
       const retry=add(boot,'button','返回标题','action');retry.onclick=()=>location.reload();
@@ -233,9 +247,11 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
   $('create').onclick=()=>newGame('create');
   $('another').onclick=()=>newGame('load');
   $('load').onclick=()=>show('loadPage');
+  bindGuide($,{online,hosted});
   $('guide').onclick=()=>show('guidePage');
   $('settings').onclick=$('guideKeys').onclick=()=>{if(!pending)settings.open()};
   $('resume').onclick=()=>items[0]&&enter(()=>library.open(items[0].id));
+  $('activityShortcut').onclick=()=>items[0]&&enter(async()=>({...await library.open(items[0].id),activities:true}));
   $('enroll').onsubmit=e=>{
     e.preventDefault();
     if(pending||page!=='createPage')return;
@@ -272,6 +288,7 @@ export async function title(key,launch,{hosted=false,online=true,invitation=''}=
   }else if(window.roomTest&&online){
     $('online').click();
     if(!window.publicRoomTest)$('localHost').click();
+    if(window.phoneRoomTest)$('allowPhone').click();
     $('nickname').value='同学';
     if(window.roomPasswordTest){
       $('protectRoom').click();$('roomPassword').value=window.roomPasswordTest;

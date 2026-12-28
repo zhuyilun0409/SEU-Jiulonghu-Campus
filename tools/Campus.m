@@ -19,6 +19,7 @@
 @property CampusRoom *host;
 @property BOOL roomTest;
 @property BOOL peerTest;
+@property BOOL phonePeer;
 @property BOOL publicPeer;
 @property BOOL sentInvite;
 @property BOOL resizingFullScreen;
@@ -84,10 +85,22 @@
         return;
     }
     if ([message.name isEqual:@"roomHost"]) {
-        if (!message.frameInfo.isMainFrame || ![message.frameInfo.request.URL.path isEqual:self.game.path]) {
+        if (!message.frameInfo.isMainFrame || !message.frameInfo.request.URL.isFileURL || ![message.frameInfo.request.URL.path isEqual:self.game.path]) {
             reply(nil,@"无效请求");return;
         }
-        if ([message.body isEqual:@"start"]) [self.host startLocalOnly:self.testing reply:reply];
+        if ([message.body isEqual:@"start"] || [message.body isEqual:@"startPhone"]) {
+            [self.host startLocalOnly:self.testing phone:[message.body isEqual:@"startPhone"] reply:reply];
+        }
+        else if ([message.body isKindOfClass:NSDictionary.class] && [message.body[@"op"] isEqual:@"qr"]){
+            NSString *image=[self.host qr:message.body[@"url"]];
+            if (self.phonePeer && image) {
+                NSData *png=[[NSData alloc] initWithBase64EncodedString:[[image componentsSeparatedByString:@","] lastObject] options:0];
+                CIDetector *reader=[CIDetector detectorOfType:CIDetectorTypeQRCode context:nil options:@{CIDetectorAccuracy:CIDetectorAccuracyHigh}];
+                CIQRCodeFeature *code=(CIQRCodeFeature *)[reader featuresInImage:[CIImage imageWithData:png]].firstObject;
+                if (![code.messageString isEqual:message.body[@"url"]]){ NSLog(@"QR decode mismatch"); exit(2); }
+            }
+            reply(image,image?nil:@"暂时无法生成邀请，请重新打开房间");
+        }
         else if ([message.body isEqual:@"stop"]) { [self.host stop];reply(@YES,nil); }
         else reply(nil,@"无效房间请求");
         return;
@@ -211,6 +224,7 @@
     self.texturing=self.benchmarking || [NSProcessInfo.processInfo.arguments containsObject:@"--textures"];
     self.host=CampusRoom.new;
     self.peerTest=[NSProcessInfo.processInfo.arguments containsObject:@"--test-peer"];
+    self.phonePeer=self.peerTest && [NSProcessInfo.processInfo.arguments containsObject:@"--test-phone"];
     self.publicPeer=self.peerTest && [NSProcessInfo.processInfo.arguments containsObject:@"--test-public"];
     self.roomTest=self.peerTest || [NSProcessInfo.processInfo.arguments containsObject:@"--test-room"];
     self.testing=self.texturing || self.roomTest || [NSProcessInfo.processInfo.arguments containsObject:@"--smoke"];
@@ -231,6 +245,7 @@
     [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"roomHost"];
     NSString *setup=[NSString stringWithFormat:@"window.roomTest=%@;window.materialPack=%@;window.smokeTest=%@;window.addEventListener('error',e=>window.bootError=e.message);window.addEventListener('unhandledrejection',e=>window.bootError=String(e.reason));",self.roomTest?@"true":@"false",installed?@"true":@"false",self.testing?@"true":@"false"];
     if (self.peerTest) {
+        if(self.phonePeer) setup=[setup stringByAppendingString:@"window.phoneRoomTest=true;"];
         if(self.publicPeer) setup=[setup stringByAppendingString:@"window.publicRoomTest=true;"];
         NSString *pin=NSProcessInfo.processInfo.environment[@"CAMPUS_TEST_PIN"];
         if(pin.length==4 && [pin rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"].invertedSet].location==NSNotFound)
@@ -276,11 +291,11 @@
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC/2),dispatch_get_main_queue(),^{
         NSString *probe=@"(()=>{if(!window.qa){let failure=window.bootError||document.querySelector('#boot')?.textContent;return window.bootError||failure?.includes('加载失败')?{error:window.bootError||failure}:{loading:true,step:document.querySelector('#titleScreen')?.shadowRoot?.querySelector('#desk')?.innerText?.slice(-120)||failure}}document.getElementById('shoot').click();document.getElementById('save').click();return {pos:qa.state.pos,drawn:qa.renderer.info.render.triangles,student:qa.state.profile?.name,gender:qa.state.gender,school:qa.state.profile?.schoolId,restored:window.testRestore}})()";
         if (self.roomTest) probe=@"(()=>{if(window.bootError)return {error:window.bootError}; const tip=document.getElementById('titleScreen')?.shadowRoot?.getElementById('roomProblem')?.innerText; if(tip)return {error:tip};if(!window.qa)return {loading:true,step:document.getElementById('boot')?.innerText||'lobby'};const online=qa.online;return {drawn:qa.renderer.info.render.triangles,connected:online?.room.connected,ephemeral:window.campusSave()===null,local:online?.room.url.startsWith('ws://127.0.0.1:')}})()";
-        if (self.peerTest) probe=[NSString stringWithFormat:@"(()=>{const r=%@;if(!r?.connected)return r;const o=qa.online,h=document.getElementById('roomHistory').innerText||document.getElementById('roomHistory').textContent; if(h.includes('客户端已收到'))return r; const friend=[...o.tracks.values()][0]; if(friend?.root.visible && h.includes('北门集合')&&!window.qaReplied){window.qaReplied=o.room.send({t:'say',text:'已到北门'})}return {loading:true,step:'pair',invite:o.room.invite}})()",probe];
+        if (self.peerTest) probe=[NSString stringWithFormat:@"(()=>{const r=%@;if(!r?.connected)return r;const o=qa.online,by=id=>document.getElementById(id); if(window.phoneRoomTest&&!window.qaPhoneURL){if(!by('phoneShare'))return {error:'no QR'};if(!by('phoneSheet').open){o.open();by('phoneShare').click();return {loading:true,step:'request QR'}} if(!by('phoneImage').naturalWidth||by('phoneImage').hidden)return {loading:true,step:by('scanWait').textContent};window.qaPhoneURL=by('phoneText').value;by('phoneHide').click();by('roomChat').close()} const h=document.getElementById('roomHistory').innerText||document.getElementById('roomHistory').textContent; if(h.includes('客户端已收到'))return r; const friend=[...o.tracks.values()][0]; if(friend?.root.visible && h.includes('北门集合')&&!window.qaReplied){window.qaReplied=o.room.send({t:'say',text:'已到北门'})}return {loading:true,step:'pair',invite:window.qaPhoneURL||o.room.invite}})()",probe];
         if (self.texturing) probe=@"window.nativeResult || (window.bootError?{error:window.bootError}:{loading:true,step:window.nativeStage||'boot'})";
         [self.view evaluateJavaScript:probe completionHandler:^(id r,NSError *error){
             if (!error && [r[@"loading"] boolValue]) {
-                if(self.peerTest && !self.sentInvite && [r[@"invite"] hasPrefix:(self.publicPeer?@"https://":@"ws://127.0.0.1:")]){
+                if(self.peerTest && !self.sentInvite && [r[@"invite"] hasPrefix:(self.phonePeer?@"http://127.0.0.1:":self.publicPeer?@"https://":@"ws://127.0.0.1:")]){
                     printf("%s\n",[r[@"invite"] UTF8String]);
                     fflush(stdout);self.sentInvite=YES;
                 }

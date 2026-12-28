@@ -1,3 +1,4 @@
+import {staticRegion} from './static-region.js';
 import {lightMode} from './web-bridge.js';
 import * as T from 'three';
 import {architecture} from './architecture.js';
@@ -148,7 +149,7 @@ export function facades(scene,glass,light,wallMaterial,shine){
     items.forEach(([matrix,tint],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color.set(tint))});
     m.name='外饰 · '+name;m.receiveShadow=true;
     m.computeBoundingSphere();scene.add(m);
-    batches.push({m,landmark});
+    staticRegion(scene,m);batches.push({m,landmark});
     items.length=0;
   }
   function update(pos,quality,scale=1){

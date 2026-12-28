@@ -1,0 +1,152 @@
+#rqChoice{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:stretch}
+#rqChoice button{width:100%;font-weight:720;border-radius:9px;font-size:16px}
+#photoOrient{border:1px solid #9ddfcd77;color:#e7ffed;background:#1e635d}
+#photoOrient small{font-size:12px;color:#ffe59a}
+#rqStatus:not(:empty){padding-top:8px;color:#ffe298;font-size:13px;text-align:center}
+body.rqPlaying #hud,#routeQuest [hidden],#routeQuest:is([data-view=menu],[data-view=results])>:not(#rqSheet,#rqClose){display:none!important}
+#routeQuest{--rq:#122e36;--sun:#ffda88;--milk:#fffbea;--p:clamp(14px,2vw,26px);inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden;touch-action:none;color:var(--milk);font:550 15px/1.44 "PingFang SC",system-ui,sans-serif}
+#routeQuest::backdrop{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#routeQuest *{box-sizing:border-box}
+#routeQuest button{width:auto;min-width:35px;min-height:34px;height:38px;border:1px solid #ffffed33;padding:0 12px;color:inherit;background:#143941e8;backdrop-filter:blur(8px);border-radius:9px;font:inherit;font-weight:630;cursor:pointer;box-shadow:none;white-space:nowrap;letter-spacing:0}
+#routeQuest button[aria-pressed=true]{background:#176753;color:#ffec9e}
+#routeQuest button:focus-visible{outline:3px solid #5acaba;outline-offset:1px}
+#routeQuest button:disabled{background:#3d5252;color:#f4f4dbbd;cursor:default}
+#routeQuest .rqMain:enabled{background:var(--sun);color:#142f35;border-color:transparent;font-weight:750}
+#routeQuest #rqClose{position:absolute;z-index:6;right:var(--p);top:var(--p);height:40px;width:40px;font-size:25px;border-radius:50%;padding:0;background:#10242edb}
+#rqLens{position:absolute;inset:0;touch-action:none;cursor:grab;background:linear-gradient(180deg,#03172870,transparent 22%,transparent 65%,#0317284d);outline:0}
+#rqLens:active{cursor:grabbing}
+#rqDot{position:absolute;pointer-events:none;top:50%;left:50%;width:17px;height:17px;background:#ffcf621f;transform:translate(-50%,-50%);border:2px solid white;border-radius:100%;box-shadow:0 0 2px 1px #0008}
+#rqDot:after{content:"";background:var(--sun);position:absolute;inset:4px;border-radius:50%}
+#rqGoal,#rqCompass,#rqMapPanel{position:absolute;background:#0b2934ed;border:1px solid #fffae844;box-shadow:0 8px 34px #07172d38;border-radius:13px}
+#rqGoal{top:var(--p);left:var(--p);display:grid;grid-template-columns:auto auto;align-items:center;gap:3px 20px;padding:13px 19px;pointer-events:none}
+#rqGoal small{font-size:13px;letter-spacing:1px;color:#e6efeb;grid-column:1/-1}
+#rqWhere{font-size:21px;font-weight:710}
+#rqScore{color:var(--sun);font-variant-numeric:tabular-nums}
+#rqCompass{top:var(--p);left:50%;transform:translateX(-50%);pointer-events:none;padding:7px 14px 7px 9px;display:flex;align-items:center;gap:10px;border-radius:40px}
+#rqNeedle{width:28px;height:28px;display:block;border:1px solid #fcf5d766;border-radius:50%;background:linear-gradient(90deg,#ffffff38 1px,transparent 1px) center/1px 24px no-repeat}
+#rqNeedle:before,#rqNeedle:after{content:"";position:absolute;width:8px;height:11px;left:9px;top:2px;background:#ffcc69;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}
+#rqNeedle:after{transform:rotate(180deg);background:#fff8e6;top:13px}
+#rqBearing{font:700 15px system-ui;font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+#rqHelpers{position:absolute;left:var(--p);bottom:var(--p);display:flex;gap:7px}
+#rqMapPanel{width:clamp(326px,28vw,440px);right:var(--p);bottom:var(--p);display:flex;flex-direction:column;padding:10px;max-height:calc(100% - var(--p)*2 - 59px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;touch-action:pan-y}
+.rqBar{display:flex;align-items:center;gap:5px}
+#rqMapPanel .rqBar{margin-bottom:9px}
+#rqMapPanel .rqBar b{margin:0 auto 0 3px;white-space:nowrap}
+#routeQuest #rqMapPanel .rqBar button{font-size:13px;height:33px;min-height:32px;font-weight:670;padding:0 8px}
+#rqMap{width:100%;min-height:111px;max-height:47dvh;flex:1 1 auto;aspect-ratio:216/174;touch-action:none;cursor:crosshair;border-radius:8px;background:#d5e1cb;display:block}
+#rqKey{font-size:12px;color:#d9edeb;display:flex;align-items:center;gap:6px;padding:6px 3px 0;white-space:nowrap}
+#rqKey span{margin-left:auto}
+#rqKey i{width:11px;height:11px;border-radius:50%;background:#183645;border:2px solid var(--sun)}
+#rqKey i+i{background:#bc3824;border-color:#fff;margin-left:6px}
+#rqKey i+i+i{background:#04625f}
+#rqMsg{display:grid;gap:4px;margin:8px 3px;color:#fffae5;font-size:14px}
+#rqMsg b{color:var(--sun);font-size:18px}
+#rqMsg small{font-size:13px;color:#b2d4cb}
+#routeQuest #rqLock{width:100%;height:42px;flex-shrink:0}
+#routeQuest.rqBig #rqMapPanel{top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(89vw,900px,120dvh);max-height:94dvh;z-index:3;padding:13px;box-shadow:0 0 0 100vmax #0418268c}
+#routeQuest.rqBig #rqMap{max-height:calc(94dvh - 226px)}
+#routeQuest.rqFolded #rqMapPanel{display:none}
+#rqSheet{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#0b485589,#001824d6);backdrop-filter:blur(9px);display:grid;justify-items:center;align-items:safe center;overflow:auto;touch-action:pan-y;padding:28px 14px}
+#rqSheet .rqGuide{background:#0d2e39f7;box-shadow:0 8px 40px #04192670;border:1px solid #fdf8e53d;border-radius:20px;width:min(560px,100%);padding:28px}
+#rqSheet h2{font:800 37px/1.23 system-ui,"PingFang SC";margin:6px 0 10px;color:var(--milk)}
+#rqSheet h2 em{font:600 20px system-ui;color:var(--sun)}
+#rqSheet p{margin:9px 0 15px;line-height:1.62}
+#rqSheet small{font-size:13px;color:var(--sun);letter-spacing:1px}
+#rqSheet .rqStatus{color:#c5dcd9;font-size:14px;margin:14px 0}
+#rqSheet .rqRule,#rqSheet .rqChoices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 0}
+#rqSheet .rqRule span{background:#193f49;padding:12px;border-radius:8px;font-size:13px;color:#c6e1d6}
+#rqSheet .rqRule b{display:block;font:bold 27px/1.3 system-ui;color:var(--sun)}
+#rqSheet .rqChoices button,#rqSheet input,#routeQuest #rqKeep{height:45px;width:100%;padding:0 10px;min-width:0}
+#rqSheet input{font-size:16px;border:1px solid #fdf8e548;background:#122832;border-radius:8px;color:#fff3d0;letter-spacing:.04em;user-select:text}
+#rqSheet input::placeholder{color:#b3cdce;font-size:14px}
+#rqSheet .rqBar,#rqExplain:not(:empty){display:flex;align-items:center;justify-content:space-between;margin-top:15px;font-size:14px;gap:12px;color:#bcdbd7}
+#rqExplain:not(:empty){color:var(--sun)}
+#rqRows{display:grid;gap:6px}
+#routeQuest #rqRows button{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(55px,auto);text-align:left;padding:9px 12px;gap:8px;min-height:52px;height:auto}
+#rqRows span{font-size:13px;color:#b8d7d3}
+#rqRows strong{color:var(--sun);text-align:right}
+@media(hover:hover){#routeQuest button:hover:enabled{border-color:var(--sun);filter:brightness(1.15)}}
+@media(max-width:920px),(max-height:590px){
+ #routeQuest{--p:10px;font-size:14px}
+ #rqCompass{left:auto;right:64px;transform:none;padding:6px 11px 6px 7px}
+ #rqGoal{padding:8px 12px;gap:3px 12px}
+ #rqGoal small{font-size:12px}
+ #rqWhere{font-size:16px}
+ #rqMapPanel{width:307px;padding:7px}
+ #rqMapPanel .rqBar b{font-size:13px}
+ #rqHelpers{gap:5px}
+ #routeQuest #rqHelpers button{padding:0 10px}
+ #rqSheet{padding:55px 10px 16px}
+ #rqSheet .rqGuide{padding:19px}
+ #rqSheet h2{font-size:30px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #routeQuest{--p:9px}
+ #rqCompass{left:var(--p);top:76px;right:auto;gap:5px;padding:4px 6px}
+ #rqNeedle{width:24px;height:24px}
+ #rqNeedle:before{left:7px;top:1px;height:10px}
+ #rqNeedle:after{left:7px;top:11px;height:10px}
+ #rqBearing{font-size:13px;min-width:62px}
+ #rqMapPanel{width:calc(100% - var(--p)*2);max-height:48dvh;padding:8px}
+ #rqMap{max-height:calc(48dvh - 162px)}
+ #rqHelpers{right:var(--p);left:auto;flex-direction:column;top:75px;bottom:auto}
+ #rqMsg{margin:6px 2px;gap:2px;font-size:13px}
+ #rqMsg b{font-size:15px}
+ #rqMsg small{font-size:12px}
+ #rqMapPanel .rqBar{margin-bottom:6px}
+ #rqGoal{max-width:calc(100% - 67px)}
+ #routeQuest #rqSheet .rqChoices button,#rqRows span,#routeQuest #rqSheet input{font-size:13px}
+ #routeQuest #rqRows button{padding:7px;gap:4px;font-size:13px}
+ #rqChoice button{font-size:14px;gap:4px}
+ #photoOrient small{font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #rqMapPanel{max-height:calc(100dvh - 67px);width:min(45vw,310px);padding:6px}
+ #rqMap{min-height:86px}
+ #rqMsg{font-size:12px;gap:1px;margin:5px 1px}
+ #rqMsg b{font-size:14px}
+ #rqMsg small{font-size:11px}
+ #rqKey{display:none}
+ #rqMapPanel .rqBar{gap:4px;margin-bottom:5px}
+ #rqMapPanel .rqBar b{display:none}
+ #routeQuest #rqLock{height:34px}
+ #rqHelpers{max-width:48vw;flex-wrap:wrap}
+ #routeQuest.rqBig #rqMapPanel{max-height:97dvh;width:min(80vw,580px);padding:7px}
+ #routeQuest.rqBig #rqMap{max-height:calc(97dvh - 146px)}
+ #routeQuest.rqBig #rqMsg small{display:none}
+}
+
+#rqMapPanel .rqBar button{touch-action:manipulation}
+#rqMapPanel .rqBar{flex:none}
+#rqMapPanel #rqKey,#rqMapPanel #rqMsg{flex-shrink:0}
+#rqMap,#rqMsg,#rqKey,#rqMapPanel button{user-select:none;-webkit-user-select:none}
+#rqMsg strong{color:#f9fcf5;font-weight:650}
+#rqScore{white-space:nowrap}
+#rqGoal{max-width:calc(100% - 71px)}
+@media(max-height:660px) and (orientation:portrait){
+ #rqMapPanel{max-height:49dvh;padding:6px}
+ #rqKey{display:none}
+ #rqMap{min-height:94px}
+ #rqMsg{font-size:12px;line-height:1.3}
+ #routeQuest #rqLock{height:35px}
+ #rqMsg small{display:none}
+ #rqHelpers{top:68px;gap:4px}
+ #routeQuest #rqHelpers button{height:34px}
+ #rqMapPanel .rqBar b{display:none}
+ #rqMapPanel .rqBar{justify-content:space-between}
+}
+@media(max-width:370px){
+ #rqStep{font-size:11px}
+ #rqWhere{font-size:14px}
+ #rqGoal{gap:3px 8px;padding:7px 9px}
+ #rqMapPanel .rqBar{gap:4px}
+ #rqSheet .rqRule span{padding:8px 6px}
+ #rqSheet .rqGuide{padding:14px}
+ #rqSheet .rqChoices button{white-space:normal}
+ #rqSheet #rqRows button{padding:6px 4px;font-size:12px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #rqMapPanel .rqBar{justify-content:space-between}
+ #routeQuest #rqMapPanel .rqBar button{padding:0 6px;min-width:30px;height:30px;min-height:30px}
+ #rqMsg small{display:none}
+}

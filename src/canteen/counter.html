@@ -1,0 +1,60 @@
+<dialog id="kitchenDoor" aria-labelledby="ktTitle">
+ <div class="kt-cover">
+  <div id="ktDishArt"></div>
+  <small>桃园北食堂　·　窗口体验</small>
+  <h2 id="ktTitle">桃北午高峰</h2>
+  <p id="ktTag">热锅翻勺，准点开饭</p>
+ </div>
+ <button id="ktClose" aria-label="关闭">×</button>
+ <div class="kt-page" id="ktSetup">
+  <div class="kt-tabs" id="ktTabs">
+   <button data-shift="rush" aria-pressed="true">午高峰 <small>105 秒</small></button>
+   <button data-shift="study">跟班练习</button>
+   <button data-shift="book">拿手菜</button>
+  </div>
+  <div id="ktOptions">
+   <div class="kt-key"><strong>选一件帮手</strong><span id="ktBest"></span></div>
+   <div id="ktTools"></div>
+   <div class="kt-steps">
+    <div><b>1</b><p><strong>看单下料</strong>点食材或按数字键<br>放齐自动开火</p></div>
+    <div><b>2</b><p><strong>橙区颠锅</strong>指针到橙区点锅<br>颠一次有加分</p></div>
+    <div><b>3</b><p><strong>绿区出锅</strong>再点锅就能送餐<br>金色中心分更高</p></div>
+   </div>
+   <div id="ktShiftTip"></div>
+   <button class="kt-go" id="ktStart">开窗接单</button>
+  </div>
+  <div id="ktBook" hidden>
+   <div id="ktDishes"></div>
+   <div class="kt-actions"><button id="ktLake">去湖边钓鱼</button><button id="ktHome" class="kt-go">回到窗口</button></div>
+  </div>
+ </div>
+ <div class="kt-page" id="ktRecap" hidden>
+  <div id="ktNumbers"></div>
+  <h3 id="ktComment"></h3>
+  <p id="ktStory"></p>
+  <div class="kt-actions">
+   <button id="ktQuit">回到校园</button>
+   <button id="ktAgain">重新选配</button>
+   <button id="ktReturn" class="kt-go">继续</button>
+  </div>
+ </div>
+</dialog>
+<section id="kitchenHud" hidden aria-label="桃园北食堂午高峰">
+ <div id="ktTop">
+  <div id="ktSign"><b>桃北</b><span id="ktWave">午高峰</span></div>
+  <div id="ktScore"><small>得分</small><strong>0</strong></div>
+  <div id="ktCount"><small>出餐</small><strong>0</strong></div>
+  <div id="ktCombo"><small>连单</small><strong>0</strong></div>
+  <div id="ktTime"></div>
+  <button id="ktPause" aria-label="暂停与离开"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button>
+ </div>
+ <div id="ktOrders"></div>
+ <div id="ktService">
+  <div id="ktStage"></div>
+ </div>
+ <div id="ktRail">
+  <div id="ktBrief"><div id="ktCue"></div><div id="ktPartner" hidden></div></div>
+  <div id="ktBasket"></div>
+ </div>
+ <div id="ktCountdown" hidden></div>
+</section>

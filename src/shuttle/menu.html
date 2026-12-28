@@ -1,0 +1,54 @@
+<dialog id="birdDesk" aria-labelledby="bfTitle">
+ <section id="bfHead">
+   <small id="bfPlace">九龙湖　/　体育馆三号馆</small>
+   <h2 id="bfTitle">三号馆飞羽</h2>
+   <span id="bfDesc">场地 05　·　单打</span>
+   <div id="bfPoster" aria-hidden="true"></div>
+   <button id="bfClose" aria-label="关闭">×</button>
+ </section>
+ <div id="bfContent">
+   <div id="bfSetup">
+    <div id="bfType" class="bfRow"><b>球友</b>
+     <button data-bf-pair="0">挑战人机</button>
+     <button data-bf-pair="1">同屏双人</button>
+    </div>
+    <div id="bfModes" aria-label="赛制"></div>
+    <div id="bfRank" class="bfRow"><b>难度</b></div>
+    <div id="bfHelp"></div>
+   </div>
+   <div id="bfResults" hidden>
+    <div id="bfAnalysis"></div><div id="bfReport"></div>
+    <div id="bfAfter"><button id="bfView" hidden>逐拍回看</button><button id="bfFreezePlay" title="定格摄影 · Shift + P" hidden>定格摄影</button></div>
+   </div>
+   <div id="bfNote" role="status"></div>
+   <footer><button id="bfExit">返回校园</button><button id="bfChange">换赛制</button><button id="bfGo">上场</button></footer>
+ </div>
+</dialog>
+<div id="birdHud" hidden>
+ <div id="bfLine">
+  <div class="bfBadge" id="bfSeat0"><b></b><strong></strong><div><i></i></div></div>
+  <div class="bfBadge" id="bfSeat1"><b></b><strong></strong><div><i></i></div></div>
+  <div id="bfCount"></div>
+  <button id="bfPause" aria-label="暂停比赛"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M8 5v14m8-14v14"/></svg></button>
+ </div>
+ <div id="bfNotice" hidden></div>
+ <div id="bfCall" hidden><b></b><small></small></div>
+ <div id="bfMark0" class="bfPin"></div><div id="bfMark1" class="bfPin"></div>
+ <div id="bfInputs"></div>
+ <div id="bfCinema" hidden>
+  <div id="bfTapeHead">
+   <div><small>三号馆　/　逐拍回看</small><strong id="bfHit"></strong></div>
+   <div id="bfFlight"></div>
+   <button id="bfSnap" hidden title="定格摄影 · Shift + P">定格</button><button id="bfCloseTape">返回</button>
+  </div>
+  <div id="bfTapePad">
+   <div id="bfTapeLine"><select id="bfWhich" aria-label="选择回合"></select>
+    <div id="bfTimeline"><i></i><input type="range" id="bfSeek" min="0" value="0" aria-label="回放进度"></div>
+    <output id="bfTime"></output></div>
+   <div id="bfKeys">
+    <button id="bfPrev" title="上一拍（←）">上拍</button><button id="bfRun" title="播放或暂停（空格）">暂停</button><button id="bfNext" title="下一拍（→）">下拍</button>
+    <button id="bfSpeed" title="速度（S）">0.5×</button><button id="bfAngle" title="切换机位（V）">追球</button>
+   </div>
+  </div>
+ </div>
+</div>

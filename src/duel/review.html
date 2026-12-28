@@ -1,0 +1,25 @@
+<div id="duelViewer" hidden aria-label="异能回放">
+ <div id="dfHead">
+  <button id="dfExit" aria-label="返回对战页面">返回</button>
+  <span id="dfTitle"></span>
+  <button id="dfLens">机位 · 我方</button>
+  <button id="dfFreeze" aria-label="定格摄影">定格</button>
+  <button id="dfClean" aria-label="隐藏回放界面" title="隐藏界面 · H">
+   <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" aria-hidden="true"><path d="M3 9V4H9M15 4H21V9M3 15V20H9M15 20H21V15M9 12H15"/></svg>
+  </button>
+ </div>
+ <div id="dfDeck">
+  <div class="df-info"><strong id="dfCue"></strong><span id="dfInfo"></span></div>
+  <div class="df-line">
+   <span id="dfMarks"></span>
+   <input type="range" min="0" value="0" step="1" id="dfBar" aria-label="回放进度"/>
+  </div>
+  <div class="df-row">
+   <button id="dfPrev">上一招</button>
+   <button id="dfGo">暂停</button>
+   <button id="dfNext">下一招</button>
+   <button id="dfSpeed">1×</button>
+   <small>空格暂停　← / → 切招　V 切视角　H 隐藏</small>
+  </div>
+ </div>
+</div>

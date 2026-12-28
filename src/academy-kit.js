@@ -85,9 +85,13 @@ export function kit(world,seats,rand,offset=origin,transient=false){
     ice:new T.MeshPhongMaterial({color:0xe1f2ed,emissive:0x546461,transparent:true,opacity:.71,depthWrite:false,shininess:95,specular:0xe1fffc})};
   const parts=new Map(),o=new T.Object3D(),rgb=new T.Color();
   function solid(x,y,z,w,h,d,angle=0){
-    const q=new T.Quaternion().setFromAxisAngle(Y,angle);
-    const body=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(offset+x,y,z).setRotation(q));
-    if(transient)colliders.push(body);
+    // A photo-only interior needs the same contact shading but must never
+    // insert temporary desks and walls into the player's collision world.
+    if(world){
+      const q=new T.Quaternion().setFromAxisAngle(Y,angle);
+      const body=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(offset+x,y,z).setRotation(q));
+      if(transient)colliders.push(body);
+    }
     if(y-h/2<.19&&h>.25&&w<13&&d<13)pool(x,z,w*.71+.28,d*.71+.28);
   }
   function part(geo,kind,color,x,y,z,w,h,d,rot=0,shadow=true){
@@ -130,7 +134,7 @@ export function kit(world,seats,rand,offset=origin,transient=false){
       }
       m.castShadow=cast==='1';m.receiveShadow=kind!=='light';group.add(m);
     }
-    parts.clear();world.step();
+    parts.clear();world?.step();
   }
   function release(){
     for(const collider of colliders)world.removeCollider(collider,false);

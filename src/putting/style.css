@@ -1,0 +1,213 @@
+body.pgPlaying #hud,#puttDoor [hidden],#puttHud [hidden],#puttHud[hidden]{display:none!important}
+#puttDoor,#puttHud{
+ --pg-ink:#f5f6ef;--pg-soft:#c1d5d3;--pg-blue:#0e3040;--pg-gold:#ffdf97;--pg-mint:#9df8cf;
+ --pg-edge:max(13px,env(safe-area-inset-left),env(safe-area-inset-right));
+ color:var(--pg-ink);font:500 15px/1.48 -apple-system,'PingFang SC',system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;text-shadow:none
+}
+#puttDoor *,#puttHud *{box-sizing:border-box}
+#puttDoor::backdrop{background:#0617229c;backdrop-filter:blur(7px)}
+#puttDoor{
+ margin:auto;padding:20px 26px 27px;scrollbar-width:thin;
+ width:min(calc(100vw - 2 * var(--pg-edge)),931px);max-width:100%;max-height:calc(100dvh - max(22px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+ background:radial-gradient(ellipse at 100% 0,#224f56ba,transparent 58%),linear-gradient(135deg,#143746,#091e30);
+ border:1px solid #d7faff48;border-radius:25px;box-shadow:0 29px 92px #02142974;overflow:auto;overscroll-behavior:contain
+}
+:is(#puttDoor,#puttHud) button{
+ height:auto;min-width:0;
+ border:1px solid #defffc37;background:#e1fff608;color:var(--pg-ink);
+ font:inherit;font-size:15px;font-weight:650;letter-spacing:0;line-height:1.27;border-radius:11px;min-height:42px;
+ padding:7px 14px;box-shadow:none;touch-action:manipulation;transition:background .13s;cursor:pointer;white-space:nowrap
+}
+:is(#puttDoor,#puttHud) button:hover:enabled{background:#bfd9e01a}
+:is(#puttDoor,#puttHud) button:focus-visible{outline:2px solid var(--pg-mint);outline-offset:2px}
+:is(#puttDoor,#puttHud) button:active:enabled{transform:translateY(1px)}
+:is(#puttDoor,#puttHud) button.pg-main:is(:hover,:not(:hover)){
+ background:linear-gradient(120deg,#ffe6aa,#efbb67);color:#2d2716;border-color:#ffe49e;
+ box-shadow:inset 0 0 0 2px #fff0be61,0 3px 7px #051a2524
+}
+:is(#puttDoor,#puttHud) button.pg-main:disabled{background:#6c8585;color:#e7eeee;border-color:#def6fa47;box-shadow:none;cursor:default}
+#puttDoor header,#puttDoor header span,#pgActions,.pg-flex,.pg-heading{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#puttDoor header{position:static;inset:auto;color:var(--pg-gold);margin-bottom:13px;letter-spacing:.08em}
+#puttDoor header i{display:block;width:25px;height:1px;background:#ffda957e}
+#puttDoor header svg{width:27px;height:27px}
+#puttDoor #pgClose{height:36px;min-height:0;width:36px;border-radius:50%;padding:0;font:500 24px/1 system-ui}
+#pgWelcome{display:grid;grid-template-columns:.99fr 1.11fr;gap:27px;align-items:stretch}
+#pgArt{position:relative;border-radius:18px;overflow:hidden;
+ background:repeating-radial-gradient(ellipse 249px 171px at 40% 40%,transparent 31px,#bcfafe14 32px,transparent 34px,transparent 45px),linear-gradient(145deg,#1f7a8f,#2b9e9c 53%,#13435b);
+ border:1px solid #b4ede734;display:flex;flex-direction:column;justify-content:space-between}
+#pgIsland{position:relative;flex:1 1 214px}
+#pgIsland svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(4px 10px 8px #0529423f)}
+#pgFoot{padding:17px 22px 23px;background:linear-gradient(0deg,#0314298c,transparent);display:grid;gap:6px}
+#pgFoot strong{font-size:17px;color:#fff4cb}
+#pgFoot span{font-size:14px;color:#e2f4f5;min-height:2.8em}
+#pgPicker{min-width:0;display:flex;flex-direction:column;gap:13px}
+#puttDoor :is(#pgTitle,#pgResult){font:800 36px/1.23 'Songti SC','STSong',serif;letter-spacing:.039em;color:#fff3d8;margin:0}
+#pgCollected{font-size:13px;letter-spacing:.03em;color:#c0efd8}
+#pgTabs{gap:5px;border:1px solid #bafff226;border-radius:10px;background:#0b203885;padding:3px}
+#pgTabs button{background:none;border:0;flex:1;padding:6px 4px;font-size:14px;color:var(--pg-soft);min-height:32px;border-radius:8px}
+#puttDoor button[aria-pressed=true]{color:var(--pg-gold);border-color:var(--pg-gold);background:#37636482}
+#pgCourses{flex:1;display:grid;gap:7px;align-content:center}
+#pgCourses button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;text-align:left;min-width:0;padding:10px 14px;background:#e8fffa06}
+#pgCourses button[aria-pressed=true]{background:linear-gradient(100deg,#346066ba,#1c3f4c);border-color:#e0c88d}
+#pgCourses button span{font-size:16px}
+#pgCourses button b{font-weight:550;color:#ffdf9e;font-size:12px}
+#pgCourses button small{font-size:13px;grid-area:2 / 1 / 3 / 3;color:var(--pg-soft);font-weight:500}
+#pgCourses.pg-pick-2{grid-template-columns:repeat(3,1fr)}
+#pgCourses.pg-pick-2 button{display:flex;flex-direction:column;gap:7px;min-height:61px;justify-content:center;padding:8px 1px}
+#pgCourses.pg-pick-2 span{font-size:14px}
+#pgCourses button i{color:var(--pg-mint);font-weight:450;font-style:normal;font-size:11px;margin-right:4px}
+#pgCopy,#pgEndHint,#pgSummary{margin:0;color:var(--pg-soft);font-size:14px;line-height:1.54}
+#pgActions button{flex:1;min-height:47px;font-size:17px}
+#pgReport{width:min(100%,620px);margin:auto;text-align:center;padding:0 0 15px}
+#pgEndLabel{display:block;font-size:14px;font-weight:680;color:var(--pg-mint);margin-bottom:8px}
+#pgSummary{margin-top:6px}
+#pgRows{margin:20px 0;background:#02152b66;border-radius:13px;padding:6px 13px}
+#pgRows>div{display:grid;grid-template-columns:1.55fr .88fr .81fr 1.14fr;align-items:center;text-align:center;padding:8px 0;font-size:14px}
+#pgRows>div:first-child{font-size:12px;color:var(--pg-soft)}
+#pgRows>div:first-child:last-child{display:none}
+#pgRows:has(>div:only-child){display:none}
+#pgRows>div:not(:last-child){border-bottom:1px solid #beecff1f}
+#pgRows span:first-child{text-align:left}
+#pgRows span:last-child{text-align:right;color:#ffdf92}
+#pgEndHint{margin:16px 0}
+#pgReport button{flex:1}
+
+#puttHud{position:fixed;inset:0;z-index:1599;touch-action:none;pointer-events:none}
+#puttHud button,#puttHud input,#pgOverlay,#puttHud label{pointer-events:auto;touch-action:none}
+#pgOverlay{position:absolute;inset:0;cursor:crosshair}
+#pgTop{position:absolute;display:flex;justify-content:space-between;gap:9px;align-items:center;top:max(13px,env(safe-area-inset-top));left:var(--pg-edge);right:var(--pg-edge)}
+.pg-plate{background:linear-gradient(140deg,#062530f7,#09293fe9);box-shadow:0 4px 18px #0b294438;
+ border-radius:16px;border:1px solid #d1fffb47;display:flex;gap:10px;align-items:center}
+.pg-data{padding:8px 14px 8px 10px}
+#pgIndex{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2d6973;color:#fff7c9;font:700 21px/1 Georgia,serif}
+#pgName{display:block;letter-spacing:.022em;font-size:18px;line-height:1.26}
+#pgSub{font-size:12px;color:var(--pg-soft);margin-top:2px}
+#pgMine{margin-left:4px;padding-left:13px;border-left:1px solid #e5ffff4c;color:#fff3be;font-size:18px;font-weight:750}
+#pgPeer{padding:10px 14px;line-height:1.23}
+#pgClock{color:var(--pg-gold);font-size:19px}#pgTheir{font-size:15px;color:#c1fdfa}
+#puttHud .pg-tools{padding:4px;gap:2px}
+#puttHud .pg-tools button{border:none;background:none;font-size:15px;min-width:43px;padding:4px 12px}
+#puttHud .pg-tools #pgPause{background:#184550;color:var(--pg-gold);font-size:17px}
+#puttHud .pg-tools button:hover:enabled{background:#387678}
+#pgDock{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(560px,calc(100vw - 2 * var(--pg-edge)));display:grid;justify-items:center;gap:7px}
+#pgHint{font-size:14px;line-height:1.4;border-radius:15px;color:#fff8db;padding:4px 13px;background:#051f34da;text-align:center;text-wrap:balance}
+#pgDock .pg-actions{width:100%;padding:8px;gap:7px}
+#puttHud .pg-actions button{min-width:47px;min-height:46px;padding:1px 8px;font-size:25px}
+#puttHud .pg-actions #pgStrike{font-size:18px;min-width:121px}
+#puttHud label{display:flex;align-items:center;flex:1;min-width:0;padding:0 9px;gap:8px}
+#puttHud label span{font-size:13px;line-height:1.26;color:var(--pg-soft);min-width:46px;text-align:center}
+#puttHud label b{display:block;font-size:17px;font-weight:730;color:var(--pg-gold)}
+#puttHud #pgPower{padding:0;margin:0;width:100%;min-width:0;appearance:none;-webkit-appearance:none;
+ height:33px;background:linear-gradient(90deg,#82debd,#fbe18c var(--fill),#427175 var(--fill)) no-repeat center/100% 8px;border:0;cursor:ew-resize}
+#pgPower::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:23px;border-radius:5px;background:#fff3cf;box-shadow:0 0 0 2px #1e3643,0 2px 5px #051521}
+#pgPower::-moz-range-thumb{width:18px;height:22px;border-radius:5px;background:#fff3cf}
+#pgRibbon{position:absolute;top:41%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:91vw;display:grid;
+ padding:16px 32px;text-align:center;gap:6px;color:#fff2cd;border-radius:16px;border:1px solid #f1fefc9e;background:#102f3ef5;box-shadow:0 13px 24px #0522393d}
+#pgFlash{font:800 clamp(23px,4.1vh,39px)/1.2 'Songti SC','STSong',serif;letter-spacing:.045em}
+#pgDetail{font-size:14px;color:#bcf4e7}
+#pgDrag{height:3px;background:linear-gradient(90deg,#faffea9b,#ffe4a2);position:absolute;transform-origin:left;background-clip:padding-box}
+#pgDrag:before,#pgDrag i{content:"";position:absolute;width:29px;height:29px;border:2px solid #ffecb7;border-radius:50%;
+ top:50%;transform:translate(-50%,-50%);background:#071f3d57;box-shadow:0 2px 6px #1236384f}
+#pgDrag i{left:100%;background:#ffecb7;width:16px;height:16px}
+@media(max-width:749px){
+ #puttDoor{padding:15px 16px 17px;max-width:524px}
+ #pgWelcome{display:flex;flex-direction:column;gap:13px}
+ #pgArt{flex-direction:row;align-items:center}
+ #pgIsland{flex:1 0 45%;min-height:116px}
+ #pgFoot{padding:13px 12px 13px 3px;gap:4px;background:none}
+ #pgFoot span{font-size:12px;min-height:auto}
+ #pgFoot strong{font-size:13px}
+ #puttDoor header{margin-bottom:9px;font-size:13px}
+ #puttDoor :is(#pgTitle,#pgResult){font-size:28px}
+ #pgPicker{gap:10px}
+ #pgCourses button{padding:10px}
+ #pgCourses button small{font-size:12px}
+ #pgCourses.pg-pick-2 span{font-size:13px}
+ #pgRows{margin:13px 0;padding:4px 8px}
+ #pgRows>div{font-size:12px;grid-template-columns:1.38fr .71fr .72fr 1.26fr;gap:2px}
+ #pgReport button,#pgActions button{padding:6px;font-size:14px}
+ #pgCopy,#pgEndHint,#pgSummary{font-size:13px}
+ #pgReport{padding:0}
+ #pgCollected{font-size:12px}
+ #pgTop{gap:5px;flex-wrap:wrap}
+ #pgHint{font-size:12px}
+ #pgTop .pg-tools button{padding:2px 7px;min-width:35px;font-size:13px;min-height:36px}
+ #pgName{font-size:16px}
+ #pgSub{font-size:11px}
+ #pgMine{font-size:15px;margin-left:0;padding-left:7px}
+ #pgIndex{width:30px;height:30px;font-size:17px}
+ .pg-plate{gap:6px;border-radius:12px}
+ .pg-data{padding:6px 9px}
+ #pgDock .pg-actions{gap:4px;padding:6px}
+ #puttHud .pg-actions button{min-width:41px;font-size:22px}
+ #puttHud .pg-actions #pgStrike{min-width:79px;font-size:16px}
+ #puttHud label{padding:0 4px;gap:4px}
+ #puttHud label span{min-width:39px;font-size:12px}
+ #puttHud label b{font-size:14px}
+ #pgPeer{padding:6px 12px}
+ #pgClock,#pgTheir{font-size:13px}
+}
+@media(max-width:530px){
+ #pgPeer{order:4;flex:100%;justify-content:space-between}
+}
+@media(max-width:371px){
+ #pgTop #pgIndex,#pgIsland,#pgCourses button i{display:none}
+ #pgArt #pgFoot{padding:9px}
+ #puttDoor :is(#pgTitle,#pgResult){font-size:24px}
+ #pgTop .pg-tools button{min-width:32px;padding:2px 6px}
+ #puttHud label{flex-direction:column;gap:0}
+ #puttHud label b{display:inline}
+ #puttHud #pgPower{height:27px}
+ #pgCourses button small{font-size:11px}
+ #pgCourses.pg-pick-2 span{font-size:12px}
+}
+@media(max-height:651px){
+ #puttDoor{padding:10px 17px 16px}
+ #puttDoor header{margin-bottom:6px}
+ #pgPicker{gap:9px}
+ #pgCourses button{padding:6px 11px}
+ #pgCourses button small,#pgCopy{font-size:12px}
+ #pgWelcome{gap:17px}
+ #pgRows>div{padding:4px 0}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #puttDoor{max-width:853px;padding:9px 16px 13px}
+ #pgWelcome{display:grid;grid-template-columns:.83fr 1.3fr;gap:12px}
+ #pgArt{display:flex;flex-direction:column}
+ #pgPicker{gap:5px}
+ #pgIsland{width:100%;flex:1;min-height:70px;display:block}
+ #pgFoot{padding:5px 8px;gap:5px}
+ #pgFoot strong{font-size:13px}#pgFoot span{min-height:0;font-size:11px}
+ #puttDoor header{font-size:12px}#puttDoor #pgClose{height:26px;width:26px;font-size:19px}
+ #puttDoor :is(#pgTitle,#pgResult){font-size:23px}
+ #pgCollected{font-size:11px}
+ #puttDoor #pgTabs button{min-height:24px;padding:3px;font-size:12px}
+ #pgCourses{gap:4px}
+ #pgCourses button{padding:5px 8px;min-height:31px}
+ #pgCourses button small{display:none}
+ #pgCourses button span{font-size:13px}
+ #pgCourses.pg-pick-2 button{min-height:35px;gap:2px;padding:3px 0}
+ #pgCourses.pg-pick-2 button span{font-size:12px}
+ #pgCourses button i{display:none}
+ #pgActions button,#pgReport button{min-height:33px;font-size:14px}
+ #pgCopy,#pgEndHint,#pgSummary{font-size:11px}
+ #pgRows{margin:7px 0}
+ #pgTop{top:max(6px,env(safe-area-inset-top))}
+ .pg-data{padding:4px 8px}
+ #pgTop #pgIndex{font-size:15px;width:26px;height:26px}
+ #pgSub{display:none}
+ #pgMine,#pgName,#pgClock,#pgTheir{font-size:14px}
+ #pgTop .pg-tools button{font-size:12px;min-height:28px;min-width:30px;padding:2px 7px}
+ #pgTop .pg-tools{padding:3px}
+ #pgPeer{padding:4px 7px}
+ #pgDock{width:min(414px,100% - 24px);bottom:max(6px,env(safe-area-inset-bottom))}
+ #pgHint{display:none}
+ #pgDock .pg-actions{padding:4px}
+ #puttHud .pg-actions button{min-height:33px;min-width:37px;font-size:19px}
+ #puttHud .pg-actions #pgStrike{font-size:14px;min-width:87px}
+ #puttHud label{padding:0 5px}#puttHud label b,#puttHud label span{font-size:12px;display:inline}
+ #puttHud label span{min-width:68px}
+ #puttHud #pgPower{height:30px}
+}

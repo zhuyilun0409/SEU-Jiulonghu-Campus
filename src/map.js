@@ -1,6 +1,7 @@
+import {outdoorCourt} from './court-sites.js';
 import {office,officeEntry,officeFootprints,drawOffice} from './office-plan.js';
 import {galleryFootprint,drawPond,pondMap} from './east-bank.js';
-import {courtPin,courtDistrict,signV} from './library-plan.js';
+import {courtPin,courtDistrict,signV,kitePin} from './library-plan.js';
 import {mapFont} from './settings/map-font.js';
 import {atlasMotion,paperRect,clearPulse,pulse,selectTab} from './interface-motion.js';
 import {compact} from './web-bridge.js';
@@ -24,7 +25,7 @@ export const places=[
  ['南门',43.7,770,.063],['焦廷标馆',630,-25,0],['梅园',571,408,-1.51],['桃园',511,-158,-Math.PI/2],['橘园',-574,565,.03],
  ['人文社科科研楼',-329,-185,-.65],['教学区',402,85,.06],['橘园田径场',-380,698,Math.PI],gatePlaces[0],
  bridgePin,...gatePlaces.slice(1),
- courtPin('中央大草坪',0,signV+11.72),['游泳馆',777,-14,0],['大学生活动中心',650,-140,Math.PI],
+ courtPin('中央大草坪',0,signV+11.72),kitePin,['游泳馆',777,-14,0],['大学生活动中心',650,-140,Math.PI],
  destinations.teaching,['教学楼8',449,-135,Math.PI],officeEntry,
  ['计算机楼',-15,435,Math.PI/2],['电子电工实验楼',66,462,-Math.PI/2],['田家炳楼',328,514,0],
  ['梅园食堂',664.1,445.2,.042],['橘园食堂',-558.5,566.5,.063],['桃园食堂',598.1,-129.5,-.63],
@@ -295,7 +296,7 @@ export function setupMap(state,teleport,notify,bus,takeTrip,social){
        const d=Math.hypot(x-a,z-b);
        if(d<best-18 && d<78){best=d;name=poi.properties.name.split(' ·')[0]}
      }
-     name=onStoneCourt(x,z)?'湖畔石坪':courtDistrict(x,z)||districtAt(x,z)||name;
+     name=onStoneCourt(x,z)?'湖畔石坪':outdoorCourt(x,z)?.label||courtDistrict(x,z)||districtAt(x,z)||name;
      if($('area').textContent!==name)$('area').textContent=name;
      if(state.pin){
        const [label,u,v]=state.pin,d=Math.hypot(u-x,v-z),f=Math.min(1.6,154/Math.max(1,d));

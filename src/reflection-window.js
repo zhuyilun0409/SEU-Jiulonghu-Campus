@@ -2,17 +2,23 @@ import {Matrix4,Vector4} from 'three';
 
 // A horizontal mirror reverses X and preserves Y. Compute a conservative
 // footprint in mirror texture space, padding it for refraction and the
-// bilinear taps. Near-plane crossings deliberately get the whole target.
+// bilinear taps. Isolated points without connectivity use the safe fallback.
 export function reflectionWindow(dx,dy){
   const vp=new Matrix4(),p=new Vector4(),scale=new Matrix4(),restore=new Matrix4();
+  const vertices=()=>Array.from({length:10},()=>new Vector4());
+  const first=vertices(),other=vertices();
   const cameraCopy={projectionMatrix:new Matrix4()};
-  let left,right,bottom,top;
+  let left,right,bottom,top,cut;
   function begin(camera){
     left=bottom=1;right=top=0;
     vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    cut=camera.isPerspectiveCamera&&!camera.projectionMatrix.elements[15]?camera.near*.5:0;
   }
   function include({x,y,z}){
     p.set(x,y,z,1).applyMatrix4(vp);
+    extend(p);
+  }
+  function extend(p){
     if(p.w<=.001){
       left=bottom=0;right=top=1;
       return;
@@ -22,6 +28,34 @@ export function reflectionWindow(dx,dy){
     if(u>right)right=u;
     if(v<bottom)bottom=v;
     if(v>top)top=v;
+  }
+  // Large shoreline triangles often continue underneath the eye on a
+  // bridge. Stop each crossing edge halfway to the near plane, *before*
+  // the perspective divide. Projective coordinates are monotone along
+  // these clipped edges, so their endpoints bound every visible sample.
+  // Retain a generous guard around all four sides for camera motion.
+  // Without the side planes, a rolled camera can send a point kilometres
+  // outside the image and falsely cover the whole vertical texture.
+  function distance(v,edge){
+    if(!edge)return v.w-cut;
+    return 1.24*v.w+(edge===1?v.x:edge===2?-v.x:edge===3?v.y:-v.y);
+  }
+  function triangle(a,b,c){
+    first[0].set(a.x,a.y,a.z,1).applyMatrix4(vp);
+    first[1].set(b.x,b.y,b.z,1).applyMatrix4(vp);
+    first[2].set(c.x,c.y,c.z,1).applyMatrix4(vp);
+    let src=first,dst=other,n=3;
+    for(let edge=0;cut>.002&&edge<5&&n;edge++){
+      let u=src[n-1],du=distance(u,edge),length=0;
+      for(let i=0;i<n;i++){
+        const v=src[i],dv=distance(v,edge);
+        if((du>=0)!==(dv>=0))dst[length++].lerpVectors(u,v,du/(du-dv));
+        if(dv>=0)dst[length++].copy(v);
+        u=v;du=dv;
+      }
+      const temp=src;src=dst;dst=temp;n=length;
+    }
+    for(let i=0;i<n;i++)extend(src[i]);
   }
   function full(){return left<=dx&&right>=1-dx&&bottom<=dy&&top>=1-dy}
   function draw(plane,pass,renderer,scene,camera){
@@ -52,7 +86,7 @@ export function reflectionWindow(dx,dy){
       target.scissor.set(0,0,w,h);target.scissorTest=false;
     }
   }
-  return {begin,include,full,draw};
+  return {begin,include,triangle,full,draw};
 }
 
 export function poolWindow(center,radius){

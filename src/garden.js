@@ -1,3 +1,4 @@
+import {addPitchLights} from './lawn/light.js';
 import {compact,lightMode} from './web-bridge.js';
 import {leavesGLSL} from './season.js';
 import {footwayOffset} from './footway-plan.js';
@@ -211,6 +212,7 @@ export function garden(scene,light,random){
   }
   function finish(world,roadTest){
     const roadLights=streets.finish(scene,world,lamps,roadTest);
+    addPitchLights(lamps);
     lampGrid(light,lamps,scene);
     const leaves=new T.ShaderMaterial({
       uniforms:{...light,atlas:{value:sprayTexture(random)},limit:{value:65}},

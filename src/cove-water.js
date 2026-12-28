@@ -65,6 +65,22 @@ export const waterMargin=`
       vec3 bed=mix(vec3(.006,.016,.018),mix(vec3(.046,.144,.104),vec3(.18,.243,.14),sand),day);
       bed+=vec3(.156,.2,.078)*caustic;
       c=mix(c,bed,nearBank*(.59-.3*grazing))*openSky;
+      // A broken foam line follows the measured bank. Its gaps keep the
+      // waterline natural and make the shallow cove read at walking height.
+      float foamNoise=noise2(p*2.45+vec2(t*.11,-t*.07))*.58+
+        noise2(p*7.8+vec2(-t*.19,t*.13))*.42;
+      float foamEdge=1.-smoothstep(.04,1.24,bank);
+      float foamBreak=smoothstep(.34,.73,foamNoise+.17*sin(p.x*1.91-p.y*.72+t*.42));
+      float foamPulse=.72+.28*sin(t*1.7+p.x*.43+p.y*.37);
+      float foam=foamEdge*foamBreak*foamPulse*(.3+.7*day)*(1.-.48*overcast);
+      vec3 foamTint=mix(vec3(.18,.35,.38),vec3(.91,.98,.9),day);
+      c=mix(c,foamTint,foam*.34*fine);
+
+      // A damp olive-brown strip sits just under the foam. It softens the
+      // hard transition from bank geometry to water without another mesh.
+      float siltBand=smoothstep(2.08,.24,bank)*smoothstep(.06,1.15,bank);
+      float siltNoise=.76+.24*noise2(p*4.9-t*.08);
+      c=mix(c,c*mix(vec3(.69,.76,.57),vec3(.86,.93,.73),day),siltBand*siltNoise*.19);
       c+=vec3(.51,.61,.532)*rim*(.018+.17*day)*noise2(p*6.35+t*.61)*fine;
     }
   }

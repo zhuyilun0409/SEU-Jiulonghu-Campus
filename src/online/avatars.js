@@ -3,6 +3,7 @@ import {skateboard} from '../skate.js';
 import {roomOutfit} from './outfits.js';
 import {automobile} from '../road-models.js';
 import {flags as F,pose} from './protocol.js';
+import {guestKite} from '../kite/guest.js';
 
 const colors=['#ffdd99','#8debe3','#ffb3c6','#c0d3ff','#c3ed92','#d6bbff'];
 const number=x=>Math.round(x*1000)/1000;
@@ -15,17 +16,25 @@ function track(actor,scene,shadow){
  const bubble=document.createElement('span'),name=document.createElement('b');
  tag.className='roomTag';tag.append(bubble,name);document.getElementById('hud').append(tag);
  const samples=[],point=new Vector3(),v=new Vector3();
+ const kite=guestKite(scene,actor);
  let ready=false,clothing=null,requested='campus',car=null,lastBubble=0,waveAt=-Infinity,wave=null;
  actor.root.visible=false;tag.hidden=true;
  actor.ready.then(()=>{ready=true;wave=gesture(actor.root)});
- function add(p){
+ function add(p,k=null){
    const last=samples.at(-1),time=performance.now();
    if(last&&(time-last.time>450||Math.hypot(p[0]-last.p[0],p[1]-last.p[1],p[2]-last.p[2])>12))samples.length=0;
-   samples.push({p,time});if(samples.length>9)samples.shift();
+   samples.push({p,k,time});if(samples.length>9)samples.shift();
+   if(!k&&samples.length===1)kite.discard();
  }
  function hide(){
+   kite.hide();
    actor.root.visible=false;tag.hidden=true;shadow(null,false,true);
    if(car)car.root.visible=false;
+ }
+ function appearance(mask){
+   const gender=mask&F.female?'female':'male';
+   if(actor.gender!==gender)actor.setGender(gender);
+   if(clothing!==requested){actor.dress(roomOutfit(requested));clothing=requested}
  }
  function draw(now,dt,camera,night){
    if(!ready||!samples.length)return;
@@ -40,17 +49,20 @@ function track(actor,scene,shadow){
    const yaw=a[3]+angle(b[3]-a[3])*f;
    point.set(mix(0),mix(1),mix(2));
    const d=point.distanceTo(camera.position);
-   if(d>185){hide();return}
-   const gender=mask&F.female?'female':'male';
+   if(d>185){hide();if(!samples.at(-1).k)kite.discard();return}
    const root=actor.root;
-   if(actor.gender!==gender)actor.setGender(gender);
-   if(clothing!==requested){actor.dress(roomOutfit(requested));clothing=requested}
+   appearance(mask);
    root.visible=!driving&&!(mask&F.bus);root.position.copy(point);root.rotation.y=yaw;
+   const k=samples[0].k;
    if(root.visible){
-     actor.animate(dt,speed,bike,!!(mask&F.air),mix(6),mix(7),board,swim,!!(mask&F.push),mix(8),false,0,mix(9));
+     if(k)kite.draw(k,next?.k,f,point,camera,now,dt);
+     else{
+       kite.discard();
+       actor.animate(dt,speed,bike,!!(mask&F.air),mix(6),mix(7),board,swim,!!(mask&F.push),mix(8),false,0,mix(9));
+     }
      skate(board,dt,speed,mix(6),mix(9));
-     if(!bike&&!swim&&!board)wave((now-waveAt)/1000);
-   }
+     if(!k&&!bike&&!swim&&!board)wave((now-waveAt)/1000);
+   }else kite.discard();
    shadow(point,bike,!root.visible||swim||!!(mask&F.flight)||d>52);
    if(driving){
      car??=automobile(scene);
@@ -66,14 +78,19 @@ function track(actor,scene,shadow){
    }
  }
  return {
-   add,draw,root:actor.root,tag,
+   add,draw,hide,actor,root:actor.root,tag,get kite(){return kite.center},
+   lend(){
+     hide();skate(false,0,0,0,0);kite.discard();
+     appearance(samples.at(-1)?.p[5]||0);
+     return actor;
+   },
    attach(p){
      requested=p.outfit??'campus';
      name.textContent=p.name;tag.style.setProperty('--badge',colors[p.slot]);samples.length=0;
      waveAt=-Infinity;lastBubble=0;bubble.hidden=true;
-     if(p.p)add(p.p);
+     if(p.p)add(p.p,p.k);
    },
-   release(){hide();samples.length=0},
+   release(){hide();kite.discard();samples.length=0},
    say(text,emote){
      bubble.textContent=text;lastBubble=performance.now()+4400;
      if(emote)waveAt=performance.now();
@@ -96,7 +113,7 @@ function gesture(root){
 
 export function classmates({room,actor,peer,scene,state,ground,makeActor,contactShadow}){
  const tracks=new Map(),pool=[],wave=gesture(actor.root);
- let available=peer,waveAt=-Infinity,lastSent=-Infinity,previous;
+ let available=peer,waveAt=-Infinity,lastSent=-Infinity,previous,priorKite,priorStars=false;
  function enter(p){
    if(tracks.has(p.id))return;
    let slot=pool.pop();
@@ -115,23 +132,26 @@ export function classmates({room,actor,peer,scene,state,ground,makeActor,contact
  for(const p of room.players.values())enter(p);
  function frame(now,dt,camera,night,action){
    if(!room.connected)return;
-   if(now-lastSent>=66){
+   if(now-lastSent>=(action.kite?91:66)||!!priorKite!==!!action.kite){
      const {car,bus,speed,lean,flight,air,swim,push,glide,sit,rise}=action;
      const mask=(state.gender==='female'?F.female:0)|(state.bike?F.bike:0)|(flight?F.flight:0)|
        (state.skate?F.skate:0)|(swim?F.swim:0)|(air?F.air:0)|(push?F.push:0)|(car?F.car:0)|(bus?F.bus:0);
      const pos=car||actor.root.position;
      const p=[pos.x,pos.y,pos.z,angle(car?car.angle:actor.root.rotation.y),speed,mask,lean,glide,sit,rise,car?.color??0].map(number);
-     if(pose(p)&&(!previous||p.some((x,i)=>x!==previous[i])||now-lastSent>1100)){
-       if(room.send({t:'pose',p})){previous=p;lastSent=now}
+     const k=room.kites?action.kite?.():null;
+     const stars=!!(k&&room.stars&&action.stars);
+     if(pose(p)&&(stars||stars!==priorStars||!previous||p.some((x,i)=>x!==previous[i])||now-lastSent>1100||
+       !!k!==!!priorKite||k?.some((x,i)=>x!==priorKite[i]))){
+       if(room.send({t:'pose',p,...(k?{k}:{}),...(stars?{f:1}:{})})){previous=p;priorStars=stars;priorKite=k;lastSent=now}
      }
    }
-   if(!state.bike&&!action.swim&&!state.skate&&!action.paused)wave((now-waveAt)/1000);
+   if(!action.kite&&!state.bike&&!action.swim&&!state.skate&&!action.paused)wave((now-waveAt)/1000);
    camera.updateMatrixWorld();
    for(const slot of tracks.values())slot.draw(now,dt,camera,night);
  }
  return {frame,tracks,enter,leave,
    clear(){for(const id of tracks.keys())leave(id)},
-   pose(id,p){tracks.get(id)?.add(p)},
+   pose(id,p,k){tracks.get(id)?.add(p,k)},
    say(id,text,emote){
      if(id===room.self){if(emote)waveAt=performance.now();return}
      tracks.get(id)?.say(text,emote);

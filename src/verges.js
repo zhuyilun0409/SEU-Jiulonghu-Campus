@@ -52,9 +52,19 @@ export function roadworks(ctx){
   const road=p=>grid.get(tile(p.x,p.z))?.some(tri=>tri.every(([a,b,c])=>p.x*a+p.z*b+c>=-.0001))||false;
   const paving=streetSurface(ctx,road,crossings);
   const box=new T.BoxGeometry();
+  const manhole=new T.CylinderGeometry(.5,.5,1,24);
   type('路缘',box,new T.MeshStandardMaterial({roughness:.84}),142,0,false,'curb');
-  type('路面',box,new T.MeshStandardMaterial({roughness:.75}),150,0,false);
+  type('路面',box,new T.MeshStandardMaterial({roughness:.75}),150,0,false,'road');
   type('雨箅',box,new T.MeshStandardMaterial({metalness:.29,roughness:.64}),52,0,false);
+  type('井盖',manhole,new T.MeshStandardMaterial({metalness:.37,roughness:.55}),92,0,false);
+  const manholeCells=new Set();
+  function addManhole(p,y){
+    const key=Math.floor(p.x/47)+','+Math.floor(p.z/47);
+    if(manholeCells.has(key))return;
+    manholeCells.add(key);
+    put('井盖',new T.Vector3(p.x,y+.018,p.z),0,.78,.024,.78,0x4b5352);
+    put('井盖',new T.Vector3(p.x,y+.034,p.z),0,.56,.009,.56,0x30383a);
+  }
   // The sign is painted on the lane, with a stretched wheelbase in perspective.
   const cv=document.createElement('canvas');cv.width=256;cv.height=512;
   const g=cv.getContext('2d');g.strokeStyle='#fffbed';g.lineWidth=14;g.lineJoin=g.lineCap='round';
@@ -79,6 +89,10 @@ export function roadworks(ctx){
       const piece=(key,u,y,v,w,h,d,col)=>put(key,f.point(u,y,v),angle,w,h,d,col);
       piece('路缘',mid,height-.046,-.086,l,.172,.19,0xbdb6a6);
       piece('路面',mid,height+.005,.084,l,.01,.158,0x454648);
+      if(main&&l>4.5){
+        const p=f.point(mid,0,0);
+        if(road(p))addManhole(p,height+.005);
+      }
       stats.roadMetres+=l;
       if(l>4.5){
         piece('路面',mid,height+.009,.237,l-.08,.012,.092,main?0xe1d7b5:0xd0c4a7);
@@ -124,6 +138,10 @@ export function roadworks(ctx){
         for(let i=-6;i<=6;i++){
           const q=f.point(u+i*.53,0,-2.89-random()*.34),h=lawn(q);
           if(!h||h>19)continue;
+          // The paved approach to 纪忠楼 was added over the old lawn mask.
+          // Move the few plants across its mouth to the flanking beds.
+          if(Math.abs(q.z-143.4)<1.15&&Math.abs(q.x+323.8)<4.12)
+            q.x+=q.x< -323.8?-4.4:4.4;
           q.y=(h-1)*.01-.04;
           bloom(q,.94,.38+random()*.39,i%3===0?tone:null);
           if(i%3===0)planting.shade(q.x,q.z,1.45);

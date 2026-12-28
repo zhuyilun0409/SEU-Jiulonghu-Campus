@@ -5,9 +5,17 @@ import {lightPeople} from './night.js';
 import {population} from './people/population.js';
 import {rng} from './world.js';
 import {places,$} from './map.js';
+import {basketballLife} from './people/practice.js';
+import {lawnLife} from './lawn/life.js';
 
 export function students(scene,ground,footpaths){
-  return population(scene,ground,footpaths,rng(1919),lightPeople);
+  const lawn=lawnLife(scene),basketball=basketballLife(scene,ground);
+  const walkers=population(scene,ground,footpaths,rng(1919),lightPeople,(foot,t,hour,dt,add)=>{
+    lawn(foot,t,hour,dt,add);
+    basketball(foot,t,hour,dt,add);
+  });
+  walkers.lawn=lawn;
+  return walkers;
 }
 
 export function conversation(state,notify){

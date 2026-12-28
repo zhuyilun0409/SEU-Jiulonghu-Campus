@@ -37,6 +37,10 @@ export function courtPin(label,u,v,heading=0){
 }
 
 export const fountainPin=courtPin('南广场喷泉',-3.25,inlay.v+14.5,-.018);
+// A clear open patch on the fan lawn, away from the library steps and the
+// water edge, for the first campus kite activity.
+export const kitePin=courtPin('中央大草坪 · 风筝区',0,302,.0);
+export const discPin=courtPin('中央大草坪 · 飞盘接力',18.5,301.4);
 // Keep the opening night shot on the rim as the plaza is surveyed.
 const fromPool=(u,h,dv)=>campusPoint(u,h,inlay.v+dv);
 export const fountainShot=['月华 · 南广场喷泉',18.96,

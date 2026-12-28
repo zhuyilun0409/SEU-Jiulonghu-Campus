@@ -37,7 +37,7 @@ export function outdoorAir(scene,light,rng){
   const drops=streaks.map(()=>rand());
   const refreshLight=lightBudget(scene,sun);
   const haze=new T.Color(0xacbdc6),arctic=new T.Color(0xe2ecf4);
-  return (camera,pos,hour,weather,time,quality,rate,season=0)=>{
+  return (camera,pos,hour,weather,time,quality,rate,season=0,nearFloor=0)=>{
     if(light.season.value!==season)sun.shadow.needsUpdate=true;
     light.season.value=season;
     const frost=season===4,blizzard=frost&&weather===2;
@@ -45,7 +45,7 @@ export function outdoorAir(scene,light,rng){
     flakes(blizzard,quality);
     // Recover depth precision for thin running lanes and paving in aerial views.
     // Keep the original close focus when the player walks or sits on a bench.
-    const near=.115+1.68*T.MathUtils.smoothstep(pos.y,42,113);
+    const near=Math.max(nearFloor,.115+1.68*T.MathUtils.smoothstep(pos.y,42,113));
     if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     const size=compact?(quality===2?1536:1024):(quality===2?3072:2048);
     if(quality&&sun.shadow.mapSize.x!==size){

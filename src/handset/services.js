@@ -1,5 +1,6 @@
 import {libraryDoor,storeDoor,diningDoor,hubinDoor,poolDoor,theatreDoor,gymDoor,lectureDoor,destinations} from '../term-plan.js';
 import {academyArrival,bingwenArrival} from '../taoyuan-plan.js';
+import {rangePin} from '../range/plan.js';
 import {stock} from '../library.js';
 import {className,rooms,meetings} from './campus.js';
 import {loadShots,keepShots,pictureKey} from './album.js';
@@ -10,7 +11,7 @@ export function destinationsFor(places){
   const find=name=>places.find(p=>p[0]===name);
   return {...destinations,academy:academyArrival,library:libraryDoor,dining:diningDoor,hubin:hubinDoor,
     gym:gymDoor,training:find('体育馆南广场')||gymDoor,bingwen:bingwenArrival,pool:poolDoor,theatre:theatreDoor,lecture:lectureDoor,store:storeDoor,
-    lake:find('至善亭'),bridge:find('樱庭连桥'),gate:find('南门')};
+    lake:find('至善亭'),bridge:find('樱庭连桥'),gate:find('南门'),range:rangePin};
 }
 // Accessible positions on the customer side of the counters, in room coordinates.
 const counters={
@@ -64,6 +65,7 @@ export function services(ctx,ui){
         group('到窗口点餐',line('counter:canteen','桃北一楼 · 基本大伙','番茄炒蛋　时蔬饭　红烧肉饭','Utensils','到窗口',3),
           line('counter:flavour','桃北二楼 · 风味窗口','小馄饨　牛肉面　鸡排饭','Utensils','到窗口',4),
           line('counter:lake','湖滨餐厅 · 智慧自选','番茄炒蛋　时蔬饭　红烧肉饭','Utensils','到窗口',0)))+
+      group('来窗口帮厨',line('canteenRush','桃北午高峰','帮同学做一份热饭 · 不扣余额','Utensils','开火',4))+
       group('橘园超市',line('counter:shelf','文具纸品','方格本　黑色中性笔　便签纸','ShoppingBag','去货架',2),
         t.basket.length?line('counter:checkout','收银台',t.basket.length+' 件 · ¥'+basketCost(t.basket),'ReceiptText','去结账',3):'')+
       group('自己逛逛',...shops.map(([key,n,note],i)=>line('go:'+key,n,note,i===2?'ShoppingBag':'Utensils','前往',i+1)))+
@@ -85,7 +87,7 @@ export function services(ctx,ui){
   }
 
   // Keep JPEG thumbnails out of the game save (the macOS bridge limits its
-  // JSON to 64 KiB). A denied storage write leaves the session gallery usable.
+  // JSON to 512 KiB). A denied storage write leaves the session gallery usable.
   const albumKey=ctx.key+'-handset-photos-v1';
   const nativeAlbum=Array.isArray(window.offlineAlbum)&&window.webkit?.messageHandlers?.campus;
   let shots;
@@ -93,7 +95,7 @@ export function services(ctx,ui){
     if(shots)return shots;
     try{
       const a=nativeAlbum?window.offlineAlbum:JSON.parse(localStorage.getItem(albumKey));
-      shots=loadShots(a);
+      shots=loadShots(a,true);
     }catch{shots=[]}
     return shots;
   }
@@ -104,24 +106,30 @@ export function services(ctx,ui){
     const item=findPhoto(key);
     return item?btn('photo:'+key,`<img src="${item.url}" alt=""><span>${esc(item.caption)} ${icon('ChevronRight')}</span>`,'h-shot'):'';
   }
-  function snapshot(canvas){
-    const m=ui.scene.dialog.open&&p.meet;
+  function snapshot(canvas,portrait=null){
+    const m=!portrait&&ui.scene.dialog.open&&p.meet;
+    const current=portrait&&state.catBook?.pages?.[portrait.index];
+    let photoId,updated;
     try{
       const out=document.createElement('canvas'),s=560/Math.max(canvas.width,canvas.height);
       out.width=Math.round(canvas.width*s);out.height=Math.round(canvas.height*s);
       out.getContext('2d').drawImage(canvas,0,0,out.width,out.height);
-      const caption=m?meetings[m.id].title+' · '+rooms[m.place].short+' '+time(m.at):
+      const caption=current||portrait?.sport?portrait.caption:m?meetings[m.id].title+' · '+rooms[m.place].short+' '+time(m.at):
         brief(t)+' · '+weekDay(p.day)+' '+time(minute(state.hour))+'  '+document.getElementById('area').textContent.slice(0,28);
       let url=out.toDataURL('image/jpeg',.8);
       if(url.length>=180000)url=out.toDataURL('image/jpeg',.55);
       const [shot]=loadShots([{url,caption}]);
       if(!shot)return null;
-      if(m)m.photo=pictureKey(shot);
-      shots=keepShots([shot,...album()],p);
+      photoId=pictureKey(shot);
+      const pins=state.catBook?.pages.map(a=>a===current?photoId:a.picture);
+      updated=keepShots([shot,...album()],m?{...p,meet:{...m,photo:photoId}}:p,pins);
     }catch{return null}
     try{
-      if(nativeAlbum)nativeAlbum.postMessage({type:'album',items:shots});
-      else localStorage.setItem(albumKey,JSON.stringify(shots));
+      if(nativeAlbum)nativeAlbum.postMessage({type:'album',items:updated});
+      else localStorage.setItem(albumKey,JSON.stringify(updated));
+      shots=updated;
+      if(m)m.photo=photoId;
+      if(current)current.picture=photoId;
       return true;
     }catch{return false}
   }
@@ -139,6 +147,13 @@ export function services(ctx,ui){
       case 'sports':return detail('九龙湖 · 运动场馆','今天去哪儿运动？','从手机直接到场，也可以先在地图上标好入口。')+
         group('室内场馆',line('sport:pool','九龙湖游泳馆','池畔入水 · 十条泳道','Trophy','进馆',1),
           line('sport:arena','九龙湖体育馆','主赛场 · 场边与看台','Flag','进馆',3))+
+        group('校园运动',line('party:basket','篮球 1 对 1','半场练习 · 人机对抗','Trophy','选场地',2),
+          line('party:rush','早八冲刺','桃园到纪忠楼 · 竞速与收集','Flag','选路线',3),
+          line('canteenRush','桃北午高峰','桃北 · 双锅出餐挑战','Utensils','去帮厨',4),
+          line('angling','湖畔垂钓','九龙湖 · 游鱼志与限时赛','Fish','去钓鱼',0),
+          line('disc','飞盘接力','中央大草坪 · 传接和连击','Disc3','去接力',0),
+          line('kite','风起九龙湖','中央大草坪 · 工坊与放飞','Wind','放风筝',2),
+          line('site:range','桃园射箭场','反曲弓 · 运动手枪','MapPin','前往',1))+
         group('门口集合',line('pin:pool','游泳馆正门','在地图上标记集合点','MapPin'),
           line('pin:gym','体育馆主馆南门','在地图上标记集合点','MapPin'))+
         act('schedule','查看体育课安排','CalendarDays');
@@ -191,5 +206,5 @@ export function services(ctx,ui){
     const [,i,a,b]=route.split(':'),v=bus.fleet[+i],from=a==null?nearby(v):+a,to=b==null?(from+1)%v.stops.length:+b;
     ui.to('line:'+i+':'+(field==='from'?n:from)+':'+(field==='to'?n:to===n?(n+1)%v.stops.length:to),true);
   }
-  return {page,run,change,snapshot,preview};
+  return {page,run,change,snapshot,preview,findPhoto};
 }

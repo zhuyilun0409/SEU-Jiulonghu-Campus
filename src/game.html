@@ -12,6 +12,7 @@
   <button id="leaveCar" aria-keyshortcuts="F"><kbd>F</kbd><span>下车</span></button>
 </div>
 <button id="academyUse" hidden><kbd>E</kbd><span id="academyLabel">进入健雄书院</span><i data-lucide="arrow-up"></i></button>
+<button id="kiteUse" hidden><kbd>E</kbd><span>在中央大草坪放风筝</span><i data-lucide="arrow-up"></i></button>
 <a id="freeStudy" hidden href="https://cvs.seu.edu.cn/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-keyshortcuts="Y" title="在浏览器打开东大云课堂 · cvs.seu.edu.cn">
   <i data-lucide="book-open"></i>
   <span><small id="studyPlace"></small><b>自由上课 <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8M4 4h8v8"/></svg></b></span>
@@ -74,7 +75,7 @@
   <p id="line"></p><div id="directions"></div>
   <button class="action close">再见</button>
 </dialog>
-<dialog id="panel"><div class="top"><div><small>LETTERS FROM JIULONGHU　·　v2.0</small><h2>九龙湖来信</h2></div><button id="panelWide" type="button" hidden></button><button class="close" autofocus title="继续" aria-label="继续"><i data-lucide="x"></i></button></div>
+<dialog id="panel"><div class="top"><div><small>LETTERS FROM JIULONGHU　·　v2.2</small><h2>九龙湖来信</h2></div><button id="panelWide" type="button" hidden></button><button class="close" autofocus title="继续" aria-label="继续"><i data-lucide="x"></i></button></div>
 <div id="hdStops"><div>地点直达 <small>数字键 1 – 8</small></div>
 <div class="stopGrid"><button>桃园宿舍</button><button>桃园北食堂</button><button>李文正图书馆</button><button>九龙湖沿岸</button><button>南广场喷泉</button><button>临湖栈道</button><button>银杏湖岸</button><button>健雄书院正门</button></div></div>
 <div class="row"><label for="hour">校园时间</label><output id="hourval"></output></div><input id="hour" type="range" min="0" max="23.99" step=".01">
@@ -99,6 +100,15 @@
 <button class="action" id="courtReel"><i data-lucide="landmark"></i>三园巡游</button></div>
 <button class="action" id="bus"><i data-lucide="bus"></i><span id="departure">乘坐校园接驳车</span></button>
 <button class="action" id="trial"><i data-lucide="bike"></i><span id="trialName"></span><small id="best"></small></button>
+<button class="action" id="dormMenu"><i data-lucide="club"></i><span>宿舍牌桌</span><small>斗地主 · 国标麻将</small></button>
+<button class="action" id="kitchenMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 12Q5 25 16 18Q19 16 19 12ZM19 12L23 8M6 9C3 6 9 5 6 2M11 9C8 6 14 5 11 2M16 9C13 6 19 5 16 2"/></svg><span>桃北午高峰</span><small>颠锅 · 出餐</small></button>
+<button class="action" id="fishMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 12Q10 1 17 10L22 6L21 12L22 18L17 14Q10 23 2 12ZM11 6q-4-6 4-2l1 4M8 7q4 5 0 10"/><circle cx="6" cy="12" r=".7"/></svg><span>湖畔垂钓</span><small>游鱼志 · 限时赛</small></button>
+<button class="action" id="lanternMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7 12 3 20 7 17 9 16 17H8L7 9ZM7 9H17M6 17H18M12 17V22M10 19V21M14 19V21M12 11V15"/></svg><span>湖心守灯</span><small>选课 · 纸鳐决战</small></button>
+<button class="action" id="watchMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M20 5A9 9 0 1 0 6 20C17 20 22 13 20 5"/><circle cx="10" cy="10" r="6"/><path d="m14 14 7 7"/></svg><span>图书馆夜巡</span><small>对照 · 找变化</small></button>
+<button class="action" id="puttMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M10 19V2l11 4-11 5M6 16C0 18 1 22 11 22s10-4 5-6"/><circle cx="18" cy="13" r="2"/></svg><span>九曲推杆</span><small>中央大草坪</small></button>
+<button class="action" id="lawnMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><g transform="rotate(-18 12 12)"><ellipse cx="12" cy="10" rx="10" ry="4"/><path d="M2 10v3c0 6 20 6 20 0v-3"/></g></svg><span>大草坪 · 飞盘接力</span><small>百团大战等</small></button>
+<button class="action" id="kiteMenu"><i data-lucide="wind"></i><span>风起九龙湖 · 风筝工坊</span><small>创作与放飞</small></button>
+<button class="action" id="photoQuest"><i data-lucide="camera"></i><span>看图猜校园</span><small>认图或定向指路</small></button>
 <button class="action" id="warp"><i data-lucide="rotate-ccw"></i>返回图书馆</button>
 <button class="action" id="save"><i data-lucide="save"></i>保存进度</button>
 <button class="action primary close"><i data-lucide="play"></i>继续漫游</button>

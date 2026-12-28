@@ -1,0 +1,49 @@
+<section id="trialScreen" aria-label="至善试炼">
+ <div class="tr-shell">
+  <div class="tr-head">
+   <div><span id="trLabel"></span><h2 id="trTitle">至善试炼</h2></div>
+   <div class="tr-tools">
+    <button id="trLast" hidden>上轮战报</button>
+    <button id="trSetup">选人</button>
+    <button id="trLeave" aria-label="退出试炼，返回校园">×</button>
+   </div>
+  </div>
+  <div id="trLobby">
+   <div id="trId"></div>
+   <div id="trSetupOptions">
+    <button id="trToday">今日</button><button id="trMix">随机</button>
+    <label for="trNumber">挑战码</label>
+    <input id="trNumber" aria-label="六位挑战码" inputmode="numeric" type="text" autocomplete="off" maxlength="6" spellcheck="false"/>
+    <button id="trUse">使用</button>
+   </div>
+   <div id="trSaved"><span id="trCode"></span><button id="trAbandon">放弃本轮</button></div>
+  </div>
+  <p id="trNote" aria-live="polite" hidden></p>
+  <div id="trConfirm" hidden>
+   <p>放弃后会清掉本轮的进度。已获得的印章和最好成绩会保留。</p>
+   <div><button id="trKeep">保留进度</button><button id="trDiscard">确认放弃</button></div>
+  </div>
+  <div id="trPath" aria-label="本轮对手"></div>
+  <div id="trBrief"><b id="trDanger"></b><p id="trEnemy"></p></div>
+  <div id="trPlay">
+   <div class="tr-pick"><strong id="trPrompt">选一项强化</strong><button id="trSwap">换一组　1/1</button></div>
+   <div id="trCards" aria-label="可选强化"></div>
+   <div id="trStock"></div>
+   <div class="tr-recap"><div id="trLegend"></div><button id="trWatch" hidden>上场回放</button></div>
+   <div class="tr-foot">
+    <p id="trTips"></p>
+    <button class="duelGo" id="trBegin">开始第一场</button>
+   </div>
+  </div>
+  <div id="trResult" hidden>
+   <div id="trTotal"></div>
+   <div id="trRows"></div>
+   <div id="trBuild"></div>
+   <div id="trExplain"></div>
+   <div class="tr-again">
+    <button id="trOther">换一组对手</button>
+    <button class="duelGo" id="trReplay">同码重试</button>
+   </div>
+  </div>
+ </div>
+</section>

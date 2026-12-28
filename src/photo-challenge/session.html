@@ -1,0 +1,42 @@
+<dialog id="photoChallenge" aria-labelledby="photoChallengeTitle">
+  <div class="photo-shell">
+    <div class="photo-top">
+      <div><small>九龙湖来信　/　取景手册</small><h2 id="photoChallengeTitle">看图猜校园</h2></div>
+      <button type="button" id="photoClose" aria-label="关闭看图猜校园">×</button>
+    </div>
+    <section id="photoIntro" data-photo-view="intro">
+      <div class="photo-cover">
+        <img id="photoCover" alt="">
+        <div><small>游戏内取景　·　15 个地点</small><strong>你认得这里吗？</strong></div>
+      </div>
+      <p>每局 5 张图，前三局地点不重复。独立答对得 100 分，查看线索后答对得 80 分。结束后可以翻看每一题。</p>
+      <div id="rqChoice"><button id="photoStart" class="photo-primary">开始看图</button>
+        <button id="photoOrient">校园定向 <small>3D 指路</small></button></div>
+      <div id="rqStatus" role="status"></div>
+    </section>
+    <section id="photoPlay" data-photo-view="play" hidden>
+      <div class="photo-progress"><span id="photoRound"></span><span id="photoSteps" aria-hidden="true"></span><b id="photoScore"></b></div>
+      <figure>
+        <img id="photoImage" alt="游戏内拍摄的校园局部">
+        <figcaption id="photoCaption"></figcaption>
+      </figure>
+      <div class="photo-answers">
+        <button type="button" id="photoClue"></button>
+        <div id="photoOptions"></div>
+        <div id="photoFeedback" role="status"></div>
+      </div>
+    </section>
+    <section id="photoResult" data-photo-view="result" hidden>
+      <div class="photo-summary">
+        <h3 id="photoResultTitle"></h3>
+        <p id="photoResultText"></p>
+      </div>
+      <nav id="photoRoll" aria-label="选择题目回看"></nav>
+      <div class="photo-review" aria-live="polite">
+        <img id="photoReviewImage" alt="">
+        <div><b id="photoReviewTitle"></b><span id="photoReviewChoice"></span><p id="photoReviewTip"></p></div>
+      </div>
+      <button id="photoAgain" class="photo-primary">再来五张</button>
+    </section>
+  </div>
+</dialog>

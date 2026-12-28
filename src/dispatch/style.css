@@ -1,0 +1,313 @@
+#dbDesk{
+ --night:#122d43;--ink:#192f42;--muted:#576871;--mint:#0a665c;--tan:#d5d4c4;--gold:#f2be69;
+ --p:clamp(13px,1.65vw,24px);--green:#99f1ce;--line:#203e4a20;--stock:#f8f7ec;
+ margin:auto;width:min(1160px,96vw);max-width:96vw;max-height:95dvh;padding:0;position:fixed;
+ border:1px solid #fff7;outline:0;border-radius:23px;overflow:auto;overscroll-behavior:contain;
+ background:#efefe5;color:var(--ink);text-shadow:none;text-align:left;letter-spacing:0;user-select:none;-webkit-user-select:none;
+ box-shadow:0 24px 96px #04163182;font:500 15px/1.47 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;
+}
+#dbDesk::backdrop{background:#07182eac;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#dbDesk [hidden]{display:none!important}
+#dbDesk,#dbDesk *{box-sizing:border-box}
+#dbDesk :is(h2,h3,p,div,button){margin:0}
+#dbDesk button{
+ display:flex;align-items:center;justify-content:center;letter-spacing:0;
+ font:inherit;font-size:14px;font-weight:650;color:inherit;width:auto;min-width:0;height:auto;min-height:36px;
+ padding:5px 13px;box-shadow:none;text-shadow:none;cursor:pointer;border:1px solid #1333452d;background:#ffffff5c;
+ border-radius:10px;line-height:1.44;white-space:normal;text-align:center;touch-action:manipulation
+}
+#dbDesk button:disabled{cursor:default;opacity:.52}
+#dbDesk button:focus-visible{outline:3px solid #f6af4a;outline-offset:1px}
+#dbDesk button:hover:not(:disabled){border-color:#0c736a}
+#dbDesk button:active:not(:disabled){transform:translateY(1px)}
+#dbDesk :is(i,em){font-style:normal}
+#dbDesk #dbHead{display:flex;align-items:center;gap:13px;background:#102d41;color:#f8f6ed;padding:13px var(--p);min-width:0}
+#dbLogo{width:50px}
+#dbLogo svg{display:block;width:100%}
+#dbHeading small,#dbInfo small{display:block;font-size:11px;letter-spacing:.12em;color:#9bc8cb;line-height:1.4}
+#dbDesk #dbTitle{font-size:24px;line-height:1.3;letter-spacing:.05em;color:white}
+#dbDesk #dbInfo{display:flex;align-items:center;gap:18px;text-align:right;margin:0 8px 0 auto;font-size:15px}
+#dbInfo b{color:#ffdc98;font-size:17px;display:block}
+#dbDesk #dbHead button{border:1px solid #ffffff38;color:white;background:#ffffff0b;padding:0;border-radius:50%;height:40px;width:40px;min-width:32px;font:560 20px system-ui}
+#dbDesk #dbHead #dbClose{font-size:21px}
+#dbDesk #dbHead button:hover{border-color:#7ce4ce;box-shadow:none}
+#dbSheet{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(377px,1fr);gap:var(--p);padding:var(--p);align-items:start}
+#dbLeft,#dbRight{min-width:0}
+#dbBoard{border-radius:16px;overflow:hidden;background:var(--night);position:relative;isolation:isolate}
+#dbBoard>svg{display:block;width:100%;height:auto;overflow:visible}
+#dbBoard .dbPlace{font:680 21px system-ui,"PingFang SC",sans-serif;paint-order:stroke;stroke:#112e43;stroke-width:7px;stroke-linejoin:round}
+#dbBoard .dbTrunk,#dbBoard .dbBranch{stroke:#64839b;stroke-width:8px}
+#dbBoard .dbBranch{stroke:#966e58}
+#dbBoard .dbCut{stroke-width:6px;stroke-dasharray:10 12;stroke:#9d6b6a}
+#dbBoard .dbWay{opacity:.97}
+#dbDesk #dbCards{margin-top:13px;display:flex;gap:10px;align-items:stretch}
+#dbTicket{width:100%;position:relative;display:flex;min-height:105px;background:var(--stock);border-radius:14px;border:1px solid #18334721;
+ overflow:hidden;align-items:stretch;mask:radial-gradient(circle at left center,transparent 7px,black 8px)}
+#dbTicket b{white-space:nowrap}
+#dbTicket :is(.dbTime,.dbTrip){padding:12px 18px;display:flex;flex-direction:column;justify-content:center}
+#dbTicket .dbTime{min-width:20%;text-align:center;color:white;align-items:center;background:var(--mint)}
+#dbTicket .dbTime small{letter-spacing:.08em;font-size:13px}
+#dbTicket .dbTime b{font-size:23px}
+#dbTicket strong{font-size:18px;line-height:1.5}
+#dbDesk #dbTicket span{margin-top:5px;color:var(--muted);font-size:14px}
+#dbDesk #dbTicket i{margin:17px 16px 17px auto;min-width:9%;border-right:1px solid var(--ink);opacity:.84;
+ background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 8px,var(--ink) 8px 12px,transparent 12px 14px)}
+#dbRight{color:var(--ink)}
+#dbPlayers,#dbButtons,#dbCommands{display:flex;gap:8px}
+#dbDesk #dbPlayers{padding:4px;border:1px solid var(--line);background:#e3e6dd;border-radius:13px}
+#dbDesk #dbPlayers button{flex:1;background:transparent;border:0;color:var(--muted);font-size:14px}
+#dbDesk #dbPlayers button[aria-pressed=true]{color:#fff;background:var(--night)}
+#dbDesk #dbJobs{display:grid;gap:9px;margin:14px 0}
+#dbDesk #dbJobs button{
+ width:100%;padding:12px 15px;gap:13px;text-align:left;justify-content:start;background:var(--stock);
+ border-color:var(--line);border-radius:13px
+}
+#dbJobs i{font:750 italic 28px/1.3 system-ui;color:#819198;letter-spacing:-.08em;padding-right:.14em}
+#dbJobs b,#dbJobs small{display:block}
+#dbJobs b{font-size:17px}
+#dbJobs small{color:var(--muted);font-size:13px;margin-top:2px;font-weight:500}
+#dbJobs strong{margin-left:auto;color:var(--mint);font-size:14px}
+#dbDesk #dbJobs [aria-pressed=true]{border-color:#0b806a;background:#def3e6;box-shadow:inset 0 0 0 1px #10785d;opacity:1}
+#dbJobs [aria-pressed=true] i{color:var(--mint)}
+#dbDesk #dbJobs button:hover:not(:disabled){border-color:var(--mint)}
+#dbDesk button.dbMain{padding:11px 16px;background:var(--mint);color:white;flex:1;font-weight:720;font-size:16px}
+#dbDesk button.dbMain:hover:not(:disabled){background:#09534a}
+#dbDesk :is(#dbBrief,#dbHint,#dbEndNote){color:#445d66;line-height:1.69;font-size:14px;margin:13px 0;min-height:2em;text-wrap:pretty}
+#dbDesk #dbGuide{padding:20px var(--p) 29px;max-width:740px;margin:auto}
+#dbDesk h3{font-size:25px}
+#dbDesk #dbGuide p{margin:11px 0;line-height:1.8}
+#dbDesk #dbKnow{margin-top:18px;width:100%}
+
+
+#dbWait,#dbData,.dbData,.dbLine{display:flex;align-items:center}
+#dbDesk #dbWait{justify-content:space-between;margin:0 1px 12px}
+#dbWait b{font-size:18px}
+#dbWait span{color:#754525;font-size:14px;font-weight:660}
+#dbQueue{display:grid;gap:9px}
+.dbSlip{display:flex;align-items:center;gap:10px;min-height:58px;background:var(--stock);border:1px solid #d5d9d0;border-radius:11px;padding:8px 10px}
+.dbSlip>i{font:720 16px/1 system-ui;text-align:center;color:#677783}
+.dbSlip>i small{display:block;font-size:12px;padding-top:3px}
+.dbSlip b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:670}
+.dbSlip b em{font-size:15px;opacity:.6}
+.dbSlip>span{font-size:14px;color:#144354;font-weight:730;margin-left:auto}
+.dbSlip>small{border-radius:7px;color:#566671;background:#e4e9e4;padding:4px 7px;font-size:12px;text-align:center}
+.dbSlip[data-last=true]>small{background:#ffe1cf;color:#993d1c;font-weight:700}
+#dbDesk .dbSlip button{background:#fff9;padding:6px 9px;min-width:54px;border-radius:8px}
+.dbSlip[data-owner="0"]{background:#d8f2e4;border-color:#44a18c}
+.dbSlip[data-owner="1"]{background:#ffebce;border-color:#ebaf60}
+#dbDesk .dbSlip[data-owner="0"] button[aria-pressed=true]{background:#08695c;color:white;opacity:1}
+#dbDesk .dbSlip[data-owner="1"] button[aria-pressed=true]{background:#a9511c;color:white;opacity:1}
+#dbDesk .dbDual .dbSlip button{min-width:38px;padding:5px 7px}
+#dbDesk[data-team=true] .dbSlip{padding-block:5px;min-height:48px;gap:8px}
+#dbDesk[data-team=true] #dbQueue{gap:6px}
+#dbDesk #dbHint{margin-bottom:0;padding:11px 14px;border-radius:11px;background:#dfe6de}
+.dbCar,.dbTotal{flex:1;min-width:0;background:#113c46;color:#fff;border-radius:14px;padding:11px 15px;--dc:#84f9d6}
+.dbCar1{background:#443328;--dc:#ffc47e}
+.dbData{gap:9px;flex-wrap:wrap}
+.dbData b,.dbTotal b{color:var(--dc);font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.dbData span{margin-left:auto;font-size:14px}
+.dbData i{font-size:13px;color:var(--dc)}
+.dbData svg,.dbTotal svg{display:block;width:33px}
+.dbBad .dbData i{color:#ffac87;font-weight:730}
+#dbDesk .dbPath{margin:7px 0;color:#e1eae6;font-size:14px;min-height:25px;font-weight:590}
+#dbDesk .dbLine{display:flex;align-items:center;gap:5px}
+.dbLine span{font-size:14px;margin-right:auto;color:var(--dc)}
+#dbDesk .dbLine button{border-color:#fff3;background:transparent;padding:4px 9px}
+#dbDesk .dbLine .dbSend{background:var(--dc);color:var(--night);min-width:74px}
+#dbDesk .dbLine button:hover:not(:disabled){border-color:white}
+#dbRank{display:block;color:var(--mint);font-weight:680;font-size:14px}
+#dbDesk #dbResult{font-size:30px;letter-spacing:.07em}
+#dbDesk #dbMetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}
+#dbMetrics div{background:#dcebe0;color:var(--mint);border-radius:12px;padding:17px 6px;text-align:center}
+#dbMetrics b{font-size:21px;display:block}
+#dbReceipt>div,.dbTotal{display:flex;align-items:center;gap:10px}
+#dbReceipt>div{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+#dbReceipt b{min-width:57px;color:#68747c;font-size:17px}
+#dbReceipt i{margin-left:auto;font-weight:680}
+#dbReceipt [data-hit=true] b{color:#98530e}
+#dbReceipt [data-hit=true] i{color:var(--mint)}
+.dbTotal span{font-size:13px;margin-left:auto;color:#f7eddd}
+
+
+@media(min-width:851px) and (max-width:1110px){
+ #dbSheet{grid-template-columns:1fr minmax(380px,46%)}
+ #dbSheet .dbTwo #dbCards{flex-direction:column}
+ #dbTicket .dbTrip{padding:9px 12px}
+ #dbTicket strong{font-size:15px}
+ .dbSlip{gap:7px;padding:6px;min-height:52px}
+ #dbDesk[data-team=true] .dbSlip{gap:6px}
+ #dbSheet #dbJobs button{padding:10px 11px}
+ .dbSlip b{font-size:14px;gap:3px}
+ #dbTicket i{display:none}
+ #dbDesk .dbLine button{font-size:13px}
+}
+@media(max-height:750px) and (min-width:851px){
+ #dbDesk{width:min(1090px,97vw);--p:14px}
+ #dbDesk #dbHead{padding-block:9px}
+ #dbDesk #dbTitle{font-size:22px}
+ #dbDesk #dbJobs{margin:9px 0;gap:6px}
+ #dbDesk #dbJobs button{padding:8px 13px}
+ #dbDesk :is(#dbBrief,#dbHint,#dbEndNote){font-size:13px;margin:8px 0}
+ .dbSlip{padding-block:4px;min-height:44px}
+ #dbDesk[data-team=true] .dbSlip{min-height:41px;padding-block:2px}
+ #dbDesk[data-team=true] #dbQueue{gap:4px}
+ .dbCar,.dbTotal{padding:8px 11px}
+ #dbDesk .dbPath{margin:4px 0;font-size:13px;min-height:19px}
+ #dbDesk #dbCards{margin-top:8px}
+}
+@media(max-width:850px){
+ #dbDesk{width:min(650px,100vw);max-width:100vw;max-height:100dvh;--p:12px;border-radius:15px}
+ #dbSheet{display:flex;flex-direction:column;gap:11px}
+ #dbLeft,#dbRight{width:100%}
+ #dbDesk #dbHead{padding:9px var(--p);gap:9px}
+ #dbLogo{width:36px}
+ #dbDesk #dbTitle{font-size:18px}
+ #dbHeading small,#dbInfo small{font-size:10px;letter-spacing:.01em}
+ #dbDesk #dbInfo{gap:11px;margin-right:3px}
+ #dbInfo b{font-size:14px}
+ #dbDesk #dbHead button{min-width:32px;width:32px;height:32px;font-size:16px}
+ #dbDesk #dbHead #dbClose{font-size:18px}
+ #dbDesk #dbJobs{grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+ #dbDesk #dbJobs button{padding:9px;gap:6px}
+ #dbJobs b{font-size:15px}
+ #dbJobs small{font-size:12px}
+ #dbJobs strong{display:none}
+ #dbJobs i{font-size:19px}
+ #dbTicket{min-height:65px}
+ #dbTicket .dbTime,#dbTicket .dbTrip{padding:8px 12px}
+ #dbTicket .dbTime small{font-size:11px}
+ #dbTicket .dbTime b{font-size:17px}
+ #dbTicket strong{font-size:14px}
+ #dbDesk #dbTicket span{font-size:12px;margin-top:3px}
+ #dbDesk #dbCards{margin-top:8px;gap:6px}
+ .dbCar,.dbTotal{padding:8px 11px}
+ #dbDesk .dbPath{font-size:13px;margin:2px 0;min-height:22px}
+ #dbDesk :is(#dbBrief,#dbHint,#dbEndNote){font-size:13px;margin:6px 0}
+ #dbDesk #dbWait{margin:0 0 5px}
+ #dbWait b{font-size:15px}
+ #dbQueue{gap:6px}
+ .dbSlip{gap:7px;min-height:44px;padding:4px 8px}
+ .dbSlip b{font-size:14px;gap:4px}
+ #dbDesk[data-team=true] .dbSlip{min-height:41px;padding-block:3px}
+ #dbDesk .dbSlip button{min-height:33px}
+ #dbDesk[data-team=true] #dbQueue{gap:5px}
+ #dbDesk #dbHint{padding:6px 10px}
+ #dbDesk .dbLine .dbSend{min-width:54px}
+ #dbDesk .dbTwo .dbCar{display:flex;flex-direction:column}
+ #dbDesk .dbTwo .dbLine{margin-top:auto}
+ #dbDesk .dbTwo .dbLine button{font-size:13px;padding:5px 9px}
+ .dbTotal{flex-wrap:wrap}
+ #dbDesk[data-phase="menu"] #dbBoard{max-height:40vh}
+ #dbDesk[data-phase="menu"] #dbBoard svg{max-height:40vh;min-height:144px}
+}
+@media(max-width:560px){
+ #dbDesk{--p:10px;border-radius:12px}
+ #dbDesk #dbHead{gap:6px}
+ #dbDesk #dbInfo{gap:7px}
+ #dbLogo{display:none}
+ #dbDesk #dbInfo b{font-size:13px}
+ #dbTicket i{display:none}
+ #dbBoard .dbPlace{font-size:23px}
+ #dbDesk .dbTwo .dbCar{padding:7px 8px}
+ .dbTwo .dbData{gap:4px}
+ .dbTwo .dbData svg{display:none}
+ .dbTwo .dbData b,.dbTwo .dbData i,.dbTwo .dbLine span,.dbTwo .dbData span{font-size:11px}
+ #dbDesk .dbTwo .dbPath{font-size:11px;line-height:1.35}
+ #dbDesk .dbTwo .dbLine button{min-height:32px;font-size:11px;padding:4px 6px}
+ #dbDesk .dbTwo .dbLine .dbSend{min-width:40px}
+ #dbDesk[data-team=true] .dbSlip{gap:5px}
+ #dbDesk .dbDual .dbSlip button{min-width:32px;padding:5px;font-size:12px}
+ .dbSlip>small{font-size:11px;padding:4px}
+ .dbSlip>span{font-size:13px}
+ .dbSlip b{gap:4px;font-size:13px}
+ .dbSlip>i{font-size:14px}
+ #dbDesk #dbInfo>small{display:none}
+ .dbTotal span{font-size:12px}
+}
+@media(max-width:385px){
+ #dbHeading small,#dbJobs i{display:none}
+ #dbDesk #dbTitle{font-size:16px}
+ #dbDesk #dbInfo b{font-size:12px}
+ #dbDesk .dbSlip{padding-inline:6px;gap:5px}
+ #dbDesk .dbSlip b{font-size:12px;gap:2px}
+ #dbDesk[data-team=true] .dbSlip>i{font-size:12px}
+ #dbDesk .dbDual .dbSlip button{min-width:29px;font-size:11px;padding:4px}
+ #dbDesk #dbJobs button{padding:8px 7px}
+ .dbSlip>span{font-size:11px}
+ .dbSlip>small{font-size:10px;padding:4px 3px}
+ #dbDesk #dbHead button{width:29px;min-width:29px;height:29px;min-height:29px}
+ .dbTwo .dbData i{display:none}
+ #dbDesk .dbLine span{font-size:11px}
+ #dbDesk #dbTicket .dbTime{display:none}
+}
+
+
+#dbDesk .dbLine button{white-space:nowrap;flex-shrink:0}
+#dbDesk .dbLine .dbSend{max-width:100%}
+#dbDesk .dbLine span{font-variant-numeric:tabular-nums}
+.dbSlip[data-focus0]{box-shadow:inset 4px 0 #179776}
+.dbSlip[data-focus1]{box-shadow:inset -4px 0 #cd752f}
+.dbSlip[data-focus0][data-focus1]{box-shadow:inset 4px 0 #179776,inset -4px 0 #cd752f}
+#dbDesk .dbSlip button{flex-shrink:0}
+.dbTwo .dbData>span,.dbData>i{white-space:nowrap}
+.dbLine .dbLive{color:#ffdf90}
+@media(max-width:495px){
+ #dbDesk .dbTwo .dbLine{display:grid;grid-template-columns:auto 1fr;gap:4px}
+ #dbDesk .dbTwo .dbLine>span{grid-column:1/-1;font-size:12px;margin-bottom:2px}
+ #dbDesk .dbTwo .dbLine>button{font-size:12px;min-height:32px}
+ #dbDesk .dbTwo .dbLine>.dbSend:only-of-type{grid-column:1/-1}
+ #dbDesk .dbTwo .dbPath{font-size:12px;line-height:1.38}
+ #dbDesk .dbTwo .dbData>span{margin-left:auto}
+ #dbDesk .dbTwo .dbData>i{display:block}
+ #dbDesk #dbBrief{line-height:1.45}
+}
+@media(min-width:541px) and (max-width:926px) and (orientation:landscape){
+ #dbDesk{--p:10px;max-width:100vw;max-height:100dvh;width:100vw}
+ #dbSheet{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:10px}
+ #dbDesk #dbHead{padding:5px 12px}
+ #dbDesk #dbHead #dbLogo{width:28px}
+ #dbDesk #dbTitle{font-size:17px}
+ #dbHeading small{display:none}
+ #dbLeft{position:sticky;top:4px}
+ #dbDesk #dbJobs{gap:5px;grid-template-columns:1fr 1fr;margin:8px 0}
+ #dbDesk #dbJobs button{padding:9px 7px}
+ #dbJobs i,#dbTicket i{display:none}
+ #dbJobs small{font-size:11px}
+ #dbTicket .dbTrip{padding:6px}
+ #dbTicket strong{font-size:13px}
+ #dbDesk #dbPlayers button{min-height:29px;padding:3px}
+ #dbDesk #dbGuide p{font-size:14px}
+ #dbDesk .dbTwo #dbCards{flex-direction:row}
+ #dbDesk #dbCards{gap:5px}
+ .dbTwo .dbData b,.dbTwo .dbData span,.dbTwo .dbData i,.dbTwo .dbPath,.dbTwo .dbLine span{font-size:11px}
+ .dbTwo .dbData svg,.dbTwo .dbData i{display:none}
+ .dbTwo .dbData{gap:3px}
+ #dbDesk .dbTwo .dbLine{display:grid;grid-template-columns:auto 1fr;gap:3px}
+ #dbDesk .dbTwo .dbLine span{grid-column:1/-1}
+ #dbDesk .dbTwo .dbLine>.dbSend:only-of-type{grid-column:1/-1}
+ #dbDesk .dbTwo .dbLine button{font-size:11px;min-height:29px;padding:3px 6px}
+ #dbDesk .dbTwo .dbPath{font-size:11px;min-height:16px}
+ #dbDesk .dbCar{padding:7px 9px}
+ #dbDesk #dbQueue{gap:4px}
+ #dbDesk .dbSlip,#dbDesk[data-team=true] .dbSlip{padding:3px 5px;gap:5px;min-height:35px}
+ .dbSlip>small{font-size:10px;padding:3px}
+ .dbSlip b{font-size:13px;gap:3px}
+ .dbSlip>i,.dbSlip>span{font-size:12px}
+ #dbDesk .dbSlip button,#dbDesk .dbDual .dbSlip button{min-width:33px;min-height:28px;font-size:12px;padding:4px}
+ #dbDesk .dbTotal{flex-wrap:wrap}
+ #dbDesk #dbHint{font-size:12px;line-height:1.45}
+ #dbDesk #dbMetrics div{padding:8px 3px}
+}
+@media(min-width:541px) and (max-width:705px) and (orientation:landscape){
+ #dbDesk #dbHeading small,#dbDesk .dbTwo .dbData span,#dbTicket .dbTime{display:none}
+ #dbDesk .dbTwo .dbData i{display:block}
+ #dbDesk .dbTwo .dbLine span{font-size:10px}
+ #dbDesk .dbTwo .dbLine button{min-width:0}
+ #dbDesk .dbSlip b{font-size:11px;gap:1px}
+ #dbDesk #dbSheet{grid-template-columns:1fr 1.15fr}
+ #dbDesk #dbQueue .dbSlip{gap:4px}
+ #dbDesk #dbQueue .dbSlip button{min-width:27px;font-size:11px;padding:2px}
+ #dbDesk .dbSlip>small{padding:2px 3px}
+ #dbDesk #dbCommands button{padding:6px 8px;font-size:12px}
+}

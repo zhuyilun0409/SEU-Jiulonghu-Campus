@@ -1,0 +1,46 @@
+
+#dtHead .dt-guide{color:var(--jade)}
+#dtSheet .dt-flow{margin:1.05em 0}
+#dtSheet .dt-flow details{border-top:1px solid #e2ffed24;margin:0}
+.dt-flow-h,#dtSheet .dt-flow summary{display:grid;align-items:center;grid-template-columns:1.05fr 1fr 1.24fr 1.4em;gap:.38em;padding:.62em .5em}
+.dt-flow-h{color:var(--soft);font-size:.93em}
+#dtSheet .dt-flow summary{list-style:none;margin:0;color:var(--cream);font-size:1.04em;--piece:clamp(24px,5.75vw,34px)}
+#dtSheet .dt-flow summary::-webkit-details-marker{display:none}
+#dtSheet .dt-flow summary span{display:flex;align-items:center;gap:.5em}
+#dtSheet .dt-flow summary b{color:var(--jade)}
+#dtSheet .dt-flow summary>i{font:1.11em system-ui;display:grid;place-items:center}
+#dtSheet .dt-flow details[open]{background:#00161342;border-radius:12px}
+#dtSheet .dt-flow details[open] summary>i{transform:rotate(180deg)}
+.dt-flow-panel{padding:.5em 1em 1.15em;text-align:center;--piece:clamp(26px,6vw,34px)}
+.dt-flow-list{display:flex;gap:.8em;align-items:center;justify-content:center;flex-wrap:wrap;margin:1em 0 1.2em}
+.dt-flow-list span{display:flex;align-items:center;gap:.45em}
+.dt-flow-list b{font-size:.9em}
+.dt-flow-outs{display:grid;gap:.7em;margin:.7em auto 1.1em;width:min(25em,100%)}
+.dt-flow-outs>div{display:grid;grid-template-columns:repeat(4,1fr);align-items:center}
+.dt-ledger{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7em;margin:1.4em 0}
+.dt-ledger>div{background:#021e1b66;border:1px solid #f7efe12a;border-radius:14px;display:grid;gap:.3em;text-align:center;padding:.64em .22em .9em;font-variant-numeric:tabular-nums}
+.dt-ledger strong{color:var(--gold);font-size:1.03em}
+.dt-ledger b{font:700 1.8em system-ui;color:var(--jade)}
+.dt-ledger>div>div{display:flex;gap:4px;justify-content:center}
+.dt-ledger>div.empty b{color:#b0cfbf83}
+.dt-ledger>div.all{border-color:#92f1cca4}
+.dt-ledger i,.dt-ledger-key i{display:inline-block;width:.55em;height:.55em;min-width:4px;min-height:4px;border-radius:100%}
+.dt-ledger-key{display:flex;align-items:center;gap:1.25em;justify-content:center;padding-bottom:1em;font-size:.9em}
+:is(.dt-ledger,.dt-ledger-key) i.live{background:#7cf0b7}
+:is(.dt-ledger,.dt-ledger-key) i.mine{background:#ffdd91}
+:is(.dt-ledger,.dt-ledger-key) i.gone{background:#f3fffa36}
+@media(max-width:530px){
+  #dtHead .dt-guide{display:none}
+  .dt-ledger{gap:.4em}
+  .dt-ledger>div{font-size:.95em;padding:.5em .1em}
+  .dt-ledger-key{font-size:.84em;gap:1em}
+  #dtSheet .dt-flow summary,.dt-flow-h{grid-template-columns:1.2fr .95fr 1.22fr 1.1em;gap:.24em;font-size:.98em}
+  .dt-flow-panel{padding:.5em .45em .95em}
+}
+@media(max-width:355px){
+  #dtSheet .dt-flow summary,.dt-flow-h{font-size:.9em}
+  .dt-ledger i{width:5px;height:5px}
+}
+
+
+.dt-log-links{display:flex;flex-wrap:wrap;gap:.65em;margin:.86em 0}

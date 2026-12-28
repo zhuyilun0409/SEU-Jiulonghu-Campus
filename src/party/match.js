@@ -2,8 +2,8 @@ import {grid,lap,rankRace,raceStep} from './circuit.js';
 import {field,spawn,hideStep} from './square.js';
 
 export const tick=1/60;
-export const modes=['hide','race','cup'];
-export const titles={hide:'校园躲猫猫',race:'中央大道赛车',duel:'异能对决',cup:'双项大乱斗'};
+export const modes=['hide','race','basket','cup'];
+export {titles} from './catalog.js';
 export const freshInput=()=>({x:0,y:0,yaw:0,act:0,fast:false,brake:false});
 export const validInput=v=>v&&[v.x,v.y,v.yaw].every(Number.isFinite)&&Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&
   Math.abs(v.yaw)<=3.142&&typeof v.fast==='boolean'&&typeof v.brake==='boolean'&&Number.isInteger(v.act)&&v.act>=0&&v.act<=3;
@@ -123,7 +123,18 @@ export function withdraw(g,i){
   if(g.phase==='live'&&(g.kind==='race'?left.every(x=>x.finish):left.every(x=>x.seeker||x.found)))score(g);
 }
 const round=n=>Math.round(n*1000)/1000;
-export function snapshot(g,viewer){
+// A caught player follows the seeker. Keep only the public roster for a
+// disguise that is still in play. Accept snapshots from older hosts too.
+export function concealHiders(g,viewer){
+  if(g.kind!=='hide'||!g.players[viewer].found)return g;
+  for(const p of g.players){
+    if(p.seeker||p.found||p.index===viewer)continue;
+    delete p.x;delete p.z;delete p.speed;delete p.yaw;delete p.form;delete p.turn;
+    p.concealed=true;
+  }
+  return g;
+}
+export function snapshot(g,viewer,privateWatch=true){
   const hide=g.kind==='hide',blind=hide&&['ready','cover'].includes(g.phase)&&g.players[viewer].seeker;
   const players=g.players.map(p=>{
     const info={index:p.index,name:p.name,out:p.out,female:p.female,outfit:p.outfit,bot:p.bot,points:p.points,
@@ -137,6 +148,7 @@ export function snapshot(g,viewer){
       signal:p.signal,signalTime:round(p.signalTime),marks:p.marks,misses:p.misses,echo:round(p.echo||0)});
     return info;
   });
-  return {kind:g.kind,mode:g.mode,phase:g.phase,round:g.round,laps:g.laps,seed:g.seed,seeker:g.seeker,
+  const packet={kind:g.kind,mode:g.mode,phase:g.phase,round:g.round,laps:g.laps,seed:g.seed,seeker:g.seeker,
     elapsed:round(g.elapsed),duration:g.duration,left:round(g.left),finishGrace:g.finishGrace,cancelled:!!g.cancelled,players};
+  return privateWatch?concealHiders(packet,viewer):packet;
 }

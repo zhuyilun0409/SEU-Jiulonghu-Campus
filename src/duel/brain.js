@@ -1,4 +1,5 @@
 import {quick,evadeTicks,canFollowUp} from './powers.js';
+import {canShed} from './trials/relics.js';
 
 // The CPU sees gestures, released projectiles and visible effects. It never
 // reads queued inputs or the player's cooldowns. Difficulty affects reaction
@@ -20,7 +21,7 @@ export function decide(game){
   const b=game.bot,p=b.level,t=game.tick,[them,me]=game.fighters;
   if(t<b.think||me.out)return;
   b.think=t+p.interval;
-  const can=i=>!me.cd[i]&&!me.step&&(!me.action||i===4&&!me.action.slot)&&
+  const can=i=>!me.cd[i]&&!me.step&&!(i===3&&me.jam)&&!(i===4&&me.anchor)&&(!me.action||i===4&&!me.action.slot)&&
     (!me.recovery||i===4||me.kit[i].escape)&&(!me.lock||me.kit[i].escape);
   function reaction(slot){
     b.respond=-1;b.reactions++;b.next=t+(slot===4?32:22);
@@ -31,7 +32,8 @@ export function decide(game){
     if(roll(b)<p.counter)b.follow=t+p.delay+4;
   }
   if(me.lock){
-    if(me.id==='veil'&&can(3)&&roll(b)<p.pursuit)return reaction(3);
+    if(canShed(me)&&!me.step&&!me.cd[4]&&roll(b)<p.pursuit)return reaction(4);
+    if(me.kit[3].escape&&can(3)&&roll(b)<p.pursuit)return reaction(3);
     return;
   }
   const incoming=game.bolts.find(s=>s.from===0);
@@ -47,9 +49,9 @@ export function decide(game){
     const clear=threat.slot&&threat.at-t>quick.wind+quick.reach&&!them.shield&&!them.phase;
     if(clear&&b.plan<p.interrupt&&can(0))return reaction(0);
     if(!me.shield){
-      if(me.id==='frost'&&can(3)&&remaining>=10&&remaining<=26&&(me.cd[4]||b.plan<.55))return reaction(3);
-      if(me.id==='veil'&&can(3)&&remaining<=22&&(me.cd[4]||b.plan<.36))return reaction(3);
-      if(me.id==='tide'&&can(3)&&incoming&&remaining>=14)return reaction(3);
+      if(me.kit[3].kind==='ward'&&can(3)&&remaining>=10&&remaining<=26&&(me.cd[4]||b.plan<.55))return reaction(3);
+      if(me.kit[3].escape&&can(3)&&remaining<=22&&(me.cd[4]||b.plan<.36))return reaction(3);
+      if(me.kit[3].kind==='push'&&can(3)&&incoming&&remaining>=14)return reaction(3);
       if(remaining<=evadeTicks&&can(4))return reaction(4);
       if(can(4)&&remaining<=36)return;
     }
@@ -65,7 +67,7 @@ export function decide(game){
   let slot=-1;
   if(caught){
     const link=i=>can(i)&&canFollowUp(me.kit[i],them.lock,0);
-    if(link(3)&&['nova','storm'].includes(trait))slot=3;
+    if(link(3)&&['nova','storm'].includes(me.kit[3].kind))slot=3;
     else if(link(2))slot=2;
     else if(link(3))slot=3;
     else if(can(2))slot=2;
@@ -74,8 +76,13 @@ export function decide(game){
   if(slot<0){
     if(can(3)&&(
       trait==='ward'&&me.hp<65||trait==='boost'&&me.hp<85||
-      trait==='push'&&incoming||trait==='storm'&&b.attempts>1||
-      trait==='nova'&&b.attempts>2&&!them.phase))slot=3;
+      trait==='push'&&incoming||
+      trait==='reflect'&&incoming&&incoming.slot>0||
+      trait==='recharge'&&(me.palms<2||me.cd[1]>35||me.cd[2]>35)||
+      trait==='jam'&&them.cd[3]<30||
+      trait==='anchor'&&!them.phase&&!them.step||
+      trait==='pierce'&&(them.shield||caught)||
+      me.kit[3].damage>0&&b.attempts>2&&!them.phase))slot=3;
     else if(can(1)&&!them.resist&&!them.shield&&roll(b)<.83)slot=1;
     else if(can(2)&&them.phase<24)slot=2;
     else if(can(0))slot=0;

@@ -1,0 +1,91 @@
+#duelSession #duelWatch,#duelSession #duelLast{
+ border-color:#77dace75;background:#184350e3;color:#a8ffed;font-weight:680
+}
+#duelSession #duelWatch{width:100%;margin:0 0 10px}
+#duelSession #duelLast{display:inline-flex;font-size:12px;line-height:1.2;height:24px;padding:0 6px;margin-left:7px}
+#duelSession #duelWatch[hidden],#duelSession #duelViewer[hidden]{display:none}
+#duelSession #duelHistory:has(button){margin-top:7px}
+#duelSession[data-view=film] #duelPlay{display:block;position:absolute;inset:0}
+#duelSession[data-view=film] #duelPlay :is(#duelHand,#duelPause,.duelHelp,#duelTarget,#duelTell){display:none}
+#duelSession #duelViewer{
+ position:absolute;z-index:30;left:50%;bottom:max(2.4vh,env(safe-area-inset-bottom),12px);transform:translateX(-50%);width:min(990px,95vw);margin:0;
+ background:linear-gradient(111deg,#0b1e34f5,#101930e6);border-radius:15px;border:1px solid #caeeff52;
+ box-shadow:0 4px 19px #070e2585;padding:13px 16px 15px;line-height:1.25;touch-action:manipulation
+}
+#duelViewer #dfHead,.df-info,.df-row{display:flex;gap:9px;align-items:center}
+#duelViewer #dfHead{position:absolute;right:16px;bottom:15px;justify-content:flex-end}
+#dfExit{order:6}
+#duelSession #dfTitle{position:fixed;right:16px;top:11px;color:#d0e2ff;font-size:13px;line-height:23px}
+#duelSession #duelViewer button{
+ height:37px;font-size:14px;padding-inline:14px;min-width:42px;font-weight:650;border-radius:8px;letter-spacing:.015em;line-height:1;
+ background:#16324a;color:#e2f6ff;border-color:#94c8e837
+}
+#duelSession #duelViewer #dfGo{background:var(--gold);border-color:#ffebbd;color:#132031;min-width:84px}
+#duelSession #duelViewer #dfLens{color:#a6faec}
+#duelSession #duelViewer #dfClean{padding-inline:9px}
+#duelSession #duelViewer button:hover{filter:brightness(1.14)}
+#duelSession #duelViewer #dfSpeed{color:#ffdc9a;min-width:73px;padding-inline:5px}
+#duelSession #duelViewer svg{width:20px;height:20px}
+#duelSession #dfDeck small{font-weight:540;font-size:12px;margin-left:4px;color:#adc5dc}
+#dfInfo{font-size:14px;letter-spacing:.05em;font-weight:580;color:#c7deed}
+#dfCue{font-size:14px;color:var(--gold)}
+.df-info{gap:19px;min-height:21px;white-space:nowrap}
+.df-line{height:35px;position:relative;display:flex;align-items:center}
+#dfMarks{position:absolute;left:9px;right:9px;height:6px;pointer-events:none}
+#dfMarks i{position:absolute;top:-5px;width:3px;border-radius:3px;height:15px;background:#7dacd0}
+#dfMarks i[data-tone="6"]{background:#ffa958}
+#dfMarks i:is([data-tone="3"],[data-tone="4"],[data-tone="5"]){background:#91e7bc}
+#duelSession #dfBar{
+ width:100%;height:35px;min-width:0;-webkit-appearance:none;appearance:none;cursor:ew-resize;margin:0;padding:0;border:none;touch-action:none;
+ background:linear-gradient(90deg,#ffda95 var(--seek,0%),#446780 var(--seek,0%)) no-repeat center/100% 5px;z-index:1
+}
+#dfBar::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#ffe7a6;box-shadow:0 0 0 2px #362947,0 0 0 4px #ffe7a63b}
+#dfBar::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ffe7a6}
+#duelSession.df-clean[data-view=film] #duelPlay,#duelSession.df-clean #duelViewer>*{display:none!important}
+#duelSession.df-clean #duelViewer{transform:none;inset:0;box-shadow:none;background:none;cursor:none;opacity:0;width:100%;height:100%;border:0}
+#trialScreen .tr-recap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+#trialScreen .tr-recap #trLegend{margin:0}
+#duelSession #trialScreen :is(#trWatch,#trLast,[data-tr-watch]){font-size:13px;color:#a8ffed;border-color:#86e0d557;background:#183341;flex:none;min-height:33px;padding:6px 9px}
+#duelSession #trRows>div{grid-template-columns:1.7fr .41fr .85fr 1fr .62fr 63px;gap:15px;padding-block:6px}
+@media(max-width:973px){
+ #duelSession #dfDeck small{display:none}
+ #duelSession #duelViewer button{height:35px;padding-inline:10px;font-size:13px}
+ #duelSession #duelViewer #dfGo,#duelSession #duelViewer #dfSpeed{min-width:56px}
+}
+@media(max-width:680px){
+ #duelSession #duelViewer{width:calc(100vw - 22px);padding:10px 10px 12px;border-radius:12px}
+ #duelViewer #dfHead{position:static;display:grid;grid-template-columns:1.6fr 1fr .74fr 1fr;gap:6px;margin-bottom:8px}
+ #duelSession #dfTitle{display:none}
+ .df-row{display:grid;gap:6px;grid-template-columns:1.1fr 1.2fr 1.1fr 1fr}
+ #duelSession #duelViewer button{padding:0;height:38px;font-size:13px}
+ .df-info{justify-content:space-between;gap:4px;margin-top:7px;min-height:19px}
+ #dfInfo,#dfCue{font-size:12px}
+ #duelSession #dfBar,.df-line{height:31px}
+ #duelSession #duelLast{font-size:11px}
+ #duelSession #trRows>div{grid-template-columns:1.4fr .34fr .8fr .94fr .64fr 42px;gap:4px;font-size:12px}
+ #duelSession #trialScreen :is(#trWatch,#trLast,[data-tr-watch]){min-height:32px;padding:3px 6px;font-size:12px}
+ #trLabel{font-size:10px}
+}
+@media(max-height:505px) and (orientation:landscape){
+ #duelSession #duelViewer{padding:2px 10px 5px;bottom:max(4px,env(safe-area-inset-bottom));width:calc(100vw - 2 * var(--edge))}
+ #duelSession #duelViewer button{height:30px;font-size:11px;min-width:35px;padding:0 8px}
+ #duelSession #duelViewer #dfGo,#duelSession #duelViewer #dfSpeed{min-width:50px}
+ #duelViewer #dfHead{display:flex;position:absolute;bottom:5px;right:10px;gap:4px;margin:0}
+ .df-info{margin:0;display:flex;gap:7px;justify-content:start;min-height:16px}
+ #dfInfo,#dfCue{font-size:11px}
+ #duelSession #dfTitle{display:block;top:0;right:10px;font-size:11px;line-height:19px}
+ .df-row{display:flex;gap:4px}
+ #duelSession #dfBar,.df-line{height:23px}
+ #duelSession #duelLast{font-size:10px;height:20px}
+ #duelSession #trRows>div{padding-block:2px;gap:5px}
+ #duelSession #trRows button{min-height:25px}
+ #trialScreen .tr-recap{margin-top:5px}
+}
+@media(max-width:549px) and (orientation:landscape){
+ #duelSession #duelViewer button{padding-inline:4px}
+}
+@media(max-width:365px){
+ #trLabel{display:none}
+ #duelSession #trRows svg{display:none}
+ #trId>small{font-size:10px}
+}

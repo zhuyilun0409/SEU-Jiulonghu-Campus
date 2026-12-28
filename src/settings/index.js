@@ -1,5 +1,5 @@
 import {createElement,Keyboard,SlidersHorizontal,Mouse,MousePointer2,X,Monitor,Clock3,Volume2,Leaf,Activity,RotateCcw,Settings,Type,Check,Layers,Sparkles} from 'lucide';
-import {defaults,deviceOptions,cleanOptions,initialType,typefaces} from './preferences.js';
+import {defaults,deviceOptions,cleanOptions,initialType,typefaces,channels,playOptions} from './preferences.js';
 import {isShortcut} from './keymap.js';
 import {keyboard} from './keyboard.js';
 import style from './sheet.css';
@@ -10,15 +10,21 @@ function icon(shape){
   return svg.outerHTML;
 }
 const switches=[
+  ['walkSaver',Leaf,'漫游限帧','在校园里最高 30 FPS，进入比赛和小游戏后恢复所选帧率。'],
   ['idleSaver',Leaf,'静止时省电','停下 4 秒后降至 15 FPS，移动时恢复。'],
-  ['stats',Activity,'显示帧率','在画面左上方查看实时帧率，也可按 F3。'],
+  ['adaptiveScale',Monitor,'动态分辨率','持续掉帧时降低三维画面的分辨率，流畅后逐步恢复。文字和按钮保持清晰。'],
+  ['stats',Activity,'显示帧率','按 F3 切换。三维画面降低分辨率后，帧率旁会显示当前比例。'],
+  ['bubbleStats',Activity,'泡泡糖连跳提示','连续踩中泡泡时显示连跳次数和最高点，落地后自动淡出。'],
   ['motion',Sparkles,'界面动效','地图展开与日志翻页。系统开启「减少动态效果」时停用。'],
-  ['sound',Volume2,'环境与动作音效','控制风声、脚步、车铃等游戏音效。']
+  ['duelFlash',Sparkles,'减弱战斗闪光','降低异能光晕和受击闪光，保留招式轨迹和提示。'],
+  ['duelShake',Monitor,'异能对决镜头震动','关闭后，命中时镜头保持稳定。'],
+  ['sound',Volume2,'游戏音效总开关','统一开启或静音，保留各项音量。']
 ];
 const local=typeof __LOCAL_MENU__!=='undefined'&&__LOCAL_MENU__;
 const choices=[
   ['quality',Monitor,'画质',[[0,'轻量'],[1,'均衡'],[2,'精细']],'画面卡顿时，试试轻量画质。'],
   ...(local?[['textures',Layers,'材质',[[0,'标准'],[1,'高清']],'']]:[]),
+  ['renderCap',Monitor,'3D 分辨率上限',[[0,'按画质'],[1080,'1080p'],[720,'720p']],'按像素总数限制渲染。设备发热可试 720p，界面和校园快拍保持原精度。'],
   ['frameLimit',Clock3,'帧率上限',[[30,'30 FPS'],[60,'60 FPS'],[0,'不限帧']],'30 FPS 更省电，60 FPS 转动视角更流畅。']
 ];
 const safeStart={quality:0,frameLimit:30,idleSaver:true};
@@ -95,7 +101,14 @@ export function createSettings(key,{quality=1}={}){
               <h3>${icon(glyph)}${title}</h3>
               <div class="choices">${items.map(([value,text])=>`<button data-option="${name}" data-value="${value}">${text}</button>`).join('')}</div>
               <p data-help="${name}">${hint}</p>
-            </div>`).join('')}</div>
+            </div>`).join('')}
+            <div class="mixer">
+              <h3>${icon(Volume2)}音量</h3>
+              ${Object.entries(channels).map(([name,label])=>`<label>${label}
+                <input type="range" aria-label="${label}" data-level="${name}" min="0" max="100" step="1"><output></output>
+              </label>`).join('')}
+            </div>
+          </div>
           <div class="switchList">${switches.map(([name,glyph,title,hint])=>`
             <button role="switch" aria-label="${title}" data-option="${name}">
               ${icon(glyph)}<span><strong>${title}</strong><span>${hint}</span></span><i></i>
@@ -107,6 +120,7 @@ export function createSettings(key,{quality=1}={}){
   </dialog>`;
   const dialog=$('settingsDialog'),board=keyboard($);
   const controls=[...root.querySelectorAll('[data-option]')];
+  const levels=[...root.querySelectorAll('[data-level]')];
   let page,live={},limited=false,usingTab=false;
   dialog.addEventListener('pointerdown',()=>{usingTab=false});
   function select(section){
@@ -119,6 +133,9 @@ export function createSettings(key,{quality=1}={}){
   }
   function sync(){
     const options={...standard,...preferences.values,...cleanOptions(live.state),...(limited?safeStart:{})};
+    for(const slider of levels){
+      slider.value=options[slider.dataset.level];slider.nextElementSibling.value=slider.value+'%';
+    }
     for(const b of controls){
       const {option,value}=b.dataset;
       if(value===undefined)b.setAttribute('aria-checked',String(options[option]));
@@ -142,6 +159,7 @@ export function createSettings(key,{quality=1}={}){
     $('saveHint').classList.toggle('warn',preferences.failed);
     $('saveHint').textContent=preferences.failed?'无法保存本机设置，本次更改仅在当前游戏中生效。':
       limited?'省内存模式以轻量画质和 30 FPS 启动。可在首页切换模式。':
+      live.lightMode?'修改立即生效。下次用省内存模式进入时，画质和帧率会回到轻量、30 FPS。':
       live.state?'修改立即生效，所有本机档案共用。':'修改会自动保存在本机，进入校园后生效。';
   }
   async function change(patch){
@@ -157,7 +175,14 @@ export function createSettings(key,{quality=1}={}){
     const {option,value}=b.dataset;
     change({[option]:value===undefined?b.getAttribute('aria-checked')!=='true':Number(value)});
   };
-  $('defaultSettings').onclick=()=>change(limited?{sound:standard.sound,stats:standard.stats,motion:standard.motion}:standard);
+  for(const slider of levels){
+    slider.oninput=()=>{
+      slider.nextElementSibling.value=slider.value+'%';
+      live.apply?.({[slider.dataset.level]:slider.valueAsNumber});
+    };
+    slider.onchange=()=>change({[slider.dataset.level]:slider.valueAsNumber});
+  }
+  $('defaultSettings').onclick=()=>change(limited?{sound:standard.sound,stats:standard.stats,motion:standard.motion,...playOptions}:standard);
   $('keyboardTab').onclick=()=>select('keyboard');
   $('displayTab').onclick=()=>select('display');
   $('typeTab').onclick=()=>select('type');

@@ -55,6 +55,29 @@ export const raceArt=campus('run',false)+`
  <path stroke="#fed077" stroke-width="7" d="M112 174l-33 39m145-37 11 35"/>
  </g></svg>`;
 
+export const basketArt=`<svg class="cupArt" viewBox="0 0 460 202" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+ <defs><linearGradient id="basketSky" x2="0" y2="1"><stop stop-color="#234969"/><stop offset="1" stop-color="#f5a767"/></linearGradient></defs>
+ <path fill="url(#basketSky)" d="M0 0h460v124H0z"/>
+ <circle fill="#ffdc88" cx="366" cy="49" r="33"/>
+ <path fill="#235d63" d="M0 65l48-12 46 13 45-28 92 39 44-16 67 5 40-15 78 17v57H0z"/>
+ <path fill="#142f43" d="M0 81h57V55h42v26h24V67h45v17h105V67h44v12h56V61h39v18h48v50H0z"/>
+ <path stroke="#62928a" stroke-width="2" d="M0 91h460M26 107V51m87 53V51m234 53V51m87 56V51M0 58h460"/>
+ <path fill="#194e5a" d="M0 101h460v101H0z"/>
+ <path fill="#41948a" d="M91 112L65 132C16 200 444 200 395 132l-26-20z"/>
+ <path fill="#d06441" d="M179 112l-15 42h132l-15-42z"/>
+ <g fill="none" stroke="#fff1d2" stroke-width="3.5" stroke-linejoin="round">
+  <path d="M-38 204l114-92h308l114 92M91 112L65 132C16 200 444 200 395 132l-26-20"/>
+  <path d="M179 112l-15 42h132l-15-42M184 154c0 25 92 25 92 0M202 121c-8 16 64 16 56 0"/>
+ </g>
+ <path stroke="#182c40" stroke-width="12" d="M230 104V31"/>
+ <path fill="#aec7ca" fill-opacity=".82" stroke="#fffae4" stroke-width="5" d="M176 16h108v59H176z"/>
+ <path fill="none" stroke="#fffae4" stroke-width="4" d="M211 62V37h38v25M207 64l9 28h28l9-28m-39 0 17 28 14-28m-22 0 17 28m-4-28-17 28"/>
+ <ellipse cx="230" cy="63" rx="25" ry="5" stroke="#ff632c" stroke-width="6" fill="#8e3a24"/>
+ <path fill="none" stroke="#ffda88" stroke-width="3" stroke-dasharray="7 6" d="M111 63q63-79 119-6"/>
+ <circle fill="#ff953e" stroke="#793b26" stroke-width="2" cx="109" cy="68" r="19"/>
+ <path fill="none" stroke="#723923" stroke-width="2.5" d="M92 74l35-12m-24-12 12 36m-18-31q17 6 12 31m9-34q-8 9 8 24"/>
+</svg>`;
+
 // Moonlit lakeside ring, two students casting in opposite directions.
 function challenger(right){
   const spark=right?'#ffc473':'#7ffff0',coat=right?'#ac395b':'#297ac4';

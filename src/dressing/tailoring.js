@@ -46,7 +46,7 @@ function surface(b){
   const back=(x,y,r=0)=>[x,y,b.depth(x,y,1)+r];
   return {top,back};
 }
-function body(k,b){
+function body(k,b,number){
   const {f,suit,jacket,rows,power,hem}=b;
   const {ring,line,ball,panel}=k,{top,back}=surface(b);
   ring(cloth(),rows,{n:48,round:power,steps:2,open:true,shape:(p,a)=>{
@@ -139,9 +139,12 @@ function body(k,b){
     for(const d of sides){
       line(trim(),3,[top(d*62,995,4),top(d*81,1022,4),top(d*98,1055,4)]);
     }
-    // Jersey number 01, formed from pressed tape.
-    for(const [x,y,r] of [[-31,1232,1],[31,1232,0]]){
-      if(r)line(porcelain,6,Array.from({length:24},(_,i)=>back(x+21*cos(i*tau/24),y+43*sin(i*tau/24),6)),true);
+    // The ordinary jacket and the keeper keep 01. Match shirts share
+    // the same cut, but the front two have distinct pressed-tape numbers.
+    for(const [x,y,r] of [[-31,1232,number===11?1:0],[31,1232,number===7?7:1]]){
+      if(r===7){
+        line(porcelain,6,[back(x-24,y+43,6),back(x+21,y+43,6),back(x-11,y-45,6)]);
+      }else if(!r)line(porcelain,6,Array.from({length:24},(_,i)=>back(x+21*cos(i*tau/24),y+43*sin(i*tau/24),6)),true);
       else{
         line(porcelain,6,[back(x-18,y+28,6),back(x,y+43,6)]);
         line(porcelain,6,[back(x,y+47,6),back(x,y-48,6)]);
@@ -315,9 +318,9 @@ function dressShoes(k){
     }
   }
 }
-export function garment(skeleton,f,kind){
+export function garment(skeleton,f,kind,number=1){
   const k=pattern(skeleton),b=bodice(f,kind);
-  body(k,b);
+  body(k,b,number);
   const count=k.count;
   sleeves(k,b);
   if(b.suit)dressShoes(k);

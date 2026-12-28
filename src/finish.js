@@ -170,13 +170,13 @@ export function finish(renderer){
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`);
-  // Compile the remaining high-detail shader variants at the release's
-  // first outdoor draw, with the correct light list and HDR target bound.
+  // Start linking outdoor materials as soon as the campus is complete.
+  // Portrait decoding, HUD setup and shader compilation can then overlap.
   // No meshes or textures need uploading to prepare a distant material.
   const primed=new WeakSet();
-  function prepareDistricts(scene,camera){
+  function prepareDistricts(scene,camera,early=false){
     if(primed.has(scene)||!scene.userData.hydro)return;
-    primed.add(scene);
+    if(!early)primed.add(scene);
     const batch=new T.Group(),seen=new Set();
     scene.traverse(obj=>{
       const m=obj.material;
@@ -194,7 +194,7 @@ export function finish(renderer){
     }else renderer.compile(batch,camera,scene);
   }
   renderer.info.autoReset=false;
-  return (scene,camera,quality,day,wet=false)=>{
+  const present=(scene,camera,quality,day,wet=false)=>{
     renderer.info.reset();
     if(!quality)return direct(scene,camera);
     renderer.getDrawingBufferSize(size);
@@ -226,4 +226,13 @@ export function finish(renderer){
     filter(small,temp,1,0);filter(temp,small,0,1);
     renderer.setRenderTarget(null);grade.render(renderer);
   };
+  if(!phone)present.prepare=(scene,camera,quality)=>{
+    if(!quality||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
+    const previous=renderer.getRenderTarget();
+    try{
+      renderer.setRenderTarget(target);
+      prepareDistricts(scene,camera,true);
+    }finally{renderer.setRenderTarget(previous)}
+  };
+  return present;
 }
