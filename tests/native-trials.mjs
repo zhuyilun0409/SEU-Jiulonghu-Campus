@@ -31,8 +31,24 @@ window.offscreenFrames=true;
  click('duelResume');
  window.nativeStage='leg';
  const g=qa.duel.game;
- let step=0;
- while(view()==='play'&&++step<2050){
+ // The host pauses on window changes. A pause must freeze this leg, not
+ // get mistaken for the results screen while other clients are starting.
+ let step=0,pausedAt=-1;
+ const away=e=>{
+   if(view()==='play'&&(e.target===window||document.hidden))pausedAt=g.clock;
+ };
+ window.addEventListener('blur',away,true);
+ document.addEventListener('visibilitychange',away,true);
+ result.pauses=0;
+ window.dispatchEvent(new Event('blur'));
+ check(view()==='pause','pause on blur');
+ qa.duel.frame(.12);
+ while((view()==='play'||view()==='pause')&&++step<2050){
+   if(view()==='pause'){
+     check(qa.duel.game===g&&g.clock===pausedAt,'unexpected pause or clock change');
+     click('duelResume');check(view()==='play','resume after blur');
+     pausedAt=-1;result.pauses++;
+   }
    const [a,b]=g.fighters;
    if(g.stage==='live'&&!a.action&&!a.step&&!a.lock&&!a.recovery&&!g.freeze){
      if(!a.cd[1]&&!b.resist&&!b.lock)key('Digit1');
@@ -45,8 +61,11 @@ window.offscreenFrames=true;
      if(!(step%28))await new Promise(r=>setTimeout(r,2));
    }else await new Promise(r=>setTimeout(r,35));
  }
+ window.removeEventListener('blur',away,true);
+ document.removeEventListener('visibilitychange',away,true);
+ check(result.pauses>0,'missing focus test');
  const r=JSON.parse(campusSave()).trials.pending;
- check(view()==='trial'&&r?.history.length===1,'settle');
+ check(view()==='trial'&&r?.history.length===1,'settle '+[view(),g.stage,step,g.clock,r?.history.length]);
  check(r.history[0].won&&r.history[0].triggers,'award');
  check(qa.renderer.getContext().getError()===0,'WebGL');
  result.report=r.history[0];result.actions=step;
