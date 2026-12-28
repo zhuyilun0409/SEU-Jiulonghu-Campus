@@ -1,16 +1,45 @@
 # 九龙湖来信 · Letters from Jiulonghu
 
-[![双主角在李文正图书馆前 · 点击下载《九龙湖来信》实机预告](docs/v2-cover.jpg)][trailer20]
+[![云上书梯 · 文具枪战，九曲夕照四人换枪赛](docs/v22-arena.jpg)](docs/v2.2-activities.md#云上书梯--文具枪战)
 
-**[下载 v2.0][v20]　·　[Mac 版][mac20]　·　[电脑 HTML][html20]　·　[高清材质版][hd20]　·　[实机预告 · 02:07][trailer20]　·　[版本迭代](#版本迭代)**
+**[v2.2 评审版玩法](#版本迭代)　·　[从源码构建](#从源码构建)　·　[活动指南](docs/v2.2-activities.md)　·　[正式版 v2.0][v20]　·　[首发预告][trailer20]**
 
-《九龙湖来信》是我以**东南大学九龙湖校区**为背景制作的开放世界游戏。你可以从北门入学，去桃园北食堂吃饭，在图书馆借一本书，或者骑车绕湖一圈。
+《九龙湖来信》是我以**东南大学九龙湖校区**为背景制作的开放世界游戏。从北门报到，去桃园北食堂吃顿饭，骑车绕湖一圈。下课后还可以约同学在九曲桥上空打一场文具枪战。
 
 个人非官方作品。游戏里的空间、人物、课程和故事经过艺术化处理。
 
-**参与开发**　[六个开发方向与 PR 入口](CONTRIBUTING.md)（功能分支 → `dev` → `main`） · [新建任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues/new/choose) · [待认领任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [待审 PR](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse)
+## 开始游戏
+
+本分支供 v2.2 集成试玩。用 Node.js 22.12 或更新版本，在仓库根目录执行 `npm ci` 和 `npm run build`，打开 `output/九龙湖来信.html`。只玩《百团大战》可以改用 `npm run build:fair` 生成独立的 `output/百团大战.html`。网页版和 Mac 版另需 `npm ci --prefix web`，详见[构建说明](#从源码构建)。
+
+公开下载仍为 **v2.0**　[电脑 HTML][html20]　·　[Mac 版][mac20]　·　[高清材质版][hd20]　·　[校验值][sums20]。下面的玩法需要 v2.2。
+
+**直接玩文具枪战**　单机创建或读取角色，在室外步行时按 **Shift + O** 打开课余活动画册，按 **/** 搜「书梯」。选「试枪」可以用 **1–7** 换武器。触屏从校园手机进入「活动 → 大图」。
+
+**和朋友一起玩**　共用一台设备时，从画册点「同屏」。各用一台设备时，Mac 房主选「联机模式 → 创建房间 → 局域网」。如果有手机加入，建房时勾选「允许同一 Wi-Fi 的手机扫码加入」，进校园后按 **Enter → 手机扫码加入**。电脑玩家用 v2.2 的应用或 HTML 加入。密码可留空，或用四位数字、大小写英文字母自由组合，另行告诉好友。进房后按 **Enter → 书梯** 邀人开战。[局域网与手机说明](docs/v1.3.md#v22-手机访客)
+
+**只想用手机单机玩**　Mac 打开「手机扫码试玩.app」，让手机连接同一 Wi-Fi 后扫码。原有[网站](https://seu-jiulonghu.poteto.best/)和 GitHub Pages 保留旧版。v2.2 联机请使用同版客户端。
+
+**保留存档**　更新前先备份。Mac 保留应用旁的 `九龙湖来信存档` 文件夹。浏览器版沿用原浏览器、路径和文件名。应用和浏览器分别存档，好友房不推进单机剧情。
 
 ## 版本迭代
+
+### v2.2 · 课余活动
+
+**云上书梯 · 文具枪战**　跳上课本抢空投，拿板擦、折纸火箭把对手打出场。失衡越高，下一击推得越远。掉下书边时，留一次二段跳加冲刺回场。三张地图、七把武器、六关挑战，支持单人、人机补位、双人同屏和 2 至 4 人局域网对战。经典攀登也在同一入口。[规则与按键](docs/v2.2-activities.md#云上书梯--文具枪战)
+
+| [机巧派对](docs/v2.2-activities.md#机巧派对) | [百团大战](docs/v2.2-activities.md#百团大战) |
+| --- | --- |
+| ![机巧派对，四台机器人在金工台上争夺地砖](docs/v22-gala.jpg) | ![百团大战，社团在大草坪上争夺新成员](docs/v22-fair.jpg) |
+| 拿下喷泉、送快递、传电球、跳扫针、跑拉力、抢地砖。选「捣蛋三项」还能用泡泡糖黏住对手。 | 选择社团，带 30 张牌参加招新。先试六道残局，再来一轮百团杯。也能和同学在好友房里单挑。 |
+
+- **课余活动画册**　收录 28 项活动，支持搜索、收藏、续局和集章。可以去湖边钓鱼、到桃北颠锅、带着相机寻猫，或挑战五站校园定向。[活动对照表](docs/v2.2-activities.md)
+- **同屏四项赛**　两人共用一台设备，依次比足球、羽毛球、半场篮球和异能对决。可以分次打完，赛后导出双人成绩单。
+- **球场和早八**　半场篮球加入三步上篮、变向和五点三分赛。早八冲刺从桃园出发，躲开人群和路障，赶在上课前到纪忠楼打卡。[球场与跑酷操作](docs/v2.2-campus.md#早八冲刺)
+- **校园异能**　八种专业异能、24 招。计算机干扰对方的专属技，建筑封住闪身，材料可以破盾。加入招式练习、四场连战与赛后回看。[分专业招式表](docs/v2.2-campus.md#校园异能)
+- **草坪和宿舍**　画一只风筝，和朋友玩飞盘，回到桃园八舍打国标麻将或斗地主。新增定格摄影、动态分辨率和手机扫码进房。[操作与计分](docs/v2.2-campus.md#草坪与宿舍)
+
+[验收与复测](docs/v2.2-verification.md)　·　[从 v2.0 到候选版的源码变化](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/compare/v2.0...feat/v2.2-activities)
 
 ### [v2.0 · 九龙湖大乱斗][v20]
 
@@ -28,7 +57,7 @@
 
 **同一款游戏，两种材质。** 按 **Esc** 切换标准与高清，也可以在标题页「设置 → 画面与声音」里预先选择。角色、位置和剧情进度保持不变。高清材质按距离加载，切回标准会释放额外纹理。
 
-**联机漫游。** 电脑网页版、Mac 应用和本地 HTML 可直接在公网上同房，最多 6 人。选「联机模式 → 创建房间」，可以免密，也能设置 4 位密码。数字和大小写英文字母可以混用。进校园后按 **Enter → 复制邀请**，密码单独告诉好友。大家可以在北门会合、骑车去图书馆，或在九曲桥边游泳。联机开放室外校园，单机保留大学四年剧情。Mac 也可在局域网建房。[查看联机说明](docs/v1.3.md)
+**当时的联机漫游。** 电脑网页版、Mac 应用和本地 HTML 可直接在公网上同房，最多 6 人。选「联机模式 → 创建房间」，可以免密，也能设置 4 位密码。数字和大小写英文字母可以混用。进校园后按 **Enter → 复制邀请**，密码单独告诉好友。大家可以在北门会合、骑车去图书馆，或在九曲桥边游泳。联机开放室外校园，单机保留大学四年剧情。Mac 也可在局域网建房。[查看联机说明](docs/v1.3.md)
 
 | 联机 · 北门会合 | 画面与声音 |
 | --- | --- |
@@ -60,19 +89,7 @@
 
 ## 怎么玩
 
-### 下载与联机 · v2.0
-
-| 下载 | 打开方式 |
-| --- | --- |
-| [电脑 HTML · 约 79 MB][html20] | 用支持 WebGL 2 的桌面浏览器打开。单机可离线游玩，也能加入局域网好友房。 |
-| [Mac 版 · 约 108 MB][mac20] | Apple 芯片，macOS 14 及以上。解压到可写目录，打开「九龙湖来信.app」。内附「手机扫码试玩.app」，同一 Wi-Fi 下可在手机浏览器单机体验。应用使用本地签名，未经 Apple 公证。 |
-| [高清材质版 · 约 1.17 GB][hd20] | 完整解压，打开 `Jiulonghu-HD/Letters-from-Jiulonghu.html`，到「设置 → 画面与声音」选高清。Mac 玩家把 `packs` 文件夹放在「九龙湖来信.app」旁即可。 |
-
-**和同学一起玩**　房主用 Mac 版选「联机模式 → 创建房间 → 局域网」。密码可以留空，也可以用数字和大小写英文字母任意组合成 4 位密码。进校园后按 **Enter** 复制邀请，同一网络的朋友用 v2.0 Mac 版或电脑 HTML 选择「加入房间」。密码请单独告知。联机不推进单机剧情。
-
-**更新时保留存档**　Mac 请保留应用旁的 `九龙湖来信存档` 文件夹。浏览器版请先备份旧文件，沿用原浏览器、路径和文件名。Mac 与浏览器分别存档。下载后可用 [SHA-256 校验值][sums20] 核对文件。
-
-[原有在线入口](https://seu-jiulonghu.poteto.best/) 和下方 GitHub Pages 试玩保留旧版。体验本次联机玩法，请使用相同版本的 v2.0 下载包。
+下载和好友房步骤见[开始游戏](#开始游戏)，键盘操作见[操作速查](#操作速查)。
 
 ### 历史版本的公开试玩与下载 · v1.1
 
@@ -107,7 +124,7 @@
 
 ### 九龙湖大乱斗
 
-进入校园，点击[右上角的「大乱斗」](docs/duel-shortcuts.jpg)或按 **O**。躲猫猫、赛车和双项连赛支持单机挑战三位电脑对手，好友房支持 2 至 6 人。第三项「异能对决」可以挑战人机，也可以约一位好友单挑。单机时还可以按 **N** 从校园手机的「工作台」进入。
+早八冲刺与半场篮球的操作见[校园玩法](docs/v2.2-campus.md)。进入校园，点击[右上角的「大乱斗」](docs/duel-shortcuts.jpg)或按 **O**。躲猫猫、赛车和双项连赛支持单机挑战三位电脑对手，好友房支持 2 至 6 人。「异能对决」可以挑战人机，也可以约一位好友单挑。单机时还可以按 **N** 从校园手机的「工作台」进入。
 
 | 图书馆南广场 · 藏进单车排 | 中央大道 · 加速超车 |
 | --- | --- |
@@ -118,16 +135,16 @@
 - **异能对决**　按 **Z** 直接选人或约战。在雷电、烈焰、寒冰、暗影、重力、爆破中选一种，去[湖畔石坪](#湖畔石坪--异能对决)打三局两胜。
 - **双项连赛**　先躲猫猫，休息 8 秒再跑一圈。两场各 100 分，按总分排名。寻找者按找到的比例得分，躲藏者按坚持时间得分，藏到最后拿满分。赛车按冲线顺序计分，未冲线时按完成距离给分。
 
-**和同学开一局**　使用v2.0 的 Mac 应用[创建局域网房间](docs/v1.3.md#和同一网络的朋友玩)，同学用v2.0 的应用或桌面 HTML 加入。进校园按 **O → 发起邀请**，同学点击邀请后选择「加入比赛」。发起人可以指定寻找者，至少两人加入后点击「开始比赛」。未参赛的同学可以继续漫游。自建服务需要同步更新房间程序。
+**和同学开一局**　使用 v2.2 的 Mac 应用[创建局域网房间](docs/v1.3.md#和同一网络的朋友玩)，同学用 v2.2 的应用或桌面 HTML 加入。进校园按 **O → 发起邀请**，同学点击邀请后选择「加入比赛」。发起人可以指定寻找者，至少两人加入后点击「开始比赛」。未参赛的同学可以继续漫游。自建服务需要同步更新房间程序。
 
 按 **Esc** 或点右上角暂停键可以查看操作、退出比赛。单机会暂停计时，好友房继续比赛。离开比赛会回到原来的校园位置，好友房成绩只在这一局显示。
 
 ### 湖畔石坪 · 异能对决
 
-在校园右上角点「异能对决」或按 **Z**。每人选一种异能，整场固定，三局两胜。每局 60 秒，到时生命值高的一方获胜，平局进入加时。
+另有[八个校园专业与招式表](docs/v2.2-campus.md#校园异能)。在校园右上角点「异能对决」或按 **Z**。每人选一种异能，整场固定，三局两胜。每局 60 秒，到时生命值高的一方获胜，平局进入加时。
 
 - **单机**　步行时打开，选择自己的异能、人机异能和难度。也可以按 **X** 搜「异能对决」，到石坪中央按 **E**。
-- **好友房 1 对 1**　先用v2.0 的 Mac 应用[创建局域网房间](docs/v1.3.md#和同一网络的朋友玩)，或连接同步更新的自建服务。进入同一房间后，一人按 **Z** 选好异能并「发起约战」，另一人点「异能对决 · 加入」，选好异能后「接受约战」。发起人点「开始对决」。房里其他同学可以继续逛校园。
+- **好友房 1 对 1**　先用 v2.2 的 Mac 应用[创建局域网房间](docs/v1.3.md#和同一网络的朋友玩)，或连接同步更新的自建服务。进入同一房间后，一人按 **Z** 选好异能并「发起约战」，另一人点「异能对决 · 加入」，选好异能后「接受约战」。发起人点「开始对决」。房里其他同学可以继续逛校园。
 - **比赛中**　按 **Esc** 看招式或退出。单机可以暂停和重选，好友房继续计时。好友对战加时 30 秒仍平手时结束本场。中途退出或掉线会结束约战，联机结果不写入单机战绩。
 
 | 好友房选招 | 爆破 · 黏弹接超新星 |
@@ -249,6 +266,7 @@
 | C / L | 切换主角 / 与同伴交谈 | P | 拍照 |
 | Z | 异能对决 · 单机或好友约战 | A / D · J | 对决中左右闪身、发掌打断 |
 | N | 校园手机 | H | 骑车响铃，开车鸣笛 |
+| Shift + O | 课余活动画册，按 / 搜索 | Shift + P | 定格摄影 |
 | O | [九龙湖大乱斗](#九龙湖大乱斗) | Y | 自由上课 |
 | U | 主角造型室，改名、捏脸、染发、换装 | 拖动 / 滚轮 | 造型室中旋转 / 缩放 |
 | R / T | 入座后的主要操作 / 备选操作 | V | 光影巡游 |
@@ -267,6 +285,8 @@
 
 选「保存造型」会把两人的改动写回当前档案。按 Esc 或取消会放弃本次编辑。旧存档可直接使用，角色名字变化不影响学业进度和相册。联机房间仍使用进房时填写的昵称，不读取个人档案。
 
+**参与开发**　[六个开发方向与 PR 入口](CONTRIBUTING.md)（功能分支 → `dev` → `main`） · [新建任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues/new/choose) · [待认领任务](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) · [待审 PR](https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse)
+
 ## 从源码构建
 
 使用 Node.js 22.12 或更新版本。首次安装依赖需要网络。下载版可直接打开 HTML。
@@ -277,12 +297,18 @@ npm run build
 npm test
 ```
 
+- `npm run build:fair` 生成独立的 `output/百团大战.html`，支持离线单人和同机双人，进度与校园分开。
 - `npm run build` 生成 `output/九龙湖来信.html`。内置标准材质。高清材质包放在 `output/packs/pbr` 下，原有高清包可直接沿用。
 - 网页试玩版另需在项目根目录运行 `npm ci --prefix web` 和 `npm run build:web`。将 `output/web/` 的内容部署到 HTTPS 静态站点即可。运行 `npm run test:web` 可在本机 Chrome 测试多点触控、地图、飞行和离线读档。用 `npm run test:webviews` 复测内置浏览器的缓存超时、贴图卡住、触控及飞览降级。
 - `npm run build:rooms` 输出 `output/联机服务/room.cjs`，可单独运行在安装了 Node.js 的服务器上。`npm run room` 在本机启动回环测试服务。详见[联机说明](docs/v1.3.md)。
-- macOS 14 及以上，安装 Xcode 命令行工具和包含许可证的独立 Node.js 后，运行 `npm run build:mac` 生成应用。应用使用本地临时签名，内置建房组件。玩家无需单独安装 Node.js。运行 `npm run build:trial` 可生成手机扫码试玩工具。
+- macOS 14 及以上，安装 Xcode 命令行工具和包含许可证的独立 Node.js 后，先用 `npm ci --prefix web` 安装手机访客端依赖，再运行 `npm run build:mac` 生成应用。应用使用本地临时签名，内置建房组件。玩家无需单独安装 Node.js。运行 `npm run build:trial` 可生成手机扫码试玩工具。
+- 构建 HTML 和网页版后，`npm run test:fan-book` 校验番种图鉴，`npm run test:dorm-playback` 检查牌局试打，`npm run test:relay` 检查飞盘双人接力。`npm run test:rematch` 和 `npm run test:touch-rematch` 分别使用电脑与触屏访客，在本地走完整场篮球和异能再战流程。Mac 版构建完成后可运行 `npm run test:phone-room` 检查扫码入口。
 - `npm run test:settings` 在已构建的桌面版中检查键位、暂停状态、字体渲染、存档隔离和场景切换。界面字库已随项目提供，只有增补字形时才需要运行 `tools/subset-ui-fonts.py`，上游字体见 [NOTICE.md](NOTICE.md)。
 - 构建桌面版和网页版后运行 `npm run test:motion`，检查地图折页、触屏选点、转屏、连续收放、日志切页和动效偏好。
+- 运行 `npm run test:club`，在桌面和模拟触屏端分别从校园手机依次进入飞盘、风筝、国标麻将、斗地主、篮球、早八和异能对决。每轮都保留当前页面，检查返校、续局和图形资源。默认四轮，`CIRCUITS=10 npm run test:club` 可做较长测试。
+- 在 Mac 上构建所有版本后，用 `npm run test:local-release` 核对应用签名、版本号、桌面 HTML、房间服务、手机单机资源和好友房访客端。验证已解压的本地发行包时，运行 `npm run test:local-release -- "output/九龙湖来信 v2.2" --hd`，并把路径换成解压目录。`--hd` 会额外对照本机的高清包。
+- 运行 `PHONE_PACK="output/九龙湖来信.app/Contents/Resources/phone.pack" npm run test:phone-play`，用签名包内的访客端测试手机转屏打牌、同步结算和双人飞盘再战。这组测试在本机用独立浏览器模拟触控，实际手机与 Wi-Fi 仍需分别验证。
+- 用 `npm run bench:retina` 测试两倍像素比下的固定和动态分辨率。加 `-- --hd` 读取本地高清包。在 Mac 上可运行 `FRAME_PROFILE=1-hd-30 npm run bench:mac`，从独立测试副本测九个场景。三段参数依次为画质（0 轻量、1 均衡、2 精细）、材质（standard 或 hd）、帧率上限（30 或 60）。测试期间保持屏幕亮起，窗口被系统隐藏会暂停渲染。
 - `npm run test:quality` 复测高清、兼容贴图、缺包回退和存档隔离。`npm run test:rooms` 在本机检查房间服务和双客户端。`npm run test:peer` 在 Mac 上验证应用建房和 HTML 加入。
 - `npm test` 检查课表、学期、活动、存档数据和设置。先构建桌面版，再用 `npm run test:game`、`npm run test:story` 做实机回归。`node tests/campus-marks.mjs` 检查楼牌图集和纪忠楼题字，`npm run test:inscriptions` 检查迎新与讲座的题字在横竖屏下是否被遮挡。这些脚本使用本机 Chrome、Playwright 和 WebGL，默认图形参数针对 macOS 配置。
 - `npm run test:arrival` 检查北门报到、桃园北食堂朝向和上下楼路线。`npm run test:court` 检查喷泉、广场通行与游泳。`node tests/venues.mjs` 验证九处新场景，在命令末尾加 `--web` 可测试已构建的手机网页。
@@ -303,6 +329,8 @@ npm test
 | 月牙湾与南广场 | [广场布局](src/library-plan.js) · [喷泉](src/fountain.js) · [行政楼](src/administration.js) |
 | 泡泡糖 | [瞄准与弹跳](src/gum.js) · [准星与触控](src/gum-ui.js) · [泡泡与粒子](src/gum-art.js) · [玩法测试](tests/gum.mjs) |
 | 桃园射箭场 | [靶道与遮棚](src/range/site.js) · [第一人称](src/range/session.js) · [计分](src/range/match.js) · [实机测试](tests/range.mjs) |
+| 课余活动 | [画册](src/gallery/) · [同屏](src/together.js) · [活动印章](src/activity-stamps.js) |
+| 文具枪战、机巧派对和百团大战 | [文具枪战](src/skybooks/arena/) · [机巧派对](src/gala/) · [百团大战](src/fair/) |
 | 九龙湖大乱斗 | [躲猫猫](src/party/square.js) · [赛车](src/party/circuit.js) · [赛制](src/party/match.js) · [好友房](server/party.mjs) · [联机测试](tests/party-online.mjs) |
 | 异能对决 | [招式和冷却](src/duel/powers.js) · [人机决策](src/duel/brain.js) · [战斗规则](src/duel/battle.js) · [动作](src/duel/pose.js) · [单机实测](tests/duel.mjs) · [双人同步](src/duel/versus.js) · [好友房实测](tests/duel-online.mjs) |
 | 地图与瞬移 | [src/map.js](src/map.js) · [src/blink.js](src/blink.js) · [落地特效](src/blink-arrival.js) |
@@ -320,7 +348,7 @@ npm test
 
 项目原创程序采用 [MIT 许可](LICENSE)。场景、地图、第三方贴图、音频、字体等各有许可，详见 [NOTICE.md](NOTICE.md) 和游戏内的素材说明。游戏不代表东南大学，人物和对话为虚构，课表及场地请以学校实际安排为准。
 
-**English** · An unofficial open-world game set at Southeast University's Jiulonghu campus in Nanjing. [Download v2.0][v20] for solo play or LAN multiplayer. A Mac can host a room for other Macs and desktop browsers. The interface and dialogue are in Chinese.
+**English** · An unofficial open-world game set at Southeast University’s Jiulonghu campus in Nanjing. This is the v2.2 playtest branch. The latest public download is [v2.0][v20].
 
 [v20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/tag/v2.0
 [mac20]: https://github.com/zhuyilun0409/SEU-Jiulonghu-Campus/releases/download/v2.0/Jiulonghu-macOS-arm64.zip
