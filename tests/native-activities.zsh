@@ -28,11 +28,21 @@ else
 fi
 codesign --force --sign - --timestamp=none "$run/Game.app"
 codesign --verify --strict --deep "$run/Game.app"
+# Six 10-second samples plus game startup and scene changes can exceed
+# the 90-second smoke-test budget. Use the app's full benchmark mode.
+mode=--textures
+report="$run/test-session/textures.json"
+case "${sourceFile:t}" in
+  native-gala-performance.mjs|native-arena-performance.mjs)
+    mode=--bench
+    report="$run/test-session/benchmark.json"
+    ;;
+esac
 rc=0
-"$run/Game.app/Contents/MacOS/Campus" --textures >"$run/session.log" 2>&1 || rc=$?
+"$run/Game.app/Contents/MacOS/Campus" "$mode" >"$run/session.log" 2>&1 || rc=$?
 tail -n 5 "$run/session.log"
-test -s "$run/test-session/textures.json"
-cat "$run/test-session/textures.json";echo
+test -s "$report"
+cat "$report";echo
 node -e 'const r=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8"));
-  if (r.error || !r.drawn) {console.error(r.error || "No rendered frames");process.exit(2)}' "$run/test-session/textures.json"
+  if (r.error || !r.drawn) {console.error(r.error || "No rendered frames");process.exit(2)}' "$report"
 exit $rc

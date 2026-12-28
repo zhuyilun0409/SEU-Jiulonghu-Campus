@@ -33,8 +33,13 @@ try{
  await shot(b,'course');await shot(a,'peer');
  await both(p=>p.waitForFunction(()=>qa.post.phase==='end',null,{timeout:91000}));
  const g=await equal();await shot(a,'result');await shot(b,'result-b');
- assert(g.seats[0].hits>=g.mail.length-2&&g.seats[1].hits>10);
- assert(g.seats[0].score>g.seats[1].score&&g.together>=11);
+ const results=JSON.stringify({
+   letters:g.mail.length,together:g.together,
+   riders:g.seats.map(s=>({hits:s.hits,score:s.score,
+     missed:s.results.flatMap((r,i)=>r.hit?[]:[[i,r.why,r.time-g.mail[i].time]])}))
+ });
+ assert(g.seats[0].hits>=g.mail.length-2&&g.seats[1].hits>10,results);
+ assert(g.seats[0].score>g.seats[1].score&&g.together>=11,results);
  assert.deepEqual(await both(p=>p.evaluate(()=>[campusSave(),qa.state.post.played,qa.renderer.getContext().getError()])),[[null,0,0],[null,0,0]]);
  await tap(b,'#pmGo');await a.waitForTimeout(420);assert.equal((await state(a)).t,g.duration);
  await a.click('#pmGo');await both(ready);
