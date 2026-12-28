@@ -112,7 +112,7 @@
     "test:dorm-series": "node tests/dorm-series.mjs && node tests/dorm-series.mjs --mobile",
     "test:photo": "node tests/photo-challenge-data.mjs && node tests/photo-challenge.mjs && node tests/photo-challenge.mjs --mobile",
     "test:range": "node tests/range-data.mjs && node tests/range-bow.mjs && node tests/range.mjs && node tests/range.mjs --mobile",
-    "test:party": "node tests/party-data.mjs && node tests/basket-data.mjs && node tests/party-rooms.mjs && node tests/party.mjs && node tests/party.mjs --mobile && node tests/party-online.mjs && node tests/party-watch.mjs",
+    "test:party": "node tests/party-data.mjs && node tests/basket-data.mjs && node tests/party-rooms.mjs && node tests/mode-cards.mjs && node tests/mode-cards.mjs --mobile && node tests/party.mjs && node tests/party.mjs --mobile && node tests/party-online.mjs && node tests/party-watch.mjs",
     "test:basket": "node tests/basket-data.mjs && node tests/basket-skills.mjs && node tests/basket.mjs && node tests/basket-online.mjs",
     "test:basket:touch": "node tests/basket-touch.mjs",
     "test:court": "node tests/library-square.mjs",

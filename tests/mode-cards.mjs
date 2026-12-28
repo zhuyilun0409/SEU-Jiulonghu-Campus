@@ -25,8 +25,13 @@ try{
   await p.waitForFunction(()=>window.qa&&!document.getElementById('boot'),null,{timeout:90000});
 
   await tap('#pause');await tap('#partyMenu');
-  const sizes=[[1440,900],[1024,768],[960,480],[844,390],[780,368],[740,328],[667,375],[568,320],[540,322],[420,780],[390,844],[320,568],[768,1024]];
+  const sizes=[[1440,900],[1024,768],[960,480],[844,390],[780,368],[740,328],[667,375],[568,320],[540,322],[540,320],[780,355],[844,320],[420,780],[390,844],[320,568],[768,1024]];
   const bugs=[];
+  // Reserve space for a real score line, including a three-digit pair record.
+  await p.evaluate(()=>{
+    qa.state.together??={};
+    qa.state.together['party:basket']={played:350,wins:[162,188],last:1};
+  });
   for (const [width,height] of sizes) {
     await p.setViewportSize({width,height});
     for (const mode of ['hide','race','cup','duel','basket','rush']) {
@@ -45,11 +50,28 @@ try{
             const r=document.createRange();r.selectNodeContents(e);
             if(r.getClientRects().length>1)issue.push(['wrap',e.textContent]);
           }
-          if(e.tagName==='BUTTON'&&e.offsetHeight<33)issue.push(['touch',e.textContent.slice(-8),e.offsetHeight]);
+          const minHeight=e.closest('#cupBasketOptions')?36:33;
+          if(e.tagName==='BUTTON'&&e.offsetHeight<minHeight)issue.push(['touch',e.textContent.slice(-8),e.offsetHeight]);
         }
         return {issue,overflow:box.scrollHeight-box.clientHeight};
       },selector);
       if(check.issue.length)bugs.push([width,height,mode,...check.issue]);
+      if(mode==='basket'&&width>=540&&height<=380){
+        await tap('[data-basket-type=pair]');
+        const pair=await p.evaluate(()=>{
+          const rect=s=>document.querySelector(s).getBoundingClientRect();
+          const board=document.getElementById('cupBoard'),best=rect('#cupBest');
+          return {
+            note:document.getElementById('cupBest').innerText,
+            overlap:best.left<rect('.cupHeading>div').right||best.right>rect('.cupHeading button').left,
+            overflow:board.scrollHeight-board.clientHeight,
+            footer:rect('#cupGo').bottom<=rect('#cupBoard').bottom
+          };
+        });
+        if(!pair.note.includes('350')||pair.overlap||pair.overflow>1||!pair.footer)bugs.push([width,height,'pair',pair]);
+        await p.locator('#cupGo').click({trial:true,timeout:2800});
+        await tap('[data-basket-type=practice]');
+      }
       if(mode==='rush'||mode==='basket') {
         await p.evaluate(()=>document.getElementById('cupBoard').scrollTop=0);
         await shot(mode+width);
