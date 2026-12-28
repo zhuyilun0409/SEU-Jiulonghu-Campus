@@ -11,7 +11,7 @@ window.offscreenFrames=true;
  const images=[...gbList.querySelectorAll('img')];
  await Promise.all(images.map(img=>{img.loading='eager';return img.decode()}));
  stats.covers=images.filter(i=>i.naturalWidth>240).length;
- check(stats.covers===images.length&&images.length>=18,'invalid covers');
+ check(stats.covers===images.length&&images.length>=28,'invalid covers');
  gbQuery.value='湖心 守灯';gbQuery.dispatchEvent(new Event('input'));
  check(gbList.children.length===1&&gbList.firstElementChild.dataset.game==='lantern','search');
  window.nativeStage='launch';tap('gbStar');tap('gbLaunch');check(lanternDoor.open,'door');

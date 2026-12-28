@@ -68,9 +68,18 @@
   click('handsetToggle');await wait(()=>el('handset').open);
   const route=action=>document.querySelector('#handset [data-do="'+action+'"]').click();
   route('leisure:all');
-  check(document.querySelectorAll('#hScreen .h-play-start').length===15,'活动列表');
+  // Compare actual routes on both surfaces so new activities do not leave
+  // a stale tally here or silently disappear from the compact menu.
+  const handsetIds=[...document.querySelectorAll('#hScreen .h-play-start')].map(b=>b.dataset.do).sort();
+  route('browseGallery');await wait(()=>el('activityBook').open);
+  const coverIds=[...el('gbList').querySelectorAll('[data-game]')].map(b=>b.dataset.game).sort();
+  result.activities=handsetIds.length;
+  check(handsetIds.length>=28&&new Set(handsetIds).size===handsetIds.length&&
+    coverIds.join('|')===handsetIds.join('|'),'活动列表 '+JSON.stringify({handsetIds,coverIds}));
+  click('gbClose');await wait(()=>el('handset').open);
   route('likeGame:tableTile');route('selectGames:liked');
-  check(document.querySelectorAll('#hScreen .h-play-start').length===1,'常玩恢复');
+  const liked=[...document.querySelectorAll('#hScreen .h-play-start')];
+  check(liked.length===1&&liked[0].dataset.do==='tableTile','常玩恢复');
   await idle('leisure');route('dismiss');await sleep(180);
   window.nativeStage='study';
   dorm.open();await wait(()=>el('dormTable').open);
@@ -144,7 +153,8 @@
   await sleep(320);
   click('handsetToggle');await wait(()=>el('handset').open);
   route('leisure:all');route('selectGames:album');
-  check(document.querySelectorAll('#hScreen .h-stamp-item').length===15,'集章册');
+  const stampRoutes=[...document.querySelectorAll('#hScreen .h-stamp-item')].map(b=>b.dataset.do);
+  check(stampRoutes.length===result.activities&&new Set(stampRoutes).size===result.activities,'集章册');
   check(document.querySelector('[data-do="stamp:basket"]').dataset.level==='1','新纪录解锁');
   route('keepsake:day');route('printStyle:night');
   await wait(()=>el('hCardPreview')?.naturalWidth===1500);

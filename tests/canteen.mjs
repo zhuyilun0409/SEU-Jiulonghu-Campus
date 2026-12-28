@@ -5,6 +5,7 @@ import {resolve} from 'node:path';
 import {mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {testSite,server} from '../web/tests/server.mjs';
+import {flipAt,sweetAt} from '../src/canteen/shift.js';
 
 const mobile=process.argv.includes('--mobile'),full=process.argv.includes('--full');
 const folder='.tmp/canteen-'+(mobile?'mobile':'desktop');
@@ -54,6 +55,36 @@ const playing=()=>p.waitForFunction(()=>qa.kitchen.active&&!kitchenDoor.open&&qa
 const control=async (k,selector)=>mobile?tap(selector):key(k);
 const pan=(i=0)=>control('Space','.kt-pot[data-pan="'+i+'"]');
 const add=k=>control(String(k+1),'[data-food="'+k+'"]');
+// Measure the touch target before the timing window. Re-running actionability
+// checks on a moving stove after the gold band starts can cost several frames.
+async function serveGold(i){
+ const target=p.locator('.kt-pot[data-pan="'+i+'"]');
+ const act=async (threshold,serving)=>{
+   let point;
+   if(mobile){
+     await target.waitFor({state:'visible'});
+     const box=await target.boundingBox();
+     assert(box&&box.width>0&&box.height>0);
+     point=[box.x+box.width/2,box.y+box.height/2];
+   }
+   await p.waitForFunction(([i,start])=>{
+     const w=qa.kitchen.game.pans[i];
+     return w.phase==='cook'&&w.heat>=start;
+   },[i,threshold]);
+   if(mobile)await p.touchscreen.tap(...point);
+   else await key('Space');
+   const state=await p.evaluate(i=>{
+     const {energy,flip,perfect,served,pans}=qa.kitchen.game,w=pans[i];
+     return {pan:i,heat:w.heat,phase:w.phase,flipped:w.flipped,perfect,served,flip,energy,ready:!ktRush.disabled};
+   },i);
+   const dishes=i+Number(serving);
+   assert.deepEqual([state.flip,state.served,state.perfect,state.energy,state.ready],
+    [i+1,dishes,dishes,2*dishes,dishes===2],JSON.stringify(state));
+   if(serving)console.log('Gold serving',state.pan+1,state.heat.toFixed(3),'energy',state.energy);
+ };
+ await act(flipAt,false);
+ await act(sweetAt,true);
+}
 const check=()=>p.evaluate(()=>[qa.state.handset.balance,qa.state.term?.meal,qa.foot.x,qa.foot.z]);
 try{
  const url=mobile?await testSite():pathToFileURL(resolve(process.env.GAME||'output/九龙湖来信.html')).href;
@@ -83,13 +114,11 @@ try{
  await tap('#ktStart');await playing();
  assert(await p.evaluate(()=>!qa.kitchen.game.study&&qa.kitchen.game.tool===2&&qa.state.kitchen.shifts===0));
  await add(0);await add(1);
- await p.waitForFunction(()=>qa.kitchen.game.pans[0].heat>.33);await pan();
- await p.waitForFunction(()=>qa.kitchen.game.pans[0].heat>.764);await pan();await shot('points');
+ await serveGold(0);await shot('points');
  assert.equal(await p.evaluate(()=>qa.kitchen.game.perfect),1);
  await p.waitForFunction(()=>qa.kitchen.game.pans[1].phase==='prep');
  await control('d','.kt-pot[data-pan="1"]');await add(4);await add(2);
- await p.waitForFunction(()=>qa.kitchen.game.pans[1].heat>.33);await pan(1);
- await p.waitForFunction(()=>qa.kitchen.game.pans[1].heat>.764);await pan(1);
+ await serveGold(1);
  await control('f','#ktRush');await shot('rush');
  assert(await p.evaluate(()=>qa.kitchen.game.rush>0));
  await tap('#ktPause');await shot('pause');await layout();
